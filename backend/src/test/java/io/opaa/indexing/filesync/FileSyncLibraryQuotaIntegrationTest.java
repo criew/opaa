@@ -50,6 +50,7 @@ import io.opaa.metadata.ModelMetadataExtractor;
 import io.opaa.observability.IndexingMetrics;
 import io.opaa.organization.Organization;
 import io.opaa.sourceaccess.BoundedDownloader;
+import io.opaa.test.LibraryShells;
 import io.opaa.test.OpaaIntegrationTest;
 import io.opaa.test.OwnLibraryFixtures;
 import io.opaa.test.ProductionDocumentFormats;
@@ -135,23 +136,20 @@ class FileSyncLibraryQuotaIntegrationTest {
         SystemRole.USER.name(),
         Organization.DEFAULT_ID);
     library =
-        transactionTemplate.execute(
-            status -> {
-              KnowledgeLibrary stored =
-                  libraryRepository.save(
-                      KnowledgeLibrary.ownedByUser(
-                          Organization.DEFAULT_ID,
-                          "Geteilte Ablage " + ownerId,
-                          null,
-                          ownerId,
-                          TYPE,
-                          null,
-                          "https://ablage.example",
-                          null));
-              shellService.registerCreated(
-                  stored, ownerId, Map.of("name", stored.getName(), "sourceType", TYPE.toString()));
-              return stored;
-            });
+        LibraryShells.saved(
+            transactionTemplate,
+            libraryRepository,
+            shellService,
+            KnowledgeLibrary.ownedByUser(
+                Organization.DEFAULT_ID,
+                "Geteilte Ablage " + ownerId,
+                null,
+                ownerId,
+                TYPE,
+                null,
+                "https://ablage.example",
+                null),
+            ownerId);
     quota =
         new AdjustableQuota(
             documentRepository, personalQuota, transactionTemplate.getTransactionManager());

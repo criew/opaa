@@ -48,6 +48,7 @@ import io.opaa.security.CredentialsEncryptor;
 import io.opaa.security.TargetAddressValidator;
 import io.opaa.test.ConnectorReleases;
 import io.opaa.test.FakeAuthorizationServer;
+import io.opaa.test.LibraryShells;
 import io.opaa.test.OpaaIntegrationTest;
 import io.opaa.test.OwnLibraryFixtures;
 import java.net.URI;
@@ -626,24 +627,21 @@ class SourceConsentIntegrationTest {
         person,
         personProfile);
     UUID id =
-        new org.springframework.transaction.support.TransactionTemplate(transactionManager)
-            .execute(
-                status -> {
-                  KnowledgeLibrary saved =
-                      libraryRepository.save(
-                          KnowledgeLibrary.ownerOnly(
-                              Organization.DEFAULT_ID,
-                              "Meine Ablage " + UUID.randomUUID(),
-                              null,
-                              person,
-                              SourceType.of("OAUTH_PROBE"),
-                              null,
-                              "https://oauth-probe.example.org/ablage",
-                              null));
-                  shellService.registerCreated(
-                      saved, person, Map.of("name", saved.getName(), "sourceType", "OAUTH_PROBE"));
-                  return saved.getId();
-                });
+        LibraryShells.saved(
+                new org.springframework.transaction.support.TransactionTemplate(transactionManager),
+                libraryRepository,
+                shellService,
+                KnowledgeLibrary.ownerOnly(
+                    Organization.DEFAULT_ID,
+                    "Meine Ablage " + UUID.randomUUID(),
+                    null,
+                    person,
+                    SourceType.of("OAUTH_PROBE"),
+                    null,
+                    "https://oauth-probe.example.org/ablage",
+                    null),
+                person)
+            .getId();
     libraries.add(id);
     jdbc.update(
         "INSERT INTO library_connections (library_id, profile_id, created_at, updated_at,"

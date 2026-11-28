@@ -35,6 +35,7 @@ import io.opaa.knowledge.QuotaVerdict;
 import io.opaa.knowledge.SharedLibraryQuota;
 import io.opaa.knowledge.SourceType;
 import io.opaa.organization.Organization;
+import io.opaa.test.LibraryShells;
 import io.opaa.test.OpaaIntegrationTest;
 import io.opaa.test.OwnLibraryFixtures;
 import io.opaa.test.ProductionDocumentFormats;
@@ -104,23 +105,20 @@ class FileSyncPersonalQuotaIntegrationTest {
         Organization.DEFAULT_ID);
     personalQuota.setQuotaBytes(QUOTA);
     library =
-        transactionTemplate.execute(
-            status -> {
-              KnowledgeLibrary stored =
-                  libraryRepository.save(
-                      KnowledgeLibrary.ownerOnly(
-                          Organization.DEFAULT_ID,
-                          "Private Ablage " + ownerId,
-                          null,
-                          ownerId,
-                          TYPE,
-                          null,
-                          "https://ablage.example",
-                          null));
-              shellService.registerCreated(
-                  stored, ownerId, Map.of("name", stored.getName(), "sourceType", TYPE.toString()));
-              return stored;
-            });
+        LibraryShells.saved(
+            transactionTemplate,
+            libraryRepository,
+            shellService,
+            KnowledgeLibrary.ownerOnly(
+                Organization.DEFAULT_ID,
+                "Private Ablage " + ownerId,
+                null,
+                ownerId,
+                TYPE,
+                null,
+                "https://ablage.example",
+                null),
+            ownerId);
   }
 
   @AfterEach

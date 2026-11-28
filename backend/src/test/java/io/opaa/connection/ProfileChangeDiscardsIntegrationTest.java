@@ -20,6 +20,7 @@ import io.opaa.knowledge.KnowledgeLibraryRepository;
 import io.opaa.organization.Organization;
 import io.opaa.permission.GroupSizeProperties;
 import io.opaa.test.ConnectorReleases;
+import io.opaa.test.LibraryShells;
 import io.opaa.test.OpaaIntegrationTest;
 import io.opaa.test.OwnLibraryFixtures;
 import java.nio.charset.StandardCharsets;
@@ -371,23 +372,21 @@ class ProfileChangeDiscardsIntegrationTest {
         "besitzerin",
         PersonProbeSourceConnector.ACCEPTED_PASSWORD);
     UUID id =
-        transactions.execute(
-            status -> {
-              KnowledgeLibrary saved =
-                  libraryRepository.save(
-                      KnowledgeLibrary.ownerOnly(
-                          Organization.DEFAULT_ID,
-                          "Meine Ablage " + UUID.randomUUID(),
-                          null,
-                          owner,
-                          PersonProbeSourceConnector.TYPE,
-                          null,
-                          PERSON_SERVER + "/privat",
-                          null));
-              shellService.registerCreated(
-                  saved, owner, Map.of("name", saved.getName(), "sourceType", "PERSON_PROBE"));
-              return saved.getId();
-            });
+        LibraryShells.saved(
+                transactions,
+                libraryRepository,
+                shellService,
+                KnowledgeLibrary.ownerOnly(
+                    Organization.DEFAULT_ID,
+                    "Meine Ablage " + UUID.randomUUID(),
+                    null,
+                    owner,
+                    PersonProbeSourceConnector.TYPE,
+                    null,
+                    PERSON_SERVER + "/privat",
+                    null),
+                owner)
+            .getId();
     privateLibraries.add(id);
     privateOwners.put(id, owner);
     jdbc.update(

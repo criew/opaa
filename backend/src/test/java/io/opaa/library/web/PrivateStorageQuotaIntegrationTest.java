@@ -15,12 +15,12 @@ import io.opaa.knowledge.KnowledgeLibrary;
 import io.opaa.knowledge.KnowledgeLibraryRepository;
 import io.opaa.knowledge.SourceType;
 import io.opaa.organization.Organization;
+import io.opaa.test.LibraryShells;
 import io.opaa.test.OpaaIntegrationTest;
 import io.opaa.test.OwnLibraryFixtures;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutorService;
@@ -293,13 +293,7 @@ class PrivateStorageQuotaIntegrationTest {
 
   private KnowledgeLibrary create(KnowledgeLibrary library, UUID creator) {
     KnowledgeLibrary saved =
-        transactionTemplate.execute(
-            status -> {
-              KnowledgeLibrary stored = libraryRepository.save(library);
-              shellService.registerCreated(
-                  stored, creator, Map.of("name", stored.getName(), "sourceType", "UPLOAD"));
-              return stored;
-            });
+        LibraryShells.saved(transactionTemplate, libraryRepository, shellService, library, creator);
     libraryIds.add(saved.getId());
     return saved;
   }

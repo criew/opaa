@@ -18,6 +18,7 @@ import io.opaa.knowledge.KnowledgeLibrary;
 import io.opaa.knowledge.KnowledgeLibraryRepository;
 import io.opaa.organization.Organization;
 import io.opaa.test.ConnectorReleases;
+import io.opaa.test.LibraryShells;
 import io.opaa.test.OpaaIntegrationTest;
 import io.opaa.test.OwnLibraryFixtures;
 import java.nio.charset.StandardCharsets;
@@ -27,7 +28,6 @@ import java.sql.ResultSet;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -200,23 +200,20 @@ class ConnectedAccountLockOrderIntegrationTest {
   /** A private library of the person on the profile, reached with her connected account. */
   private KnowledgeLibrary privateLibraryOnTheProfile() {
     KnowledgeLibrary library =
-        transactions.execute(
-            status -> {
-              KnowledgeLibrary saved =
-                  libraryRepository.save(
-                      KnowledgeLibrary.ownerOnly(
-                          Organization.DEFAULT_ID,
-                          "Ablage Sperrreihenfolge " + UUID.randomUUID(),
-                          null,
-                          person,
-                          PersonProbeSourceConnector.TYPE,
-                          null,
-                          SERVER + "/ablage",
-                          null));
-              shellService.registerCreated(
-                  saved, person, Map.of("name", saved.getName(), "sourceType", "PERSON_PROBE"));
-              return saved;
-            });
+        LibraryShells.saved(
+            transactions,
+            libraryRepository,
+            shellService,
+            KnowledgeLibrary.ownerOnly(
+                Organization.DEFAULT_ID,
+                "Ablage Sperrreihenfolge " + UUID.randomUUID(),
+                null,
+                person,
+                PersonProbeSourceConnector.TYPE,
+                null,
+                SERVER + "/ablage",
+                null),
+            person);
     libraries.add(library.getId());
     jdbc.update(
         "INSERT INTO library_connections (library_id, profile_id, created_at, updated_at,"

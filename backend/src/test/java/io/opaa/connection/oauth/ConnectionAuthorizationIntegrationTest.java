@@ -50,6 +50,7 @@ import io.opaa.security.TargetAddressValidator;
 import io.opaa.test.ConnectorReleases;
 import io.opaa.test.FakeAuthorizationServer;
 import io.opaa.test.FakeAuthorizationServer.Request;
+import io.opaa.test.LibraryShells;
 import io.opaa.test.MutableClock;
 import io.opaa.test.OpaaIntegrationTest;
 import io.opaa.test.OwnLibraryFixtures;
@@ -814,23 +815,21 @@ class ConnectionAuthorizationIntegrationTest {
   /** A private library of the person, connected through the profile as its creation will do. */
   private UUID privateLibraryOnTheProfile() {
     UUID id =
-        transactions.execute(
-            status -> {
-              KnowledgeLibrary saved =
-                  libraryRepository.save(
-                      KnowledgeLibrary.ownerOnly(
-                          Organization.DEFAULT_ID,
-                          "Meine Ablage " + UUID.randomUUID(),
-                          null,
-                          person,
-                          OAuthProbeSourceConnector.TYPE,
-                          null,
-                          SERVER + "/ablage",
-                          null));
-              shellService.registerCreated(
-                  saved, person, Map.of("name", saved.getName(), "sourceType", "OAUTH_PROBE"));
-              return saved.getId();
-            });
+        LibraryShells.saved(
+                transactions,
+                libraryRepository,
+                shellService,
+                KnowledgeLibrary.ownerOnly(
+                    Organization.DEFAULT_ID,
+                    "Meine Ablage " + UUID.randomUUID(),
+                    null,
+                    person,
+                    OAuthProbeSourceConnector.TYPE,
+                    null,
+                    SERVER + "/ablage",
+                    null),
+                person)
+            .getId();
     libraries.add(id);
     jdbc.update(
         "INSERT INTO library_connections (library_id, profile_id, created_at, updated_at,"
