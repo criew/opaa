@@ -11,10 +11,8 @@ import { isAssetTypeOffered } from '@/shared/session/installationFeatures'
 import { allAccountsLabel } from '@/shared/utils/labels'
 
 /**
- * Groups and persons as one short phrase ("2 Gruppen, 1 Person"); a group counts once, whatever
- * its size. Only valid where the caller is known to be among those counted: exactly one person and
- * no group then means that person is the caller - "nur Sie". Every other case is counted plainly,
- * the caller included.
+ * Groups and persons as one short phrase ("2 Gruppen, 1 Person"). Only valid where the caller is
+ * among those counted: one person and no group then reads "nur Sie".
  */
 function groupsAndPersonsLabel(groupCount: number, userCount: number): string {
   if (groupCount === 0 && userCount <= 1) return 'nur Sie'
@@ -34,10 +32,8 @@ export function spaceMembershipLabel(counts: SpaceMembershipCounts | undefined):
   return groupsAndPersonsLabel(counts.groupCount, counts.userCount)
 }
 
-// One sentence per role and asset type, mirroring the graded ranking documented on the AssetRole
-// schema in opaa-api.yaml (VIEWER < EDITOR < MANAGER < OWNER, deliberately separate from
-// SpaceRole) - each additionally implies everything the role below it already permits, so every
-// sentence below starts with "zusätzlich" except VIEWER's, which is the baseline a grant can carry.
+// One sentence per role and asset type along the graded AssetRole ranking (VIEWER < EDITOR <
+// MANAGER < OWNER); each role implies the one below, hence "zusätzlich" except for VIEWER.
 const assetRoleDescriptions: Record<AssetType, Record<AssetRole, string>> = {
   KNOWLEDGE_LIBRARY: {
     VIEWER: 'Darf die Bibliothek benutzen und ihren Inhalt einsehen.',

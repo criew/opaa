@@ -38,11 +38,9 @@ const ORDER: ToolCapability[] = ['UNVERIFIED', 'CAPABLE', 'NOT_CAPABLE']
 const MEASUREMENT_RUN_MAX_LENGTH = 300
 
 /**
- * Records whether the model calls tools reliably — for this endpoint and this runtime, either set
- * by hand or measured with the run's identifier. „Ungeprüft“ resets the statement. The request
- * names the combination the dialog shows, so a statement for an address changed meanwhile is
- * refused (409) instead of landing on the new one. Saving is disabled while nothing changed, and
- * replacing a measured statement is announced before it happens.
+ * Records whether the model calls tools reliably for this endpoint and runtime, by hand or
+ * measured. The request names the shown combination, so a meanwhile changed address answers 409.
+ * Replacing a measured statement is announced first.
  */
 export default function ToolCapabilityDialog({
   model,

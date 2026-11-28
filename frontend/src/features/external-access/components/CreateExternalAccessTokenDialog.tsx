@@ -90,10 +90,9 @@ function resultMessage(count: number, searching: boolean, filtering: boolean): s
 }
 
 /**
- * One tile per selectable library matching the search and the filters. Search and filters only
- * hide tiles, they never drop a choice. "Nur ausgewählte" and "Favoriten" filter by snapshots
- * taken when switched on (`shown`, `favoriteIds`), so a tile chosen away or unstarred stays and
- * the focus does not lose it. The tile's last line carries the end of the release.
+ * One tile per selectable library matching search and filters, which hide tiles but never drop
+ * a choice. "Nur ausgewählte" and "Favoriten" filter by snapshots taken when switched on
+ * (`shown`, `favoriteIds`), so a tile chosen away or unstarred keeps its place and focus.
  */
 function libraryTiles(
   libraries: EligibleExternalAccessLibraryResponse[],
@@ -117,18 +116,9 @@ function libraryTiles(
 }
 
 /**
- * The creation dialog of an access token.
- *
- * The explanation stands as running text in the form and not in a footnote: it is the reason
- * this dialog is a deliberate action and not a button - what is granted here afterwards runs
- * through a tool about whose logging OPAA can promise nothing.
- *
- * The selection comes from `eligible-libraries` and is thus exactly the set the issuance
- * accepts - readable and released. Everything the dialog offers can be issued; offering one more
- * library would mean letting the person run into a rejection.
- *
- * The issuance requires a recent sign-in: a refusal for want of one opens the confirmation and,
- * once confirmed, submits the same draft again; a second refusal is explained, not asked again.
+ * The creation dialog of an access token. Offers exactly the `eligible-libraries` the issuance
+ * accepts. A refusal for want of a recent sign-in opens the confirmation and then submits the
+ * same draft again; a second refusal is explained, not asked again.
  */
 export default function CreateExternalAccessTokenDialog({
   tokenMaxLifetimeDays,
@@ -143,8 +133,7 @@ export default function CreateExternalAccessTokenDialog({
   const [filters, setFilters] = useState<AssetFilters>(NO_FILTERS)
   const [selectedSnapshot, setSelectedSnapshot] = useState<string[]>([])
   const [favoritesSnapshot, setFavoritesSnapshot] = useState<string[]>([])
-  // The draft lives only as long as the dialog is mounted - the caller mounts it anew per
-  // operation. A reset in an effect would be the same state, only one render later.
+  // The caller mounts the dialog anew per operation, so the draft needs no reset.
   const [expiresOn, setExpiresOn] = useState(() =>
     toDateInputValue(maxExpiryDate(tokenMaxLifetimeDays)),
   )
@@ -155,8 +144,7 @@ export default function CreateExternalAccessTokenDialog({
 
   const latest = maxExpiryDate(tokenMaxLifetimeDays)
   const latestValue = toDateInputValue(latest)
-  // Tomorrow at the earliest - the same the validation below requires. A day selectable in the
-  // field that the validation next to it rejects would be a trap.
+  // Tomorrow at the earliest, matching the validation below.
   const earliestValue = toDateInputValue(earliestExpiryDate())
 
   useEffect(() => {

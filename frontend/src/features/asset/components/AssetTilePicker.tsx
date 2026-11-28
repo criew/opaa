@@ -76,10 +76,9 @@ interface AssetTilePickerProps {
 }
 
 /**
- * The tile choice of assets for a space (ADR-0039, Entscheidung 4): the catalog's own list and
- * order - only what the person may read - with the catalog's filter row, several tiles at once.
- * A choice survives a changed filter. Narrowed to the chosen ones, a tile unchosen meanwhile stays
- * in place until the narrowing is switched on anew.
+ * The tile choice of assets for a space (ADR-0039, Entscheidung 4) in the catalog's readable
+ * list, order and filters. A choice survives a changed filter; narrowed to the chosen ones, a
+ * tile unchosen meanwhile stays until the narrowing is switched on anew.
  */
 export default function AssetTilePicker({
   types,

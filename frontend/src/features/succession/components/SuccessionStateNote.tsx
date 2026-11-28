@@ -3,10 +3,8 @@ import type { SuccessionStateResponse } from '@/shared/api/types'
 import { fontSize } from '@/shared/theme/tokens'
 
 /**
- * The marking on the object (ADR-0036, Entscheidung 6; staff council Z5): **state and addressee,
- * nothing else** — no date, no previous owner, no reason. It is shown to everyone with
- * read access, never on search hits or source references: the state concerns the
- * responsibility, not the correctness of the content.
+ * The marking on the object (ADR-0036, Entscheidung 6; staff council Z5): state and addressee
+ * only, for everyone with read access, never on search hits or source references.
  */
 export default function SuccessionStateNote({
   succession,

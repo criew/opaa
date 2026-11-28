@@ -77,8 +77,7 @@ export default function DirectorySyncPage() {
   const [query, setQuery] = useState('')
   const [now, setNow] = useState(() => new Date())
 
-  // No synchronous setState in the body: the effect below calls the same function, and a
-  // synchronous setState from there causes a render cascade (react-hooks/set-state-in-effect).
+  // No synchronous setState here: an effect calls this (react-hooks/set-state-in-effect).
   const reload = useCallback(
     () =>
       Promise.all([loadProviders(), getDirectorySyncStatus()])

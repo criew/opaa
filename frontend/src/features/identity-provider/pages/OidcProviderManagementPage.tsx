@@ -33,9 +33,7 @@ export default function OidcProviderManagementPage() {
     opening: number
   }>({ open: false, opening: 0 })
 
-  // The `LOCAL` row is no provider row of this page (ADR-0033, Entscheidung 4): its
-  // `enabled` is the switch of the local user management and is operated there
-  // (Administration → Benutzer). Two switches for the same state would be two truths.
+  // The `LOCAL` row is operated in the local user management, not here (ADR-0033, Entscheidung 4).
   const providers = useMemo(
     () => allProviders.filter((provider) => provider.providerType === 'OIDC'),
     [allProviders],

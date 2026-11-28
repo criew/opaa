@@ -84,8 +84,6 @@ function Step({ number, icon, title, children }: StepProps) {
   return (
     <Box
       component="li"
-      // A step of an instruction is a list item, not a box: the divider
-      // below separates it from the next, the icon on the left guides the eye.
       sx={{
         listStyle: 'none',
         borderBottom: 1,
@@ -150,10 +148,8 @@ const STATE_EXPLANATION: Record<ProviderState, string> = {
 }
 
 /**
- * What to set up at the provider and in the deployment before a provider works (ADR-0025,
- * Entscheidung 3 and 5): the shared redirect URI and origin, the CSP step with its frontend
- * restart, and the address allowlist - composed from this app's own origin, so the operator copies
- * exactly what this installation needs. Followed by the legend of the states the list above shows.
+ * The setup at provider and deployment (ADR-0025, Entscheidung 3 and 5): redirect URI, origin,
+ * CSP step and address allowlist, composed from this app's own origin; then the state legend.
  */
 export default function OidcProviderSetupInstructions() {
   const origin = window.location.origin

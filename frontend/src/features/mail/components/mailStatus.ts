@@ -16,14 +16,8 @@ export function formatMailTimestamp(value: string | null | undefined): string | 
 }
 
 /**
- * The one reading of `lastSuccessAt`/`lastFailureAt`/`lastFailureReason` the status tile shows
- * (ADR-0033, Entscheidung 10). Which of the two timestamps is the newer one decides the verdict:
- * a success after a failure means the problem is over, and the tile must not keep claiming
- * otherwise.
- *
- * „Nicht konfiguriert" and „Versand ausgeschaltet" are separate readings: a complete connection
- * that is merely switched off is a deliberate decision, and calling it unconfigured would send an
- * administrator looking for settings that are already there.
+ * The status tile's reading of the last success and failure (ADR-0033, Entscheidung 10): the newer
+ * timestamp decides. „Nicht konfiguriert" and „Versand ausgeschaltet" stay separate readings.
  */
 export function mailStatusOf(settings: MailSettingsResponse): MailStatus {
   if (!settings.host) {

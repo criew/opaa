@@ -38,10 +38,8 @@ export function selectedSubjectId(selection: SubjectSelection): string | null {
 }
 
 /**
- * The confirmation before a release to all accounts (ADR-0037 Entscheidung 9). It
- * spells out the reach instead of only labelling it: since the organization-wide reach
- * is a grant like any other, it lies one click next to „Team Recht" — this step is
- * the countermeasure.
+ * The confirmation before a release to all accounts (ADR-0037 Entscheidung 9); it spells out
+ * the organization-wide reach instead of only labelling it.
  */
 export async function confirmAllAccountsSubject(roleLabel: string): Promise<boolean> {
   return confirmAction({
@@ -70,10 +68,9 @@ export function groupLabel(group: SelectableGroupResponse): string {
 }
 
 /**
- * The confirmation question before granting to a group of an external provider (ADR-0036,
- * Entscheidung 2): an addition read for the tenth time is no longer read — a
- * misclick between two groups of the same name would release an internal matter to a partner
- * portal. Without an external group nothing asks back.
+ * The confirmation before granting to a group of an external provider (ADR-0036,
+ * Entscheidung 2), guarding against a misclick between groups of the same name. Without an
+ * external group nothing asks back.
  */
 export async function confirmExternalSubject(
   selection: SubjectSelection,
@@ -85,10 +82,8 @@ export async function confirmExternalSubject(
 }
 
 /**
- * What the chosen subject receives; it decides question and verb of the confirmation, so that the
- * button names the action of the page (guidelines 5.10): a right, a space membership or the
- * rights of a successor. Handing over ownership asks once itself, with
- * {@link externalGroupConsequence} in its consequence.
+ * What the chosen subject receives; decides question and verb of the confirmation (guidelines
+ * 5.10). Handing over ownership asks once itself, with {@link externalGroupConsequence}.
  */
 export type SubjectAction = 'grant' | 'add' | 'transfer'
 
@@ -101,10 +96,8 @@ export function externalGroupConsequence(group: SelectableGroupResponse): string
 }
 
 /**
- * The same decision for a group that came not from the selection but via its identifier:
- * there the origin is nowhere to be seen, so the confirmation names it — and for an external
- * provider it is the same confirmation question as in the selection. Without this path the
- * question could be bypassed via the identifier.
+ * The same decision for a group entered via its identifier: the confirmation names the
+ * otherwise invisible origin, so the external-provider question cannot be bypassed.
  */
 export async function confirmGroupSubject(
   group: SelectableGroupResponse,
@@ -155,10 +148,9 @@ export async function confirmResolvedGroupById(group: SelectableGroupResponse): 
 }
 
 /**
- * A group's size as it may be shown: below the minimum group size the service
- * withholds both numbers and the interface says „kleine Gruppe“ instead of a number. An empty
- * group stays named — it has nobody the suppression would have to protect; for a
- * protected group no figure is given (ADR-0036, Entscheidung 9).
+ * A group's size as it may be shown: below the minimum group size the service withholds the
+ * numbers and „kleine Gruppe“ is shown; an empty group stays named, a protected one gets no
+ * figure (ADR-0036, Entscheidung 9).
  */
 export function groupSizeLabel(group: {
   activeMemberCount?: number | null

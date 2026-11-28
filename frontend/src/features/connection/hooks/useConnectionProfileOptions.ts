@@ -27,10 +27,9 @@ const NOT_ASKED: ConnectionProfileOptionsState = {
 }
 
 /**
- * The profiles a library of `sourceType` may be connected through, loaded whenever the type
- * changes; `null` asks for nothing. With `libraryId` they are the ones that library's managers may
- * move it to - also without the right to create a library. An answer asked before counts as not
- * loaded.
+ * The profiles a library of `sourceType` may use, reloaded on a type change; `null` asks for
+ * nothing. With `libraryId`, those the library's managers may move it to. A stale answer counts
+ * as not loaded.
  */
 export function useConnectionProfileOptions(
   sourceType: SourceTypeKey | null,

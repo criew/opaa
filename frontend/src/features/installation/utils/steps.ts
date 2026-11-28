@@ -49,9 +49,8 @@ export function stepPosition(state: InstallationStatusResponse | null, view: Wiz
 }
 
 /**
- * Where a reopened assistant continues: the first step whose check is still owed - a mandatory one,
- * or an optional one with saved values -, otherwise the summary. An optional step never saved is
- * not revisited on its own - skipping one is not stored, and it stays reachable from the step list.
+ * Where a reopened assistant continues: the first mandatory or saved optional step whose check is
+ * still owed, otherwise the summary. A never saved optional step stays reachable via the list.
  */
 export function resumeView(state: InstallationStatusResponse): WizardView {
   return openSteps(state)[0]?.step ?? 'SUMMARY'

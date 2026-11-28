@@ -31,10 +31,8 @@ function setBy(entry: ExternalAccessLibraryResponse): string {
 }
 
 /**
- * The libraries currently released for external AI tools. Deliberately only the
- * valid ones: the list makes the inventory checkable, and a list of all libraries ever released
- * would bury exactly that. It names no person holding an access token - only the party that
- * released, and the number of tokens.
+ * The libraries currently released for external AI tools, valid ones only. Names who released,
+ * and the number of tokens, never a token holder.
  */
 export default function ReleasedLibrariesSection({
   libraries,

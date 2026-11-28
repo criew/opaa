@@ -42,10 +42,8 @@ function formatTimestamp(value?: string | null): string | null {
 }
 
 /**
- * The vector index against the installed embedding model and its runs: the re-embedding after a
- * model change and the refill after a discard. The model itself changes under Modelle →
- * Einbettung; here a run is tracked, stopped and resumed. While a run is working, the section
- * polls the progress regularly.
+ * The vector index and its re-embedding and refill runs, tracked, stopped and resumed here and
+ * polled while working. The model itself changes under Modelle → Einbettung.
  */
 export default function EmbeddingIndexSection() {
   const [status, setStatus] = useState<EmbeddingReindexStatusResponse | null>(null)

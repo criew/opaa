@@ -27,17 +27,9 @@ interface ProviderRowMenuProps {
 }
 
 /**
- * The row menu of an identity provider.
- *
- * Two rules of the area live here. First: the default provider can neither be
- * deactivated nor deleted as long as another one exists — the entries are then **disabled and
- * name their reason** instead of simply being missing. A missing action raises the question
- * whether it was ever there; a disabled one answers it.
- *
- * Second: for the last enabled provider **the confirmation is the acknowledgement** the
- * backend requires (ADR-0025). The additional paragraph and the flag therefore belong together —
- * the flag goes out only after the paragraph was read. The same applies to the consequences for
- * connected accounts ({@link ProviderShutdownDialog}).
+ * The row menu of an identity provider. While another provider exists, the default one cannot
+ * be deactivated or deleted; those entries are disabled with their reason. For the last enabled
+ * provider the confirmation is the acknowledgement the backend requires (ADR-0025).
  */
 export default function ProviderRowMenu({
   provider,

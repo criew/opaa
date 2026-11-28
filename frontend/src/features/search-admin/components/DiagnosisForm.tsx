@@ -51,10 +51,8 @@ export default function DiagnosisForm({
   const [targetUserId, setTargetUserId] = useState('')
   const [justification, setJustification] = useState('')
   const [trackedDocumentId, setTrackedDocumentId] = useState('')
-  // The core-field filter the diagnosis runs with - applied exactly as a chat query applies
-  // it, so "Sicht als" can check what a person's filtered question sees. The Dokumentart choices
-  // come from the vocabulary (schema, not an aggregate), since the diagnosis may run in a foreign
-  // rights context whose occurring values this page must not aggregate.
+  // The core-field filter, applied as a chat query applies it. The Dokumentart choices come from
+  // the vocabulary, never from values aggregated in a foreign rights context.
   const [filterDocumentTypes, setFilterDocumentTypes] = useState<string[]>([])
   const [filterDateFrom, setFilterDateFrom] = useState('')
   const [filterDateTo, setFilterDateTo] = useState('')
@@ -80,8 +78,7 @@ export default function DiagnosisForm({
   const filterDateInvalid =
     filterDateFrom !== '' && filterDateTo !== '' && filterDateTo < filterDateFrom
 
-  // Derived rather than set from an effect once the profiles arrive: the preselected context is a
-  // permission profile wherever one exists, the caller's own context otherwise - never a person
+  // Preselected: the first permission profile, else the caller's own context, never a person
   // (Berechtigungs-Leitplanke (d)).
   const contextValue = contextChoice ?? (profiles.length > 0 ? profiles[0].id : OWN_CONTEXT_VALUE)
   const isPersonContext = contextValue === PERSON_CONTEXT_VALUE

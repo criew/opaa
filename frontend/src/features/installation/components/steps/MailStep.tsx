@@ -60,10 +60,8 @@ function storedOf(step: InstallationStepState): StoredSmtp | null {
 }
 
 /**
- * The optional mail server, with the fields and rules of „Administration → E-Mail“. Its check
- * connects and signs in without sending; a test message goes out only to an address typed under
- * „Testnachricht an“, which exists here alone: before the installation is complete there is no
- * account whose address the administration's test could use.
+ * The optional mail server, as in „Administration → E-Mail“. Its check signs in without sending;
+ * a test message goes only to the address typed under „Testnachricht an“.
  */
 export default function MailStep({
   step,

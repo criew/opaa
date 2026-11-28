@@ -38,8 +38,7 @@ export default function CapabilityManagementPage() {
   const [isLoading, setIsLoading] = useState(isSystemAdmin)
   const [editing, setEditing] = useState<Capability | null>(null)
 
-  // No synchronous setState in the body: the effect below calls the same function, and a
-  // synchronous setState from there causes a render cascade (react-hooks/set-state-in-effect).
+  // No synchronous setState here: an effect calls this (react-hooks/set-state-in-effect).
   const load = useCallback(
     () =>
       getCapabilityOverview()

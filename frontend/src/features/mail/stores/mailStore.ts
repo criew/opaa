@@ -21,11 +21,7 @@ import { currentSessionEpoch, isStaleSessionEpoch } from '@/shared/session/sessi
 import { registerSessionStore } from '@/shared/session/resettableStores'
 import { isRecentLoginRequired } from '@/shared/session/recentLogin'
 
-/**
- * Monotone counter over `openTemplate` calls: clicking through the list faster than the answers
- * arrive must leave the last-clicked template in the editor, not the one whose response happened
- * to be slowest. The same guard the preview hook uses, for the same reason.
- */
+/** Sequence of `openTemplate` calls: only the last-clicked template lands in the editor. */
 let templateRequestSequence = 0
 
 interface MailState {
@@ -88,14 +84,9 @@ function messageOf(err: unknown, fallback: string): string {
 }
 
 /**
- * SMTP configuration and mail templates of the installation (ADR-0033, Entscheidung 10).
- *
- * Like {@link useOidcProviderStore}, every mutation adopts the server's own response instead of
- * reloading, so the open editor keeps showing exactly what was stored; the summary list is patched
- * alongside it, because its „angepasst"/„Standard" marker comes from the same `source` field.
- *
- * The preview deliberately lives outside this store: it is per-keystroke, debounced and
- * discardable, and every stale answer would otherwise be a store write.
+ * SMTP configuration and mail templates (ADR-0033, Entscheidung 10). Every mutation adopts the
+ * server's response instead of reloading and patches the summary list alongside. The preview
+ * lives outside this store.
  */
 export const useMailStore = create<MailState>((set, get) => ({
   ...emptyState,
@@ -136,9 +127,7 @@ export const useMailStore = create<MailState>((set, get) => ({
     }
   },
 
-  // The status columns are written by the send attempt itself, so the settings are re-read
-  // afterwards: "letzter erfolgreicher Versand" must not keep showing yesterday's state after a
-  // test the administrator just watched fail.
+  // The send attempt writes the status columns, so the settings are re-read afterwards.
   sendTestMail: async () => {
     const result = await sendMailSettingsTest()
     await get().loadSettings()

@@ -109,8 +109,7 @@ export function EditHeadlineDialog({
     node?.focus()
   }, [])
 
-  // A fresh draft every time the dialog opens, so an earlier cancellation never lingers and a
-  // change made elsewhere is picked up.
+  // A fresh draft every time the dialog opens.
   function handleEnter() {
     setDraft({ name, description: description ?? '' })
     setError(null)

@@ -47,8 +47,7 @@ export default function UserPicker({
   inputRef,
 }: UserPickerProps) {
   const { query, setQuery, users, isLoading, error } = useUserSearch()
-  // What the field shows is not always what is searched for: after a choice it shows the chosen
-  // person's label, which must not become a new request.
+  // The searched text; after a choice the field shows the label, which is no new request.
   const [inputText, setInputText] = useState('')
   const options = users.filter((user) => !excludedUserIds.includes(user.id))
 
@@ -65,9 +64,8 @@ export default function UserPicker({
       onChange={(_event, next) => onChange(next)}
       inputValue={inputText}
       onInputChange={(_event, next, reason) => {
-        // The field always shows what MUI dictates - after a selection the person's label. A
-        // new request, however, is only what was typed: passing on 'selectOption' and 'reset' as
-        // input searched for text that was never typed. 'clear' empties both.
+        // Only typed text is a new request: 'selectOption' and 'reset' set the chosen label,
+        // 'clear' empties both.
         setInputText(next)
         if (reason === 'input') setQuery(next)
         else if (reason === 'clear') setQuery('')

@@ -10,11 +10,9 @@ export function groupOriginLabel(group: {
 }
 
 /**
- * Why this group can no longer be newly chosen anywhere — `null` as long as it is effective. The
- * four reasons are the ones the backend rejects as the target of a permission or a transfer
- * (`GroupSubject`: dissolved, provider deactivated, frozen token group, deactivated
- * internal group). Existing permissions stay stored; only for a deactivated
- * group they rest until it is reactivated (ADR-0036, Entscheidungen 2, 3 and 14).
+ * Why this group can no longer be chosen, `null` while effective; the reasons the backend rejects
+ * (`GroupSubject`). Existing permissions stay; for a deactivated group they rest until it is
+ * reactivated (ADR-0036, Entscheidungen 2, 3 and 14).
  */
 export function groupIneffectiveReason(group: GroupListResponse): string | null {
   if (group.dissolved) {

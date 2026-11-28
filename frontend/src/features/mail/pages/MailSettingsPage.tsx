@@ -18,20 +18,15 @@ function isMailSettingsTab(value: string | undefined): value is MailSettingsTab 
   return value === 'server' || value === 'templates'
 }
 
-// „SMTP-Zugang" instead of „Server": the form below has a field „Server" itself, and two
-// controls on the same page with the same name cannot be told apart by screen readers.
+// „SMTP-Zugang", not „Server": the form has a field of that name, and names must stay unique.
 const tabs: Array<{ value: MailSettingsTab; label: string }> = [
   { value: 'server', label: 'SMTP-Zugang' },
   { value: 'templates', label: 'Vorlagen' },
 ]
 
 /**
- * The system administration's mail settings (ADR-0033 Entscheidung 10): SMTP access
- * including status display and test sending, and the wording of the twelve messages.
- *
- * The two areas are routes of their own (`/admin/mail/server`, `/admin/mail/templates`) and
- * no local state variable: a link to the template management should land there, and a
- * reload should keep the area.
+ * The mail settings (ADR-0033 Entscheidung 10): SMTP access with status and test sending, and
+ * the templates; each area is its own route (`/admin/mail/server`, `/admin/mail/templates`).
  */
 export default function MailSettingsPage() {
   const isSystemAdmin = useAuthStore((s) => s.user?.systemRole === 'SYSTEM_ADMIN')
@@ -40,8 +35,7 @@ export default function MailSettingsPage() {
   // confirmed sign-in; back here the page is new and the person saves again.
   useProviderReturn(MAIL_CHANGE_RETURNED_HINT)
 
-  // A typo in the path is not silently reinterpreted as the server tab: the address bar ends up
-  // saying what is actually shown.
+  // An unknown tab redirects, so the address bar names what is shown.
   if (!isMailSettingsTab(tab)) {
     return <Navigate to="/admin/mail/server" replace />
   }

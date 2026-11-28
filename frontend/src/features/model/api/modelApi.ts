@@ -26,9 +26,7 @@ import type {
 import { isAxiosError } from 'axios'
 import { apiClient as client, apiRequest, normalizeError } from '@/shared/api/api'
 
-// managed chat models ('s admin API) - SYSTEM_ADMIN only, same as the group/branding
-// admin endpoints. The API key is write-only: LlmModelResponse never carries it, only
-// apiKeySet (see LlmModelController's Javadoc).
+// Managed chat models, SYSTEM_ADMIN only. The API key is write-only: responses carry only apiKeySet.
 export async function getLlmModels(): Promise<LlmModelResponse[]> {
   return apiRequest(() => client.get<LlmModelResponse[]>('/v1/admin/models'))
 }

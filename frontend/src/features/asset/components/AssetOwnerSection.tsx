@@ -33,11 +33,7 @@ export interface AssetOwnerSectionProps {
   onTransferred: () => void | Promise<void>
 }
 
-/**
- * Who answers for an asset — and, for the owner, the handover to another
- * party. A group as owner survives a change of staff; that is why it stands
- * here on an equal footing with a person.
- */
+/** Who answers for an asset, a person or a group, and for the owner the handover. */
 export default function AssetOwnerSection({
   assetType,
   assetId,

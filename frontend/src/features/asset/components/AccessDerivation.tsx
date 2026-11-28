@@ -145,10 +145,8 @@ function administrationSentence(
 }
 
 /**
- * „Warum hat … Zugriff?" / „Warum sehe ich …?" — the derivation of ADR-0036, Entscheidung 9:
- * one sentence with the effective role, with exactly one path including its origin; with several,
- * one line per path and the hint that the higher role applies. A path via a protected group that
- * concerns another person stays unnamed and still counts as a path.
+ * The access derivation of ADR-0036, Entscheidung 9: the effective role with one line per path
+ * and its origin. A path via a protected group of another person stays unnamed but counts.
  */
 export default function AccessDerivation(props: AccessDerivationProps) {
   const { target, subjectName = null } = props
@@ -159,8 +157,7 @@ export default function AccessDerivation(props: AccessDerivationProps) {
   // A retry after a failed load asks again for the same object under a new key.
   const [attempt, setAttempt] = useState(0)
   const requestKey = `${key}#${attempt}`
-  // One state instead of four: as long as the response does not belong to the requested object, the
-  // view is still loading - so the loading state needs no setState in the effect body.
+  // An answer for another key means the view is still loading.
   const [answer, setAnswer] = useState<{
     key: string
     paths: AccessPathResponse[]
@@ -188,8 +185,7 @@ export default function AccessDerivation(props: AccessDerivationProps) {
     return () => {
       active = false
     }
-    // The key condenses the requested object; the object literal itself changes its identity
-    // on every render and would otherwise trigger an endless loop of requests.
+    // The key condenses the requested object, whose literal changes identity on every render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [requestKey])
 

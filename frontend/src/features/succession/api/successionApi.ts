@@ -7,9 +7,8 @@ import type {
 import { apiClient, apiRequest } from '@/shared/api/api'
 
 /**
- * The life cycle's operations list (ADR-0036 Entscheidung 6). The order is fixed
- * (oldest entry first), and there is deliberately no parameter for the previous owner or
- * the acting person — neither here nor in the interface.
+ * The life cycle's operations list (ADR-0036 Entscheidung 6), oldest entry first, without any
+ * parameter for the previous owner or the acting person.
  */
 export async function getSuccessionEntries(
   kind: SuccessionKind,

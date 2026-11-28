@@ -8,8 +8,7 @@ import type {
 } from '@/shared/api/types'
 import { apiClient as client, apiRequest } from '@/shared/api/api'
 
-// identity providers (ADR-0025, admin API) - SYSTEM_ADMIN only. Public clients: there is
-// no secret anywhere in these payloads.
+// Identity providers (ADR-0025), SYSTEM_ADMIN only; public clients, so no secret in any payload.
 export async function getOidcProviders(): Promise<OidcProviderResponse[]> {
   return apiRequest(() => client.get<OidcProviderResponse[]>('/v1/admin/oidc-providers'))
 }

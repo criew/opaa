@@ -23,23 +23,13 @@ import { contentWidth } from '@/shared/theme/tokens'
 import { notify } from '@/shared/stores/notificationStore'
 import SettingsForm from '@/shared/ui/settings/SettingsForm'
 
-/** Mirrors `BrandingImageValidator` in the backend - rejected there too, just less pleasantly. */
+/** Must match `BrandingImageValidator` in the backend. */
 const ACCEPTED_IMAGE_TYPES = ['image/png', 'image/jpeg']
 
 /**
- * The branding form - where an operator makes the interface their house's own without a
- * rebuild: product name, claim, logo and accent colour. Light or dark is
- * each person's own choice, never set here.
- *
- * Two things about it are deliberate and worth naming:
- *
- * **The contrast check warns, it does not block.** A Behörde's corporate colour is not something
- * this application gets to veto ("blockiert aber nicht"). What the form owes the operator is
- * that the consequence is visible before they save, in both schemes - not a refusal.
- *
- * **Every field left empty means "back to the OPAA standard"**, matching the API's own PUT
- * semantics. That is why the fields start out empty-able rather than pre-filled with the
- * defaults as if someone had typed them.
+ * The branding form: product name, claim, logo and accent colour. The contrast check warns in
+ * both schemes but never blocks. An empty field means "back to the OPAA standard", matching the
+ * API's PUT semantics.
  */
 export default function BrandingSettingsPage() {
   const isSystemAdmin = useAuthStore((s) => s.user?.systemRole === 'SYSTEM_ADMIN')
@@ -234,7 +224,7 @@ export default function BrandingSettingsPage() {
     try {
       await removeImage(kind)
     } catch {
-      // ditto
+      // The store already holds the message; the alert below renders it.
     }
   }
 

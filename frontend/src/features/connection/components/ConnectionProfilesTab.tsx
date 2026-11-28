@@ -61,10 +61,9 @@ function accountsClause(
 export const PROFILE_PARAM = 'profile'
 
 /**
- * The „Zugänge“ tab of the connections area: at the top what needs doing, below it per profile
- * source type and state, server, who may use it, the connections and the need for action - one
- * row per profile. Everything else is in the side panel; `?profile=<id>` opens it. Below that,
- * the libraries with a dormant source. The role barrier is on the page.
+ * The „Zugänge“ tab: what needs doing, one row per profile, then the libraries with a dormant
+ * source. Details are in the side panel, opened by `?profile=<id>`; the role barrier is on the
+ * page.
  */
 export default function ConnectionProfilesTab() {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -87,8 +86,7 @@ export default function ConnectionProfilesTab() {
   const [reloadKey, setReloadKey] = useState(0)
   const reload = () => setReloadKey((key) => key + 1)
 
-  // No synchronous setState in the body: the effect below calls this function, and a synchronous
-  // setState from there causes a render cascade (react-hooks/set-state-in-effect).
+  // No synchronous setState here: an effect calls this (react-hooks/set-state-in-effect).
   const loadOverview = useCallback(
     () =>
       getCapabilityOverview()
@@ -239,8 +237,7 @@ export default function ConnectionProfilesTab() {
     dormant ?? 0,
     unknown,
   )
-  // The line speaks only once every part has answered: a part still loading is neither good nor
-  // failed, so summaryOf could only call it good too early.
+  // The summary waits until every part has answered.
   const settled =
     (overview !== null || overviewError !== null) &&
     (typeStates !== null || typeError !== null) &&

@@ -17,10 +17,8 @@ import { errorMessage } from '@/shared/utils/errorMessage'
 const PAGE_SIZE = 50
 
 /**
- * One tab of the list (ADR-0036, Entscheidung 6): complete from the first day, oldest entry
- * first, entered through the object. **No sorting, filtering or counting by a former owner or an
- * acting person** (Personalrat E1/Z7) - the API deliberately offers none, and the interface does
- * not rebuild it on the client.
+ * One tab of the list (ADR-0036, Entscheidung 6), oldest entry first. No sorting, filtering or
+ * counting by a former owner or an acting person (Personalrat E1/Z7), not even on the client.
  */
 export default function SuccessionList({ text }: { text: SuccessionTabText }) {
   const [page, setPage] = useState(0)

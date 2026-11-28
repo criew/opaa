@@ -76,12 +76,8 @@ function LibraryList({ libraries }: { libraries: ExternalAccessTokenLibraryRespo
 }
 
 /**
- * The own access tokens in the personal settings: create, view once,
- * revoke.
- *
- * „Zuletzt benutzt" appears only here and only as a date; there is no count anywhere. With a
- * closed channel the management stays usable - an emergency stop that makes the setup
- * unreachable is, when in doubt, not used.
+ * The own access tokens: create, view once, revoke. „Zuletzt benutzt" appears only here and only
+ * as a date. The management stays usable while the channel is closed.
  */
 export default function OwnExternalAccessTokensSection() {
   const [tokens, setTokens] = useState<OwnExternalAccessTokenResponse[] | null>(null)
@@ -92,8 +88,7 @@ export default function OwnExternalAccessTokensSection() {
   const [created, setCreated] = useState<CreatedExternalAccessTokenResponse | null>(null)
   const [afterProviderSignIn, setAfterProviderSignIn] = useState(false)
 
-  // The state updates live in the promise's continuations, not in the effect body: a
-  // synchronous setState there causes a cascade of renders (react-hooks).
+  // State updates only in the promise's continuations (react-hooks/set-state-in-effect).
   const load = useCallback(
     () =>
       Promise.all([getExternalAccessChannelInfo(), listOwnExternalAccessTokens()])
@@ -146,8 +141,7 @@ export default function OwnExternalAccessTokensSection() {
         title="Zugangstokens"
         description="Mit einem Zugangstoken erhält ein externes KI-Werkzeug Zugriff auf Wissensbibliotheken, die Sie mit ihm teilen."
       >
-        {/* With a closed channel the issuance rejects every request and the selectable set is
-           empty - the button would lead to a refusal instead of a token. */}
+        {/* With a closed channel every issuance is refused. */}
         <CreateButton
           onClick={() => setIsCreating(true)}
           disabled={maxLifetimeDays === null || channelEnabled !== true}
@@ -255,8 +249,7 @@ export default function OwnExternalAccessTokensSection() {
         )}
       </PageSection>
 
-      {/* Mounted anew per operation: resetting the draft is thus unmounting the
-         component and not an effect that produces the same state one render later. */}
+      {/* Mounted anew per operation, which resets the draft. */}
       {isCreating && maxLifetimeDays !== null && channelEnabled === true && (
         <CreateExternalAccessTokenDialog
           tokenMaxLifetimeDays={maxLifetimeDays}

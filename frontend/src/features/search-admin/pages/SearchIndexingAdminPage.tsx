@@ -17,8 +17,7 @@ function isSearchAdminTab(value: string | undefined): value is SearchAdminTab {
   return value === 'overview' || value === 'index' || value === 'diagnosis'
 }
 
-// „Indexstatus" instead of „Bibliotheken": what is meant is not the content itself, which the
-// catalog lists, but its state in the index.
+// „Indexstatus": the tab shows the libraries' state in the index, not their content.
 const tabs: Array<{ value: SearchAdminTab; label: string }> = [
   { value: 'overview', label: 'Überblick' },
   { value: 'index', label: 'Indexstatus' },
@@ -26,13 +25,9 @@ const tabs: Array<{ value: SearchAdminTab; label: string }> = [
 ]
 
 /**
- * The system administration's search and indexing in three areas: „Überblick" answers
- * whether the search is running; „Indexstatus" shows the content per library and carries the two
- * batch runs; „Diagnose" answers why a document is in an answer or missing from it.
- *
- * The areas are routes of their own (`/admin/search/overview`, `/index`, `/diagnosis`) as on the
- * user and mail pages: a link should land in the right area, and a reload should
- * keep it. Every area loads only what it shows.
+ * Search and indexing in three areas, each its own route loading only what it shows:
+ * „Überblick" (`/admin/search/overview`), „Indexstatus" with the batch runs (`/index`) and
+ * „Diagnose" (`/diagnosis`).
  */
 export default function SearchIndexingAdminPage() {
   const isSystemAdmin = useAuthStore((s) => s.user?.systemRole === 'SYSTEM_ADMIN')

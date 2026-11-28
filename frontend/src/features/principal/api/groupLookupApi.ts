@@ -7,10 +7,8 @@ export async function getMyGroups(): Promise<GroupListResponse[]> {
 }
 
 /**
- * The groups one may name as recipient of a right oneself — every
- * provider group of the organization, an internal group only after it is shared. The service
- * enforces the rule; this list is the convenience, never the enforcement. A protected
- * group answers only to its complete name.
+ * The groups one may name as recipient of a right: every provider group, an internal one only
+ * once shared; a protected group answers only to its complete name. The service enforces this.
  */
 export async function searchSelectableGroups(query: string): Promise<SelectableGroupResponse[]> {
   return apiRequest(() =>
@@ -21,9 +19,8 @@ export async function searchSelectableGroups(query: string): Promise<SelectableG
 }
 
 /**
- * A group by its identifier, under the same visibility rule as the search. The
- * identifier path thus resolves before a right is granted: origin and provider reach the
- * interface there as well. Whatever cannot be resolved answers „nicht gefunden".
+ * A group by its identifier, under the search's visibility rule, so origin and provider are
+ * known before a right is granted. Whatever cannot be resolved answers „nicht gefunden".
  */
 export async function resolveSelectableGroup(groupId: string): Promise<SelectableGroupResponse> {
   return apiRequest(() => client.get<SelectableGroupResponse>(`/v1/groups/selectable/${groupId}`))

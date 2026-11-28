@@ -21,10 +21,8 @@ const INDEX_STATE_LABELS: Record<LibraryIndexState, string> = {
 }
 
 /**
- * The core-metadata extraction state of one library and the control that drives its backfill.
- * Start, Weiter and Anhalten are one button: the run is a loop of batch calls this page
- * repeats, so pausing is simply not calling again and resuming is calling again - the server
- * re-derives the remaining work on every call.
+ * The core-metadata extraction state of one library and its backfill control. Start, Weiter and
+ * Anhalten are one button; the server re-derives the remaining work on every batch call.
  */
 function MetadataBackfillCell({
   library,
@@ -80,8 +78,7 @@ function MetadataBackfillCell({
           )
           .join(' · ')}
       </Typography>
-      {/* The Pflege-Anker in the operational view - the same definition the library's own
-          settings show, counted over the organization here. */}
+      {/* The Pflege-Anker as in the library's settings, counted over the organization. */}
       <Typography
         variant="caption"
         sx={{ color: 'text.secondary' }}
@@ -97,8 +94,7 @@ function MetadataBackfillCell({
           )
           .join(' · ')}
       </Typography>
-      {/* The Zählwerk of the model-backed extraction - without it the only feedback about
-          what this capability costs is the model provider's invoice. */}
+      {/* The call counter of the model-backed extraction. */}
       {library.modelExtraction.calls > 0 && (
         <Typography
           variant="caption"
@@ -133,11 +129,7 @@ function MetadataBackfillCell({
   )
 }
 
-/**
- * The Kontextpräfix state of one library and the control that drives its Nachlauf. Start,
- * Weiter and Anhalten are one button for the same reason the backfill's are: the run is a loop of
- * batch calls this page repeats, and the server re-derives the remaining work on every call.
- */
+/** The Kontextpräfix state of one library and its Nachlauf control, one button like the backfill. */
 function ContextPrefixCell({
   library,
   run,
@@ -196,11 +188,7 @@ function ContextPrefixCell({
   )
 }
 
-/**
- * A library's running re-mappings and field deletions. Display only: the run is driven by
- * whoever holds the management right on the library, from its settings - this
- * page makes visible the mixed state a library is currently in.
- */
+/** A library's running re-mappings and field deletions; display only, driven from its settings. */
 function MetadataSchemaChangeCell({ library }: { library: LibrarySearchStatusResponse }) {
   const changes = library.metadataSchemaChanges
   if (changes.pendingChanges === 0) {

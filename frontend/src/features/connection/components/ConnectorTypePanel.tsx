@@ -59,7 +59,7 @@ interface ConnectorTypePanelProps {
 
 /**
  * One source type: its lock, its profiles, whether libraries may still use an own address and who
- * may create those. Each change asks first, as on the page before.
+ * may create those. Each change asks first.
  */
 export default function ConnectorTypePanel(props: ConnectorTypePanelProps) {
   const { state, onClose } = props

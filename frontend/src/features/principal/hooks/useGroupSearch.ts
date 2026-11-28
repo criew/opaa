@@ -4,8 +4,7 @@ import type { SelectableGroupResponse } from '@/shared/api/types'
 import { errorMessage } from '@/shared/utils/errorMessage'
 
 const SEARCH_DEBOUNCE_MS = 300
-// Mirrors the lower bound of GroupService#searchSelectableGroups: a shorter input does not
-// even leave the browser, the service would answer with an empty list anyway.
+// Must match the lower bound of GroupService#searchSelectableGroups; shorter input is not sent.
 const MIN_QUERY_LENGTH = 2
 
 interface UseGroupSearchResult {
@@ -17,12 +16,8 @@ interface UseGroupSearchResult {
 }
 
 /**
- * The server-side group search of the subject picker — the same mechanics as
- * {@link useUserSearch}: debounced, with its own marking of „still loading" and „has
- * failed", and with a check of the request number, so that a slow response to an
- * earlier keystroke does not show outdated matches.
- *
- * Only the service decides which groups appear; this hook filters nothing afterwards.
+ * The server-side group search of the subject picker, with the mechanics of
+ * {@link useUserSearch}. Only the service decides which groups appear; nothing is filtered here.
  */
 export function useGroupSearch(): UseGroupSearchResult {
   const [query, setQueryState] = useState('')
@@ -31,8 +26,7 @@ export function useGroupSearch(): UseGroupSearchResult {
   const [error, setError] = useState<string | null>(null)
   const debounceRef = useRef<ReturnType<typeof setTimeout>>(undefined)
   const requestIdRef = useRef(0)
-  // After unmounting (e.g. when the dialog closes while a search is running) the response
-  // no longer sets state - the request number alone only tells old from new requests.
+  // After unmounting a late response sets no state.
   const mountedRef = useRef(true)
 
   useEffect(() => {

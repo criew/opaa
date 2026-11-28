@@ -51,10 +51,9 @@ function provenance(association: AssetSpaceAssociationResponse): string | null {
 }
 
 /**
- * The spaces an asset is associated with (ADR-0039). A manager of the asset sees every
- * association with who made it and when, and may detach each one unilaterally; whoever curates a
- * space may detach the asset from that space. A plain reader sees the names of the spaces they
- * may know of and, as a number alone, how many further ones there are.
+ * The spaces an asset is associated with (ADR-0039). A manager sees and may detach every
+ * association, a space curator that space's; a reader sees the known spaces and a count of the
+ * others.
  */
 export default function AssetSpacesList({
   assetType,
@@ -231,8 +230,7 @@ export default function AssetSpacesList({
                 </Box>
               )
             })}
-            {/* The number is there on purpose: it says that the list is incomplete without naming
-               a single private space. */}
+            {/* The count says the list is incomplete without naming a private space. */}
             {hiddenCount > 0 && (
               <Typography component="li" variant="body2" sx={{ color: 'text.secondary', pt: 0.5 }}>
                 {hiddenNote}

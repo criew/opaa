@@ -19,10 +19,8 @@ interface SourceTypeSelectProps {
 }
 
 /**
- * The source type of a new profile as one select field: each entry with its icon, name and a short
- * description, the closed field with the name only and the description of the choice below it. A
- * type without profiles stays in the list with its reason; it is marked unavailable rather than
- * dimmed, so the reason keeps its contrast, and choosing it changes nothing.
+ * The source type of a new profile as a select. A type without profiles stays listed with its
+ * reason, marked unavailable rather than dimmed so the reason keeps its contrast.
  */
 export default function SourceTypeSelect({ types, value, onChange }: SourceTypeSelectProps) {
   const chosen = types.find((type) => type.type === value) ?? null
