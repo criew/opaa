@@ -15,14 +15,9 @@ import org.xml.sax.SAXException;
 import org.xml.sax.helpers.DefaultHandler;
 
 /**
- * One opening of an ODF ZIP package, from which any of its entries ({@code meta.xml}, {@code
- * content.xml}, {@code styles.xml}) is parsed with a hardened {@link SAXParser} - shared by {@link
- * OdtDocumentFormat}, {@link OdpDocumentFormat} and {@code TabularDocumentFormat}'s ODS reader (XXE
- * hardening: no DOCTYPE, no external entities; a byte ceiling per decompressed entry against a zip
- * bomb). A pipeline opens the package once per ingest and reads every entry it needs from that one
- * opening; the entries fail independently, a rejected entry leaves the package usable for the next.
- * Public solely so {@code io.opaa.format.file.tabular} can reuse this same hardened reader - the
- * only type in this package made public purely for that cross-package reuse.
+ * One opening of an ODF ZIP package whose entries are parsed with a hardened {@link SAXParser} (no
+ * DOCTYPE, no external entities, byte ceiling per decompressed entry), shared by ODT, ODP and ODS.
+ * Open once per ingest; entries fail independently. Public only for {@code io.opaa.format.file.tabular}.
  */
 public final class OdfPackage implements Closeable {
 
@@ -66,13 +61,9 @@ public final class OdfPackage implements Closeable {
   }
 
   /**
-   * @return {@code false} when the package has no {@code entryName} entry at all (not a genuine ODF
-   *     ZIP, or an entry a given document simply does not carry, e.g. {@code styles.xml} without
-   *     any header/footer) - {@code handler} is left untouched in that case.
-   * @throws IOException {@code entryName} exceeds {@code maxEntryBytes}, or the XML itself is
-   *     malformed / rejected by the hardening rules - including any limit {@code handler} itself
-   *     enforces from a {@code SAXException} it raises (mirrors {@code
-   *     TabularDocumentFormat#readOds}'s own row-limit guard).
+   * @return {@code false} when the package has no {@code entryName}; {@code handler} is then untouched
+   * @throws IOException the entry exceeds {@code maxEntryBytes}, the XML is malformed or rejected, or
+   *     {@code handler} raised a limit as {@code SAXException}
    */
   public boolean parse(String entryName, long maxEntryBytes, DefaultHandler handler)
       throws IOException {

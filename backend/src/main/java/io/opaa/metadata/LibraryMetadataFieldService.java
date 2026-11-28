@@ -27,29 +27,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * The schema configuration of a library's own metadata fields (ADR-0024). Two rules live here and
- * are what this service exists for:
- *
- * <ul>
- *   <li><b>Aufnahmeregel</b> - a field is only accepted when it serves the filter or the
- *       Kontextpräfix, and at most {@link #MAX_FIELDS} fields exist per library.
- *   <li><b>Abbildungsregel</b> - a value of a controlled list can only be removed or replaced
- *       together with a confirmed mapping onto another value or onto "leer", and the number of
- *       affected documents is known before the confirmation. The database enforces the same rule
- *       from below through {@code ON DELETE RESTRICT}.
- * </ul>
- *
- * <p><b>Rights.</b> Changing the schema needs the management right at the library ({@link
- * AssetRole#MANAGER}) - the same bar as changing the library's other settings - while setting a
- * value stays at the editing right of {@link AssetRole#EDITOR}. Reading the schema, including the
- * configured value lists, needs only {@link AssetRole#VIEWER}: the list is schema, not an aggregate
- * over documents (ADR-0024), which is also why a value list must never carry schutzbedürftige
- * Bezeichnungen.
- *
- * <p><b>Kontextpräfix.</b> A change to a prefix-effective field raises the library's context-prefix
- * version and thereby hands its whole indexed bestand to the Nachlauf ({@code
- * ContextPrefixRerunService}); saving moves nothing itself. What that will cost is answered
- * beforehand by {@link #changeImpact}.
+ * Schema of a library's own fields (ADR-0024). Aufnahmeregel: a field must serve filter or
+ * Kontextpräfix, at most {@link #MAX_FIELDS} per library. Abbildungsregel: a list value is removed
+ * only with a confirmed mapping, affected count known beforehand ({@code ON DELETE RESTRICT} below).
+ * Changing needs {@link AssetRole#MANAGER}, reading {@link AssetRole#VIEWER}. A prefix-effective
+ * change raises the context-prefix version for the Nachlauf; {@link #changeImpact} names the cost.
  */
 @Service
 public class LibraryMetadataFieldService {
@@ -271,16 +253,10 @@ public class LibraryMetadataFieldService {
   }
 
   /**
-   * Retires a field and starts emptying every document that carries a value of it; field, value
-   * list and stored values are gone once the last document was emptied. Not {@code @Transactional}
-   * for the same reason the value mapping is not: the retirement commits on its own and every
-   * document is emptied in its own transaction. While the field is retired it still exists, so its
-   * chunk keys remain part of what a rewrite owns and are stripped along the way; no value of it
-   * can be set any more.
-   *
-   * <p>Every removed value is audited per document with its old value, all under one
-   * correlationRef, exactly like the value mapping: a deletion is a loss of manual work, and only
-   * the audit event makes it reconstructible and attributable afterwards.
+   * Retires a field and starts emptying every document with a value of it; field, list and values are
+   * gone after the last document. Not {@code @Transactional}: the retirement commits alone, each
+   * document is emptied in its own transaction with an audit event of its old value under one
+   * correlationRef. A retired field's chunk keys stay owned by rewrites; no value can be set.
    */
   public LibraryMetadataSchemaRunResult deleteField(
       UUID libraryId, String fieldKey, CurrentUser caller) {
@@ -337,12 +313,9 @@ public class LibraryMetadataFieldService {
   }
 
   /**
-   * Every document carrying a value of {@code field}, in pages of {@link #REMAP_BATCH_SIZE} rather
-   * than in one list - the same memory bound the value mapping keeps.
+   * Every document carrying a value of {@code field}, in pages of {@link #REMAP_BATCH_SIZE}.
    *
-   * @param rowsSurvive whether {@code action} leaves the value row in place. It does for a chunk
-   *     rewrite, which then has to page forward; a deletion instead shrinks the selection, so the
-   *     next page is again the first one.
+   * @param rowsSurvive whether {@code action} keeps the value row; if not, every page is the first one
    */
   private void forEachDocumentWithAValue(
       LibraryMetadataField field, boolean rowsSurvive, java.util.function.Consumer<UUID> action) {
@@ -421,16 +394,10 @@ public class LibraryMetadataFieldService {
   }
 
   /**
-   * Retires {@code code} and starts mapping every document that carries it onto {@code targetCode}
-   * or - when that is {@code null} - onto "leer"; the list entry is removed once the last document
-   * has left it. Deliberately <b>not</b> {@code @Transactional}: the retirement commits on its own
-   * and every document is rewritten in its own transaction, which is what makes the run resumable.
-   * A bestand that fits into the first Charge is finished when this returns - the small case
-   * behaves as it always did.
-   *
-   * <p>Repeating the call while the same mapping runs resumes it; a different target is a conflict,
-   * because the documents already rewritten cannot be taken back. Every document gets its own audit
-   * event with its old value, all sharing the one correlationRef of the change.
+   * Retires {@code code} and starts mapping its documents onto {@code targetCode} ({@code null}:
+   * "leer"); the entry is removed after the last document. Not {@code @Transactional}: the retirement
+   * commits alone, each document is rewritten and audited in its own transaction under one
+   * correlationRef, so the run is resumable. Repeating it resumes; a different target is a conflict.
    */
   public LibraryFieldValueRemapResult remapValue(
       UUID libraryId, String fieldKey, String code, String targetCode, CurrentUser caller) {

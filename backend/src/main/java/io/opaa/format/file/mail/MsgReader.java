@@ -22,17 +22,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Reads an Outlook MSG message's Kopfdaten, body and attachments via POI's HSMF module (the format
- * chapter of the Handbuch) - the same split {@link EmlReader} makes for EML, over the MAPI-native
- * reader instead of Tika's flattening one.
- *
- * <p>Attachment size bounding is best-effort: {@link MAPIMessage} loads the whole compound file
- * into memory first, so an oversized attachment is skipped post-hoc and {@link
- * MailProperties#maxMessageBytes()} is the real memory bound. An embedded Outlook item is skipped,
- * not recursed into. With a {@code wantedIndex} only that attachment is materialized, and positions
- * are counted exactly as an unfiltered run counts them - a skipped attachment consumes none.
- *
- * <p>Entries sharing their sectors cannot multiply the stored data: see {@link StoredBytes}.
+ * Reads Outlook MSG Kopfdaten, body and attachments via POI HSMF, like {@link EmlReader} for EML.
+ * {@link MAPIMessage} loads everything first, so {@link MailProperties#maxMessageBytes()} is the
+ * memory bound; oversized attachments and embedded Outlook items are skipped. {@code wantedIndex}
+ * materializes one attachment, positions as unfiltered; shared sectors: see {@link StoredBytes}.
  */
 final class MsgReader {
 

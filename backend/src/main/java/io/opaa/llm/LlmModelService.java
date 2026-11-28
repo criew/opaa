@@ -27,27 +27,10 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * Reads and changes the managed chat models (ADR-0067) - the persistence and audit layer {@code
- * io.opaa.branding.BrandingSettingsService} is modelled after, adapted to a real list of rows
- * instead of a singleton.
- *
- * <p><b>The API key is write-only.</b> {@link #createModel} and {@link #updateModel} accept it as
- * plaintext and store only {@link SettingsEncryptor#encrypt} of it; nothing in this class ever
- * returns a decrypted key, and {@link LlmModel#getApiKeyCiphertext()} is the encrypted form only -
- * decrypting it is reserved for the future runtime call path that actually talks to the endpoint.
- *
- * <p>Every change records an audit event ({@link AuditEventType#LLM_MODEL_CREATED}/{@link
- * AuditEventType#LLM_MODEL_CHANGED}/{@link AuditEventType#LLM_MODEL_DELETED}/{@link
- * AuditEventType#LLM_MODEL_ACTIVATED}/{@link AuditEventType#LLM_MODEL_DEACTIVATED}) with {@code
- * before}/{@code after} maps that never carry the key itself - only whether one is set, the same
- * convention {@code BrandingSettingsService} uses for the logo's bytes.
- *
- * <p>A new or changed address passes {@link ModelAddressPolicy} before the transaction opens, since
- * the check resolves names; an edit keeping the stored endpoint is not checked again.
- *
- * <p>The tool capability is part of the audited state: {@link #setToolCapability} and the reset an
- * edit of base URL or model identifier causes both appear in {@link
- * AuditEventType#LLM_MODEL_CHANGED}, which names who changed it - the row itself never does.
+ * Reads and changes the managed chat models (ADR-0067). The API key is write-only: stored only as
+ * {@link SettingsEncryptor#encrypt}, never returned decrypted. Every change, tool capability included,
+ * is audited ({@code LLM_MODEL_*}) with before/after maps that only say whether a key is set. New
+ * addresses pass {@link ModelAddressPolicy} before the transaction opens.
  */
 @Service
 public class LlmModelService {
@@ -147,20 +130,10 @@ public class LlmModelService {
   }
 
   /**
-   * Replaces every editable field. {@code apiKey} follows the same three-way convention {@code
-   * BrandingSettingsService#updateBranding} uses for its own optional fields: {@code null} leaves
-   * the stored key unchanged, a blank string clears it, and any other value replaces it. A stored
-   * key is kept only for the same endpoint; with another one, {@code null} is a 400.
-   *
-   * <p><b>Invalidates {@link ActiveChatModelResolver}'s cache when {@code id} is the active
-   * model</b>: every field this method can change - base URL, model identifier, temperature, max
-   * tokens, access key - is exactly what the resolver's cached {@code ChatClient} was built from,
-   * so an edit to the active model must take effect on the next request just as an activation does.
-   * An edit to an inactive model needs no invalidation; the resolver never looked at that row
-   * anyway.
-   *
-   * <p>A changed base URL or model identifier resets the tool capability to {@link
-   * ToolCapability#UNVERIFIED}: the statement was made for the previous combination.
+   * Replaces every editable field. {@code apiKey}: {@code null} keeps the stored key (same endpoint
+   * only, else 400), blank clears it, any other value replaces it. Invalidates {@link
+   * ActiveChatModelResolver}'s cache when {@code id} is active. A changed base URL or model identifier
+   * resets the tool capability to {@link ToolCapability#UNVERIFIED}.
    */
   public LlmModel updateModel(
       UUID organizationId,
@@ -222,14 +195,10 @@ public class LlmModelService {
   }
 
   /**
-   * Records the tool capability of {@code id} for its current endpoint and model identifier, dated
-   * now. {@link ToolCapability#UNVERIFIED} takes neither basis nor measurement run and clears both;
-   * any other value takes a basis, and {@code measurementRun} is required for {@link
-   * ToolCapabilityBasis#MEASURED} and refused for {@link ToolCapabilityBasis#MANUAL}.
-   *
-   * <p>{@code baseUrl} and {@code modelIdentifier} name the combination the caller assessed; they
-   * must equal the stored values verbatim, otherwise the statement is refused with a {@link
-   * ConflictException}. The row is locked for the check, so an address edit cannot slip in between.
+   * Records the tool capability of {@code id}, dated now. {@link ToolCapability#UNVERIFIED} clears
+   * basis and run; others need a basis, with {@code measurementRun} required for {@code MEASURED} and
+   * refused for {@code MANUAL}. {@code baseUrl} and {@code modelIdentifier} must equal the stored
+   * values under row lock, else {@link ConflictException}.
    */
   @Transactional
   public LlmModel setToolCapability(
@@ -319,21 +288,9 @@ public class LlmModelService {
   }
 
   /**
-   * Makes {@code id} the one systemwide active model, deactivating whatever was active before -
-   * {@link LlmModelRepository#findAllByActiveTrue()} rather than assuming there was at most one,
-   * since this method is exactly what is supposed to keep that true and must not silently trust it.
-   *
-   * <p>The deactivation is flushed before the new model is activated (rather than left to
-   * commit-time flush ordering): {@code ux_llm_models_single_active} is a plain, non-deferrable
-   * unique index, so if Hibernate's flush happened to write the new {@code active = true} row
-   * before the old one's {@code active = false}, the two would collide even though the end state is
-   * exactly one active row - a transient violation of an invariant that never actually held.
-   *
-   * <p><b>Publishes {@link ActiveChatModelChangedEvent} whenever {@code id} was not already
-   * active</b>, so {@link ActiveChatModelResolver} drops its cached client after this transaction
-   * commits - never before, since a rolled-back activation must leave a still-valid cache alone. A
-   * call that finds {@code id} already active (the early return above) publishes nothing: nothing
-   * about the active model actually changed.
+   * Makes {@code id} the one active model, deactivating every active row; the deactivation is flushed
+   * first because {@code ux_llm_models_single_active} is not deferrable. Publishes {@link
+   * ActiveChatModelChangedEvent} (handled after commit) unless {@code id} was already active.
    */
   @Transactional
   public LlmModel activateModel(UUID organizationId, UUID actorUserId, UUID id) {

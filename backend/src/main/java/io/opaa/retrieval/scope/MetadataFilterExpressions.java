@@ -17,19 +17,10 @@ import org.springframework.ai.vectorstore.filter.Filter;
 import org.springframework.ai.vectorstore.filter.FilterExpressionBuilder;
 
 /**
- * The one place a {@link MetadataFilter} becomes a query condition - once for the vector path as a
- * Spring AI {@link Filter.Expression}, once for the lexical path as SQL over the same {@code
- * vector_store.metadata} keys (ADR-0024, Entscheidung 5). Both state the identical rule: {@code
- * (doc_type in selected OR doc_type absent) AND (doc_date within window OR doc_date absent)}, the
- * window widened to the span a stored value's precision leaves open.
- *
- * <p>"Absent" is the Leerwert rule (ADR-0024). The pgvector converter knows no {@code IS NULL}, so
- * both forms express absence as {@code NOT IN} over the complete set of values the key can carry;
- * parity rests on that set being closed - a value outside it reads as "absent".
- *
- * <p>Brackets are explicit: the converter parenthesises only a {@link Filter.Group}, and jsonpath
- * binds {@code &&} tighter than {@code ||}, so every OR-composed condition is grouped before it
- * enters an AND - the permission filter must be the outer operand of the whole metadata condition.
+ * The one place a {@link MetadataFilter} becomes a {@link Filter.Expression} (vector path) and SQL
+ * (lexical path) over the same {@code vector_store.metadata} keys with identical rules (ADR-0024,
+ * Entscheidung 5). Absence (Leerwert) is {@code NOT IN} over the closed value set; every OR is
+ * grouped explicitly so the permission filter stays the outer AND operand.
  */
 public final class MetadataFilterExpressions {
 
@@ -98,12 +89,9 @@ public final class MetadataFilterExpressions {
   }
 
   /**
-   * One library-field condition as {@code (foreign library OR matches OR no value)}. The library
-   * guard is what makes {@code (libraryId, fieldKey)} the field identity: two libraries may define
-   * the same key, and a document of the other one must not be judged against this field's value
-   * list. "No value" reads the presence marker, whose value set is closed at exactly one value -
-   * see {@link LibraryMetadataFieldKeys#PRESENCE_CHUNK_KEY_PREFIX} for why the value key itself
-   * cannot carry that condition.
+   * One library-field condition as {@code (foreign library OR matches OR no value)}; the library guard
+   * makes {@code (libraryId, fieldKey)} the field identity. "No value" reads the presence marker
+   * ({@link LibraryMetadataFieldKeys#PRESENCE_CHUNK_KEY_PREFIX}).
    */
   private static FilterExpressionBuilder.Op libraryFieldOp(
       FilterExpressionBuilder b, LibraryFieldCondition condition) {

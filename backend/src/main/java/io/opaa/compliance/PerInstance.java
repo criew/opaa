@@ -7,13 +7,10 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Marks configuration keys whose value may differ between the instances of an installation
- * (ADR-0053, Entscheidung 4): bounds, timeouts, pool sizes and budgets of the one process. They
- * stay out of the configuration fingerprint.
- *
- * <p>On a type it covers every key the configuration metadata attributes to the type and its nested
- * types, unless a component carries {@link InstallationWide}. A key with {@link DataImpact} is
- * installation-wide whatever this marker says.
+ * Marks configuration keys whose value may differ between instances (ADR-0053, Entscheidung 4); they
+ * stay out of the configuration fingerprint. On a type it covers its keys and nested types unless a
+ * component carries {@link InstallationWide}; a key with {@link DataImpact} is installation-wide
+ * regardless.
  */
 @Documented
 @Retention(RetentionPolicy.RUNTIME)

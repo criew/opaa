@@ -6,31 +6,11 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Where a chunk sits in its original, machine-readable: the structural unit a viewer jumps to
- * (pages, heading path, slide, sheet and rows, thread message) plus two short excerpts of the
- * chunk's own text a viewer searches to mark the passage. Every component is optional; a format
- * fills only the units its documents have, and {@link #quoteStart} is the one every chunk with text
- * carries.
- *
- * <p>Stored on the chunk under {@link ChunkMetadataKeys#ANCHOR_METADATA_KEY} as a sparse map of
- * exactly these component names ({@link #toMetadata}, {@link #fromMetadata}), and persisted with a
- * chat's sources as a snapshot of the cited passage.
- *
- * @param pageFrom first page, 1-based
- * @param pageTo last page, 1-based, inclusive
- * @param path the full heading path the chunk belongs to, outermost first
- * @param slide slide number, 1-based
- * @param sheet worksheet name of a spreadsheet, absent for a single-table file such as CSV
- * @param rowFrom first source row number, as the spreadsheet numbers it
- * @param rowTo last source row number, inclusive
- * @param message 1-based position of the message within a mail thread
- * @param quoteStart the chunk's own text from its start, whitespace-normalized, up to {@link
- *     ChunkAnchors#QUOTE_LENGTH} characters cut at a word boundary
- * @param quoteEnd the same from its end; absent when the whole text fits {@code quoteStart}
- * @param regions the frames of the elements the chunk consists of, one per page, normalized to the
- *     page size with the origin top left; only text recognition of a scan with layout fills them
- * @param textOrigin set when the chunk's text was read by text recognition rather than taken from
- *     the document's own text layer
+ * Machine-readable position of a chunk in its original: structural unit (pages, heading path, slide,
+ * sheet/rows, thread message; 1-based, ranges inclusive) and two excerpts ({@code quoteStart}, up to
+ * {@link ChunkAnchors#QUOTE_LENGTH}, on every chunk with text; {@code quoteEnd}). All optional. Stored
+ * sparse under {@link ChunkMetadataKeys#ANCHOR_METADATA_KEY}; {@code regions} (normalized, top-left)
+ * and {@code textOrigin} only from text recognition.
  */
 public record ChunkAnchor(
     Integer pageFrom,

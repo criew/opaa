@@ -26,15 +26,10 @@ import org.jsoup.nodes.Element;
 import org.springframework.ai.document.Document;
 
 /**
- * The HTML pipeline (the format chapter of the Handbuch): strips the page chrome via {@link
- * HtmlContentRoots}, reads each content root through the shared {@link XhtmlEventBuilder} and cuts
- * along h1-h3 via {@link HeadingSectionSplitter}. Claims {@code .html} files and is named by id for
- * content that never was a file - a feed entry's detail page, handed over as the HTML of its
- * content roots.
- *
- * <p>Each chunk's heading path travels as Fundort metadata and as a leading text line, repeated on
- * every further-split sub-chunk; h4-h6 stay inside their section. An empty section still becomes a
- * one-line chunk.
+ * The HTML pipeline: strips chrome ({@link HtmlContentRoots}), reads roots via {@link
+ * XhtmlEventBuilder} and cuts at h1-h3 ({@link HeadingSectionSplitter}); h4-h6 stay inside. Claims
+ * {@code .html} and is named by id for feed detail pages. The heading path is Fundort and leading
+ * line of every sub-chunk; an empty section still becomes a one-line chunk.
  */
 public class HtmlDocumentFormat implements DocumentFormat {
 

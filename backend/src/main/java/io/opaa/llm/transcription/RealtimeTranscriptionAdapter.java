@@ -6,13 +6,9 @@ import java.util.List;
 import tools.jackson.databind.JsonNode;
 
 /**
- * One dialect of a live transcription upstream (ADR-0072). The browser always speaks OPAA's own
- * protocol; an adapter only translates between PCM16 frames, the end of the recording and the
- * events of its upstream, so a further dialect is one more implementation and no change to the
- * WebSocket endpoint or {@link RealtimeTranscriptionClient}.
- *
- * <p>An adapter is stateless; everything of one recording lives in its {@link Dialog}. It never
- * logs and never puts audio or recognised text into an exception or a {@link Event.Failed} reason.
+ * One dialect of a live transcription upstream (ADR-0072), translating PCM16 frames, recording end
+ * and upstream events; the browser always speaks OPAA's protocol. Stateless; per-recording state lives
+ * in its {@link Dialog}. Never logs, never puts audio or text into an exception or {@link Event.Failed}.
  */
 public interface RealtimeTranscriptionAdapter {
 

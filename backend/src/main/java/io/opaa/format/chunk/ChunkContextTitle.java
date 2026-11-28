@@ -5,14 +5,10 @@ import java.util.List;
 import java.util.regex.Pattern;
 
 /**
- * Derives the human-readable title {@code ChunkContextPrefix#applyTo} prepends to a multi-chunk
- * document's chunk embeddings ("Contextual Chunking"), from a filesystem-style {@code file_name}.
- * Contract: strip a trailing suffix that actually looks like an extension, strip a leading run of
- * purely structural tokens (a numbering scheme like {@code "001_"}, a short tag-plus-number pair
- * like {@code "city-0022_"}), turn the remaining {@code _}/{@code -} separators into spaces, and
- * cap at {@value #MAX_TITLE_TOKENS} tokens - so {@code "001_personalausweis.md"} becomes {@code
- * "personalausweis"} and {@code "report.pdf"} becomes {@code "report"}. An RSS headline or URL
- * takes a different route; see {@code DocumentIngestService#deriveContextTitle}.
+ * Derives the context-prefix title from a {@code file_name}: strip an extension-like suffix and
+ * leading structural tokens ({@code "001_"}, {@code "city-0022_"}), turn {@code _}/{@code -} into
+ * spaces, cap at {@value #MAX_TITLE_TOKENS} tokens ({@code "001_personalausweis.md"} -> {@code
+ * "personalausweis"}). RSS: see {@code DocumentIngestService#deriveContextTitle}.
  */
 public final class ChunkContextTitle {
 

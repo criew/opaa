@@ -7,14 +7,9 @@ import java.util.LinkedHashSet;
 import java.util.Set;
 
 /**
- * One condition of a {@link MetadataFilter} on a format field: the values a document's identifier
- * may take, matched <b>exactly</b>. A field the schema does not declare filterable carries no
- * condition at all - the Betreff is a display field, and a filter naming it is a caller error
- * (400), not a silently dropped condition.
- *
- * <p>A document without a value for the field is never excluded (Leerwert-Regel), which is why the
- * field is global rather than library-scoped: a document of any library that is not a mail simply
- * has no sender.
+ * One {@link MetadataFilter} condition on a format field: the values a document's identifier may
+ * take, matched exactly. A field not declared filterable is a caller error (400). A document without
+ * a value is never excluded (Leerwert-Regel), so the field is global, not library-scoped.
  */
 public record FormatFieldCondition(FormatMetadataField field, Set<String> values) {
 

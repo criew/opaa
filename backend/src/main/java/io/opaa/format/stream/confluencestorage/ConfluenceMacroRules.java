@@ -3,16 +3,9 @@ package io.opaa.format.stream.confluencestorage;
 import java.util.Set;
 
 /**
- * The rule set per macro class (ADR-0023) - the one place that decides what of a Confluence macro
- * becomes indexed text. Documented in the format chapter of the Handbuch; every class has a test in
- * {@code ConfluenceStorageFormatTest}.
- *
- * <p>The dividing line is <em>where the content lives</em>: text an author typed into the page (a
- * note, a panel, an expand, a code block) is page content and stays; what Confluence assembles at
- * view time from other pages, labels, Jira or a remote system is not - it is navigation or a copy
- * of data that lives elsewhere, and the epic keeps macros with their own data store out of scope.
- * An unknown macro is treated as static: a rich-text body it carries is content the author wrote;
- * nothing else of it is.
+ * The rule per macro class (ADR-0023), each tested in {@code ConfluenceStorageFormatTest}: content the
+ * author typed into the page (note, panel, expand, code) stays; view-time content from elsewhere does
+ * not. An unknown macro is static: only its rich-text body counts.
  */
 final class ConfluenceMacroRules {
 

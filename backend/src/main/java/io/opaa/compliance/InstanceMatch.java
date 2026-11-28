@@ -15,24 +15,10 @@ import java.util.regex.Pattern;
 import tools.jackson.databind.JsonNode;
 
 /**
- * The manifest delta of an update matched against the configuration export of one instance (the
- * JSON form of the "Auskunft über die Datenerhebung"): whether each change of the update concerns
- * that instance, and, given an earlier export, what the department itself changed between both
- * exports, assessed with the same {@link StageRules}. Reads files only; the instance is never
- * asked.
- *
- * <p>In doubt a change concerns the instance: only an overridden default and a data flow that is
- * switched off, or a new connector flow nobody has set up, are marked as not concerning it.
- *
- * <p>Every value taken from the delta or an export travels as a {@link Value}, apart from the plain
- * text it is explained in, so a report can show it as code and never as markup.
- *
- * @param delta the update as the delta names its two versions
- * @param export the instance the update is matched against
- * @param previousExport the earlier export of the same instance, {@code null} without one
- * @param entries every change of the delta, in its order, with whether it concerns the instance
- * @param ownChanges what the department changed between both exports; empty without an earlier one
- * @param notes conditions the reader has to know, such as an export of another version
+ * A manifest delta matched against the configuration export of one instance: whether each change
+ * concerns it and, given {@code previousExport}, what the department changed itself ({@link
+ * StageRules}). Reads files only. In doubt a change concerns the instance; only an overridden default
+ * or a switched-off or unconfigured flow does not. Delta and export values travel as {@link Value}.
  */
 public record InstanceMatch(
     Update delta,

@@ -4,25 +4,10 @@ import io.opaa.api.types.RetrievalStageName;
 import java.util.List;
 
 /**
- * One stage's account of what it did - the mandatory half of {@link StageOutcome}. A stage cannot
- * stay silent: the interface does not accept a result without one.
- *
- * @param stage which stage this is.
- * @param status whether it actually ran.
- * @param incomingCount candidates the stage was handed, counted across all lists in flight.
- * @param outgoingCount candidates it passed on, counted the same way. Both are counts of list
- *     entries, not of distinct chunks: the same chunk found by two sub-queries is two entries
- *     before fusion and one after, and flattening that difference would hide what fusion did.
- * @param verdicts one entry per candidate the stage acted on, in the stage's own order. Empty for a
- *     stage that did not run, and for {@link RetrievalStageName#SEARCH_SCOPE}, which acts on no
- *     candidates at all.
- * @param notes short, technical statements of what the stage decided beyond its verdicts - the
- *     search scope's library count, the sub-queries produced, the parameter a budget came from.
- * @param durationMs wall-clock time of the stage's own work, stamped by {@link RetrievalPipeline}
- *     around the stage call; a stage never sets it itself. Present for every stage the pipeline
- *     called - also one that came back {@link StageStatus#UNAVAILABLE}, where it is the time until
- *     the failure - and {@code null} for a stage that was switched off (by the pipeline or by
- *     itself, status {@link StageStatus#DISABLED}) or never reached.
+ * One stage's mandatory account of what it did. Counts are list entries across all lists in flight,
+ * not distinct chunks. {@code verdicts} is empty for a stage that did not run and for {@link
+ * RetrievalStageName#SEARCH_SCOPE}. {@code durationMs} is stamped by {@link RetrievalPipeline} for
+ * every called stage (also {@link StageStatus#UNAVAILABLE}), {@code null} if disabled or not reached.
  */
 public record StageExplanation(
     RetrievalStageName stage,

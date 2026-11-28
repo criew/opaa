@@ -3,16 +3,10 @@ package io.opaa.metadata;
 import java.util.Optional;
 
 /**
- * The two key namespaces a library field lives in. A value row keys on {@code lib:<key>} in {@code
- * document_metadata_values.field_key}, so a library field can never collide with a core field key
- * and the existing per-field machinery (audit payload, Pflege-Anker, Sammelzuweisung) keeps working
- * unchanged; a filterable field's value additionally rides on every chunk under {@code lf_<key>},
- * the library-field twin of {@link CoreMetadataChunkKeys} (ADR-0024, Entscheidung 5).
- *
- * <p>The key alone is not a field identity: two libraries may each define {@code fassung}, and
- * those are two fields. Whoever resolves a key needs the library beside it - which is why a filter
- * condition carries {@code (libraryId, fieldKey)} and why every chunk carries its {@code
- * library_id}.
+ * The two key namespaces of a library field: {@code lib:<key>} in {@code
+ * document_metadata_values.field_key}, never colliding with a core field, and {@code lf_<key>} on
+ * every chunk of a filterable field (ADR-0024, Entscheidung 5). A key alone is no field identity;
+ * it always needs its library.
  */
 public final class LibraryMetadataFieldKeys {
 

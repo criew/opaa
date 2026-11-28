@@ -23,16 +23,10 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * The embedding model of the installation (ADR-0060, Entscheidung 10): the probe embedding that
- * determines the vector size, and the installation that stores the model and creates {@code
- * vector_store} with that size in one transaction. A later change goes through {@link
- * EmbeddingModelAdministration} and a re-embedding (ADR-0061).
- *
- * <p>The {@code dev} mode installs its model itself ({@link #adoptIfMissing}) under the schema lock
- * of the vector table (ADR-0053: "Sperre"): with an existing table only when its configuration
- * names the model the index records, with the size of the existing column; without a table with a
- * probe embedding, run outside the lock. Every other mode gets its model from the installation
- * only.
+ * The installation's embedding model (ADR-0060, Entscheidung 10): probe for the vector size and
+ * installation with {@code vector_store} in one transaction; changes via {@link
+ * EmbeddingModelAdministration} (ADR-0061). {@code dev} self-installs ({@link #adoptIfMissing}) under
+ * the vector table's schema lock (ADR-0053: "Sperre"), probing outside the lock.
  */
 @DataFlow("embedding-model")
 @Service
@@ -184,12 +178,9 @@ public class EmbeddingModelService {
   }
 
   /**
-   * Stores {@code endpoint} as the embedding model and creates the vector table with {@code
-   * dimensions}, in the caller's transaction or a new one. A table of another size is replaced
-   * while it holds no chunk.
+   * Stores {@code endpoint} and creates the vector table, replacing one of another size while empty.
    *
-   * @throws ConflictException when an embedding model is installed already, or when a vector table
-   *     of another size holds chunks
+   * @throws ConflictException when a model is installed already or a differently sized table holds chunks
    */
   @Transactional
   public EmbeddingModelSettings install(EmbeddingEndpoint endpoint, int dimensions) {
@@ -227,10 +218,8 @@ public class EmbeddingModelService {
   }
 
   /**
-   * Installs the embedding model of the {@code dev} mode in a completed installation that has none:
-   * the one of {@link DevelopmentEmbeddingConfiguration}. Any other mode and a pending installation
-   * install nothing; their model comes from the installation step. A refusal or a failed probe
-   * leaves the model uninstalled, and a later call tries again.
+   * Installs the {@link DevelopmentEmbeddingConfiguration} model in a completed {@code dev}
+   * installation without one; otherwise nothing. Failures leave it uninstalled for a later retry.
    *
    * @return whether an embedding model is installed afterwards
    */

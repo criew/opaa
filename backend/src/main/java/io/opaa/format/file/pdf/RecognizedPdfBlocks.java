@@ -14,15 +14,10 @@ import java.util.regex.Pattern;
 import tools.jackson.databind.JsonNode;
 
 /**
- * Reads a {@link RecognizedPdf} as a flat sequence of headings, paragraphs and table rows in
- * reading order, each with its pages and - for a DoclingDocument - its frames normalized to the
- * page size (origin top left).
- *
- * <p>A DoclingDocument is walked along {@code body} (groups and pictures descended into), every
- * element of the furniture layer and every page header or footer left out; without a body the
- * {@code texts} and {@code tables} are taken in their array order. Boxes in PDF points with origin
- * {@code BOTTOMLEFT} or {@code TOPLEFT} are both converted. Vision Markdown is read page by page:
- * {@code #} lines are headings, blank lines separate paragraphs.
+ * Reads a {@link RecognizedPdf} as headings, paragraphs and table rows in reading order with pages and
+ * normalized frames (top left). Docling: along {@code body}, furniture and page headers/footers left
+ * out, else {@code texts}/{@code tables} in order; both box origins converted. Vision Markdown per
+ * page: {@code #} lines are headings, blank lines separate paragraphs.
  */
 final class RecognizedPdfBlocks {
 

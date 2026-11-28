@@ -30,12 +30,10 @@ import org.springframework.web.socket.server.support.DefaultHandshakeHandler;
 import tools.jackson.databind.ObjectMapper;
 
 /**
- * The live dictation endpoint {@code WS /api/v1/transcriptions/stream} (ADR-0072), present only
- * with the feature speech-input. The upgrade is an ordinary request under {@code /api/**}: the
- * security chain authenticates it like every REST call, with the token the browser hands over as
- * subprotocol ({@link TranscriptionStreamCredentialsFilter}). The handshake answers only the
- * browser's own origin or one of {@code opaa.cors.allowed-origins}, so another site cannot open a
- * session in the name of a signed-in person.
+ * Live dictation endpoint {@code WS /api/v1/transcriptions/stream} (ADR-0072), only with speech input.
+ * The upgrade is authenticated like any {@code /api/**} call ({@link
+ * TranscriptionStreamCredentialsFilter}); only the own origin or {@code opaa.cors.allowed-origins}
+ * may handshake.
  */
 @Configuration
 @EnableWebSocket

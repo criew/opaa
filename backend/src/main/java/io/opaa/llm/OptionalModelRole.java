@@ -8,21 +8,11 @@ import org.springframework.scheduling.TaskScheduler;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 
 /**
- * What every optional model role - rerank, transcription, live transcription, text recognition -
- * shares: the state of the role for a stored endpoint, the probe and the record of every outcome. A
- * role adds only what is its own: the operation's limit ({@link #operationAllows()}), the probe of
- * its protocol and the calls it offers.
- *
- * <p>Switch, address, model and key are the administration's ({@link OptionalRoleEndpoints},
- * ADR-0060, Entscheidung 10), read on every call, so a change takes effect without a restart.
- * {@link #currentStatus()} and {@link #statusFor} never probe; the state is kept current by {@link
- * #refresh()} and by every real call. A role is never fatal: a broken endpoint degrades the
- * feature, it does not stop the application.
- *
- * <p>The last known state is the installation's ({@link ModelRoleObservations}, ADR-0053,
- * Entscheidung 12): whichever instance probes or calls the endpoint records it, and every instance
- * decides on it. An observation counts only for the endpoint and {@link
- * OptionalRoleEndpoint#observedModel()} it was made for.
+ * Shared core of the optional model roles (rerank, transcription, live, OCR): state, probe and
+ * outcome record. Endpoint settings come from {@link OptionalRoleEndpoints} per call (ADR-0060,
+ * Entscheidung 10). {@link #currentStatus()} and {@link #statusFor} never probe; never fatal. State is
+ * installation-wide ({@link ModelRoleObservations}, ADR-0053, Entscheidung 12), valid only for its
+ * endpoint and {@link OptionalRoleEndpoint#observedModel()}.
  */
 public abstract class OptionalModelRole<E extends OptionalRoleEndpoint>
     implements OptionalRoleStatusProvider, OptionalRoleStatusResolver<E> {

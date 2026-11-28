@@ -10,46 +10,19 @@ import org.springframework.ai.chat.messages.MessageType;
 import org.springframework.ai.chat.messages.UserMessage;
 
 /**
- * Everything one decomposition call hands the model besides its fixed instruction: the question,
- * the search window of the conversation, and any rendered context block (ADR-0031).
- *
- * <p><b>Anchor-space invariant.</b> A context building block reaches the model and the anchor space
- * of {@code QueryDecompositionService}'s safety belt in <em>one</em> step - {@link
- * #withContextBlock(String, List)} takes both halves together, so a block cannot reach one without
- * the other, and neither half can come from a separately maintained enumeration.
- *
- * <p><b>The anchor space is the block's material, not its boilerplate.</b> A block renders content
- * inside a heading of its own; only the content is material of the asking person. The belt matches
- * on substring containment from four characters ({@code QueryDecompositionService#isRelated}), so a
- * heading word in the anchor space would relate sub-queries to the prompt's own German wording -
- * "Personalausweis beantragen" would count as related to any conversation merely because the
- * heading contains "Person". {@link #contextTexts()} is therefore a subset of what the model sees,
- * never a superset - {@link ContextBlock} enforces that rather than assuming it. Leaving material
- * out of the anchor space narrows the belt in the overwhelming majority of cases and can never
- * widen it through text OPAA wrote itself; it is not, however, strictly monotone, because {@code
- * countUnrelated} skips its check entirely below two anchor tokens.
- *
- * <p><b>The search window reaches the model as material, not as a conversation.</b> {@link
- * #promptMessages()} renders window and question into one labelled user message. Handed over as
- * alternating user and assistant messages, a chat model reads long assistant answers as a
- * conversation it is part of and continues it - answering the question instead of reformulating it.
- * The labels are OPAA's own wording and stay out of the anchor space, like a block's heading. No
- * text of the window or the question can start a line with a label - {@link PromptText} removes it
- * with any invisible character - so no earlier answer can forge a turn or the current question.
+ * What one decomposition call hands the model besides its instruction (ADR-0031). {@link
+ * #withContextBlock(String, List)} adds a block to model text and anchor space in one step; {@link
+ * #contextTexts()} (the belt's anchor space) is always a subset of the model text, without headings.
+ * {@link #promptMessages()} renders window and question as one labelled user message; {@link
+ * PromptText} keeps labels from being forged.
  */
 public record DecompositionContext(
     String question, List<Message> searchWindow, List<ContextBlock> contextBlocks) {
 
   /**
-   * One rendered block: {@code modelText} is what the system prompt carries, {@code anchorTexts}
-   * the parts of it the safety belt may anchor against. Both are produced by whoever renders the
-   * block, in one step - see {@code io.opaa.retrieval.ConversationNoteBlock}.
-   *
-   * <p><b>Every anchor text must occur verbatim in {@code modelText}.</b> Checked, not merely
-   * documented: the subset relation is the whole reason the two halves may differ at all, and an
-   * anchor text the model never saw would be exactly the separately maintained enumeration this
-   * type exists to prevent - in the loosening direction, where the safety belt would legitimize
-   * sub-queries against words nothing in the prompt carried.
+   * One rendered block: {@code modelText} for the system prompt, {@code anchorTexts} for the safety
+   * belt (see {@code io.opaa.retrieval.ConversationNoteBlock}). Every anchor text must occur verbatim in
+   * {@code modelText}; this is checked.
    */
   public record ContextBlock(String modelText, List<String> anchorTexts) {
     public ContextBlock {
@@ -92,12 +65,10 @@ public record DecompositionContext(
   }
 
   /**
-   * The same context with one more rendered block appended - the seam the Gesprächsnotiz's {@code
-   * RAHMEN} points enter through.
+   * This context with one more rendered block appended.
    *
    * @param modelText the block as the system prompt carries it, heading included
-   * @param anchorTexts the material of that block, without its heading - see this record's Javadoc
-   *     on why the two differ
+   * @param anchorTexts the material of that block, without its heading
    */
   public DecompositionContext withContextBlock(String modelText, List<String> anchorTexts) {
     List<ContextBlock> blocks = new ArrayList<>(contextBlocks);

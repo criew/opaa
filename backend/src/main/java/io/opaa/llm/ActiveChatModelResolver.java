@@ -33,18 +33,11 @@ import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
 /**
- * Resolves the {@link ChatClient} of the systemwide active {@link LlmModel} per call, so an
- * activation takes effect without a restart. Clients are built programmatically over the one
- * OpenAI-compatible path, wrapped in {@link ReasoningTextStrippingChatModel} and handed the
- * application's {@link ObservationRegistry} and {@link MeterRegistry}, so chat metrics stay
- * visible.
- *
- * <p>The client is cached until {@link ActiveChatModelChangedEvent} arrives after commit, or until
- * the {@link InvalidationBus} announces a change of {@code llm_models} on any instance (ADR-0053,
- * Entscheidung 5); while the bus does not listen, every call builds a client of its own. {@link
- * #generation} guarantees that a build running across an invalidation is returned but never cached.
- * The decrypted access key lives only inside the built client, which follows no redirect ({@link
- * ModelRedirectRefusal}).
+ * Resolves the {@link ChatClient} of the active {@link LlmModel} per call, wrapped in {@link
+ * ReasoningTextStrippingChatModel} with the application's observation and meter registries. Cached
+ * until {@link ActiveChatModelChangedEvent} after commit or an {@link InvalidationBus} change of
+ * {@code llm_models} (ADR-0053, Entscheidung 5); uncached while the bus is down; {@link #generation}
+ * keeps a build racing an invalidation out of the cache. The client follows no redirect.
  */
 @DataFlow("chat-model")
 @Component
@@ -117,17 +110,11 @@ public class ActiveChatModelResolver implements InvalidationSubscriber {
   }
 
   /**
-   * The same client as {@link #resolveChatClient()}, for a call that hands the model tools - only
-   * while the active model is recorded as {@link ToolCapability#CAPABLE}. The capability is read
-   * from {@code llm_models} on every call, so a changed statement applies to the next turn. The
-   * ordinary chat never calls this method and works with any capability. Capability and client are
-   * read separately: until the cache is invalidated after a committed edit, the cached client may
-   * still serve the previous combination while the capability already belongs to the new one - a
-   * short window that this check accepts rather than locking the row on every turn.
+   * {@link #resolveChatClient()} for tool calls, only while the active model is {@link
+   * ToolCapability#CAPABLE} (read per call; the cached client may briefly lag it).
    *
    * @throws NoActiveChatModelException when {@code llm_models} has no active row
-   * @throws ToolCallingNotCapableException when the active model is {@link
-   *     ToolCapability#UNVERIFIED} or {@link ToolCapability#NOT_CAPABLE}
+   * @throws ToolCallingNotCapableException when the active model is not {@code CAPABLE}
    */
   public ChatClient resolveToolCallingChatClient() {
     ToolCapability capability = activeModel().getToolCapability();

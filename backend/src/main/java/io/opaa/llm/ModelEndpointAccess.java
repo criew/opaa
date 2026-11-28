@@ -26,16 +26,10 @@ import javax.net.ssl.SSLException;
 import org.springframework.util.StringUtils;
 
 /**
- * What every admin-triggered call to a chat model endpoint shares - the connection test and the
- * model discovery alike: the "no credentials in the address" rule, the address check of models for
- * an address other than the model's stored one, the stored-key rule, one client configuration and
- * one German wording per connection failure.
- *
- * <p><b>The stored key never leaves its own origin.</b> With {@code modelId} and without a given
- * key, the stored key of that model is used only when the requested {@code baseUrl} is same-origin
- * ({@link RedirectFollowingFetcher#sameOrigin}) with the model's stored one; otherwise the request
- * is rejected with 400 before the key is decrypted. Redirects are never followed, so the {@code
- * Authorization} header cannot be replayed to an origin this rule never checked.
+ * Shared rules of admin-triggered calls to chat model endpoints (test, discovery): no credentials in
+ * the address, {@link ModelAddressPolicy} for foreign addresses, one client configuration, German
+ * failure texts. The stored key is used only for a same-origin {@code baseUrl} ({@link
+ * RedirectFollowingFetcher#sameOrigin}), else 400 before decryption; redirects are never followed.
  */
 @DataFlowCarrier
 public final class ModelEndpointAccess {
@@ -74,11 +68,9 @@ public final class ModelEndpointAccess {
   }
 
   /**
-   * The key to send to {@code baseUrl}: {@code apiKey} when given, else the stored key of {@code
-   * modelId} under the same-origin rule, else none ({@code null}).
+   * The key to send: {@code apiKey}, else the stored key of {@code modelId} (same origin), else {@code null}.
    *
-   * @throws ValidationException 400 when {@code baseUrl} carries credentials, or when the stored
-   *     key would have to be sent to an origin other than its model's own
+   * @throws ValidationException 400 for credentials in {@code baseUrl} or a stored key leaving its origin
    * @throws NotFoundException 404 when {@code modelId} is set but no such model exists
    */
   String effectiveApiKey(String baseUrl, String apiKey, UUID modelId) {

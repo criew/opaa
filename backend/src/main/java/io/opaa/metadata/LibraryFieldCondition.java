@@ -9,16 +9,10 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * One condition of a {@link MetadataFilter} on a library field. The field identity is the pair
- * {@code (libraryId, fieldKey)}, never the key alone: two libraries may each define {@code fassung}
- * with their own value lists, and those are two fields - a condition that named only the key would
- * silently filter a foreign library's documents by a list they were never checked against.
- *
- * <p>Exactly one shape is populated, following the field's type: {@code codes} for SELECT, the
- * inclusive window for DATE (identical span semantics to the Kernfeld Datum/Stand, see {@link
- * MetadataFilter}), and {@code value} for PATTERN - an <b>exact</b> value, not a prefix or
- * substring: the type exists so an identifier is checkable, and a partial match would turn a
- * checkable identifier back into the free-text search the specification rules out.
+ * One {@link MetadataFilter} condition on a library field, identified by {@code (libraryId,
+ * fieldKey)}, never the key alone. Exactly one shape is set by field type: {@code codes} for SELECT,
+ * the inclusive window for DATE (span semantics as in {@link MetadataFilter}), {@code value} for
+ * PATTERN, matched exactly, never as prefix or substring.
  */
 public record LibraryFieldCondition(
     UUID libraryId,

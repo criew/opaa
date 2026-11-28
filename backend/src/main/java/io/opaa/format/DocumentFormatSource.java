@@ -5,35 +5,11 @@ import java.nio.file.Path;
 import java.util.Locale;
 
 /**
- * What a {@link DocumentFormat} is handed: either a file on disk, or text that was already
- * extracted upstream and never had a file (a feed entry's main content as HTML, a Confluence page
- * body - see {@code DocumentIngestService#ingest}).
- *
- * <p>Exactly one of {@link #file()} and {@link #extractedText()} is non-{@code null} - enforced in
- * the compact constructor, so a pipeline can branch on {@code file() != null} without having to
- * defend against both or neither being set.
- *
- * @param fileName the document's own name, used for the chunk context title and for the
- *     text-tolerant part of the routing rule (see {@link DocumentFormatRegistry})
- * @param detectedExtension the extension {@link DocumentFormatRegistry} actually routed on (see
- *     {@link DocumentFormatRegistry.Routed#detectedExtension()}), or {@code null} when routing did
- *     not resolve one (detection failed, or this source never went through the registry at all -
- *     the {@link #ofExtractedText} of a feed entry or a Confluence page). A pipeline handling more
- *     than one format (e.g. {@code TabularDocumentFormat}'s XLSX/CSV/ODS) dispatches on this, not
- *     on {@code fileName}'s own suffix - a document is admitted and routed by its <em>detected</em>
- *     content , and a pipeline that re-derived the format from the name alone would silently
- *     reintroduce the name-trusting bug the registry exists to avoid (a genuine XLSX misnamed
- *     {@code .csv} routes here on content, but would mis-parse as CSV if this field were ignored).
- * @param attachmentIndex the 0-based extraction position of the single attachment this run is
- *     interested in, or {@code null} for an ordinary run that wants all of them. A pipeline that
- *     reports {@link DocumentFormatResult#discoveredAttachments()} must honour it: it numbers
- *     attachments exactly as an unfiltered run would - so an attachment that run would not have
- *     reported at all (skipped for its size, or unreadable) consumes no position here either - but
- *     materializes a temporary file for the wanted one alone, and reports it as the result's
- *     <b>only</b> discovered attachment (an empty list when there is none at that position). Bounds
- *     the temporary disk a single re-extraction costs to one attachment instead of a whole
- *     message's worth.
- * @param loggedName how log lines name this document and its parts (see {@link #logName()})
+ * What a {@link DocumentFormat} is handed: exactly one of {@link #file()} and {@link #extractedText()}.
+ * A multi-format pipeline dispatches on {@code detectedExtension} (the routed one, {@code null} if
+ * unresolved or never routed), never on {@code fileName}'s suffix. With {@code attachmentIndex} set,
+ * attachments are numbered as in an unfiltered run but only that one is materialized and reported
+ * (empty list if none there).
  */
 public record DocumentFormatSource(
     String fileName,

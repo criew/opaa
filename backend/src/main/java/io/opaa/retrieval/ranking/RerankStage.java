@@ -26,19 +26,10 @@ import org.springframework.ai.document.Document;
 import org.springframework.stereotype.Component;
 
 /**
- * The {@link RetrievalStageName#RERANK} stage (docs/handbuch/referenz/wie-die-suche-arbeitet.md):
- * re-scores the fused candidate window with the rerank model role and cuts it back to {@link
- * QueryProperties#topK}.
- *
- * <p>No path passes on more than {@code top-k} chunks: the fusion widens its budget only while
- * reranking is active, so every {@code identity(...)} path is already capped and only the path
- * where the endpoint scored nothing restores the cap itself. A chunk the reranker did not score
- * keeps its fused order behind every scored one.
- *
- * <p>A failure costs the order, never the answer: the fused order capped at {@code top-k} - with
- * the guaranteed top candidates kept as the fusion keeps them - is the selection of a run without
- * reranking, because no stage before the fusion depends on the budget. A successful rerank is not
- * bound by the guarantee: the model judges every candidate against the question itself.
+ * The {@link RetrievalStageName#RERANK} stage: re-scores the fused window with the rerank role and
+ * cuts to {@link QueryProperties#topK}; unscored chunks keep fused order behind scored ones. No path
+ * passes on more than {@code top-k}. On failure the fused order capped at {@code top-k} with the
+ * guaranteed candidates is used; a successful rerank ignores the guarantee.
  */
 @Component
 public class RerankStage implements RetrievalStage {

@@ -6,15 +6,9 @@ import java.util.Set;
 import java.util.regex.Pattern;
 
 /**
- * The built-in format fields (ADR-0024): schema fields only certain pipelines can fill, because
- * only certain formats declare them. A value is read verbatim from the document and therefore
- * always {@code DETERMINISTIC}; the value rows live in {@code document_metadata_values} under the
- * {@code fmt:} namespace, beside the core and library fields.
- *
- * <p>Only a field with {@link #isFilterable()} rides on the chunks and can appear in a {@code
- * MetadataFilter}; the others reach the Beleg alone. A filterable field's value is an identifier
- * checked against {@link #valuePattern()} and matched exactly - never as a substring, the same rule
- * a PATTERN library field follows.
+ * Built-in format fields (ADR-0024), filled verbatim by certain pipelines, always {@code
+ * DETERMINISTIC}, stored under {@code fmt:}. Only {@link #isFilterable()} fields ride on chunks and
+ * appear in a {@code MetadataFilter}, matched exactly against {@link #valuePattern()}.
  */
 public enum FormatMetadataField {
   // A local part, "@", and a domain with a dot that is neither its first nor its last character;

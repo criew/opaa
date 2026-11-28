@@ -4,12 +4,9 @@ import java.util.Map;
 import java.util.regex.Pattern;
 
 /**
- * Writes and completes the {@link ChunkAnchor} on a chunk's metadata. A format sets the structural
- * units it knows ({@link #write}) and, where a chunk opens with text that is not part of the
- * passage itself - a repeated heading line, a slide title, an overlap carried over from the
- * predecessor - names that lead ({@link #markLead}). {@code DocumentFormatRunner} then derives the
- * quotes from the chunk's final text without the lead ({@link #completed}) and drops the lead key,
- * so it never reaches a stored chunk.
+ * Writes ({@link #write}) and completes the {@link ChunkAnchor} on chunk metadata; a leading text not
+ * part of the passage is marked via {@link #markLead}. {@code DocumentFormatRunner} derives the quotes
+ * without the lead ({@link #completed}) and drops the lead key before storage.
  */
 public final class ChunkAnchors {
 

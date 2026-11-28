@@ -31,16 +31,10 @@ import org.slf4j.LoggerFactory;
 import org.springframework.ai.document.Document;
 
 /**
- * The EML/MSG pipeline (the format chapter of the Handbuch): separates Kopfdaten, body and
- * attachment text, which Tika's native parse flattens into one block. Kopfdaten land as values of
- * the built-in format fields ({@link FormatMetadataField}) on the document and as German-labeled
- * context lines prepended to the first body text <b>before</b> chunking, so an unbounded {@code An}
- * line is cut by the same splitter. A blank body with an attachment still gets a header-only chunk;
- * without one it stays {@code NO_EXTRACTABLE_TEXT}.
- *
- * <p>This class never processes an attachment itself (ADR-0022, Entscheidung 10) - it reports each
- * via {@link DocumentFormatResult#discoveredAttachments()}, and recursion and the count/depth
- * limits live on the shared attachment path.
+ * The EML/MSG pipeline: Kopfdaten become {@link FormatMetadataField} values and German context lines
+ * prepended to the body before chunking; a blank body with attachment gets a header-only chunk,
+ * without one {@code NO_EXTRACTABLE_TEXT}. Attachments are only reported via {@link
+ * DocumentFormatResult#discoveredAttachments()} (ADR-0022, Entscheidung 10), never processed here.
  */
 public class MailDocumentFormat implements DocumentFormat {
 
@@ -91,15 +85,9 @@ public class MailDocumentFormat implements DocumentFormat {
   }
 
   /**
-   * EML is text-tolerant: Tika's {@code message/rfc822} detector is a textual heuristic rather than
-   * a byte signature, so demanding the file's own extension in addition to "looks like text" keeps
-   * an unrelated text file out of this pipeline and still admits a genuine EML. MSG's {@code
-   * application/vnd.ms-outlook} is a genuinely distinctive OLE2/MAPI container type and is matched
-   * strictly.
-   *
-   * <p>Neither is named from a declared {@code Content-Type} header: a mail always arrives as a
-   * file carrying its own extension, and letting a header name one would turn any text-ish download
-   * announced as {@code message/rfc822} into a mail document.
+   * EML is text-tolerant (Tika's {@code message/rfc822} detection is heuristic) and requires its own
+   * extension; MSG ({@code application/vnd.ms-outlook}) is matched strictly. Neither is named by a
+   * declared {@code Content-Type} header.
    */
   @Override
   public Set<FormatAdmission> admittedFormats() {
@@ -177,12 +165,8 @@ public class MailDocumentFormat implements DocumentFormat {
     List<DiscoveredAttachment> discovered = discoveredAttachments(message.attachments());
 
     if (chunks.isEmpty()) {
-      // A message with neither body text nor Kopfdaten, but at least one attachment - the rare
-      // corner bodyChunks' own header-only rescue cannot cover (no headerContext to rescue with).
-      // discoveredAttachments still carries the attachment: DocumentFormatResult reserves
-      // CHUNKED-with-empty-chunks for the generalized attachment path, not this pipeline's own
-      // contract, but noExtractableText() can and does still report an attachment for that path to
-      // pick up (see that factory's own Javadoc).
+      // Neither body text nor Kopfdaten but attachments: noExtractableText() still reports them;
+      // CHUNKED with empty chunks is reserved for the generalized attachment path.
       return DocumentFormatResult.noExtractableText(discovered);
     }
     long contentByteSize =

@@ -46,13 +46,11 @@ import org.apache.pdfbox.rendering.PageDrawerParameters;
 import org.apache.pdfbox.util.Matrix;
 
 /**
- * Renders single pages in grey with bounded memory and time. A page is rendered at the requested
- * resolution or, when that would exceed {@link #MAX_PAGE_PIXELS}, at the lower one that fits; below
- * {@link #MIN_RENDER_DPI} it is refused. Every operator, content stream, image, shading, pattern,
- * transparency group and Type 3 glyph counts against the page's {@link PdfReadBudget} or the limits
- * here before PDFBox allocates for it; a breach throws {@link ParserLimitExceededException} out of
- * the rendering. Images are subsampled to the resolution they are drawn at. The hooks follow where
- * PDFBox 3.0.8 allocates and which methods it routes through; a PDFBox update needs them checked.
+ * Renders single pages in grey with bounded memory and time: at the requested resolution or lower to
+ * fit {@link #MAX_PAGE_PIXELS}, refused below {@link #MIN_RENDER_DPI}. Every operator, stream, image,
+ * shading, pattern, group and Type 3 glyph is charged to the {@link PdfReadBudget} before PDFBox
+ * allocates; a breach throws {@link ParserLimitExceededException}. The hooks follow PDFBox 3.0.8
+ * internals; recheck them on a PDFBox update.
  */
 final class PdfPageRenderer {
 

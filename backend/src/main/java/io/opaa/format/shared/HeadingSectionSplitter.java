@@ -14,19 +14,10 @@ import org.slf4j.LoggerFactory;
 import org.springframework.ai.document.Document;
 
 /**
- * Cuts a flat sequence of heading/paragraph events into chunks along the heading path in effect at
- * each cut (see the format chapter of the Handbuch).
- *
- * <p>No text is ever dropped for size: a block beyond the {@linkplain #softChunkCharLimit() target
- * size} is cut into parts by {@link BoundarySplitter}, each part a chunk of its own under the same
- * heading line and Fundort. Conversely, neighbouring sections below {@link
- * #SMALL_SECTION_CHAR_LIMIT} under a common heading are combined up to the target size, see {@link
- * #chunk}.
- *
- * <p>The maximum heading level that actually cuts a new chunk is a caller-supplied parameter, not a
- * constant - callers cap it differently depending on how deep their format's own outline goes. A
- * heading deeper than the cap folds into the current section's text instead of starting a new
- * chunk.
+ * Cuts heading/paragraph events into chunks along the heading path. Never drops text: oversized blocks
+ * are split by {@link BoundarySplitter} under the same heading and Fundort; small sibling sections
+ * below {@link #SMALL_SECTION_CHAR_LIMIT} are combined ({@link #chunk}). Headings deeper than the
+ * caller's cutting level fold into the current section.
  */
 public final class HeadingSectionSplitter {
 
@@ -166,15 +157,11 @@ public final class HeadingSectionSplitter {
   }
 
   /**
-   * Cuts {@code events} into one section per cutting heading, then combines each run of tiny
-   * sibling sections ({@link Section#tiny}) into chunks of at most {@link #softChunkCharLimit()
-   * target size}: all members share one parent heading, optionally led by that parent's own tiny
-   * introduction. Heading line and Fundort of such a chunk are the parent's path, and each member
-   * keeps its own title inline in front of its text. A section of regular size is never combined,
-   * nor are top-level sections.
+   * One section per cutting heading; runs of tiny siblings ({@link Section#tiny}) under one parent,
+   * optionally led by its tiny intro, are combined up to {@link #softChunkCharLimit() target size}
+   * under the parent's path, member titles inline. Regular and top-level sections are never combined.
    *
-   * @param maxCuttingLevel the deepest heading level that still opens a new chunk; a {@link
-   *     Heading} deeper than this folds into the current section's text instead.
+   * @param maxCuttingLevel the deepest heading level that still opens a new chunk
    */
   public List<Document> chunk(List<Event> events, int maxCuttingLevel) {
     List<Section> sections = new ArrayList<>();
@@ -207,12 +194,8 @@ public final class HeadingSectionSplitter {
   /**
    * Adds the section {@code blocks} form under {@code headingPath}, if any.
    *
-   * @param closingLevel the level of the heading that is closing this section, or {@code null} when
-   *     it closes because the input itself ended. A body-less section closed by a <em>deeper</em>
-   *     heading is dropped rather than emitted as a redundant title-only chunk - its title already
-   *     opens every descendant section's own heading path. A body-less section closed by a
-   *     sibling/ancestor-level heading or by the end of the input is genuinely empty and still gets
-   *     a one-line, heading-only chunk.
+   * @param closingLevel level of the closing heading, {@code null} at input end; a body-less section
+   *     closed by a deeper heading is dropped, otherwise it becomes a heading-only chunk
    */
   private void closeSection(
       List<Section> sections,
@@ -408,14 +391,10 @@ public final class HeadingSectionSplitter {
   }
 
   /**
-   * The chunks of one unit (page, slide, row group): {@code context + separator + body} as one
-   * chunk while it fits {@link #softChunkCharLimit() target size}, otherwise {@code body} cut by
-   * {@link BoundarySplitter} with {@code context} - a slide title, a table's context and header
-   * line - repeated in front of every part, and named as the anchor's lead, cut to {@link
-   * #contextLimit()}. Every chunk gets its own copy of {@code metadata}, so each part keeps the
-   * unit's Fundort.
-   *
-   * @param context the leading text every part repeats, or {@code null}
+   * Chunks of one unit (page, slide, row group): {@code context + separator + body} while within target
+   * size, else {@code body} split by {@link BoundarySplitter} with {@code context} (nullable, cut to
+   * {@link #contextLimit()}) repeated in front as anchor lead. Each chunk gets its own {@code metadata}
+   * copy.
    */
   public List<Document> boundedChunks(
       String context, String separator, String body, Map<String, Object> metadata) {

@@ -119,12 +119,10 @@ final class PdfLoading {
   }
 
   /**
-   * Measures every stream PDFBox reads into memory as a whole when it loads a font - the programs
-   * under {@code /FontFile}, {@code /FontFile2} and {@code /FontFile3}, a stream {@code /Encoding}
-   * or {@code /UseCMap}, {@code /CIDToGIDMap} and {@code /ToUnicode} - wherever it is reachable
-   * from the trailer or a cross-reference entry, every reference resolved now as PDFBox would
-   * resolve it later, including objects only its brute-force lookup finds. Matched by key, not by
-   * {@code /Type}, which PDFBox does not require.
+   * Measures every stream PDFBox loads whole for a font ({@code /FontFile}, {@code /FontFile2}, {@code
+   * /FontFile3}, stream {@code /Encoding}/{@code /UseCMap}, {@code /CIDToGIDMap}, {@code /ToUnicode})
+   * reachable from trailer or xref, resolving references as PDFBox would (brute force included).
+   * Matched by key, not {@code /Type}.
    */
   static void requireFontStreams(COSDocument document, PdfReadBudget budget) throws IOException {
     Set<COSBase> seen = Collections.newSetFromMap(new IdentityHashMap<>());

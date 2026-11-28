@@ -25,16 +25,10 @@ import org.xml.sax.SAXException;
 import org.xml.sax.helpers.DefaultHandler;
 
 /**
- * The ODP pipeline (the format chapter of the Handbuch) - the ODP counterpart of {@link
- * PptxDocumentFormat}, reading {@code content.xml} through the hardened SAX parser {@link
- * OdfPackage}, since POI never reads OpenDocument. Every {@code draw:page} with text becomes one
- * chunk, a {@code presentation:class} of {@code "title"} its leading line and {@link
- * ChunkMetadataKeys#LOCATION_METADATA_KEY location}, notes a final labeled paragraph.
- *
- * <p>{@code styles.xml}'s master page text becomes one deduplicated leading chunk (see {@link
- * RepeatingHeaderChunk}); a malformed one forfeits only that chunk. A presentation whose slides
- * carry no text at all stays {@code NO_EXTRACTABLE_TEXT} regardless of it - template boilerplate
- * must not defeat the scan guard.
+ * The ODP pipeline via {@link OdfPackage} ({@code content.xml}): one chunk per {@code draw:page} with
+ * text, a {@code "title"} class as leading line and location, notes as final labeled paragraph. Master
+ * page text becomes one deduplicated leading chunk ({@link RepeatingHeaderChunk}), forfeited if
+ * malformed; slides without text stay {@code NO_EXTRACTABLE_TEXT} regardless.
  */
 public class OdpDocumentFormat extends FileDocumentFormat<OdpDocumentFormat.OdpContent> {
 
@@ -395,12 +389,9 @@ public class OdpDocumentFormat extends FileDocumentFormat<OdpDocumentFormat.OdpC
   }
 
   /**
-   * Collects deduplicated paragraph text found inside {@code styles.xml}'s {@code
-   * style:master-page} element(s) via {@link OdfParagraphTextCollector}, deliberately narrow like
-   * {@link OdpContentHandler}: it does not distinguish title/body/notes the way a slide does. A
-   * frame whose {@code presentation:class} is one of {@link #NON_CONTENT_PLACEHOLDER_CLASSES}
-   * (layout scaffolding such as an outline "edit master text" prompt) is excluded, mirroring {@link
-   * OdpContentHandler}'s own notes filter.
+   * Collects deduplicated paragraph text of {@code style:master-page} via {@link
+   * OdfParagraphTextCollector}, excluding frames whose {@code presentation:class} is in {@link
+   * #NON_CONTENT_PLACEHOLDER_CLASSES}.
    */
   static final class OdpStylesHandler extends DefaultHandler {
 

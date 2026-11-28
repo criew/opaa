@@ -7,12 +7,9 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
 /**
- * The embedding model the {@code dev} mode installs itself with (ADR-0060, Entscheidung 7): the
- * Spring properties {@code spring.ai.openai.embedding.*} and {@code
- * spring.ai.vectorstore.pgvector.dimensions} that development, tests and the evaluation harnesses
- * set, then the shared {@code spring.ai.openai.*} address and key, then fixed defaults. No
- * environment variable binds them, and no other mode reads them: an operated installation gets its
- * embedding model from the installation.
+ * The embedding model of the {@code dev} mode (ADR-0060, Entscheidung 7) from {@code
+ * spring.ai.openai.embedding.*}, {@code spring.ai.vectorstore.pgvector.dimensions}, then {@code
+ * spring.ai.openai.*}, then defaults. No other mode reads it.
  */
 @InstallationWide
 @NoDataImpact("the embedding model of the dev mode, never of an operated installation")

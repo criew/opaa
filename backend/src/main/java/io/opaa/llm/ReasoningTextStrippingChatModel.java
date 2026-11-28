@@ -13,11 +13,8 @@ import org.springframework.ai.chat.prompt.Prompt;
 import reactor.core.publisher.Flux;
 
 /**
- * Wraps the active chat model so no caller sees {@link LeadingReasoningText}: each generation's
- * text loses its leading reasoning text, everything else of the response (metadata, usage, finish
- * reason, tool calls) is passed on unchanged. A stream is passed on raw, chunk by chunk: whether a
- * chunk belongs to leading reasoning text is only known later, so a streaming caller strips the
- * text it has so far itself ({@link LeadingReasoningText}) and the aggregate with {@link
+ * Strips {@link LeadingReasoningText} from each generation's text, passing everything else unchanged.
+ * Streams pass raw; a streaming caller strips the text itself and the aggregate via {@link
  * #withoutReasoningText}.
  */
 public class ReasoningTextStrippingChatModel implements ChatModel {

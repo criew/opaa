@@ -28,16 +28,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Reads an EML message's Kopfdaten, body and attachments via {@code org.apache.james.mime4j.dom}
- * (the format chapter of the Handbuch) - the split Tika's own RFC822 parser does not make. The
- * first {@code text/plain} part is the body, a lone {@code text/html} alternative only if none
- * exists; every other leaf part is an attachment, and a nested {@code message/rfc822} is
- * re-serialized and read again one recursion level deeper.
- *
- * <p>{@link MailProperties#maxAttachmentBytes()} bounds what reaches disk, not the parse itself -
- * mime4j holds the whole message in memory, so {@link MailProperties#maxMessageBytes()} is the
- * memory guard and is checked by the caller. With a {@code wantedIndex} only that one attachment is
- * materialized; positions are counted exactly as an unfiltered run counts them.
+ * Reads EML Kopfdaten, body and attachments via mime4j: the first {@code text/plain} part is the body
+ * (a lone {@code text/html} only without one), other leaves are attachments, nested {@code
+ * message/rfc822} recurses one level. mime4j holds the whole message in memory, so the caller checks
+ * {@link MailProperties#maxMessageBytes()}; {@code wantedIndex} materializes one attachment only.
  */
 final class EmlReader {
 

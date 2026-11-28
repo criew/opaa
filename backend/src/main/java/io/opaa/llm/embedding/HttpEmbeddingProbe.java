@@ -29,13 +29,10 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 /**
- * {@link EmbeddingProbe} as one {@code POST {baseUrl}/embeddings} over the OpenAI-compatible
- * protocol: {@link ModelEndpointAccess#newHttpClient()} follows no redirect, so a probe never
- * reaches an address the target check did not see. The whole exchange - connection, headers and
- * body - ends after {@value #TIMEOUT_SECONDS} seconds, {@value #THROUGHPUT_TIMEOUT_SECONDS} for
- * more than {@value #ANCHOR_SIZED_REQUEST} texts: a server that answers slowly is cut off by
- * closing the client. The request is not repeated and reads at most {@value #MAX_RESPONSE_BYTES}
- * bytes of the answer. The log names status and failure class only, never a body or the key.
+ * {@link EmbeddingProbe} as one {@code POST {baseUrl}/embeddings}, following no redirect, ending after
+ * {@value #TIMEOUT_SECONDS} s ({@value #THROUGHPUT_TIMEOUT_SECONDS} s above {@value
+ * #ANCHOR_SIZED_REQUEST} texts), not repeated, reading at most {@value #MAX_RESPONSE_BYTES} bytes.
+ * Logs status and failure class only, never body or key.
  */
 @DataFlow("embedding-model")
 @Component

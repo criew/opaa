@@ -38,36 +38,11 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 /**
- * Talks to a rerank endpoint over the one connection path this project supports for model roles
- * (ADR-0067): {@code POST {baseUrl}/rerank}, the endpoint vLLM, Text Embeddings Inference,
- * Infinity, Jina, Cohere and Voyage all serve. There is no provider switch, exactly as for chat and
- * embedding.
- *
- * <p><b>Two request spellings, negotiated once.</b> The same endpoint is served with two field
- * namings: {@code {model, query, documents}} (Cohere, Jina, vLLM, Infinity) and {@code {query,
- * texts}} (Text Embeddings Inference, the reference server for the CPU rerankers this project
- * targets). Sending both namings in one body would break every server that rejects unknown fields,
- * so the client tries the first, falls back to the second on a schema rejection, and remembers
- * which one the configured endpoint speaks - one wasted request per process, not per query. The
- * response is read from either shape either way.
- *
- * <p><b>The response is read bounded, in every dimension.</b> A rerank endpoint may be a cloud
- * provider - a trust boundary, not an own service - and this call sits on the request path of a
- * user's question, where an unbounded read would tie up a request thread and the heap ({@code
- * OutOfMemoryError} is an {@link Error}, which no {@code catch (Exception)} on that path would
- * catch). Capped are the bytes read from the body ({@link #MAX_RESPONSE_BYTES}), the number of
- * ranking entries (never more than candidates were sent), the indices they may name, and the
- * wall-clock time spent reading it: {@link HttpRequest.Builder#timeout(Duration)} only bounds the
- * wait for response headers, so a body that stalls after headers arrive is read on a separate
- * thread with its own deadline, carved out of whatever remained of {@link
- * RerankProperties#timeout()} after the headers came in. Every breach is a {@link
- * RerankUnavailableException} - the same fallback as an unreachable endpoint, so the query degrades
- * to the order it already had instead of failing.
- *
- * <p><b>The access key never appears anywhere but the {@code Authorization} header</b> - not in an
- * exception message, not in a log line, not truncated. Redirects are never followed, so the header
- * cannot be replayed to an address this class never validated. Every failure message is technical
- * English: it travels into {@link OptionalRoleStatus#diagnostic()}, not onto a screen.
+ * Calls {@code POST {baseUrl}/rerank} (ADR-0067). Tries {@code {model, query, documents}}, falls back
+ * to {@code {query, texts}} on schema rejection and remembers it per process; reads either response.
+ * The read is bounded in bytes ({@link #MAX_RESPONSE_BYTES}), entries, indices and wall-clock time
+ * (body on a separate thread with the rest of {@link RerankProperties#timeout()}); every breach is a
+ * {@link RerankUnavailableException}. The key is only in the {@code Authorization} header; no redirects.
  */
 @DataFlow("rerank-model")
 @Component
@@ -107,12 +82,8 @@ public class RerankClient {
           .build();
 
   /**
-   * Runs the body read of one call so it can be bounded by a deadline: {@link
-   * HttpRequest.Builder#timeout(Duration)} only covers the wait for response headers, so a body
-   * that stalls afterward would otherwise block the calling query thread forever. Virtual threads,
-   * not a fixed pool - a stalled read is unblocked by closing its stream (see {@link
-   * #readBounded(InputStream, Duration)}), so no thread accumulates even under a permanently
-   * stalling endpoint, and no pool size needs to trade query concurrency against that case.
+   * Reads response bodies under a deadline on virtual threads; a stalled read is unblocked by closing
+   * its stream ({@link #readBounded(InputStream, Duration)}).
    */
   private final ExecutorService bodyReadExecutor = Executors.newVirtualThreadPerTaskExecutor();
 
@@ -187,12 +158,10 @@ public class RerankClient {
   }
 
   /**
-   * Scores {@code documents} against {@code query}, best first.
+   * Scores {@code documents} against {@code query}.
    *
-   * @return one entry per document the endpoint scored, sorted by descending score. An endpoint may
-   *     return fewer entries than it was given; callers must not assume completeness.
-   * @throws RerankUnavailableException when the endpoint is unreachable, refuses the request, or
-   *     answers something this method cannot read as a ranking.
+   * @return the scored documents by descending score; may be fewer than given
+   * @throws RerankUnavailableException when unreachable, refused or the answer is no readable ranking
    */
   public List<ScoredCandidate> rerank(
       RerankEndpoint endpoint, Duration timeout, String query, List<String> documents) {
@@ -316,17 +285,8 @@ public class RerankClient {
   }
 
   /**
-   * Reads the body within {@code remaining} - what is left of {@link RerankProperties#timeout()}
-   * after headers arrived - on {@link #bodyReadExecutor}, so the calling thread never blocks past
-   * the deadline even though a JDK {@link InputStream} read has no timeout parameter of its own.
-   * {@code remaining} may already be spent (the header wait alone can exhaust the whole budget);
-   * that is a timeout too, not a zero-length read.
-   *
-   * <p>A breach closes {@code body} to unblock the read: for {@link
-   * HttpResponse.BodyHandlers#ofInputStream()}, closing before the body is fully consumed drops the
-   * underlying connection rather than returning it to the pool, so the endpoint sees the read end
-   * and the reading thread is freed by the resulting {@link IOException} instead of sitting on the
-   * executor forever.
+   * Reads the body on {@link #bodyReadExecutor} within {@code remaining} (an already spent budget is a
+   * timeout). A breach closes {@code body}, dropping the connection and freeing the reading thread.
    */
   private String readBounded(InputStream body, Duration remaining) throws IOException {
     if (remaining.isNegative() || remaining.isZero()) {
@@ -408,16 +368,9 @@ public class RerankClient {
   }
 
   /**
-   * Reads the ranking out of the response. Accepts both spellings the same family of servers uses -
-   * {@code results} (Cohere/Jina/vLLM) and a bare top-level array (Text Embeddings Inference) - and
-   * both score field names ({@code relevance_score}, {@code score}).
-   *
-   * <p><b>The response may name only what the request contained.</b> More entries than candidates
-   * were sent is refused outright, an entry whose index lies outside the request's range is dropped
-   * - it would otherwise silently promote a chunk the query never asked about - and a response in
-   * which no entry named a candidate that was sent is refused as well, because accepting it would
-   * pass an empty ranking off as a successful call. A repeated index is harmless: the caller takes
-   * the first occurrence and ignores the rest.
+   * Reads the ranking from {@code results} or a bare array, score as {@code relevance_score} or {@code
+   * score}. Refuses more entries than candidates or no valid entry; drops out-of-range indices; the
+   * caller keeps the first of repeated indices.
    */
   private List<ScoredCandidate> parse(String responseBody, int documentCount) {
     JsonNode root;

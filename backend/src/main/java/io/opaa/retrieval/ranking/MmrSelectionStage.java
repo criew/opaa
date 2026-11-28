@@ -20,18 +20,10 @@ import org.springframework.ai.document.Document;
 import org.springframework.stereotype.Component;
 
 /**
- * The {@link RetrievalStageName#MMR_SELECTION} stage: reorders every candidate list by {@link
- * MmrSelector}, each list on its own - MMR runs inside one search query's candidate pool, never
- * across the pooled cross-topic result. It never narrows: every {@code fetch-k} candidate reaches
- * the fusion, which alone enforces the budget.
- *
- * <p>At {@link QueryProperties#mmrLambda} {@code >= 1.0} the diversity term is multiplied by zero
- * and MMR would reproduce each list's own order, so the stage does not run and reports itself as
- * {@link StageStatus#DISABLED}; {@link ChunkEmbeddingLookup} is not called.
- *
- * <p>Below {@code 1.0} the two paths' lists are treated unequally and knowingly so: the relevance
- * term is the candidate's own score - a cosine similarity here, a much smaller {@code ts_rank}
- * there - while the diversity term is a cosine similarity in both.
+ * The {@link RetrievalStageName#MMR_SELECTION} stage: reorders each candidate list on its own by
+ * {@link MmrSelector}, never narrowing; fusion enforces the budget. At {@link
+ * QueryProperties#mmrLambda} {@code >= 1.0} it reports {@link StageStatus#DISABLED} and does not call
+ * {@link ChunkEmbeddingLookup}. Below that, relevance scales differ between the two paths.
  */
 @Component
 public class MmrSelectionStage implements RetrievalStage {

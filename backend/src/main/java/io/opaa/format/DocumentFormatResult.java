@@ -9,37 +9,11 @@ import java.util.OptionalLong;
 import org.springframework.ai.document.Document;
 
 /**
- * What a {@link DocumentFormat} produced for one document: its chunks, plus the reason there are
- * none when a pipeline could not turn the source into anything indexable. The outcome is decided by
- * the format-specific pipeline, not by a caller re-deciding per format.
- *
- * <p>{@link Outcome#PARSE_FAILED} versus {@link Outcome#NO_CONTENT}/{@link
- * Outcome#NO_EXTRACTABLE_TEXT} is "could not be read" versus "was read and is empty", and it is
- * load-bearing: a document being re-indexed keeps its previous chunks on a parse failure and loses
- * them on a legitimately empty new version. A pipeline that cannot tell the two apart reports
- * {@code PARSE_FAILED}.
- *
- * @param chunks never {@code null}; empty for every outcome other than {@link Outcome#CHUNKED}
- * @param discoveredAttachments embedded objects (e.g. mail/archive attachments) this pipeline found
- *     while parsing but did not itself turn into chunks (ADR-0022, part 2) - never {@code null},
- *     empty by default. Reporting one here does not exempt {@code chunks} from the {@link
- *     Outcome#CHUNKED} rule above: a pipeline that finds only attachments and produces no chunks of
- *     its own reports {@link #noExtractableText()} (or {@link #noContent()}), never {@code CHUNKED}
- *     with an empty chunk list - that combination is reserved for the generalized attachment path
- *     (ADR-0022, part 4), not this contract.
- * @param contentByteSizeOverride the byte size to persist as {@code Document#getFileSize()} for
- *     this document, in place of the raw source file's own size, or {@link OptionalLong#empty()} to
- *     keep the caller's default (every pipeline but {@code MailDocumentFormat}). ADR-0022,
- *     Entscheidung 6: a message file's own bytes include its attachments' (base64-encoded) payload,
- *     which - once an attachment is its own {@code Document} row with its own {@code fileSize} -
- *     would otherwise count twice against a library's storage quota. {@code MailDocumentFormat}
- *     reports only its Kopfdaten/body text bytes here, excluding every attachment.
- * @param properties the raw metadata sources the format declares (ADR-0024) - never {@code null},
- *     {@link DocumentProperties#EMPTY} by default. Attached via {@link #withProperties} by every
- *     pipeline that has them cheaply at hand; the interpretation into core fields happens
- *     centrally, never here.
- * @param sanitizerFindings what {@link IngestTextSanitizer} found in the chunk texts, summed per
- *     class over all chunks; set only by {@link DocumentFormatRunner}, empty otherwise
+ * What a {@link DocumentFormat} produced for one document. {@link Outcome#PARSE_FAILED} ("not
+ * readable": re-indexing keeps old chunks) vs. {@code NO_CONTENT}/{@code NO_EXTRACTABLE_TEXT} ("read,
+ * empty": old chunks go); when unsure, {@code PARSE_FAILED}. {@code chunks} is non-empty only for
+ * {@code CHUNKED}, also with attachments (ADR-0022). {@code contentByteSizeOverride} replaces the file
+ * size (ADR-0022, Entscheidung 6); only {@link DocumentFormatRunner} sets {@code sanitizerFindings}.
  */
 public record DocumentFormatResult(
     Outcome outcome,

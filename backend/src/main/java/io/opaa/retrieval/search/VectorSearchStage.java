@@ -24,21 +24,10 @@ import org.springframework.ai.vectorstore.filter.Filter;
 import org.springframework.stereotype.Component;
 
 /**
- * The {@link RetrievalStageName#VECTOR_SEARCH} stage: one {@link VectorChunkSearch} per search
- * query, each with the identical permission filter from {@link SearchScopeStage} and the identical
- * {@link QueryProperties#similarityThreshold}, yielding one candidate list per query. A list
- * shorter than fetch-k is named in the explanation protocol.
- *
- * <p>One of the two stages that add candidates the run did not already hold ({@link
- * FullTextSearchStage} is the other) - together they call {@link RetrievalState#withSearchResults}
- * and form the ceiling every later stage works within.
- *
- * <p>With no search queries in the state - which happens exactly when {@link
- * RetrievalStageName#SUB_QUERY_DECOMPOSITION} is switched off - the bare question is searched and
- * recorded as the run's search query, so a run never reports having searched nothing while it did.
- *
- * <p>While the vector index is stale ({@link EmbeddingIndexState}) the stage searches nothing and
- * reports itself {@link StageStatus#UNAVAILABLE}; the full-text path carries the run alone.
+ * The {@link RetrievalStageName#VECTOR_SEARCH} stage: one {@link VectorChunkSearch} per query with the
+ * scope's permission filter and {@link QueryProperties#similarityThreshold}; short lists are noted.
+ * Without search queries it searches and records the bare question. While the index is stale ({@link
+ * EmbeddingIndexState}) it searches nothing and reports {@link StageStatus#UNAVAILABLE}.
  */
 @Component
 public class VectorSearchStage implements RetrievalStage {

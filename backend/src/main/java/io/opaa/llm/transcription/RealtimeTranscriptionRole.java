@@ -16,18 +16,11 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 /**
- * The live upstream of the transcription role (ADR-0072): whether text may appear while a person
- * speaks, and the opening of one live session. Live is offered only on top of a usable batch
- * endpoint, which stays the fallback: {@link #available()} needs the role {@link
- * OptionalRoleState#READY}, a stored live upstream whose last probe succeeded and a free session of
- * the installation ({@link RealtimeTranscriptionSlots}).
- *
- * <p>The last known state is the installation's ({@link
- * ModelRoleObservations#TRANSCRIPTION_REALTIME}, ADR-0053, Entscheidung 12), decided by the shared
- * core ({@link OptionalModelRole}) with the batch switch above the live upstream. The role's probe
- * thread probes at startup and after every change ({@code TranscriptionRoleConfiguration}) and,
- * under the probe lock, every minute. A probe opens a session and closes it without audio, which
- * costs nothing at the providers.
+ * The live upstream of the transcription role (ADR-0072). {@link #available()} needs the role {@link
+ * OptionalRoleState#READY}, a live upstream whose last probe succeeded and a free slot ({@link
+ * RealtimeTranscriptionSlots}). State is installation-wide ({@link
+ * ModelRoleObservations#TRANSCRIPTION_REALTIME}, ADR-0053, Entscheidung 12); probes at startup, after
+ * changes and every minute under the probe lock, opening a session without audio.
  */
 @Service
 public class RealtimeTranscriptionRole extends OptionalModelRole<RealtimeTranscriptionEndpoint>
@@ -149,10 +142,8 @@ public class RealtimeTranscriptionRole extends OptionalModelRole<RealtimeTranscr
   }
 
   /**
-   * Opens a live session for {@code person}: takes a slot, connects to the upstream and sends the
-   * opening of the dialect, with the installation's and the person's vocabulary. Blocks for the
-   * handshake. A connection that does not reach the upstream moves the live state to {@link
-   * OptionalRoleState#UNREACHABLE}.
+   * Opens a live session for {@code person} (slot, connect, dialect opening with vocabularies); blocks
+   * for the handshake. Unreachable upstream moves live to {@link OptionalRoleState#UNREACHABLE}.
    *
    * @throws RealtimeUnusableException when live is not available or a limit is reached
    * @throws RealtimeTranscriptionClient.RealtimeUnavailableException when the upstream failed

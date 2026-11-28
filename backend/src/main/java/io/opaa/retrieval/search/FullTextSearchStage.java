@@ -22,20 +22,10 @@ import org.springframework.ai.document.Document;
 import org.springframework.stereotype.Component;
 
 /**
- * The {@link RetrievalStageName#FULL_TEXT_SEARCH} stage
- * (docs/handbuch/referenz/wie-die-suche-arbeitet.md): one PostgreSQL full-text query per search
- * query, each with the identical permission filter the vector path applies and the identical {@link
- * QueryProperties#fetchK}, yielding one labelled candidate list per search query. Its lists enter
- * {@link RankFusionStage} next to the vector path's, deduplicated by chunk id and never by score.
- *
- * <p>Uppercase words a list searched as ordinary words ({@link
- * FullTextSearchResult#demotedIdentifiers()}) are named in a note per list, without any count.
- *
- * <p>{@link QueryProperties#fullTextSearchEnabled()} is the only gate, and it narrows: every
- * library of the scope is searched otherwise.
- *
- * <p>A failed query fails the run, exactly as in the vector path: half a hybrid search is a worse
- * answer, not a valid one, and must not pass itself off as poor search quality.
+ * The {@link RetrievalStageName#FULL_TEXT_SEARCH} stage: one full-text query per search query with
+ * the vector path's permission filter and {@link QueryProperties#fetchK}, one labelled list each;
+ * demoted uppercase words are noted per list. Gated only by {@link
+ * QueryProperties#fullTextSearchEnabled()}. A failed query fails the run.
  */
 @Component
 public class FullTextSearchStage implements RetrievalStage {

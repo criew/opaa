@@ -23,24 +23,11 @@ import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.ObjectMapper;
 
 /**
- * The vector half of the hybrid search (docs/handbuch/referenz/wie-die-suche-arbeitet.md): the
- * nearest chunks to the query within the request's filter, best first, in the {@link Document}
- * shape of {@code PgVectorStore#similaritySearch} (same filter translation, distance, score and
- * threshold).
- *
- * <p>The filter sits in the query, never on its result. With an HNSW index it is evaluated per
- * index entry, so the search runs as an iterative index scan ({@code hnsw.iterative_scan =
- * relaxed_order}, pgvector 0.8 or later) that keeps walking until {@code topK} rows pass or {@link
- * VectorIndexScanProperties#maxScanTuples} entries were visited; the outer query restores the exact
- * distance order the relaxed scan gives up. The settings are set after the query embedding exists,
- * so no connection is held during the embedding call. They last until the transaction ends: this
- * search's own, or a caller's it joins.
- *
- * <p>The query is embedded with one pinned client and searched only while its generation is the one
- * of the embedding column, checked against this instance's state and again in the query against
- * {@code embedding_index}; otherwise the search finds nothing and the full-text search answers
- * alone (ADR-0061, Entscheidung 6). The embedding call's time goes to a running {@link
- * QueryEmbeddingTime} measurement.
+ * The vector half of the hybrid search, in {@code PgVectorStore#similaritySearch} shape. The filter
+ * is in the query; HNSW runs as iterative scan ({@code relaxed_order}) up to {@link
+ * VectorIndexScanProperties#maxScanTuples}, set after embedding until the (possibly joined)
+ * transaction ends. Searches only while the pinned client's generation matches the embedding column,
+ * else finds nothing (ADR-0061, Entscheidung 6); time goes to {@link QueryEmbeddingTime}.
  */
 @DataFlow("embedding-model")
 @Component

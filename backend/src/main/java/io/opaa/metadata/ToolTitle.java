@@ -5,17 +5,10 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Whether the title a file format declares names the document or only the tool that wrote it.
- *
- * <p>A printer driver writes its own print style into the PDF Title ("Microsoft Office Outlook -
- * Memo Style"), a Word-to-PDF conversion writes the source file name ("Microsoft Word -
- * vermerk.doc"), and some exports write the bare file name. None of them is a title; a document
- * carrying one falls through to its heading, its title line and finally its file name.
- *
- * <p>Both rules are deliberately narrow, because every false positive costs a correct title: a tool
- * name only counts with a file name or a print style behind it ("Microsoft 365 - Leitfaden für
- * Beschäftigte" is a document), and the file-name rule is narrowed to a title that is nothing but a
- * file name where the title is a person's subject line - see {@link #matches(String, String)}.
+ * Whether a declared title names only the writing tool ("Microsoft Word - vermerk.doc", a print
+ * style, a bare file name); such a document falls through to heading, title line and file name. Both
+ * rules are narrow: a tool name counts only with a file name or print style behind it, see {@link
+ * #matches(String, String)}.
  */
 final class ToolTitle {
 

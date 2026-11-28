@@ -35,15 +35,11 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * Owns the core-field rows of a document (ADR-0024). {@link #applyDeterministicExtraction} runs
- * {@link CoreMetadataExtractor} and reconciles the result against the stored rows: a {@code MANUAL}
- * row is never touched, a {@code DERIVED} row only yields to a real result, a {@code DETERMINISTIC}
- * row is replaced or removed, and the document's {@code metadata_extraction_version} is set to
- * {@link CoreMetadataExtractor#EXTRACTION_VERSION}. Writes run through a {@link
- * TransactionTemplate} rather than {@code @Transactional}, so {@link #reextractFromFile} can parse
- * outside and then clamp values and chunk propagation into one transaction without a
- * self-invocation. A system process within the ingest - no person's rights context is consulted
- * (ADR-0024).
+ * Owns the core-field rows of a document (ADR-0024); a system process without rights context.
+ * {@link #applyDeterministicExtraction} never touches {@code MANUAL} rows, lets {@code DERIVED} rows
+ * yield only to a real result, replaces or removes {@code DETERMINISTIC} rows and sets {@code
+ * metadata_extraction_version}. Writes use a {@link TransactionTemplate}, so {@link
+ * #reextractFromFile} parses outside and writes values and chunk propagation in one transaction.
  */
 @Service
 public class DocumentMetadataService {
@@ -418,14 +414,9 @@ public class DocumentMetadataService {
   }
 
   /**
-   * Stores the values the model-backed extraction accepted (ADR-0026) and rewrites the document's
-   * filterable chunk keys in the same transaction. A field that already carries a row - of any
-   * origin - is skipped: step 2 only ever fills what step 1 left empty, and a manual correction is
-   * never overwritten. Returns the effective chunk metadata afterwards.
-   *
-   * <p>A row written here carries {@link ModelMetadataExtractor#EXTRACTION_VERSION}, never the
-   * deterministic step's: the version names the producer of the value, so raising step 1 must not
-   * make every model-filled value claim a prompt it never saw.
+   * Stores the accepted model-extracted values (ADR-0026) and rewrites the filterable chunk keys in
+   * the same transaction; a field with a row of any origin is skipped. Rows carry {@link
+   * ModelMetadataExtractor#EXTRACTION_VERSION}. Returns the effective chunk metadata.
    */
   public DocumentChunkMetadata applyDerivedValues(
       Document document, List<DerivedMetadataValue> values) {

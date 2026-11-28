@@ -17,16 +17,10 @@ import org.springframework.ai.openai.http.okhttp.OpenAiHttpClientBuilderCustomiz
 import org.springframework.ai.openai.http.okhttp.SpringAiOpenAiHttpClient;
 
 /**
- * Keeps the OkHttp client Spring AI builds for the chat and embedding roles from following
- * redirects, which its builder cannot switch off. The last application interceptor sends the
- * request itself on a copy of the call's own client (timeouts, proxy selector, connection pool)
- * with redirects off; a 3xx answer comes back as that status with a fixed error text instead of the
- * server's body and headers, so neither its content nor its {@code Location} goes further.
- *
- * <p>Built for synchronous callers: a cancel of the outer call does not reach the inner one, which
- * ends by its own copy of the timeouts or when its body is closed; a close that fails while the
- * body is still being read cancels the inner call, so an abandoned stream does not keep the model
- * writing. A refusal is logged at WARN once per endpoint and instance, then at DEBUG (ADR-0053, je
+ * Stops Spring AI's OkHttp client for chat and embedding from following redirects: the last
+ * interceptor sends the request on a copy of the client with redirects off and turns a 3xx into that
+ * status with a fixed error text, dropping body and {@code Location}. Synchronous use only; closing a
+ * body mid-read cancels the inner call. Refusals log WARN once per endpoint, then DEBUG (ADR-0053, je
  * Instanz).
  */
 public final class ModelRedirectRefusal implements OpenAiHttpClientBuilderCustomizer {

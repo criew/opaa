@@ -20,12 +20,10 @@ import org.springframework.core.io.Resource;
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 
 /**
- * The checksum of a system prompt: SHA-256 over its texts, sorted and each followed by a zero byte.
- * For a prompt in code the texts are every string constant and every string annotation value
- * ({@code @Tool(description = ...)}) of the named class files, so any change of wording changes the
- * checksum; so does a changed log or error text in the same class. A shipped resource file counts
- * with its whole text. For a prompt held as a database default the text is the last {@code DEFAULT}
- * the migrations give the column.
+ * SHA-256 over the sorted texts of a prompt, each followed by a zero byte. In code: every string
+ * constant and string annotation value of the named class files (so a changed log text changes it
+ * too) and the whole text of resource files; as database default: the migrations' last {@code
+ * DEFAULT} of the column.
  */
 public final class PromptChecksum {
 

@@ -4,18 +4,10 @@ import java.time.Instant;
 import java.util.List;
 
 /**
- * The Kopfdaten and body {@link EmlReader}/{@link MsgReader} extract from one EML/MSG message,
- * before {@link MailDocumentFormat} turns it into chunks (the format chapter of the Handbuch).
- *
- * @param subject the message's Betreff, or {@code null} if it carries none
- * @param from a rendered "Display Name &lt;address&gt;" (or the address alone), or {@code null}
- * @param to every recipient rendered the same way as {@link #from}, joined with {@code "; "}, or
- *     {@code null} when the message names none
- * @param date the message's own Date header, or {@code null} when absent or unparsable
- * @param bodyText the message's own plain-text body - never the attachment text, which {@link
- *     #attachments()} carries separately for {@link MailDocumentFormat} to route recursively
- * @param attachments every attachment found, in message order, each already written to its own
- *     temporary file (see {@link ParsedMailAttachment})
+ * Kopfdaten and body of one EML/MSG message. {@code subject}, {@code from}, {@code to} ("Name
+ * &lt;address&gt;", joined with {@code "; "}) and {@code date} are {@code null} when absent or
+ * unparsable; {@code bodyText} never contains attachment text; {@code attachments} are in message
+ * order, each in its own temporary file.
  */
 record ParsedMailMessage(
     String subject,

@@ -35,28 +35,12 @@ import org.apache.pdfbox.pdmodel.interactive.documentnavigation.outline.PDOutlin
 import org.springframework.ai.document.Document;
 
 /**
- * The PDF pipeline (the format chapter of the Handbuch), reading through PDFBox rather than Spring
- * AI's PDF readers, which are absent from this classpath. With a resolvable outline every entry
- * becomes a heading of its own nesting level, cut without a depth cap - a legal text commonly nests
- * § and Absatz as two separately citable levels - and several entries on one page split that page's
- * text between their titles. Without an outline, chunking falls back to one chunk per non-blank
- * page. Either way every chunk's anchor names its pages; along the outline {@link PdfPageLocator}
- * finds them again.
- *
- * <p>Every page's text is extracted exactly once, into {@link PdfContent}; a page range is the
- * concatenation of its pages. A table enclosed by a complete ruled grid is written one line per
- * row, cells joined as in every other format ({@link PdfPageText}).
- *
- * <p>Scan detection is answered from this pipeline's own extraction: a PDF whose text is entirely
- * blank is rejected as {@code NO_EXTRACTABLE_TEXT}, and so is one where more than half of the pages
- * carry an image but no text - a typed cover sheet in front of scanned pages. An empty page without
- * an image of its own does not count as scanned; text only in form fields or annotations is not
- * extracted, so such a page over an image counts as scanned.
- *
- * <p>The extracted text is bounded by {@link ParserLimitProperties#maxTextCharacters()} (a PDF past
- * it fails to parse), the pages by {@link ParserLimitProperties#maxPdfPages()}, counted along the
- * page tree, the streams decoded while loading by {@link PdfLoading}, and the outline walk by
- * {@link #MAX_OUTLINE_DEPTH} and {@link #MAX_OUTLINE_ITEMS} and by visiting every item once.
+ * The PDF pipeline via PDFBox: with an outline every entry is a heading at its level (no depth cap;
+ * several entries split a page), else one chunk per non-blank page; anchors name pages. Each page is
+ * extracted once; ruled tables one line per row ({@link PdfPageText}). All-blank text, or over half
+ * the pages image-only, is {@code NO_EXTRACTABLE_TEXT}. Bounded by {@link
+ * ParserLimitProperties#maxTextCharacters()}, {@link ParserLimitProperties#maxPdfPages()}, {@link
+ * PdfLoading}, {@link #MAX_OUTLINE_DEPTH} and {@link #MAX_OUTLINE_ITEMS}, each item visited once.
  */
 public class PdfDocumentFormat extends FileDocumentFormat<PdfDocumentFormat.PdfContent> {
 
@@ -328,15 +312,9 @@ public class PdfDocumentFormat extends FileDocumentFormat<PdfDocumentFormat.PdfC
   private record Attribution(String head, List<String> bodies) {}
 
   /**
-   * Attributes {@code rangeText} (the extracted text of the page(s) {@code run} shares) to each
-   * entry in {@code run} individually plus the run's own head, by locating every entry's title text
-   * in document order and cutting between consecutive matches - see this class's own Javadoc,
-   * "Several outline entries on the same page". Titles are located even for a single-entry run: the
-   * page a lone entry is bookmarked to can itself carry trailing content from whatever preceded it
-   * (the same head-attribution concern, just with a run of one). Falls back to attributing the
-   * whole range to the last entry, with no head - today's pre-split-fix behaviour, kept as the
-   * graceful degradation - when any title cannot be located verbatim (differing
-   * whitespace/line-break normalization between the catalog string and the page content stream).
+   * Splits {@code rangeText} among the entries of {@code run} and the run's head by locating each title
+   * in order, also for a single entry. If any title is not found verbatim, the whole range goes to the
+   * last entry without head.
    */
   private static Attribution splitAmongSiblingTitles(String rangeText, List<OutlineEntry> run) {
     List<Integer> starts = new ArrayList<>(run.size());

@@ -9,13 +9,10 @@ import java.util.Set;
 import java.util.regex.Pattern;
 
 /**
- * The stage rules of the manifest delta: for each change, the stage proposed under the model of IT
- * framework service agreements (Bagatelle, Anzeige, Zustimmung) with its classes Z1 to Z7 and
- * reason, and whether the record of processing activities (VVT), the data protection impact
- * assessment (DSFA) and the security concept are concerned. This class is the only place in the
- * code that holds them; the manual states them in "Die Stufenregeln" of {@code
- * docs/handbuch/betrieb/nachvollziehbarkeit.md} and maps manifest changes to them in "Zuordnung im
- * Werkzeug". In doubt, the proposal is Zustimmung with {@link Assessment#undecided()} set.
+ * The only home of the manifest delta stage rules: per change the proposed stage (Bagatelle, Anzeige,
+ * Zustimmung with classes Z1 to Z7) with reason, and whether VVT, DSFA and security concept are
+ * concerned; documented in {@code docs/handbuch/betrieb/nachvollziehbarkeit.md}. In doubt the
+ * proposal is Zustimmung with {@link Assessment#undecided()}.
  */
 public final class StageRules {
 
@@ -40,15 +37,9 @@ public final class StageRules {
   /**
    * The proposal for one change.
    *
-   * @param classes the Zustimmung classes it meets ({@code Z1} to {@code Z7}); empty for the lower
-   *     stages and when no class can be named
-   * @param reason why, in plain German
+   * @param classes the Zustimmung classes met; empty for lower stages and when none can be named
    * @param undecided the change fits no rule unambiguously; the stage is Zustimmung for that reason
-   * @param vvt the record of processing activities is to be adapted (purpose, data category,
-   *     recipient or retention changes)
    * @param dsfa the impact assessment is to be reviewed; a heuristic: every Zustimmung
-   * @param securityConcept the security concept is to be updated (new data flows, egress targets,
-   *     roles or audit events)
    */
   public record Assessment(
       Stage stage,

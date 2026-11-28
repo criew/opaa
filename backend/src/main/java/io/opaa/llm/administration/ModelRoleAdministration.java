@@ -69,20 +69,11 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * What the system administration does with the rerank, transcription and text recognition model
- * roles (ADR-0060, Entscheidung 10; ADR-0067, Entscheidung 1): read, change and test them; the
- * installation stores a checked rerank, transcription or text recognition step through the same
- * write path (Entscheidungen 16 and 18). A change is validated like every model endpoint ({@link
- * ModelEndpointRules}, {@link ModelAddressPolicy} for an address other than the stored one), stored
- * with the key encrypted, and recorded with the values before and after (Entscheidung 11); a change
- * to the same values writes nothing. The speech-input feature is the operation's limit: the
- * transcription role cannot be switched on while it is off (Entscheidung 2); {@code
- * opaa.ocr.enabled} is the limit of the text recognition role, which then can neither be switched
- * on nor tested.
- *
- * <p>The change reaches every instance through the triggers on the three tables; this instance
- * drops its cache and probes the new endpoint right after the commit, so the state on the page
- * follows without waiting for the next scheduled probe.
+ * Read, change and test the rerank, transcription and OCR roles (ADR-0060, Entscheidung 10, 11, 16,
+ * 18; ADR-0067, Entscheidung 1). Changes are validated ({@link ModelEndpointRules}, {@link
+ * ModelAddressPolicy}), stored with encrypted key and audited; unchanged values write nothing.
+ * Speech input and {@code opaa.ocr.enabled} limit their roles (Entscheidung 2). After commit this
+ * instance drops its cache and probes; triggers inform the others.
  */
 @Service
 public class ModelRoleAdministration {
@@ -351,10 +342,8 @@ public class ModelRoleAdministration {
   }
 
   /**
-   * Switches the rerank role on with the checked rerank step of the installation, in the caller's
-   * transaction and audited under {@code systemActor}. {@code apiKey} is the clear key, {@code
-   * null} for none, encrypted here; the installation has run the address check before. A change to
-   * the same values writes nothing, as in {@link #changeRerank}.
+   * Switches the rerank role on with the installation's checked step, in the caller's transaction,
+   * audited as {@code systemActor}; {@code apiKey} clear text or {@code null}. Same values write nothing.
    *
    * @throws FieldValidationException for an endpoint the rules of the role refuse
    */
@@ -405,10 +394,8 @@ public class ModelRoleAdministration {
   }
 
   /**
-   * The write path of every role, under the table lock: {@code ciphertextOf} derives the key to
-   * store from the stored row, {@code own} the role's own columns from the stored row and whether
-   * there is one. Refuses to switch on a role the operation does not allow, unless it is on
-   * already; a change to the same values writes nothing.
+   * The write path of every role, under the table lock. Refuses to switch on a role the operation does
+   * not allow unless already on; same values write nothing.
    *
    * @return the row as stored, {@code null} for an unchanged factory default
    */
@@ -546,10 +533,8 @@ public class ModelRoleAdministration {
   }
 
   /**
-   * Switches the transcription role on with the checked transcription step of the installation, as
-   * {@link #installRerank} (ADR-0060, Entscheidung 16). The operation's limit applies as in {@link
-   * #changeTranscription}: with speech input switched off this refuses, so the installation calls
-   * it only while it offers the step.
+   * Like {@link #installRerank} for transcription (ADR-0060, Entscheidung 16); refuses while speech
+   * input is off.
    *
    * @throws FieldValidationException for an endpoint or language the rules of the role refuse
    */
@@ -819,13 +804,10 @@ public class ModelRoleAdministration {
   }
 
   /**
-   * Opens a session of the draft live upstream and closes it without audio. {@code apiKey} {@code
-   * null} sends the stored live key for the stored live address, or, while no live key of its own
-   * is stored, the stored batch key to the origin of the batch address. Call outside any
-   * transaction: it waits for the network.
+   * Opens and closes a draft live session without audio, outside any transaction. {@code apiKey}
+   * {@code null} uses the stored live key, or without one the batch key to the batch origin.
    *
-   * @throws FieldValidationException for a draft the rules refuse, under {@code
-   *     transcription.realtime.}
+   * @throws FieldValidationException for a draft the rules refuse, under {@code transcription.realtime.}
    */
   public TestOutcome testTranscriptionRealtime(
       RealtimeTranscriptionProtocol protocol, String url, String model, String apiKey) {
@@ -925,10 +907,8 @@ public class ModelRoleAdministration {
   }
 
   /**
-   * Switches the text recognition role on with the checked step of the installation, as {@link
-   * #installRerank} (ADR-0060, Entscheidung 18). The operation's limit applies as in {@link
-   * #changeTextRecognition}: while {@code opaa.ocr.enabled} is off this refuses, so the
-   * installation calls it only while it offers the step.
+   * Like {@link #installRerank} for text recognition (ADR-0060, Entscheidung 18); refuses while {@code
+   * opaa.ocr.enabled} is off.
    *
    * @throws FieldValidationException for an endpoint the rules of the role refuse
    */

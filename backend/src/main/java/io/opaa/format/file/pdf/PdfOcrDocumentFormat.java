@@ -24,17 +24,11 @@ import java.util.TreeMap;
 import org.springframework.ai.document.Document;
 
 /**
- * The text of a scanned PDF as text recognition (OCR) read it ({@link RecognizedPdf}), cut along
- * its outline: headings open a section and form the heading path, paragraphs are packed up to the
- * target size of {@link HeadingSectionSplitter}, a table becomes rows with cell separators, each
- * row whole, the table's header line repeated in front. Page headers, footers and page numbers the
- * layout model recognised are not part of it.
- *
- * <p>Never routed by content - {@code DocumentIngestService} hands it the stored recognition of a
- * PDF the {@code pdf} format found without text, as {@link DocumentFormatSource#ofExtractedText} of
- * {@link RecognizedPdf#toJson}. Every chunk carries pages, heading path and, from a
- * DoclingDocument, one frame per page in its anchor, the text origin in its anchor and the
- * recipient under {@link ChunkMetadataKeys#TEXT_RECOGNITION_METADATA_KEY}.
+ * Cuts the OCR text of a scanned PDF ({@link RecognizedPdf}) along its outline: headings form the
+ * path, paragraphs are packed to target size, tables become whole rows with repeated header; page
+ * furniture is dropped. Never routed by content: {@code DocumentIngestService} hands it {@link
+ * RecognizedPdf#toJson}. Anchors carry pages, path, frames and text origin; {@link
+ * ChunkMetadataKeys#TEXT_RECOGNITION_METADATA_KEY} names the recipient.
  */
 public final class PdfOcrDocumentFormat implements DocumentFormat {
 

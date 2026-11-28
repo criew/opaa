@@ -8,20 +8,11 @@ import java.util.UUID;
 import org.springframework.ai.chat.messages.Message;
 
 /**
- * The immutable input of one retrieval run: question, conversation history, search scope, metadata
- * filter and the parameters every stage reads. No stage can change any of it - that is why it is a
- * separate value from {@link RetrievalState}: the permission scope a run was started with is the
- * scope every one of its searches applies.
- *
- * <p>{@code searchScope} is taken as given; this type resolves no permissions of its own. {@code
- * conversationNote} holds the {@code RAHMEN} points of the chat's Gesprächsnotiz as plain texts -
- * already filtered by kind, because only that kind reaches the search (ADR-0031); empty outside a
- * persisted chat. {@code metadataFilter} is the filter the asking person or the chat set, never
- * derived from the question. {@code queryProperties} and {@code rerankAvailability} travel here
- * rather than being injected, so one instance serves several parameter sets and every stage of a
- * run sees the same rerank answer - deciding it per stage would let the fusion widen its budget for
- * a reranker the rerank stage then finds unavailable. Every construction must state the
- * availability; no constructor fills it in.
+ * Immutable input of one retrieval run; the permission scope it starts with applies to every
+ * search. {@code searchScope} is taken as given; {@code conversationNote} holds only {@code RAHMEN}
+ * points (ADR-0031), empty outside a persisted chat; {@code metadataFilter} is never derived from the
+ * question. {@code rerankAvailability} is decided once per run so every stage sees the same answer;
+ * every construction must state it.
  */
 public record RetrievalContext(
     String question,

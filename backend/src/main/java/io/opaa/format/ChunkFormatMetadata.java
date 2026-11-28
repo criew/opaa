@@ -1,14 +1,9 @@
 package io.opaa.format;
 
 /**
- * The two chunk metadata keys carrying the version of the verfahren that produced a chunk (the
- * format chapter of the Handbuch). Written by {@code DocumentIngestService#storeChunks} onto every
- * chunk and read back by {@code io.opaa.indexing.maintenance.PipelineReindexService} to select
- * "every chunk below version N".
- *
- * <p>Deliberately chunk metadata rather than a column of {@code vector_store}, whose shape follows
- * Spring AI's PgVectorStore: a value that is definitionally a property of the chunk belongs on the
- * chunk rather than in a third row per chunk.
+ * The chunk metadata keys carrying the id and version of the pipeline that produced a chunk, written
+ * by {@code DocumentIngestService#storeChunks} and read by {@code
+ * io.opaa.indexing.maintenance.PipelineReindexService} to select "every chunk below version N".
  */
 public final class ChunkFormatMetadata {
 
@@ -16,13 +11,9 @@ public final class ChunkFormatMetadata {
   public static final String PIPELINE_VERSION_METADATA_KEY = "pipeline_version";
 
   /**
-   * What a chunk written before this metadata existed counts as. Not a guess: until the format
-   * abstraction existed, every chunk was produced by exactly the Tika reader plus token splitter
-   * that {@code TikaFallbackFormat} still is - which is why that format's {@code ID} is this
-   * constant rather than the other way round: the value is persisted, so it belongs to the chunk
-   * contract, not to the class that happens to implement the format today. Attributed at {@link
-   * #LEGACY_PIPELINE_VERSION}, lower than any real version, which is what makes it selectable for a
-   * re-index rather than opaque.
+   * The pipeline id attributed to chunks written before this metadata existed, all produced by the
+   * reader that {@code TikaFallbackFormat} still is; persisted, hence declared here and referenced
+   * there. Its {@link #LEGACY_PIPELINE_VERSION} is below every real version, so a re-index selects it.
    */
   public static final String LEGACY_PIPELINE_ID = "tika-fallback";
 

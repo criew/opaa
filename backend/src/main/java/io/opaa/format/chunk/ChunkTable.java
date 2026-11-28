@@ -7,14 +7,9 @@ import java.util.Optional;
 import org.springframework.ai.document.Document;
 
 /**
- * The table of its document a chunk belongs to, and how large that table is as a whole: what lets
- * the answer context load a small table completely instead of the hit's neighbours only. Stored on
- * every chunk of the table under {@link ChunkMetadataKeys#TABLE_METADATA_KEY} as {@code {"id": n,
- * "characters": m}}.
- *
- * @param id the table's 1-based ordinal within its document, equal on every chunk of the table and
- *     different for every other table of the document
- * @param characters the summed text length of all chunks of the table as the format cut them
+ * The table a chunk belongs to and its total size, so the answer context can load small tables whole;
+ * stored under {@link ChunkMetadataKeys#TABLE_METADATA_KEY} as {@code {"id": n, "characters": m}}.
+ * {@code id} is the table's 1-based ordinal in its document.
  */
 public record ChunkTable(int id, int characters) {
 

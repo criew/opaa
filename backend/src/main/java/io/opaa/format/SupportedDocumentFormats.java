@@ -22,17 +22,10 @@ import org.apache.tika.mime.MediaType;
 import org.apache.tika.mime.MediaTypeRegistry;
 
 /**
- * The single place that decides which documents this system accepts for indexing, from the file's
- * actual content rather than its name: the filesystem path and the network path both ask {@link
- * #decideForFileName} what {@link #detectMediaType} reports for these bytes. A claimed extension
- * that does not match is reported as a mismatch, never silently corrected or used to reject.
- *
- * <p>The accepted set is not listed here: it is the union of every registered {@link
- * DocumentFormat}'s {@link DocumentFormat#admittedFormats()}, read once at construction. Adding a
- * format therefore never changes this class.
- *
- * <p>The upload path uses {@link #contentMatchesExtension} directly and rejects a mismatch
- * outright: whoever uploads chose file and name in one action.
+ * Decides which documents are accepted for indexing, by content, not name ({@link #decideForFileName}
+ * on {@link #detectMediaType}); a mismatching extension is reported, never corrected. The accepted set
+ * is the union of {@link DocumentFormat#admittedFormats()}, read at construction. Uploads use {@link
+ * #contentMatchesExtension} and reject a mismatch.
  */
 public final class SupportedDocumentFormats {
 
@@ -47,14 +40,10 @@ public final class SupportedDocumentFormats {
   private final Set<String> textTolerantExtensions;
 
   /**
-   * Derives the accepted set from {@code formats} - every registered {@link DocumentFormat},
-   * including the fallback, whose own declaration is what keeps an admitted extension without a
-   * specialized format ({@code .txt}, {@code .doc}) a named decision rather than a leftover.
+   * Derives the accepted set from every registered {@link DocumentFormat}, the fallback included.
    *
-   * @throws IllegalStateException two formats declare the same extension or the same media type,
-   *     one format names a media type under two of its extensions, or a strictly detected media
-   *     type is named by none of them; bean order would otherwise silently decide which extension a
-   *     document reaches, or no extension at all would
+   * @throws IllegalStateException on a duplicate extension or media type, a media type under two
+   *     extensions of one format, or a strictly detected type no extension names
    */
   public SupportedDocumentFormats(Collection<? extends DocumentFormat> formats) {
     Map<String, String> canonicalByExtension = new HashMap<>();
@@ -179,14 +168,9 @@ public final class SupportedDocumentFormats {
   }
 
   /**
-   * The extension a declared {@code Content-Type} header names, or {@code null} when the content
-   * type is absent, unrecognized or declared as {@link
-   * FormatAdmission#notNamedByDeclaredContentType() not named by a header} - the caller then has no
-   * better name to fall back to than what the URL already provided. For sources that cannot expose
-   * a supported extension in the URL itself: the Government Site Builder attachment profile ({@code
-   * AttachmentProfile#GSB}), whose addresses carry the file through a query parameter, and an S3
-   * key without one. Deliberately narrower than what Tika itself could detect: a declared header
-   * only ever names one of the admitted formats, and only where its format allows it to.
+   * The extension a declared {@code Content-Type} names (for GSB attachment URLs and S3 keys without
+   * extension), or {@code null} when absent, unrecognized or {@link
+   * FormatAdmission#notNamedByDeclaredContentType() not named by a header}. Names admitted formats only.
    */
   public String extensionForContentType(String contentType) {
     if (contentType == null) {
@@ -211,12 +195,9 @@ public final class SupportedDocumentFormats {
   }
 
   /**
-   * Whether Tika's detected {@code detectedMimeType} is consistent with a file claiming to be
-   * {@code extension}; an extension this system does not admit returns {@code false}, like a {@code
-   * null} detection. A {@link FormatAdmission#textTolerant() text-tolerant} extension only demands
-   * anything {@link MediaTypeRegistry#isInstanceOf} recognizes as {@code text/plain}, which PDF and
-   * the ZIP/OLE2 office types are not; every other extension demands one of the media types its
-   * format declared.
+   * Whether {@code detectedMimeType} fits {@code extension}; {@code false} for unadmitted extensions or
+   * {@code null}. A {@link FormatAdmission#textTolerant() text-tolerant} extension accepts any {@code
+   * text/plain} instance ({@link MediaTypeRegistry#isInstanceOf}), others their declared types.
    */
   public boolean contentMatchesExtension(String extension, String detectedMimeType) {
     if (detectedMimeType == null) {
@@ -370,12 +351,9 @@ public final class SupportedDocumentFormats {
   }
 
   /**
-   * The single decision both indexing paths make once a file's bytes are available. A {@link
-   * FormatAdmission#textTolerant() text-tolerant} extension is checked <b>first</b>, since {@code
-   * text/html} is a Tika specialization of {@code text/plain} and a Markdown file opening with a
-   * raw {@code <div>} would otherwise reach the HTML pipeline unreported. Otherwise a {@link
-   * #extensionForDetectedContent strictly detected} type is accepted whatever the name; anything
-   * else is unsupported.
+   * The decision of both indexing paths. Text-tolerant extensions are checked first ({@code text/html}
+   * specializes {@code text/plain}); otherwise a {@link #extensionForDetectedContent strictly detected}
+   * type is accepted whatever the name; anything else is unsupported.
    */
   public ContentDecision decideForFileName(String fileName, String detectedMimeType) {
     if (detectedMimeType == null) {
