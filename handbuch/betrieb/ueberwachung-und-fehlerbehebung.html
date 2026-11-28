@@ -4514,6 +4514,10 @@ Installation beschreibt die <a href="index.html">Betriebsübersicht</a>.</p>
 <td>Dokumente ohne verwertbaren Text nach Dateiklasse (<code>mime_class</code>: <code>pdf</code>, <code>office</code>, <code>text</code>, <code>image</code>, <code>mail</code>, <code>archive</code>, <code>audio</code>, <code>video</code>, <code>other</code>) und Grund (<code>reason</code>: <code>parse_failed</code> nicht lesbar, <code>no_content</code> leer, <code>no_text</code> kein brauchbarer Text)</td>
 </tr>
 <tr>
+<td><code>opaa_indexing_write_repeats_total</code></td>
+<td>Schreibvorgänge von Dokumenten und Uploads nach Abriss der Datenbankverbindung, nach Ergebnis (<code>result</code>: <code>repeated</code> eine Wiederholung beginnt, <code>exhausted</code> erneut abgerissen ohne verbleibenden Versuch, <code>not_held</code> der Lauf oder Upload gehörte inzwischen nicht mehr dieser Instanz; <a href="datenbank.html#was-während-einer-umschaltung-geschieht">Was während einer Umschaltung geschieht</a>)</td>
+</tr>
+<tr>
 <td><code>opaa_indexing_reindex_remaining</code></td>
 <td>Abschnitte, die ein Wechsel des Embedding-Modells noch einbetten muss, <code>0</code> ohne Wechsel (<a href="modell-endpunkte.html">Modelle</a>)</td>
 </tr>

@@ -5501,6 +5501,24 @@ die die Variable nennt, ebenso bei <code>OPAA_SUCCESSION_DETECTION_CRON</code>. 
 <td>Wie oft ein wartender Stapel um eine weitere Sammelzeit verschoben wird, weil für die Bibliothek gerade ein Lauf läuft, bevor er verworfen wird — der nächste Lauf deckt dieselben Schlüssel ab, ein Verwerfen kostet Aktualität, nie Richtigkeit (Standard: zehn Minuten). Löst <code>OPAA_INDEXING_CONFLUENCE_WEBHOOK_MAX_DEFERRALS</code> und <code>OPAA_INDEXING_S3_EVENTS_MAX_DEFERRALS</code> ab</td>
 </tr>
 <tr>
+<td><code>OPAA_INDEXING_WRITE_RETRY_MAX_ATTEMPTS</code></td>
+<td><code>5</code></td>
+<td><code>5</code></td>
+<td>Wie oft ein Dokument oder Upload höchstens verarbeitet wird, wenn sein Schreibvorgang an einer abgerissenen Datenbankverbindung scheitert, den ersten Versuch eingerechnet; <code>1</code> wiederholt nichts (<a href="../betrieb/datenbank.html#was-während-einer-umschaltung-geschieht">Was während einer Umschaltung geschieht</a>)</td>
+</tr>
+<tr>
+<td><code>OPAA_INDEXING_WRITE_RETRY_WINDOW</code></td>
+<td><code>60s</code></td>
+<td><code>60s</code></td>
+<td>Wie lange nach dem ersten Abriss noch ein weiterer Versuch beginnen darf; deckt eine Umschaltung der Datenbank ab und bleibt deutlich unter <code>OPAA_INSTANCE_DEAD_AFTER</code></td>
+</tr>
+<tr>
+<td><code>OPAA_INDEXING_WRITE_RETRY_INITIAL_DELAY</code></td>
+<td><code>1s</code></td>
+<td><code>1s</code></td>
+<td>Pause vor der ersten Wiederholung, vor jeder weiteren verdoppelt bis höchstens zehn Sekunden</td>
+</tr>
+<tr>
 <td><code>OPAA_INDEXING_FILESYSTEM_ALLOWLIST</code></td>
 <td>— (leer; Profil <code>dev</code>: <code>/data,/tmp</code>)</td>
 <td>nicht gesetzt (auskommentiert; Beispielwert <code>/srv/opaa/documents</code>)</td>
@@ -7074,8 +7092,8 @@ feste Grenzen stehen hier mit ihrem Wert.</p>
 </tr>
 <tr>
 <td>Indexierung allgemein</td>
-<td>gleichzeitige Läufe und Einbettungen, Anhänge je Dokument, Frist für hängende Läufe</td>
-<td><code>OPAA_INDEXING_THREAD_POOL_*</code>, <code>OPAA_INDEXING_EMBEDDING_CONCURRENCY</code>, <code>OPAA_INDEXING_ATTACHMENTS_*</code>, <code>OPAA_INDEXING_STALE_JOB_TIMEOUT</code>; feste Grenzen für Ortsangaben, Chunk-Größen, Protokolleinträge und aufbewahrte Läufe in <a href="wie-indexierung-arbeitet.html#feste-grenzen">Wissensbibliotheken</a></td>
+<td>gleichzeitige Läufe und Einbettungen, Anhänge je Dokument, Frist für hängende Läufe, Wiederholung nach Abriss der Datenbankverbindung</td>
+<td><code>OPAA_INDEXING_THREAD_POOL_*</code>, <code>OPAA_INDEXING_EMBEDDING_CONCURRENCY</code>, <code>OPAA_INDEXING_ATTACHMENTS_*</code>, <code>OPAA_INDEXING_STALE_JOB_TIMEOUT</code>, <code>OPAA_INDEXING_WRITE_RETRY_*</code>; feste Grenzen für Ortsangaben, Chunk-Größen, Protokolleinträge und aufbewahrte Läufe in <a href="wie-indexierung-arbeitet.html#feste-grenzen">Wissensbibliotheken</a></td>
 </tr>
 <tr>
 <td>Quellen über das Netz</td>
