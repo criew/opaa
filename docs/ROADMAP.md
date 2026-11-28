@@ -167,12 +167,12 @@ Gebaut; erscheint als erstes stabiles Release `v0.1.0`. Den Stand beschreibt das
 - **Hardware- und Größenprofile (Sizing)** — Auslegung je Installationsgröße; trägt auch die
   Reranking-Empfehlung (A). _(Epic #3492)_
 - **Getrennte Dienste für große Installationen** — Architektur „groß“ aus
-  [ADR-0076](./decisions/0076-betriebsarchitekturen-klein-mittel-gross.md): Instanzen nach Rollen für
-  Anfragen und Indexierung; Hindernisse mit Belegen dort. Getrennte Speicher-Backends sind entschieden:
+  [ADR-0076](./decisions/0076-betriebsarchitekturen-klein-mittel-gross.md) mit den Hindernissen und
+  ihren Belegen; Rollen je Instanz für Anfragen und Indexierung sind zurückgestellt (#3808). Getrennte Speicher-Backends sind entschieden:
   keine Trennung, eine PostgreSQL je Installation; erste Ausbaustufe ist eine Lesereplik für den
   Suchpfad, sobald die Messung aus #3492 sie begründet
   ([ADR-0075](./decisions/0075-ein-datenspeicher-fuer-metadaten-und-abschnitte.md)).
-  _(Epic #1439; #3808)_
+  _(Epic #1439)_
 - **Hochverfügbarkeit über die Anwendung hinaus** — getrennte Netzbereiche für Oberfläche,
   Anwendung, Indexierung, Daten und Modelle; Schreibvorgänge von Uploads und Indexierung, die in den
   Ausfall des Datenbank-Primärservers fallen, wiederholen statt scheitern lassen. Eine replizierte
