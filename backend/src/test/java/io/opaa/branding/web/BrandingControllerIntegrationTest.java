@@ -1,5 +1,6 @@
 package io.opaa.branding.web;
 
+import static io.opaa.test.DevRequests.devUser;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -28,7 +29,6 @@ import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
 /**
  * #582's acceptance criteria at the HTTP boundary, against the real {@code dev} security chain
@@ -430,12 +430,5 @@ class BrandingControllerIntegrationTest {
     ByteArrayOutputStream out = new ByteArrayOutputStream();
     ImageIO.write(new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB), "png", out);
     return out.toByteArray();
-  }
-
-  private RequestPostProcessor devUser(String subject) {
-    return request -> {
-      request.addHeader(DevAuthFilter.DEV_USER_HEADER, subject);
-      return request;
-    };
   }
 }

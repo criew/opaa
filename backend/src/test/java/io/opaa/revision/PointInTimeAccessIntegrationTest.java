@@ -29,6 +29,7 @@ import io.opaa.permission.AssetGrant;
 import io.opaa.permission.AssetGrantRepository;
 import io.opaa.permission.GroupMembershipHistoryCause;
 import io.opaa.permission.PermissionHistoryService;
+import io.opaa.test.BareLibraries;
 import io.opaa.test.OpaaIntegrationTest;
 import io.opaa.test.ProviderFixtures;
 import java.time.Duration;
@@ -171,14 +172,8 @@ class PointInTimeAccessIntegrationTest {
         "stichtag-fremd-" + foreignOwnerId + "@example.com",
         foreignOrganizationId);
     UUID foreignLibraryId = UUID.randomUUID();
-    jdbcTemplate.update(
-        "WITH shell AS (INSERT INTO assets (id, asset_type, organization_id, name, owner_type,"
-            + " owner_user_id) VALUES (?, 'KNOWLEDGE_LIBRARY', ?, 'Fremde Bibliothek', 'USER', ?)"
-            + " RETURNING id, organization_id) INSERT INTO knowledge_libraries (id,"
-            + " organization_id, source_type) SELECT id, organization_id, 'UPLOAD' FROM shell",
-        foreignLibraryId,
-        foreignOrganizationId,
-        foreignOwnerId);
+    BareLibraries.insertUpload(
+        jdbcTemplate, foreignLibraryId, foreignOrganizationId, "Fremde Bibliothek", foreignOwnerId);
     // Die Reichweite ist eine Freigabe - die fremde Bibliothek ist an alle Konten ihrer
     // Organisation freigegeben, und genau das darf hier nicht sichtbar werden.
     jdbcTemplate.update(

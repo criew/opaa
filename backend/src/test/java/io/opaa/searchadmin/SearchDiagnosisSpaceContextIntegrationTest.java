@@ -15,6 +15,7 @@ import io.opaa.common.AccessDeniedException;
 import io.opaa.common.ValidationException;
 import io.opaa.permission.GroupMembershipResolver;
 import io.opaa.permission.GroupSizeProperties;
+import io.opaa.test.BareLibraries;
 import io.opaa.test.OpaaIntegrationTest;
 import java.util.ArrayList;
 import java.util.List;
@@ -279,15 +280,7 @@ class SearchDiagnosisSpaceContextIntegrationTest {
 
   private UUID insertLibrary(String name) {
     UUID id = UUID.randomUUID();
-    jdbcTemplate.update(
-        "WITH shell AS (INSERT INTO assets (id, asset_type, organization_id, name, owner_type,"
-            + " owner_user_id) VALUES (?, 'KNOWLEDGE_LIBRARY', ?, ?, 'USER', ?)"
-            + " RETURNING id, organization_id) INSERT INTO knowledge_libraries (id,"
-            + " organization_id, source_type) SELECT id, organization_id, 'UPLOAD' FROM shell",
-        id,
-        DEFAULT_ORGANIZATION_ID,
-        name,
-        adminId);
+    BareLibraries.insertUpload(jdbcTemplate, id, DEFAULT_ORGANIZATION_ID, name, adminId);
     return id;
   }
 

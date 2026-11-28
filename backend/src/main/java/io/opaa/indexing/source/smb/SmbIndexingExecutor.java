@@ -6,6 +6,7 @@ import io.opaa.format.SupportedDocumentFormats;
 import io.opaa.indexing.document.DocumentIngestService;
 import io.opaa.indexing.filesync.FileEntry;
 import io.opaa.indexing.filesync.FileSync;
+import io.opaa.indexing.filesync.FileSyncServices;
 import io.opaa.indexing.filesync.FileSyncSettings;
 import io.opaa.indexing.filesync.FileSyncWording;
 import io.opaa.indexing.run.IndexingRun;
@@ -41,13 +42,8 @@ public class SmbIndexingExecutor implements SourceIndexingExecutor, FileSyncWord
   private final SmbProperties properties;
   private final TargetAddressValidator targetAddressValidator;
   private final SourceRequestPolicy requestPolicy;
-  private final DocumentIngestService documentIngestService;
-  private final DocumentRepository documentRepository;
-  private final LibraryFolderService folderService;
-  private final ScanJournal journal;
-  private final Clock clock;
   private final IndexingRunTemplate runTemplate;
-  private final SupportedDocumentFormats supportedFormats;
+  private final FileSyncServices fileSync;
 
   public SmbIndexingExecutor(
       SmbProperties properties,
@@ -63,13 +59,15 @@ public class SmbIndexingExecutor implements SourceIndexingExecutor, FileSyncWord
     this.properties = properties;
     this.targetAddressValidator = targetAddressValidator;
     this.requestPolicy = requestPolicy;
-    this.documentIngestService = documentIngestService;
-    this.documentRepository = documentRepository;
-    this.folderService = folderService;
-    this.journal = journal;
-    this.clock = clock;
     this.runTemplate = runTemplate;
-    this.supportedFormats = supportedFormats;
+    this.fileSync =
+        new FileSyncServices(
+            documentIngestService,
+            documentRepository,
+            folderService,
+            journal,
+            clock,
+            supportedFormats);
   }
 
   @Override
@@ -79,7 +77,7 @@ public class SmbIndexingExecutor implements SourceIndexingExecutor, FileSyncWord
 
   @Override
   public Map<IndexingRunMode, VanishedDocumentPolicy> runModes() {
-    return Map.of(IndexingRunMode.FULL, VanishedDocumentPolicy.REMOVE_ON_ABSENCE);
+    return FileSyncServices.FULL_ONLY;
   }
 
   @Override
@@ -114,8 +112,7 @@ public class SmbIndexingExecutor implements SourceIndexingExecutor, FileSyncWord
             properties.requestBudgetPerRun(),
             requestPolicy.maxRateLimitWaitPerRun());
     run.recordRequestCost(budget.meter());
-    UUID libraryId = run.library().getId();
-    SourceSyncState state = journal.load(libraryId);
+    SourceSyncState state = fileSync.journal().load(run.library().getId());
     SmbShareClient smb =
         SmbShareClient.of(
             address,
@@ -123,26 +120,17 @@ public class SmbIndexingExecutor implements SourceIndexingExecutor, FileSyncWord
             targetAddressValidator,
             budget,
             properties.requestTimeout());
-    try (SmbFileStore store = new SmbFileStore(smb, address, settings, properties.listPageSize());
-        FileSync sync =
-            new FileSync(
-                run,
-                store,
-                new FileSyncSettings(
-                    properties.maxFileSizeBytes(),
-                    properties.maxEntriesPerRun(),
-                    properties.downloadConcurrency(),
-                    "smb-download-"),
-                this,
-                documentIngestService,
-                documentRepository,
-                folderService,
-                state,
-                journal,
-                clock,
-                supportedFormats)) {
-      return sync.run();
-    }
+    return fileSync.sync(
+        run,
+        IndexingRunMode.FULL,
+        new FileSyncSettings(
+            properties.maxFileSizeBytes(),
+            properties.maxEntriesPerRun(),
+            properties.downloadConcurrency(),
+            "smb-download-"),
+        this,
+        state,
+        new SmbFileStore(smb, address, settings, properties.listPageSize()));
   }
 
   @Override

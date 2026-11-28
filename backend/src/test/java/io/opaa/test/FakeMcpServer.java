@@ -3,16 +3,10 @@ package io.opaa.test;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
-import java.io.OutputStream;
 import java.io.UncheckedIOException;
 import java.net.InetSocketAddress;
 import java.net.URI;
-import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.util.Base64;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -135,7 +129,7 @@ public final class FakeMcpServer implements AutoCloseable {
    * @throws IllegalArgumentException for a request without PKCE or for another resource
    */
   public String approve(URI authorizationUrl) {
-    Map<String, String> query = form(authorizationUrl.getRawQuery());
+    Map<String, String> query = HttpExchanges.form(authorizationUrl.getRawQuery());
     if (!"code".equals(query.get("response_type"))
         || !"S256".equals(query.get("code_challenge_method"))
         || query.get("code_challenge") == null
@@ -186,11 +180,11 @@ public final class FakeMcpServer implements AutoCloseable {
   private void handleResourceMetadata(HttpExchange exchange) throws IOException {
     metadataRequests.add(exchange.getRequestURI().getPath());
     if (!exchange.getRequestURI().getPath().equals("/.well-known/oauth-protected-resource/mcp")) {
-      answer(exchange, 404, "{}");
+      HttpExchanges.json(exchange, 404, "{}");
       return;
     }
     String resource = announcedResource == null ? resource() : announcedResource;
-    answer(
+    HttpExchanges.json(
         exchange,
         200,
         "{\"resource\": \""
@@ -207,11 +201,11 @@ public final class FakeMcpServer implements AutoCloseable {
         .getRequestURI()
         .getPath()
         .equals("/.well-known/oauth-authorization-server/auth")) {
-      answer(exchange, 404, "{}");
+      HttpExchanges.json(exchange, 404, "{}");
       return;
     }
     String issuer = announcedIssuer == null ? issuer() : announcedIssuer;
-    answer(
+    HttpExchanges.json(
         exchange,
         200,
         "{\"issuer\": \""
@@ -235,7 +229,7 @@ public final class FakeMcpServer implements AutoCloseable {
   private void handleToken(HttpExchange exchange) throws IOException {
     Map<String, String> form = record(exchange);
     if (!resource().equals(form.get("resource"))) {
-      answer(exchange, 400, "{\"error\": \"invalid_target\"}");
+      HttpExchanges.json(exchange, 400, "{\"error\": \"invalid_target\"}");
       return;
     }
     String grantType = form.get("grant_type");
@@ -244,23 +238,23 @@ public final class FakeMcpServer implements AutoCloseable {
       if (consent == null
           || !consent.redirectUri().equals(form.get("redirect_uri"))
           || !consent.resource().equals(form.get("resource"))
-          || !consent.challenge().equals(challengeOf(form.get("code_verifier")))) {
-        answer(exchange, 400, "{\"error\": \"invalid_grant\"}");
+          || !consent.challenge().equals(HttpExchanges.pkceChallenge(form.get("code_verifier")))) {
+        HttpExchanges.json(exchange, 400, "{\"error\": \"invalid_grant\"}");
         return;
       }
-      answer(exchange, 200, tokens());
+      HttpExchanges.json(exchange, 200, tokens());
       return;
     }
     if ("refresh_token".equals(grantType)) {
       String used = form.getOrDefault("refresh_token", "");
       if (!liveRefreshTokens.remove(used)) {
-        answer(exchange, 400, "{\"error\": \"invalid_grant\"}");
+        HttpExchanges.json(exchange, 400, "{\"error\": \"invalid_grant\"}");
         return;
       }
-      answer(exchange, 200, tokens());
+      HttpExchanges.json(exchange, 200, tokens());
       return;
     }
-    answer(exchange, 400, "{\"error\": \"unsupported_grant_type\"}");
+    HttpExchanges.json(exchange, 400, "{\"error\": \"unsupported_grant_type\"}");
   }
 
   private String tokens() {
@@ -282,56 +276,18 @@ public final class FakeMcpServer implements AutoCloseable {
     if (token != null) {
       liveRefreshTokens.remove(token);
     }
-    answer(exchange, 200, "{}");
+    HttpExchanges.json(exchange, 200, "{}");
   }
 
   private Map<String, String> record(HttpExchange exchange) throws IOException {
     String body = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
-    Map<String, String> form = form(body);
+    Map<String, String> form = HttpExchanges.form(body);
     requests.add(
         new Request(
             exchange.getRequestURI().getPath(),
             exchange.getRequestHeaders().getFirst("Authorization"),
             form));
     return form;
-  }
-
-  private static String challengeOf(String verifier) {
-    if (verifier == null) {
-      return "";
-    }
-    try {
-      byte[] digest =
-          MessageDigest.getInstance("SHA-256").digest(verifier.getBytes(StandardCharsets.US_ASCII));
-      return Base64.getUrlEncoder().withoutPadding().encodeToString(digest);
-    } catch (NoSuchAlgorithmException e) {
-      throw new IllegalStateException(e);
-    }
-  }
-
-  private static Map<String, String> form(String body) {
-    Map<String, String> form = new LinkedHashMap<>();
-    if (body == null || body.isEmpty()) {
-      return form;
-    }
-    for (String pair : body.split("&")) {
-      int equals = pair.indexOf('=');
-      String key = equals < 0 ? pair : pair.substring(0, equals);
-      String value = equals < 0 ? "" : pair.substring(equals + 1);
-      form.put(
-          URLDecoder.decode(key, StandardCharsets.UTF_8),
-          URLDecoder.decode(value, StandardCharsets.UTF_8));
-    }
-    return form;
-  }
-
-  private static void answer(HttpExchange exchange, int status, String json) throws IOException {
-    byte[] bytes = json.getBytes(StandardCharsets.UTF_8);
-    exchange.getResponseHeaders().set("Content-Type", "application/json");
-    exchange.sendResponseHeaders(status, bytes.length);
-    try (OutputStream out = exchange.getResponseBody()) {
-      out.write(bytes);
-    }
   }
 
   @Override

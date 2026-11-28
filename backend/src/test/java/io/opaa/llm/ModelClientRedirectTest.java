@@ -1,5 +1,6 @@
 package io.opaa.llm;
 
+import static io.opaa.test.ModelRedirectServers.assertRefusedWithStatus;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -7,27 +8,19 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import com.openai.errors.UnexpectedStatusCodeException;
-import com.sun.net.httpserver.HttpExchange;
-import com.sun.net.httpserver.HttpServer;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.observation.ObservationRegistry;
 import io.opaa.instance.InvalidationBus;
 import io.opaa.security.SettingsEncryptor;
+import io.opaa.test.ModelRedirectServers;
 import io.opaa.test.OutboundProxyRoute;
 import io.opaa.test.RecordingHttpProxy;
 import java.io.IOException;
-import java.io.OutputStream;
 import java.math.BigDecimal;
-import java.net.InetSocketAddress;
-import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -55,77 +48,59 @@ class ModelClientRedirectTest {
        "usage": {"prompt_tokens": 1, "completion_tokens": 1, "total_tokens": 2}}
       """;
 
-  private final ExecutorService serverThreads = Executors.newCachedThreadPool();
+  private final ModelRedirectServers servers = new ModelRedirectServers();
   private final CountDownLatch releaseHangingHandlers = new CountDownLatch(1);
-  private HttpServer origin;
-  private HttpServer target;
-  private final AtomicInteger originRequests = new AtomicInteger();
-  private final AtomicInteger targetRequests = new AtomicInteger();
 
   @BeforeEach
   void startServers() throws IOException {
-    origin = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
-    origin.setExecutor(serverThreads);
-    origin.start();
-    target = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
-    target.setExecutor(serverThreads);
-    target.createContext(
-        "/",
-        exchange -> {
-          targetRequests.incrementAndGet();
-          exchange.getRequestBody().readAllBytes();
-          send(exchange, 200, CHAT_COMPLETION);
-        });
-    target.start();
+    servers.start(CHAT_COMPLETION);
   }
 
   @AfterEach
   void stopServers() {
     releaseHangingHandlers.countDown();
-    origin.stop(0);
-    target.stop(0);
-    serverThreads.shutdownNow();
+    servers.stop();
   }
 
   // regression guard for the chat role: a 3xx never reaches an address the target check never saw
   @ParameterizedTest
   @ValueSource(ints = {301, 302, 303, 307, 308})
   void theChatClientFollowsNoRedirect(int status) {
-    redirectEverything(status);
-    ChatClient client = chatResolver(originBaseUrl(), "cipher").resolveChatClient();
+    servers.redirectEverything(status);
+    ChatClient client = chatResolver(servers.originBaseUrl(), "cipher").resolveChatClient();
 
     assertThatThrownBy(() -> client.prompt("vertraulicher Prompt").call().content())
         .satisfies(e -> assertRefusedWithStatus(e, status));
 
-    assertThat(targetRequests).hasValue(0);
-    assertThat(originRequests).hasValue(1);
+    assertThat(servers.targetRequests).hasValue(0);
+    assertThat(servers.originRequests).hasValue(1);
   }
 
   @Test
   void theChatClientWithoutKeyFollowsNoRedirect() {
-    redirectEverything(307);
-    ChatClient client = chatResolver(originBaseUrl(), null).resolveChatClient();
+    servers.redirectEverything(307);
+    ChatClient client = chatResolver(servers.originBaseUrl(), null).resolveChatClient();
 
     assertThatThrownBy(() -> client.prompt("vertraulicher Prompt").call().content()).isNotNull();
 
-    assertThat(targetRequests).hasValue(0);
+    assertThat(servers.targetRequests).hasValue(0);
   }
 
   @Test
   void theChatClientWithRequestTimeoutFollowsNoRedirect() {
-    redirectEverything(308);
+    servers.redirectEverything(308);
     ChatClient client =
-        chatResolver(originBaseUrl(), "cipher").resolveChatClient(Duration.ofSeconds(30));
+        chatResolver(servers.originBaseUrl(), "cipher").resolveChatClient(Duration.ofSeconds(30));
 
     assertThatThrownBy(() -> client.prompt("vertraulicher Prompt").call().content()).isNotNull();
 
-    assertThat(targetRequests).hasValue(0);
+    assertThat(servers.targetRequests).hasValue(0);
   }
 
   @Test
   void aRefusedRedirectNamesTheRedirectButNotTheLocation() {
-    redirectEverything(307);
-    ChatClient client = chatResolver(originBaseUrl(), "cipher").resolveChatClient();
+    servers.redirectEverything(307);
+    ChatClient client = chatResolver(servers.originBaseUrl(), "cipher").resolveChatClient();
 
     assertThatThrownBy(() -> client.prompt("vertraulicher Prompt").call().content())
         .hasStackTraceContaining("307")
@@ -133,14 +108,14 @@ class ModelClientRedirectTest {
         .satisfies(
             e ->
                 assertThat(stackTraceOf(e))
-                    .doesNotContain(String.valueOf(target.getAddress().getPort())));
+                    .doesNotContain(String.valueOf(servers.target.getAddress().getPort())));
   }
 
   @Test
   void theChatClientStillTakesTheOutboundProxy() throws IOException {
-    int port = target.getAddress().getPort();
+    int port = servers.target.getAddress().getPort();
     try (RecordingHttpProxy proxy =
-            new RecordingHttpProxy().route("models.invalid", target.getAddress());
+            new RecordingHttpProxy().route("models.invalid", servers.target.getAddress());
         OutboundProxyRoute route = OutboundProxyRoute.through(proxy.address())) {
       ChatClient client =
           chatResolver("http://models.invalid:" + port + "/v1", "cipher").resolveChatClient();
@@ -155,10 +130,10 @@ class ModelClientRedirectTest {
 
   @Test
   void theRequestTimeoutStillEndsAHangingCall() {
-    origin.createContext(
+    servers.origin.createContext(
         "/v1/chat/completions",
         exchange -> {
-          originRequests.incrementAndGet();
+          servers.originRequests.incrementAndGet();
           try {
             releaseHangingHandlers.await(60, TimeUnit.SECONDS);
           } catch (InterruptedException e) {
@@ -167,48 +142,12 @@ class ModelClientRedirectTest {
           exchange.close();
         });
     ChatClient client =
-        chatResolver(originBaseUrl(), "cipher").resolveChatClient(Duration.ofMillis(500));
+        chatResolver(servers.originBaseUrl(), "cipher").resolveChatClient(Duration.ofMillis(500));
     long started = System.nanoTime();
 
     assertThatThrownBy(() -> client.prompt("Hallo").call().content()).isNotNull();
 
     assertThat(Duration.ofNanos(System.nanoTime() - started)).isLessThan(Duration.ofSeconds(30));
-  }
-
-  private void redirectEverything(int status) {
-    String location = "http://127.0.0.1:" + target.getAddress().getPort();
-    origin.createContext(
-        "/",
-        exchange -> {
-          originRequests.incrementAndGet();
-          exchange.getRequestBody().readAllBytes();
-          exchange
-              .getResponseHeaders()
-              .add("Location", location + exchange.getRequestURI().getPath());
-          exchange.getResponseHeaders().add("Content-Type", "application/json");
-          byte[] body =
-              "{\"geheim\": \"Inhalt der Weiterleitung\"}".getBytes(StandardCharsets.UTF_8);
-          exchange.sendResponseHeaders(status, body.length);
-          try (OutputStream out = exchange.getResponseBody()) {
-            out.write(body);
-          }
-        });
-  }
-
-  /** The refusal arrives as the SDK's status exception, not as the fail-closed IOException. */
-  private static void assertRefusedWithStatus(Throwable thrown, int status) {
-    Throwable cause = thrown;
-    while (cause != null && !(cause instanceof UnexpectedStatusCodeException)) {
-      cause = cause.getCause();
-    }
-    assertThat(cause)
-        .as("UnexpectedStatusCodeException in the cause chain of %s", thrown)
-        .isInstanceOf(UnexpectedStatusCodeException.class);
-    assertThat(((UnexpectedStatusCodeException) cause).statusCode()).isEqualTo(status);
-  }
-
-  private String originBaseUrl() {
-    return "http://127.0.0.1:" + origin.getAddress().getPort() + "/v1";
   }
 
   private static ActiveChatModelResolver chatResolver(String baseUrl, String apiKeyCiphertext) {
@@ -236,14 +175,5 @@ class ModelClientRedirectTest {
     java.io.StringWriter out = new java.io.StringWriter();
     e.printStackTrace(new java.io.PrintWriter(out));
     return out.toString();
-  }
-
-  private static void send(HttpExchange exchange, int status, String body) throws IOException {
-    byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
-    exchange.getResponseHeaders().add("Content-Type", "application/json");
-    exchange.sendResponseHeaders(status, bytes.length);
-    try (OutputStream out = exchange.getResponseBody()) {
-      out.write(bytes);
-    }
   }
 }

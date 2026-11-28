@@ -24,8 +24,6 @@ import io.opaa.indexing.source.profileprobe.ProfileProbeSourceConnector;
 import io.opaa.indexing.spi.ConnectorData;
 import io.opaa.knowledge.KnowledgeLibrary;
 import io.opaa.knowledge.KnowledgeLibraryRepository;
-import io.opaa.permission.CapabilityService;
-import io.opaa.security.CredentialsEncryptor;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
@@ -65,27 +63,7 @@ class ProfileChangeTransitionTest {
       new TransitionWiring(registry, connections, profiles, libraries);
   private final List<LibraryConnection> connected = new ArrayList<>();
   private final ConnectionProfileService service =
-      new ConnectionProfileService(
-          profiles,
-          connections,
-          libraries,
-          registry,
-          wiring.secrets,
-          TestPersonCounts.NO_PERSONS,
-          TestPersonCounts.NO_CONSENTS,
-          TestPersonCounts.numbers(),
-          wiring.transitions,
-          mock(CredentialsEncryptor.class),
-          wiring.audit,
-          mock(CapabilityService.class),
-          new PrivateLibraryRelease(
-              connections,
-              libraries,
-              wiring.transitions,
-              mock(io.opaa.notification.NotificationService.class),
-              Clock.fixed(NOW, ZoneOffset.UTC)),
-          mock(ProfileFullSync.class),
-          Clock.fixed(NOW, ZoneOffset.UTC));
+      wiring.profileService(Clock.fixed(NOW, ZoneOffset.UTC));
 
   private ConnectionProfile profile;
 

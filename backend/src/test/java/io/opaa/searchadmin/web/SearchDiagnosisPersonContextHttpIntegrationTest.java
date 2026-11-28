@@ -21,6 +21,7 @@ import io.opaa.group.Group;
 import io.opaa.group.GroupRepository;
 import io.opaa.permission.GroupMembershipResolver;
 import io.opaa.permission.GroupSizeProperties;
+import io.opaa.test.BareLibraries;
 import io.opaa.test.OpaaIntegrationTest;
 import io.opaa.test.ProviderFixtures;
 import java.time.Instant;
@@ -497,15 +498,7 @@ class SearchDiagnosisPersonContextHttpIntegrationTest {
 
   private UUID insertLibrary(String name) {
     UUID libraryId = UUID.randomUUID();
-    jdbcTemplate.update(
-        "WITH shell AS (INSERT INTO assets (id, asset_type, organization_id, name, owner_type,"
-            + " owner_user_id) VALUES (?, 'KNOWLEDGE_LIBRARY', ?, ?, 'USER', ?)"
-            + " RETURNING id, organization_id) INSERT INTO knowledge_libraries (id,"
-            + " organization_id, source_type) SELECT id, organization_id, 'UPLOAD' FROM shell",
-        libraryId,
-        organizationId,
-        name,
-        devAdmin.getId());
+    BareLibraries.insertUpload(jdbcTemplate, libraryId, organizationId, name, devAdmin.getId());
     return libraryId;
   }
 

@@ -8,6 +8,7 @@ import io.opaa.indexing.chunk.FullTextChunkStore;
 import io.opaa.indexing.chunk.VectorChunkStore;
 import io.opaa.indexing.maintenance.FullTextIndexFillState;
 import io.opaa.indexing.maintenance.FullTextIndexFillStateService;
+import io.opaa.test.BareLibraries;
 import io.opaa.test.OpaaIntegrationTest;
 import java.util.List;
 import java.util.Map;
@@ -50,14 +51,8 @@ class SearchStatusIntegrationTest {
         "status-it-" + ownerId,
         "status-it-" + ownerId + "@example.com",
         DEFAULT_ORGANIZATION_ID);
-    jdbcTemplate.update(
-        "WITH shell AS (INSERT INTO assets (id, asset_type, organization_id, name, owner_type,"
-            + " owner_user_id) VALUES (?, 'KNOWLEDGE_LIBRARY', ?, 'Statusbibliothek', 'USER', ?)"
-            + " RETURNING id, organization_id) INSERT INTO knowledge_libraries (id,"
-            + " organization_id, source_type) SELECT id, organization_id, 'UPLOAD' FROM shell",
-        libraryId,
-        DEFAULT_ORGANIZATION_ID,
-        ownerId);
+    BareLibraries.insertUpload(
+        jdbcTemplate, libraryId, DEFAULT_ORGANIZATION_ID, "Statusbibliothek", ownerId);
   }
 
   @AfterEach

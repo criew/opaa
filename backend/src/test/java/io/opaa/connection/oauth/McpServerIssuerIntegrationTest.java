@@ -1,5 +1,7 @@
 package io.opaa.connection.oauth;
 
+import static io.opaa.connection.oauth.OAuthWire.query;
+import static io.opaa.test.DevRequests.as;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -15,7 +17,6 @@ import com.jayway.jsonpath.JsonPath;
 import io.opaa.api.types.ConnectionAuthorizationPurpose;
 import io.opaa.api.types.SystemRole;
 import io.opaa.auth.CurrentUser;
-import io.opaa.auth.DevAuthFilter;
 import io.opaa.common.PublicBaseUrl;
 import io.opaa.common.PublicBaseUrlProperties;
 import io.opaa.connection.account.ConnectedAccountService;
@@ -30,12 +31,10 @@ import io.opaa.security.TargetAddressValidator;
 import io.opaa.test.FakeMcpServer;
 import io.opaa.test.OpaaIntegrationTest;
 import java.net.URI;
-import java.net.URLDecoder;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -47,11 +46,9 @@ import org.junit.jupiter.api.Test;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
-import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.transaction.PlatformTransactionManager;
 
 /**
@@ -324,23 +321,5 @@ class McpServerIssuerIntegrationTest {
     return appender.list.stream()
         .map(ILoggingEvent::getFormattedMessage)
         .collect(Collectors.joining("\n"));
-  }
-
-  private static Map<String, String> query(URI url) {
-    Map<String, String> query = new LinkedHashMap<>();
-    for (String pair : url.getRawQuery().split("&")) {
-      int equals = pair.indexOf('=');
-      query.put(
-          URLDecoder.decode(pair.substring(0, equals), StandardCharsets.UTF_8),
-          URLDecoder.decode(pair.substring(equals + 1), StandardCharsets.UTF_8));
-    }
-    return query;
-  }
-
-  private static MockHttpServletRequestBuilder as(
-      String user, MockHttpServletRequestBuilder request) {
-    return request
-        .header(DevAuthFilter.DEV_USER_HEADER, user)
-        .contentType(MediaType.APPLICATION_JSON);
   }
 }

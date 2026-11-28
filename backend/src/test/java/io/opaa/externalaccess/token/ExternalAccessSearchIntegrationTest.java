@@ -1,5 +1,6 @@
 package io.opaa.externalaccess.token;
 
+import static io.opaa.test.DevRequests.devUser;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -10,7 +11,6 @@ import com.jayway.jsonpath.JsonPath;
 import io.opaa.api.types.DocumentStatus;
 import io.opaa.auth.CurrentUser;
 import io.opaa.auth.CurrentUserArgumentResolver;
-import io.opaa.auth.DevAuthFilter;
 import io.opaa.auth.User;
 import io.opaa.auth.UserRepository;
 import io.opaa.externalaccess.ExternalAccessNetworkPolicy;
@@ -23,6 +23,7 @@ import io.opaa.knowledge.SourceType;
 import io.opaa.library.LibraryExternalAccessService;
 import io.opaa.search.SearchRequestScope;
 import io.opaa.search.SearchScopeSource;
+import io.opaa.test.BareLibraries;
 import io.opaa.test.OpaaIntegrationTest;
 import io.opaa.test.TestSessions;
 import jakarta.servlet.http.HttpServletRequest;
@@ -383,22 +384,7 @@ class ExternalAccessSearchIntegrationTest {
 
   private UUID insertLibrary(String name) {
     UUID id = UUID.randomUUID();
-    jdbc.update(
-        "WITH shell AS (INSERT INTO assets (id, asset_type, organization_id, name, owner_type,"
-            + " owner_user_id) VALUES (?, 'KNOWLEDGE_LIBRARY', ?, ?, 'USER', ?)"
-            + " RETURNING id, organization_id) INSERT INTO knowledge_libraries (id,"
-            + " organization_id, source_type) SELECT id, organization_id, 'UPLOAD' FROM shell",
-        id,
-        DEFAULT_ORGANIZATION_ID,
-        name,
-        owner.getId());
-    jdbc.update(
-        "INSERT INTO asset_grants (id, asset_type, asset_id, organization_id, subject_type, subject_user_id,"
-            + " role, created_at, updated_at) VALUES (?, 'KNOWLEDGE_LIBRARY', ?, ?, 'USER', ?, 'OWNER', now(), now())",
-        UUID.randomUUID(),
-        id,
-        DEFAULT_ORGANIZATION_ID,
-        owner.getId());
+    BareLibraries.insertOwnedUpload(jdbc, id, DEFAULT_ORGANIZATION_ID, name, owner.getId());
     return id;
   }
 
@@ -421,13 +407,6 @@ class ExternalAccessSearchIntegrationTest {
     List<Document> chunks = new ArrayList<>();
     chunks.add(new Document(text, metadata));
     vectorStore.add(chunks);
-  }
-
-  private RequestPostProcessor devUser(String subject) {
-    return request -> {
-      request.addHeader(DevAuthFilter.DEV_USER_HEADER, subject);
-      return request;
-    };
   }
 
   private RequestPostProcessor bearer(String value) {
