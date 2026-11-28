@@ -1,16 +1,7 @@
 /**
- * Session epoch counter: resetAllStores() bumps this once per logout/reset, so an
- * asynchronous store action that captured the epoch *before* the reset can recognize - once its
- * await resolves - that the user's session has since been torn down, and skip the write-back
- * set() call that would otherwise resurrect stale data into a store the reset just emptied.
- *
- * A single shared module-level counter, not per-store state: every resettable store (see
- * resettableStores.ts) checks the same counter rather than each maintaining its own copy of the
- * pattern chatStore's pre-existing chatLoadSequence already used for a narrower purpose (guarding
- * loadChat against a *newer* loadChat/startNewChat call, not against a full session reset).
- *
- * Lives in its own module so that code outside the registered stores can read it without pulling
- * in the reset registry.
+ * Session epoch: resetAllStores() bumps it on every logout/reset. An async store action captures
+ * it before awaiting and skips its write-back if it changed, so no stale data returns into a
+ * reset store. One shared counter, in its own module so it can be read without the registry.
  */
 let sessionEpoch = 0
 

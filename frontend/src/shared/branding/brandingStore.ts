@@ -26,14 +26,8 @@ export const BRANDING_IMAGES = {
 export type BrandingImageKind = keyof typeof BRANDING_IMAGES
 
 /**
- * The OPAA standard, mirroring `io.opaa.branding.BrandingDefaults` in the backend. Kept as a
- * literal here rather than fetched, because it has to be available before any request completes -
- * it is what the interface renders during the first paint and what it falls back to when the
- * request fails ("bei Fehlern oder fehlender Konfiguration stiller Rückfall auf den
- * OPAA-Standard").
- *
- * The backend resolves the same defaults field by field, so a successful response never contains
- * a gap this has to fill. This exists for the case where there is no response at all.
+ * The OPAA standard (`io.opaa.branding.BrandingDefaults`), a literal so it renders on first paint
+ * and when the request fails. The backend fills gaps itself; this is only for no response.
  */
 const AI_NOTICE_DEFAULT =
   'Antworten werden von einer KI erzeugt und können Fehler enthalten. ' +
@@ -67,14 +61,9 @@ export const useBrandingStore = create<BrandingState>((set) => ({
   error: null,
 
   /**
-   * Loads the operator's branding. **Never surfaces an error**: branding is decoration, and a
-   * failed request must not keep the application from rendering or push a message in front of a
-   * user who cannot act on it. The store simply keeps {@link OPAA_BRANDING} and marks itself
-   * loaded, so the interface looks exactly like an unconfigured deployment.
-   *
-   * Deliberately not guarded by the session epoch the other stores use: this runs before sign-in
-   * (the sign-in page needs it) and is not user-scoped, so there is no previous user's data it
-   * could resurrect.
+   * Loads the operator's branding and never surfaces an error: on failure {@link OPAA_BRANDING}
+   * stays and the store is marked loaded. No session-epoch guard: runs before sign-in and is not
+   * user-scoped.
    */
   loadBranding: async () => {
     try {

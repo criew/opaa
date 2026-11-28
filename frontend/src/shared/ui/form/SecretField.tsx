@@ -55,12 +55,9 @@ interface SecretFieldProps {
 const EDGE_ALIGNED_SX = { px: 1, ml: -1 } as const
 
 /**
- * The one field for a password, key or token (guidelines 5.2): masked, with an eye that shows
- * what was typed here. A stored secret is never mirrored back; it reads „Gesetzt“ with „Ersetzen“,
- * and only replacing it opens an empty field. Removing a stored secret is a text action at the
- * field. The control that stands for the field carries its id and error in every state, so a
- * form's focus on the first invalid entry lands on it. The toggle names its field and stays in
- * the tab order, so that revealing a long value is not a mouse-only action.
+ * The field for a password, key or token (guidelines 5.2): masked with a reveal toggle in the tab
+ * order. A stored secret is never mirrored: it reads „Gesetzt“ with „Ersetzen“. The control in
+ * every state carries the field's id and error, so focus-on-error lands on it.
  */
 export default function SecretField({
   id,

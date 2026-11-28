@@ -18,17 +18,9 @@ interface PageSectionProps {
 }
 
 /**
- * A section of an administration page: heading on a hairline, below it the
- * content — **no box**.
- *
- * This is the language the account list already speaks and that applies to the whole area
- * here: structure comes from typography, white space and horizontal lines. A frame all around
- * carries no information; three of them nested (section, entry, input field) only make a
- * page slower to read. Frames remain where they carry usability: on input fields,
- * buttons, dialogs and on the dashed empty state.
- *
- * The section is one for screen readers as well: `section` with `aria-labelledby` on the
- * heading — so the outline is not lost, only its border.
+ * A section of an administration page: heading on a hairline, content below - no box. Structure
+ * comes from typography, white space and lines; frames stay on inputs, buttons, dialogs and the
+ * empty state. A `section` with `aria-labelledby` on the heading.
  */
 export default function PageSection({
   title,

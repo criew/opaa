@@ -38,10 +38,8 @@ export function metadataFilterScopeKey(scope: MetadataFilterScope): string {
 let loadSequence = 0
 
 /**
- * The Füllstand per field and the values occurring in the caller's search scope - loaded
- * from the backend in the caller's own rights context, never computed here. Reloaded whenever the
- * scope changes or the filter popover opens, so the numbers describe the bestand the next
- * question would search.
+ * Fill level per field and the values in the caller's search scope, loaded from the backend in
+ * the caller's rights context. Reloaded on scope change and when the filter popover opens.
  */
 export const useMetadataFilterOptionsStore = create<MetadataFilterOptionsState>((set) => ({
   options: null,

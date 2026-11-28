@@ -16,10 +16,8 @@ interface BusyButtonProps extends Omit<ButtonProps, 'aria-busy'> {
 }
 
 /**
- * A button that stays focusable while its request runs: it is marked `aria-disabled` instead of
- * `disabled` (which would drop the keyboard focus), a click or key press while busy is swallowed,
- * and the busy state is announced through an always-present polite status region. `unavailable`
- * marks and swallows the same way without the busy state.
+ * A button that stays focusable while busy: `aria-disabled` instead of `disabled`, clicks swallowed,
+ * busy state announced via a polite status region. `unavailable` swallows without being busy.
  */
 export default function BusyButton({
   busy,

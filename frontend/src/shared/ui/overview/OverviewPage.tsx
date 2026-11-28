@@ -102,11 +102,8 @@ function matches(text: string, query: string): boolean {
 }
 
 /**
- * The shared frame of every overview: the page name as heading with the quiet entry count beside
- * it and no subtitle, so every overview heads its page alike; create button, search and a grid
- * of cards - only cards, there is no table view (ADR-0039, Entscheidung 1). What an item looks like
- * stays with the caller - `renderCard` fills the grid, and `searchText` decides what the search
- * sees.
+ * The frame of every overview: page name with entry count, create button, search and a card grid
+ * - no table view (ADR-0039). `renderCard` fills the grid, `searchText` feeds the search.
  */
 export default function OverviewPage<T>({
   title,

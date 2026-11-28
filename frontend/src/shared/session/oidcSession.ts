@@ -22,12 +22,8 @@ export function createOidcSession(set: AuthSet, get: AuthGet) {
       userStore: new WebStorageStateStore({ store: sessionStorage }),
       // the sign-in state (PKCE verifier) stays in this tab too, next to the flow's provider
       stateStore: new WebStorageStateStore({ store: sessionStorage }),
-      // oidc-client-ts renews the access token in the background via the refresh
-      // token once it is close to expiring - explicit here rather than relying on the
-      // library default, and *not* an iframe-based silent renew (automaticSilentRenew alone
-      // never opens one; that only happens if code elsewhere calls signinSilent with an
-      // iframe request type). An iframe renew would fail regardless: frontend/nginx.conf sets
-      // `frame-ancestors 'none'`.
+      // Background renewal via the refresh token, not an iframe renew, which would fail anyway
+      // under `frame-ancestors 'none'` (frontend/nginx.conf).
       automaticSilentRenew: true,
       accessTokenExpiringNotificationTimeInSeconds: 60,
     })
@@ -38,11 +34,8 @@ export function createOidcSession(set: AuthSet, get: AuthGet) {
       if (get().userManager !== userManager) return
       set((state) => ({
         token: user.access_token,
-        // A background silent renew can still resolve after expireSession() has
-        // reset the store (`user: null`) - flipping isAuthenticated back to true here would
-        // half-reanimate a session expireSession() just tore down (its removeUser() call
-        // stops the timer for the *next* renewal, but one already in flight can still
-        // land). Only join an already-known session back up; never start one from this event.
+        // A silent renew may resolve after expireSession() reset the store; only rejoin a known
+        // session, never start one from this event.
         isAuthenticated: state.user !== null ? true : state.isAuthenticated,
       }))
     })
@@ -51,13 +44,8 @@ export function createOidcSession(set: AuthSet, get: AuthGet) {
       set({ token: null, isAuthenticated: false })
     })
     userManager.events.addSilentRenewError((err) => {
-      // Never log the error object itself - oidc-client-ts's ErrorResponse
-      // carries the full failed token request in its `form` field, including the
-      // refresh_token (exchangeRefreshToken's request body). Only the message (and, for an
-      // ErrorResponse, its OAuth error code) are safe to surface. Deliberately not resetting
-      // to a logged-out state here: the response interceptor already retries the renew
-      // synchronously with the failing request. Logging keeps a background failure (no
-      // request in flight yet) visible for troubleshooting.
+      // Never log the error object: ErrorResponse carries the failed token request including
+      // the refresh_token in `form`. No logout here; the response interceptor retries the renew.
       const message = err instanceof Error ? err.message : String(err)
       console.error('Silent token renew failed', message)
     })
@@ -78,16 +66,8 @@ export function createOidcSession(set: AuthSet, get: AuthGet) {
   }
 
   /**
-   * Opens a sign-in flow at `providerId`: its manager becomes the active one, the provider is
-   * pinned for this tab, and the note of what kind of flow this is gets written - set for the
-   * automatic attempt, cleared for every other. Written either way and in one place, so an
-   * attempt that never came back cannot be read as belonging to the flow that follows and rob it
-   * of its error message. Every `signinRedirect()` of this store starts here.
-   *
-   * Answers `null` for a provider this sign-in cannot go to - and writes nothing at all then. Both
-   * conditions are checked before the first note: a manager whose provider row is gone (disabled
-   * while the page stood open) is not a flow that starts, and a note written for a flow that never
-   * starts is exactly what the callback of the *next* one would read as its own.
+   * Opens every sign-in flow: activates and pins the manager and writes the flow-kind note, so a
+   * stale note cannot rob the next flow of its error. `null` and no writes for a vanished provider.
    */
   function beginSignInFlow(providerId: string, options?: { silent?: boolean }): UserManager | null {
     if (!get().providers.some((p) => p.id === providerId)) return null

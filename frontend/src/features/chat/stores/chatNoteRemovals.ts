@@ -4,12 +4,9 @@ import { currentSessionEpoch, isStaleSessionEpoch } from '@/shared/session/sessi
 import type { ChatGet, ChatSet } from './chatState'
 import { errorMessage } from '@/shared/utils/errorMessage'
 
-// Per chat, the ids of Gesprächsnotiz points the person removed locally whose removal GET chat has
-// not yet confirmed. Every note state the server delivers for a chat is filtered through
-// that chat's entry, because an answer carries the note state that went into *it* - an answer that
-// was already in flight when the point was removed still contains it, and applying it unfiltered
-// would make a removed point reappear. Keyed by chat id, like the settings maps in chatSettingsPersistence.ts: loading
-// *another* chat says nothing about this chat's server state, so it must not release anything here.
+// Per chat, the ids of note points removed locally whose removal GET chat has not yet confirmed.
+// Every server note state for a chat is filtered through its entry: an answer already in flight
+// at removal still contains the point. Loading another chat releases nothing here.
 export const removedNoteItemIdsByChatId = new Map<string, Set<string>>()
 
 /** Releases the ids of `chatId` that the server no longer reports - that is the confirmation the
@@ -31,17 +28,14 @@ export function visibleNoteItems(chatId: string, serverItems: ChatNoteItem[]): C
   return serverItems.filter((item) => !pending.has(item.id))
 }
 
-/** Clears the module-level map of not-yet-confirmed note removals - used by the store's own reset()
- * (logout) and exported for chatStore.test.ts's beforeEach, since module state survives across
- * test cases unless cleared explicitly. */
+/** Clears the map of not-yet-confirmed note removals (logout, tests). */
 export function clearRemovedNoteItemCache(): void {
   removedNoteItemIdsByChatId.clear()
   noteRemovalError = null
 }
 
 // The message the last failed note removal showed. A new removal attempt clears the store's error
-// only while it is still this one - an error from another action (sending, saving the chat's
-// settings) stays until that action deals with it.
+// only while it is still this one.
 let noteRemovalError: string | null = null
 
 /** The store's `removeNoteItem`: optimistic, rolled back with `error` when the DELETE fails. */
@@ -58,9 +52,7 @@ export async function removeNoteItem(get: ChatGet, set: ChatSet, itemId: string)
   const pending = removedNoteItemIdsByChatId.get(chatId) ?? new Set<string>()
   pending.add(itemId)
   removedNoteItemIdsByChatId.set(chatId, pending)
-  // A previous removal failure is cleared with the new attempt: a repeated failure must render as
-  // a new alert, not leave an unchanged one standing that assistive technology does not announce
-  // again. Any other error is not this action's to clear.
+  // A repeated failure must render as a new alert that assistive technology announces again.
   const { error } = get()
   set({
     noteItems: noteItems.filter((item) => item.id !== itemId),

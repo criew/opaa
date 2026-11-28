@@ -47,15 +47,9 @@ const SIDEBAR_WIDTH = SIDEBAR_DEFAULT_WIDTH
 export { SIDEBAR_WIDTH }
 
 /**
- * The space column (guidelines 5.13): purely space-scoped - the spaces on top, the active space's
- * chats below as the only area that normally scrolls; a gear beside each space leads into its
- * settings. Everything global - brand mark, catalog, administration, the user badge - lives on
- * the {@link GlobalRail} to its left.
- *
- * Fixed on the desktop (`resizable`), the spaces are rows ({@link SidebarSpaceList}); in the
- * drawer below `md` the height is short, so the space switcher menu stays there instead.
- * It carries the same light submenu surface as the secondary column of the global areas; the
- * rail alone stays the dark navigation level.
+ * The space column (guidelines 5.13), purely space-scoped: spaces on top, the active space's chats
+ * below as the scrolling area; global items live on the {@link GlobalRail}. Space rows on the
+ * desktop ({@link SidebarSpaceList}), the space switcher menu in the drawer below `md`.
  */
 export default function Sidebar({ resizable = false }: { resizable?: boolean }) {
   const location = useLocation()
@@ -69,10 +63,8 @@ export default function Sidebar({ resizable = false }: { resizable?: boolean }) 
   const sidebarWidth = useUiStore((s) => s.sidebarWidth)
   const columnWidth = resizable ? sidebarWidth : SIDEBAR_WIDTH
 
-  // The space column carries the same muted surface as the secondary column of the global
-  // areas (GlobalAreaLayout) - one light submenu bar everywhere, no navy block next to a light
-  // one. bg2 has no palette slot (buildTheme maps bg1 onto both background.default and
-  // background.paper), so the column reads its role directly, exactly like that layout does.
+  // The same muted surface as the global areas' secondary column; bg2 has no palette slot, so the
+  // role is read directly, as GlobalAreaLayout does.
   const appMode = useTheme().palette.mode
   const roles = appMode === 'light' ? lightRoles : darkRoles
 
@@ -84,12 +76,8 @@ export default function Sidebar({ resizable = false }: { resizable?: boolean }) 
 
   const recentSpaceIds = useRecentSpaceIds()
 
-  // The chats section follows the space currently shown by the route (the space page, its
-  // management view, or an open chat - all of which carry :spaceId), so switching spaces
-  // updates the list immediately instead of waiting for a chat to be opened. On routes
-  // without a :spaceId (the overview, the create wizard, /chat while it resolves) it stays with
-  // the space last active - the last one a route named, else the space of the still-open chat -
-  // and only then falls back to the default (or first) space.
+  // The chats follow the route's :spaceId; without one they stay with the space last active, else
+  // the default (or first) space.
   const defaultSpace = spaces.find((space) => space.isDefault) ?? spaces[0]
   const activeChatSpaceId =
     routeSpaceId ??
@@ -99,18 +87,14 @@ export default function Sidebar({ resizable = false }: { resizable?: boolean }) 
     null
   const activeSpace = spaces.find((space) => space.id === activeChatSpaceId)
 
-  // Only the space the route itself names is remembered - not the fallback
-  // above. Otherwise the personal space would appear as „zuletzt genutzt" in the list as soon as
-  // someone had opened a page without a space context.
+  // Only a space the route names is remembered, not the fallback, or the personal space would
+  // show as recently used after any page without a space context.
   useEffect(() => {
     if (routeSpaceId) rememberSpaceUse(routeSpaceId)
   }, [routeSpaceId])
 
-  // The menu stays short - the most recently used spaces, so that „Alle Spaces anzeigen" and
-  // „Neuer Space" below stay visible even when someone is a member of thirty spaces.
-  // The whole set is in the overview. The order comes in as state, not
-  // as a read: otherwise this value would be computed before the effect above, and a space opened
-  // via „Alle Spaces" would only appear in the menu after a reload.
+  // The menu shows only recently used spaces, so „Alle Spaces anzeigen“ and „Neuer Space“ stay
+  // visible. The order is state, so a space opened via „Alle Spaces“ appears without a reload.
   const menuSpaces = useMemo(
     () => spacesByRecentUse(spaces, recentSpaceIds),
     [spaces, recentSpaceIds],
@@ -268,10 +252,8 @@ export default function Sidebar({ resizable = false }: { resizable?: boolean }) 
                 selected={space.id === activeChatSpaceId}
                 onClick={() => {
                   closeSpaceMenu()
-                  // Picking a space lands on an empty chat in it, not on its overview page -
-                  // the overview stays reachable from the spaces list. An archived space accepts
-                  // no new chats (ChatService rejects the create), so it keeps landing on its
-                  // overview.
+                  // Picking a space opens an empty chat in it; an archived space accepts no new
+                  // chats and opens its overview.
                   navigate(space.archived ? `/spaces/${space.id}` : `/spaces/${space.id}/chats/new`)
                 }}
               >

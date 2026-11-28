@@ -23,11 +23,9 @@ function isLiveSupported(): boolean {
 }
 
 /**
- * Whether the microphone is offered: the feature speech-input is on, the installation's
- * transcription role is usable and this browser can record. Asked once per mount; until the answer
- * is in - and after a failed load - the microphone stays hidden, because an installation without
- * transcription has no function to explain. Live is offered on top only where the server has a
- * free live session at the time of asking and the browser can feed it.
+ * Whether the microphone is offered: speech-input on, transcription role usable, browser can
+ * record; hidden until answered and after a failed load. Live on top only where the server has a
+ * free live session and the browser can feed it.
  */
 export function useTranscriptionAvailability(): TranscriptionOffer {
   const featureEnabled = useFeatureEnabled('speechInput')

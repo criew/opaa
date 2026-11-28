@@ -133,14 +133,9 @@ export default function ChatPage({ emptyChatHint }: ChatPageProps = {}) {
   // Where focus goes when the last note point is removed and the note's surface disappears with it.
   const headerRef = useRef<HTMLDivElement>(null)
 
-  // Read via a ref, not a reactive dependency: sendMessage sets the store's chatId as soon as it
-  // implicitly creates a chat, well before the query itself resolves. If that update re-ran this
-  // effect while the route still said "new", the isNewChat branch below would call startNewChat
-  // again and wipe the just-sent, still in-flight user message right back out - the effect must
-  // only react to the route changing, and read the store's current
-  // chatId (via the ref) purely to decide whether a refetch is necessary once it does. Synced in
-  // its own effect (not during render) so it is up to date by the time the route actually changes,
-  // without itself being a dependency that re-triggers the routing effect below.
+  // Read via a ref, not a dependency: sendMessage sets chatId on implicit creation while the route
+  // still says "new", and re-running the routing effect then would wipe the in-flight message.
+  // The effect reacts to route changes only.
   const storeChatIdRef = useRef(storeChatId)
   useEffect(() => {
     storeChatIdRef.current = storeChatId
@@ -149,17 +144,13 @@ export default function ChatPage({ emptyChatHint }: ChatPageProps = {}) {
   const isNewChat = !routeChatId || routeChatId === 'new'
   const targetMessageId = isNewChat ? null : searchParams.get('message')
 
-  // Loads the requested chat's history, or resets to a blank not-yet-persisted chat for the
-  // current space - whichever the route asks for. Only re-runs when the route itself changes, not
-  // on every store update.
+  // Loads the requested chat's history or resets to a blank chat; re-runs on route changes only.
   useEffect(() => {
     if (!spaceId) return
     if (!isNewChat && routeChatId) {
-      // Already the active chat (e.g. just implicitly created by sendMessage, which replaces the
-      // URL to point at it) - refetching here would load the not-yet-persisted history and
-      // overwrite the message just shown.
-      // A search hit names a server message id; questions of this session still carry client ids,
-      // so a chat already open is reloaded when the hit is not among its messages.
+      // Already the active chat (e.g. just created implicitly): refetching would overwrite the
+      // message just shown. A search hit names a server message id; this session's questions
+      // still carry client ids, so a missing hit triggers a reload.
       const targetMissing =
         targetMessageId !== null &&
         !useChatStore.getState().messages.some((message) => message.id === targetMessageId)
@@ -171,20 +162,9 @@ export default function ChatPage({ emptyChatHint }: ChatPageProps = {}) {
     }
   }, [spaceId, routeChatId, isNewChat, loadChat, startNewChat, targetMessageId])
 
-  // The first message on a not-yet-persisted chat creates it implicitly (chatStore#sendMessage) -
-  // once that happened, the URL is replaced to point at the real chat id so a reload restores it.
-  //
-  // previousStoreChatIdRef guards against a real bug found via CI: on the very
-  // render where routeChatId just changed to "new", this effect's dependencies (isNewChat) changed
-  // too, so it runs in the *same* effect flush as the routing effect above - but storeChatId here
-  // still holds whatever chat was active *before* this navigation (the routing effect's
-  // startNewChat() call only takes effect on a later render, since it goes through Zustand's own
-  // subscription, not a synchronous update of this closure). Without the ref check below, this
-  // effect would see a stale-but-truthy storeChatId, immediately navigate right back to that old
-  // chat's URL, and defeat "start a new chat" entirely - the old chat's history (and any source
-  // card in it) would still be exactly what the user sees. The ref makes this only fire on the
-  // actual null -> id transition, i.e. once a chat has genuinely just been created in *this* new-
-  // chat session, not merely "some chat id happens to be sitting in the store".
+  // Once the first message created the chat implicitly, the URL is replaced with its real id so a
+  // reload restores it. Fires only on the null -> id transition: right after navigating to "new"
+  // storeChatId still holds the previous chat, which must not be navigated back to.
   const previousStoreChatIdRef = useRef(storeChatId)
   useEffect(() => {
     const previousStoreChatId = previousStoreChatIdRef.current
@@ -242,9 +222,8 @@ export default function ChatPage({ emptyChatHint }: ChatPageProps = {}) {
       : null
 
   const isArchivedChat = !isNewChat && archivedAt !== null
-  // Renaming from the header writes through the same endpoint as the list's context menu,
-  // so both surfaces and the list itself stay in step. An archived space accepts no change to a
-  // chat, so there the title stays read-only.
+  // Renaming writes through the same endpoint as the list's context menu. An archived space
+  // accepts no change to a chat, so there the title stays read-only.
   const canRename = Boolean(storeChatId) && !isArchivedSpace
 
   function startRename() {
@@ -319,8 +298,7 @@ export default function ChatPage({ emptyChatHint }: ChatPageProps = {}) {
       >
         {isRenaming ? (
           <TextField
-            // Opened deliberately by clicking the title or its pencil; moving focus into
-            // the field is the expected inline-edit behaviour.
+            // Opened deliberately by clicking the title or its pencil.
             // eslint-disable-next-line jsx-a11y-x/no-autofocus
             autoFocus
             size="small"

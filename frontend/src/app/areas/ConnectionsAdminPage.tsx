@@ -63,11 +63,9 @@ function TabContent({ tab }: { tab: ConnectionsAdminTab }) {
 }
 
 /**
- * The connections area („Anbindungen“): how OPAA is connected to other systems, in both
- * directions. Connection profiles and source types determine what OPAA reads from; external AI
- * tools read from OPAA. The tabs are routes; an unknown tab leads to the first one instead of
- * silently showing another. If the installation has switched off external access, the tabs of the
- * external AI tools and the service accounts do not exist, and the page does not mention them.
+ * The connections area („Anbindungen“) in both directions: profiles and source types OPAA reads
+ * from, external AI tools reading from OPAA. Tabs are routes; an unknown tab leads to the first.
+ * With external access switched off, its tabs do not exist.
  */
 export default function ConnectionsAdminPage() {
   const isSystemAdmin = useAuthStore((s) => s.user?.systemRole === 'SYSTEM_ADMIN')

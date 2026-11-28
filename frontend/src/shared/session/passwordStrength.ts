@@ -1,9 +1,6 @@
 /**
- * The client-side estimate behind the strength meter and the generator of the self-service pages
- * (ADR-0033, Entscheidung 9). Orientation only: the backend's policy is what decides, and a
- * password this estimate calls "stark" can still be refused as too common. Deliberately no
- * complexity rules here either - the meter rewards length first, because that is what the policy
- * asks for.
+ * Client-side estimate behind the strength meter and generator (ADR-0033, Entscheidung 9).
+ * Orientation only: the backend policy decides. It rewards length, as the policy does.
  */
 
 /** The policy's ceiling in characters (ADR-0033, Entscheidung 9). */
@@ -26,10 +23,8 @@ const COMFORTABLE_LENGTH = 16
 const GENEROUS_LENGTH = 20
 
 /**
- * A length-led estimate: anything below the configured minimum reads "schwach" whatever it is made
- * of, and from there length is what lifts the rating - a mix of digits and special characters is
- * one way to the top rating, plain length the other. The policy asks for no complexity, so neither
- * may the meter beside it.
+ * Length-led estimate: below the minimum always "schwach"; length lifts the rating, a mix of
+ * digits and special characters is one way to the top, plain length the other.
  */
 export function passwordStrength(password: string, minLength: number): PasswordStrength {
   // Code points, not UTF-16 units, like the backend's policy: an emoji is one character there, and
@@ -76,11 +71,8 @@ function pick(chars: string): string {
 }
 
 /**
- * A password that meets the policy by construction: at least `minLength` characters (never more
- * than {@link PASSWORD_MAX_LENGTH}), one character of each class, nothing from a word list - so it
- * can be neither too short, too long nor too common, and it cannot equal an e-mail address. Every
- * character is ASCII, so the character count is also the byte count and
- * {@link PASSWORD_MAX_BYTES} cannot be exceeded either.
+ * A password meeting the policy by construction: `minLength` to {@link PASSWORD_MAX_LENGTH}
+ * ASCII characters, one of each class, no words - so {@link PASSWORD_MAX_BYTES} holds too.
  */
 export function generateStrongPassword(
   minLength: number,

@@ -6,11 +6,8 @@ import { announceCopy } from './copyAnnouncer'
 const CONFIRMATION_MS = 2000
 
 /**
- * Writes `text` and, where the browser supports `ClipboardItem`, the HTML from `html` as a second
- * flavour; a browser without it - or one that refuses the multi-flavour write - gets the plain
- * text alone. `html` is only called when the flavour is written, and its result may arrive later:
- * the browser keeps the user gesture for a `ClipboardItem` whose parts are still promises, which
- * lets the HTML code load on demand.
+ * Writes `text` plus, where `ClipboardItem` works, the HTML from `html`; else plain text alone.
+ * `html` may resolve later: the browser keeps the user gesture for promised parts.
  */
 async function writeClipboard(text: string, html?: () => Promise<string>): Promise<void> {
   if (html !== undefined && typeof ClipboardItem !== 'undefined' && navigator.clipboard.write) {
@@ -30,9 +27,8 @@ async function writeClipboard(text: string, html?: () => Promise<string>): Promi
 }
 
 /**
- * Copying from the chat history, confirmed at the button itself: frequent, small copies would
- * flood the popup notifications (guidelines 5.9). A failure still goes there, with the way out by
- * hand - a person who believes they copied an answer and did not finds out only when pasting.
+ * Copying confirmed at the button, not as popup (guidelines 5.9). A failure still pops up with
+ * the manual way out, since it would otherwise only show when pasting.
  */
 export function useClipboardCopy(what: string) {
   const [copied, setCopied] = useState(false)

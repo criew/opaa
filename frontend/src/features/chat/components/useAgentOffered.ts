@@ -3,10 +3,8 @@ import { useRuntimeSwitchStore } from '@/shared/session/runtimeSwitches'
 import { listAvailableAgents } from '@/features/agent'
 
 /**
- * Whether the agent is still on offer in the space - not locked, not unshared, agents still
- * switched on. Read anew for every `key` (the answer the agent waits on), so a lock since then is
- * noticed. False until the answer is in and when it fails: a plan is never confirmed to an agent
- * that cannot run it.
+ * Whether the agent is still on offer in the space, read anew per `key`. False until the answer
+ * is in and on failure: a plan is never confirmed to an agent that cannot run it.
  */
 export function useAgentOffered(
   spaceId: string | null,

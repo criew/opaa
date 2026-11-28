@@ -18,12 +18,8 @@ interface KeyValueListProps {
 }
 
 /**
- * Key and value side by side — as a `dl`, not as a table and not as a card.
- *
- * This replaces the many small boxes that used to carry two to four details
- * („Endpunkt", „Modell-Kennung", „letzter Fehler"). Without a frame the association still stays
- * unambiguous: the key is secondary on the left, the value next to it — and for screen readers it
- * is a description list, so the same statement as before.
+ * Key and value side by side as a `dl`, not as table or card: the key secondary on the left, the
+ * value next to it.
  */
 export default function KeyValueList({ entries, valueFont = 'text', sx }: KeyValueListProps) {
   const sichtbar = entries.filter((entry) => !entry.hidden)

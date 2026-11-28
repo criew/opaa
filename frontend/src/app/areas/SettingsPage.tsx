@@ -60,13 +60,8 @@ function isSettingsTab(
 }
 
 /**
- * The personal settings, with the own access tokens, the groups the account is responsible for,
- * the connected accounts and the person's own data (self-disclosure) as further areas.
- *
- * The areas are routes, so that a link to the token management lands there and a
- * reload keeps it. `/settings` without an area stays the entry point and shows „Allgemein“; a
- * typo in the path, by contrast, is not silently read that way. If the installation has
- * switched off external access, the area of the access tokens does not exist.
+ * The personal settings with further areas as routes. `/settings` shows „Allgemein“; a mistyped
+ * area is not read that way. With external access off, the access-token area does not exist.
  */
 export default function SettingsPage() {
   const { tab } = useParams()

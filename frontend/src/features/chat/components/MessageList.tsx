@@ -183,11 +183,8 @@ export default function MessageList({
   }
 
   return (
-    // data-testid: the chat header repeats the first question as the fallback title, so
-    // the E2E suite anchors history assertions here instead of on <main> as a whole.
-    // position: 'relative': the live region below (visuallyHidden -> position: absolute) takes
-    // this scroll container as its containing block, so its static position, which grows with
-    // the message count, stays inside this box's own overflow clipping.
+    // data-testid: the E2E suite anchors history assertions here, not on <main>.
+    // position: relative keeps the absolutely positioned live region inside this box's clipping.
     <Box
       data-testid="message-list"
       sx={{ flexGrow: 1, overflowY: 'auto', py: 2, position: 'relative' }}

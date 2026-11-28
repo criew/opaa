@@ -16,16 +16,9 @@ export type LibraryChip =
  * and what the line under the input says while the space's associations are not known yet.
  */
 export function useSpaceLibraryScope(scope: SearchScope, referencedLibraryIds: string[]) {
-  // What the chip bar offers mirrors ChatService#effectiveLibraryScope: the space's associated
-  // knowledge libraries the person may read, nothing else. Loaded per current chat's space via the
-  // same spaceStore SpaceSettingsPage/SpacePage use (their routes never render at the same time as
-  // this one) - but that store write-back is asynchronous and per-space, so
-  // this component must not simply trust whatever is currently in assetAssociations.
-  // assetAssociationsSpaceId names which space that data actually describes;
-  // isAssetAssociationsCurrent below is false while it does not match chatSpaceId - covering the
-  // load still being in flight, a load that failed (spaceStore leaves it null rather than
-  // defaulting to "no associations"), and the moment right after switching to a
-  // chat in a different space, before its own load has even started.
+  // Offers what ChatService#effectiveLibraryScope allows: the space's knowledge libraries the
+  // person may read. The spaceStore data is async and per space; isAssetAssociationsCurrent is
+  // false until it describes chatSpaceId (loading, failed, or just switched).
   const chatSpaceId = useChatStore((s) => s.spaceId)
   const hasKnowledge = useSpaceStore((s) => s.hasKnowledge)
   const hasReadableKnowledge = useSpaceStore((s) => s.hasReadableKnowledge)
@@ -56,10 +49,7 @@ export function useSpaceLibraryScope(scope: SearchScope, referencedLibraryIds: s
     }
   }, [chatSpaceId, loadAssetAssociations])
 
-  // One entry per referenced id, in the order the ids were added - not per matched library, so a
-  // reference that is (still, or no longer) missing from the space's libraries keeps its own chip
-  // instead of silently disappearing. An empty-looking bar for scope 'libraries' would otherwise
-  // be indistinguishable from a deliberately emptied one.
+  // One chip per referenced id, so a reference missing from the space's libraries stays visible.
   const libraryChips = useMemo(() => {
     if (scope !== 'libraries') return []
     return referencedLibraryIds.map((libraryId) => {
@@ -72,9 +62,8 @@ export function useSpaceLibraryScope(scope: SearchScope, referencedLibraryIds: s
     })
   }, [spaceLibraries, isAssetAssociationsCurrent, referencedLibraryIds, scope])
 
-  // While the space's associations are not known yet (still loading, or the load failed), the
-  // @Space-Wissen chip must not quietly promise a scope; the line under the input says so. An
-  // empty scope is stated by SpaceKnowledgeNotice above the chip bar.
+  // While the associations are unknown, the line under the input says so instead of a silent
+  // @Space-Wissen promise.
   const scopeNotice =
     scope === 'all' && !isAssetAssociationsCurrent ? 'Suchbereich wird ermittelt …' : null
 

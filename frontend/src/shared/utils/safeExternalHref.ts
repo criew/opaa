@@ -1,11 +1,9 @@
 const ALLOWED_PROTOCOLS: ReadonlySet<string> = new Set(['http:', 'https:'])
 
 /**
- * Returns `url` as a link target only if it is an absolute http(s) address, normalised by the
- * WHATWG URL parser - the same parser the browser applies to `href`, so leading whitespace or
- * control characters and embedded tabs/newlines cannot smuggle in another scheme. Relative,
- * unparsable and empty values, and every other scheme (`javascript:`, `data:`, `file:`, ...),
- * yield `undefined`: the caller then renders no link.
+ * Returns `url` only if it is an absolute http(s) address, normalised by the WHATWG URL parser
+ * like `href`, so whitespace or control characters cannot smuggle in another scheme. Anything
+ * else yields `undefined` and no link.
  */
 export function safeExternalHref(url: string | null | undefined): string | undefined {
   if (!url) return undefined

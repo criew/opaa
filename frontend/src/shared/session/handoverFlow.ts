@@ -1,12 +1,7 @@
 /**
- * What the OIDC callback hands the handover page (ADR-0033 Entscheidung 12): the provider's
- * access token and the handover code, for the one `redeem` call and nothing else.
- *
- * Deliberately a module variable rather than storage: the callback page and the handover page are
- * the same page load, so nothing has to survive a navigation here - and neither the code nor the
- * provider token is written anywhere a later session could read them. The code itself does cross
- * the provider redirect, but inside oidc-client-ts's own sign-in state, which the library removes
- * when it completes the callback.
+ * What the OIDC callback hands the handover page (ADR-0033 Entscheidung 12): provider access
+ * token and handover code, for the one `redeem` call. A module variable, not storage: both pages
+ * are the same page load, and neither value is written where a later session could read it.
  */
 export interface PendingHandover {
   /** The raw handover code from the link. */
@@ -22,9 +17,8 @@ export function setPendingHandover(handover: PendingHandover): void {
 }
 
 /**
- * Reads the pending handover without consuming it - a pure read, so a component may call it while
- * rendering and StrictMode's double render changes nothing. {@link clearPendingHandover} is what
- * drops it, once the redemption is under way.
+ * Reads the pending handover without consuming it (safe during render);
+ * {@link clearPendingHandover} drops it.
  */
 export function peekPendingHandover(): PendingHandover | null {
   return pending
@@ -35,14 +29,9 @@ export function clearPendingHandover(): void {
 }
 
 /**
- * The note that a handover redirect is under way in this tab. Unlike the two values above
- * it has to survive the trip to the provider, so it lives in `sessionStorage` - it is not a secret,
- * only a flag, and it is per tab like everything else of the flow.
- *
- * It carries two decisions of the return trip: the start-up must **not** restore the local session
- * (it is about to be revoked, and ADR-0033 Entscheidung 12 allows no authenticated call between the
- * callback and the redemption - not even a refresh with the old local token), and the callback page
- * must not navigate into the application before the handover page has had its turn.
+ * Non-secret per-tab note in `sessionStorage` that a handover redirect is under way. On return
+ * the start-up must not restore the local session (no authenticated call before redemption,
+ * ADR-0033 Entscheidung 12), and the callback page must leave navigation to the handover page.
  */
 const IN_FLIGHT_KEY = 'opaa.handover.inFlight'
 

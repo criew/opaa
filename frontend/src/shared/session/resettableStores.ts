@@ -8,10 +8,8 @@ export interface SessionStore {
 const sessionStores = new Set<SessionStore>()
 
 /**
- * Registers a store that caches data of the signed-in user's session; every sign-out, expired
- * session and account handover then resets it. Called once by the store's own module right
- * after `create()`, so a store is registered as soon as it holds any state. Device settings such as
- * `useUiStore` stay unregistered and survive a sign-out.
+ * Registers a store of the signed-in session; every sign-out, expiry and handover resets it.
+ * Called by the store's module right after `create()`. Device settings (`useUiStore`) stay out.
  */
 export function registerSessionStore(store: SessionStore): void {
   sessionStores.add(store)

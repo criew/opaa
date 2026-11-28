@@ -32,18 +32,13 @@ export function normalizeError(err: unknown, context?: 'upload'): never {
   if (err instanceof AxiosError) {
     const data = err.response?.data
 
-    // `cause` keeps the original AxiosError (and thus its response.status) reachable
-    // for a caller that needs to distinguish e.g. 404 from any other failure - documentStore's
-    // folder-not-found fallback is the first to rely on this; every other caller keeps using the
-    // plain German message and can ignore cause entirely.
+    // `cause` keeps the original AxiosError reachable for callers that must tell e.g. a 404 apart.
     if (isErrorResponse(data)) {
       throw new Error(data.error, { cause: err })
     }
 
-    // the compose reverse proxy (frontend/nginx.conf) answers uploads above its own
-    // client_max_body_size with a bare HTML 413 page, not the backend's JSON ErrorResponse -
-    // isErrorResponse above is false for that body, so this would otherwise fall through to the
-    // generic "HTTP 413: ..." message below, which is neither German nor understandable to users.
+    // The reverse proxy (frontend/nginx.conf) answers oversized uploads with a bare HTML 413, not
+    // an ErrorResponse; map it to a German message.
     if (err.response?.status === 413 && context === 'upload') {
       throw new Error('Die Datei ist zu groß für den Upload. Bitte eine kleinere Datei wählen.', {
         cause: err,

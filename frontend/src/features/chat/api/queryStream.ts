@@ -45,11 +45,9 @@ const streamAdapter: AxiosAdapter = async (config) => {
 }
 
 /**
- * Asks the question as POST /api/v1/query/stream and resolves to the same QueryResponse
- * POST /api/v1/query returns, telling `onProvisional` the provisional text on the way. A backend
- * without the stream (an older instance during an update) is asked over POST /api/v1/query
- * instead. An `error` event rejects like the status it names; aborting `signal` rejects with the
- * cancellation, which the caller recognises by the aborted signal.
+ * Asks via POST /api/v1/query/stream, passing provisional text to `onProvisional`, and resolves
+ * like POST /api/v1/query - the fallback for a backend without the stream. An `error` event
+ * rejects like its status; aborting `signal` rejects with the cancellation.
  */
 export async function streamQuery(
   question: string,

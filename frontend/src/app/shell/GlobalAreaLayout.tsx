@@ -24,15 +24,9 @@ type GlobalAreaLayoutProps =
   | { title?: undefined; sections?: undefined }
 
 /**
- * The global frame: right of the rail the space column falls away and a
- * light management surface takes over - a secondary column with title and "Global" badge where
- * an area has several pages, and the routed page as the main surface. Reused without sections
- * by the user settings and the library catalog.
- *
- * Every route rendered inside this layout must also be covered by the prefixes in
- * globalArea.ts ("/spaces" must never become one: the overview, every space and chat below it
- * keep the space column, guidelines 5.13). The list is what removes the space column in
- * AppShell; this layout only adds the frame. Keeping routes and list in sync is manual.
+ * The global frame: the space column gives way to a light management surface, with a secondary
+ * column (title, "Global" badge) where an area has several pages. Every route inside must match
+ * a prefix in globalArea.ts, kept in sync by hand; "/spaces" never (guidelines 5.13).
  */
 export default function GlobalAreaLayout({ title, sections }: GlobalAreaLayoutProps) {
   const location = useLocation()

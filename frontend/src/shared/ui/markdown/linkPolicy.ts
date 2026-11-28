@@ -7,10 +7,9 @@ export function blockedImageText(alt: string | null | undefined): string {
 }
 
 /**
- * Whether a link in an answer or a document preview may be clickable: only an http(s) target whose
- * origin is exactly the application's own or one the administration allows - no subdomain or
- * suffix match. Relative and protocol-relative links resolve against the page first. Everything
- * else, `mailto:`, `javascript:` and `data:` included, is shown as text with its full address.
+ * Whether a link may be clickable: only http(s) with exactly the app's own or an allowed origin,
+ * no subdomain or suffix match; relative links resolve first. Everything else is text with its
+ * full address.
  */
 export function isAllowedLinkTarget(
   href: string | undefined,

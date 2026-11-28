@@ -35,12 +35,9 @@ function spaceTarget(space: SpaceListResponse): string {
 }
 
 /**
- * The spaces of the fixed space column (guidelines 5.13): up to {@link SPACE_ROW_COUNT} rows,
- * picked by recent use and filled up in list order, shown personal space first and then by name;
- * the active space is always among them and stays visible while the group is folded. The head
- * counts the person's spaces that are not archived; plus creates a space, the search button opens
- * the overview with the cursor in its search field. Each row carries a gear into the settings of
- * its space, for every member; a non-manager reads them only.
+ * The spaces of the fixed column (guidelines 5.13): up to {@link SPACE_ROW_COUNT} rows by recent
+ * use, the active one always included and visible when folded. Each row carries a gear into its
+ * settings, read-only for non-managers.
  */
 export default function SidebarSpaceList({
   spaces,

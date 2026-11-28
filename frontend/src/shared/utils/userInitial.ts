@@ -4,10 +4,8 @@ interface InitialSource {
 }
 
 /**
- * The single letter the avatar shows. `??` alone is not enough: an IdP may deliver
- * displayName as an empty or blank string, and `''[0].toUpperCase()` throws - the shared
- * helper trims first. Shared by GlobalRail and SettingsPage
- * so the fallback chain cannot drift apart.
+ * The avatar letter. Trims first, as an IdP may deliver a blank displayName and `''[0]` would
+ * throw.
  */
 export function userInitial(user: InitialSource | null | undefined): string {
   const source = user?.displayName?.trim() || user?.email?.trim() || '?'

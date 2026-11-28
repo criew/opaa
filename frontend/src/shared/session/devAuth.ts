@@ -1,13 +1,7 @@
 /**
- * Dev-mode user selection.
- *
- * In the `dev` auth mode the backend authenticates every request as one of its configured users
- * and lets the caller pick which one via a request header (see `io.opaa.auth.DevAuthFilter`).
- * The frontend exposes that through a `?devUser=<subject>` query parameter, which is remembered
- * for the rest of the browser session so navigation does not have to carry it along.
- *
- * This exists purely for local development and end-to-end tests. In `oidc` mode nothing here is
- * ever called, and the backend ignores the header.
+ * Dev-mode user selection: in `dev` auth mode the backend takes the user from a request header
+ * (`io.opaa.auth.DevAuthFilter`); `?devUser=<subject>` sets it and is remembered for the browser
+ * session. Local development and E2E only; unused in `oidc` mode.
  */
 const DEV_USER_STORAGE_KEY = 'opaa.devAuth.user'
 

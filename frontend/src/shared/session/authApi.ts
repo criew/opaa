@@ -22,24 +22,19 @@ export class UnknownIssuerError extends Error {
   }
 }
 
-// A client of its own, without the renew interceptor of api.ts (which depends on the auth
-// store this client serves) - the one 401 it must understand is unknown_issuer. The timeout is
-// what bounds the cross-tab refresh lock (see performLocalRefresh): a request that never settles
-// would otherwise keep every other tab of this browser waiting for its own renewal.
+// Own client without api.ts's renew interceptor; its one relevant 401 is unknown_issuer. The
+// timeout bounds the cross-tab refresh lock (performLocalRefresh).
 const AUTH_REQUEST_TIMEOUT_MS = 15_000
 /**
- * Exported for the self-service calls in {@link ../../features/auth/api/selfServiceApi}: same base URL,
- * same timeout and the same deliberate absence of the renew interceptor - a second client would be
- * a second set of those decisions to keep in step.
+ * Shared with the self-service calls ({@link ../../features/auth/api/selfServiceApi}): same base
+ * URL, timeout and deliberate absence of the renew interceptor.
  */
 export const authClient = axios.create({ baseURL: '/api', timeout: AUTH_REQUEST_TIMEOUT_MS })
 
 export async function getAuthConfig(): Promise<ResolvedAuthConfig> {
   const { data } = await authClient.get<AuthConfig>('/v1/auth/config')
-  // A backend without local accounts omits the block entirely; "absent" means "switched off",
-  // never "unknown", so every caller can read the flags without a null check.
-  // Feature flags work the other way round: an absent flag counts as on (ADR-0044).
-  // Only an explicit `true` counts as pending, so an absent field never redirects.
+  // Absent local accounts mean "switched off", so callers need no null check (feature flags work
+  // the other way round, ADR-0044). Only an explicit `true` counts as pending.
   return {
     ...data,
     localAccounts: data.localAccounts ?? LOCAL_ACCOUNTS_DISABLED,
@@ -92,9 +87,8 @@ function readCookie(name: string): string | null {
 }
 
 /**
- * The double-submit header for the two cookie-bearing endpoints. Empty when no token is present -
- * the caller decides whether to attempt the request at all (the store does not: no cookie means
- * no local session, and a request would only produce a 4xx the sign-in page must not show).
+ * The double-submit header for the two cookie-bearing endpoints; empty without a token, and the
+ * caller decides whether to send at all.
  */
 export function csrfHeaders(): Record<string, string> {
   const token = readCookie(CSRF_COOKIE)
@@ -237,13 +231,9 @@ export async function reauthenticateLocal(
 }
 
 /**
- * The non-secret note that this browser last held a local session (ADR-0033, Entscheidung 7). It
- * gates the one refresh attempt at start-up. The CSRF cookie cannot do that job: `CsrfCookieFilter`
- * sets it on *every* response, so it is already there after the first `GET /auth/config` of a
- * signed-out visitor, and the gate would let a pointless `POST /refresh` through on every page
- * load. Deliberately in localStorage and deliberately not a secret: it says nothing but "there was
- * a local session here", survives a tab restart, and gives the refresh token - which stays in the
- * HttpOnly cookie - away to nobody.
+ * The non-secret note that this browser last held a local session (ADR-0033, Entscheidung 7); it
+ * gates the one refresh attempt at start-up. The CSRF cookie cannot: it is set on every response.
+ * In localStorage on purpose; the refresh token itself stays in the HttpOnly cookie.
  */
 export const LAST_SESSION_KIND_STORAGE_KEY = 'opaa.auth.lastSessionKind'
 const LOCAL_SESSION_KIND = 'local'
@@ -268,9 +258,8 @@ export function forgetLocalSession(): void {
 }
 
 /**
- * Whether a failure means the session is over rather than momentarily out of reach: a named
- * session-ending marker, or a plain `401`/`403`. A `5xx` or a network error says nothing about the
- * session - dropping the note there would keep every later reload from even trying to restore it.
+ * Whether a failure ends the session: a named marker or a plain `401`/`403`. A `5xx` or network
+ * error says nothing about it and must not drop the note.
  */
 export function endsSession(err: unknown): boolean {
   if (sessionEndingReason(err) !== null) return true
@@ -290,11 +279,9 @@ export function hadLocalSession(): boolean {
 let inFlightLocalRefresh: Promise<LocalTokenResponse | null> | null = null
 
 /**
- * Serialises the refresh across every tab of this browser. The refresh token rotates: of two tabs
- * presenting the same one, only one keeps a valid token, and the other's next refresh is a replay
- * in the backend's eyes, which revokes every session of the account. The Web Lock makes the second
- * tab wait and then present the rotated token instead. Where `navigator.locks` does not exist (jsdom, older browsers) the call simply
- * runs - the tab-local single-flight below still holds.
+ * Serialises the refresh across tabs: the refresh token rotates, and a second tab presenting the
+ * old one is a replay that revokes every session of the account. Without `navigator.locks` the
+ * call simply runs; the tab-local single-flight still holds.
  */
 async function withRefreshLock<T>(call: () => Promise<T>): Promise<T> {
   const locks: LockManager | undefined =
@@ -304,10 +291,8 @@ async function withRefreshLock<T>(call: () => Promise<T>): Promise<T> {
 }
 
 /**
- * One shared refresh attempt per moment in time: tab-local single-flight around a cross-tab Web
- * Lock. Without the note of a previous local session no request is made at all - a regular OIDC
- * sign-in must not see a failed call it never asked for. A `401` is the end of the session: the
- * note is dropped, so the next page load starts signed out instead of asking again.
+ * One shared refresh attempt: tab-local single-flight around a cross-tab Web Lock. No request
+ * without the note of a previous local session; a `401` drops the note.
  */
 export function performLocalRefresh(): Promise<LocalTokenResponse | null> {
   if (!hadLocalSession()) return Promise.resolve(null)
@@ -325,9 +310,8 @@ export function performLocalRefresh(): Promise<LocalTokenResponse | null> {
 }
 
 /**
- * What a refused local sign-in was: the HTTP status (null when the request never reached the
- * backend) and the `Retry-After` seconds of a rate-limited answer. Extracting it here keeps the
- * axios shape out of the store, which only picks the sentence to show.
+ * A refused local sign-in: HTTP status (null when the backend was not reached) and `Retry-After`
+ * seconds, keeping the axios shape out of the store.
  */
 export function describeLocalSignInFailure(err: unknown): {
   status: number | null

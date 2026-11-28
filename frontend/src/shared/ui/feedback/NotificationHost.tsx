@@ -8,11 +8,9 @@ import type { Theme } from '@mui/material/styles'
 import { useNotificationStore, type AppNotification } from '../../stores/notificationStore'
 
 /**
- * The single render site of the global notification queue (guidelines 5.9): one popup at a time,
- * top-center, auto-dismissed after six seconds or via its close button - the next queued
- * notification follows. The timer stands still while the pointer or the focus is on the popup
- * (WCAG 2.2.1) and starts afresh once both have left. An action such as "Rückgängig" stands before the close button. Mounted
- * once in AppShell; components never render their own transient feedback inline.
+ * The single render site of the notification queue (guidelines 5.9), mounted once in AppShell:
+ * one popup at a time, top-center, closing after six seconds or via its button. The timer pauses
+ * under pointer or focus (WCAG 2.2.1); an action stands before the close button.
  */
 export default function NotificationHost() {
   const current = useNotificationStore((s) => s.queue[0] ?? null)

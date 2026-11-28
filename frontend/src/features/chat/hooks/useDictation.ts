@@ -123,10 +123,9 @@ export interface Dictation {
 }
 
 /**
- * Dictation for the chat input: recording and transport are separate. With live, the recording
- * runs on beside the live transcription and is sent as a whole only when live breaks or brings no
- * final text, so dictating never depends on live. The recording is held in memory only and dropped
- * once the text is in; the microphone is released on stop, cancel, failure and unmount.
+ * Dictation for the chat input. With live, the recording runs beside it and is sent as a whole
+ * only when live breaks or brings no final text. The recording stays in memory until the text is
+ * in; the microphone is released on stop, cancel, failure and unmount.
  */
 export function useDictation({
   onFinalText,

@@ -1,8 +1,6 @@
 /**
- * The one place that turns a moment into German text (guidelines 6): a date is „05.03.2026“, a
- * moment „05.03.2026, 09:00“, both with leading zeros, in the browser's time zone. Seconds appear
- * only in protocols. ESLint rejects `toLocaleString`, `toLocaleDateString`, `toLocaleTimeString`
- * and `Intl.DateTimeFormat` everywhere else.
+ * The one place turning a moment into German text (guidelines 6): „05.03.2026“ or „05.03.2026,
+ * 09:00“ in the browser's time zone; ESLint rejects `toLocale*String` and `Intl.DateTimeFormat`.
  */
 
 type Moment = string | number | Date

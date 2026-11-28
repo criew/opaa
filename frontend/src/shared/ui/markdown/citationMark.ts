@@ -17,10 +17,8 @@ export interface CitationMarkColors {
 }
 
 /**
- * The mark's colours for one theme. The digit is small text, so both states hold 4.5:1: the
- * accent text role is only guaranteed on the plain grounds, not on its own tint, and the accent
- * as a surface carries white at 3.3:1 in the dark scheme - hence the derived text colour and the
- * pressed surface.
+ * The mark's colours for one theme. Both states hold 4.5:1 for the small digit, hence the
+ * derived text colour and pressed surface instead of the plain accent roles.
  */
 export function citationMarkColors(theme: Theme): CitationMarkColors {
   const ground = theme.palette.background.default
@@ -36,10 +34,8 @@ export function citationMarkColors(theme: Theme): CitationMarkColors {
 }
 
 /**
- * The footnote mark: a digit (or range, "+n") in a tinted accent circle that widens to a pill.
- * One look for the marks in the answer text and in EvidenceFooter's "Belege anzeigen", so the
- * reader sees they point at the same Belege. The tint is opaque, so a mark overlapping its
- * neighbour covers it instead of blending into it.
+ * The footnote mark: digit, range or "+n" in an opaque tinted accent circle widening to a pill;
+ * the same look in answer text and EvidenceFooter.
  */
 export function citationMarkSx(theme: Theme, size: number) {
   const { tint, text } = citationMarkColors(theme)

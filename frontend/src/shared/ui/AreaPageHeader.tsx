@@ -51,13 +51,9 @@ const ACTION_SX = {
 } as const
 
 /**
- * The header every area page begins with (guidelines 4.6): title, next to it the count of the
- * page's list, at the right edge the one primary action, below it the sentence that names the
- * scope. Count and action are also slots: `AreaPageCount` and `CreateButton` rendered anywhere
- * below - in the content of a tab - appear here, so both follow the selected tab.
- *
- * The spacing is here and only here: the title row without padding of its own, below it a
- * fixed gap to the description and from it to the content.
+ * The header of every area page (guidelines 4.6): title with list count, the one primary action
+ * at the right, the scope sentence below. `AreaPageCount` and `CreateButton` rendered further down
+ * (in a tab) appear here as slots. All spacing of the header lives here.
  */
 export default function AreaPageHeader({
   title,

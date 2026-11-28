@@ -45,14 +45,9 @@ function answer(confirmed: boolean) {
 }
 
 /**
- * Confirmation of consequential actions, rendered exactly once by
- * {@link ../ui/feedback/ConfirmHost} in the AppShell - the same pattern as
- * {@link ./notificationStore}.
- *
- * There is always at most **one** open request. If a second one comes, the first is answered
- * with `false`: a `window.confirm` blocked the thread and could not overlap; without
- * this rule the `await` of the displaced request would hang forever and its action
- * would be stuck. `false` is the safe answer - a displaced question counts as declined.
+ * Confirmation of consequential actions, rendered once by {@link ../ui/feedback/ConfirmHost}. At
+ * most one open request: a second one answers the first with `false`, so its `await` never hangs
+ * and a displaced question counts as declined.
  */
 export const useConfirmStore = create<ConfirmState>((set) => ({
   request: null,

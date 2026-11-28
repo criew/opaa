@@ -75,10 +75,8 @@ interface RealtimeTranscriptionFieldsProps {
 }
 
 /**
- * Live transcription as an optional addition to dictation, the same in the assistant's step
- * „Spracheingabe“ and in „Modelle → Spracheingabe“: a checkbox that takes effect with the
- * form, and while it is ticked the service from a fixed list of tiles with the address and model
- * it suggests, and the service's own key. Dictation stays available either way.
+ * Optional live transcription, shared by assistant and model administration: a checkbox and,
+ * while ticked, service tiles with suggested address, model and own key.
  */
 export default function RealtimeTranscriptionFields({
   idPrefix,
