@@ -10,48 +10,13 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import io.opaa.api.types.AssetRole;
-import io.opaa.api.types.SystemRole;
-import io.opaa.asset.AssetGrantService;
-import io.opaa.asset.AssetOwnerNames;
-import io.opaa.asset.AssetShellService;
-import io.opaa.asset.AssetSuccessionSource;
-import io.opaa.asset.AssetTypes;
-import io.opaa.asset.AssetVisibilityHistoryService;
-import io.opaa.audit.AuditEventRecorder;
 import io.opaa.auth.CurrentUser;
-import io.opaa.auth.User;
-import io.opaa.auth.UserRepository;
-import io.opaa.connection.ConnectorReleaseService;
-import io.opaa.connection.LibraryConnectionService;
-import io.opaa.connection.profile.OwnAddressDrafts;
-import io.opaa.indexing.chunk.FullTextChunkStore;
-import io.opaa.indexing.chunk.VectorChunkStore;
-import io.opaa.indexing.chunk.VectorStoreWriter;
-import io.opaa.indexing.credentials.LibrarySourceConnectionResolver;
-import io.opaa.indexing.job.IndexingJobRepository;
-import io.opaa.indexing.job.IndexingJobService;
 import io.opaa.indexing.job.JobStatus;
-import io.opaa.indexing.registry.TestSourceConnectors;
-import io.opaa.indexing.source.confluence.ConfluenceConnectionService;
-import io.opaa.indexing.source.rss.RssFeedStateRepository;
-import io.opaa.indexing.spi.FullSyncRhythm;
-import io.opaa.indexing.spi.FullSyncRhythmSettingRepository;
 import io.opaa.knowledge.DocumentRepository;
 import io.opaa.knowledge.KnowledgeLibrary;
 import io.opaa.knowledge.KnowledgeLibraryRepository;
 import io.opaa.knowledge.LibraryAccessService;
-import io.opaa.knowledge.LibraryFolderRepository;
-import io.opaa.knowledge.LibraryStorageQuotaService;
-import io.opaa.metadata.EmbeddingRateEstimator;
-import io.opaa.permission.AssetGrantRepository;
-import io.opaa.permission.AssetOwnershipHistoryService;
-import io.opaa.permission.CapabilityService;
-import io.opaa.permission.GroupMembershipResolver;
-import io.opaa.permission.GroupSubjectDirectory;
-import io.opaa.permission.PermissionHistoryService;
-import io.opaa.sourceaccess.FilesystemPathAllowlist;
 import io.opaa.test.SourceTypes;
-import java.time.Clock;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -62,7 +27,6 @@ import org.mockito.InOrder;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.ai.vectorstore.filter.Filter;
 import org.springframework.ai.vectorstore.filter.FilterExpressionBuilder;
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /**
@@ -100,93 +64,23 @@ class KnowledgeLibraryServiceConnectorDeleteOrderTest {
 
   @BeforeEach
   void setUp() {
-    KnowledgeLibraryRepository libraryRepository =
-        mock(KnowledgeLibraryRepository.class, CALLS_REAL_METHODS);
-    UserRepository userRepository = mock(UserRepository.class);
-    GroupSubjectDirectory groupDirectory = mock(GroupSubjectDirectory.class);
-    GroupMembershipResolver membershipResolver = mock(GroupMembershipResolver.class);
-    documentRepository = mock(DocumentRepository.class);
-    AssetGrantRepository grantRepository = mock(AssetGrantRepository.class);
-    AssetGrantService grantService = mock(AssetGrantService.class);
-    when(grantRepository.findByAssetTypeAndAssetId(eq(KnowledgeLibrary.ASSET_TYPE), any()))
+    MockedKnowledgeLibraryService mocks =
+        new MockedKnowledgeLibraryService(
+            mock(KnowledgeLibraryRepository.class, CALLS_REAL_METHODS));
+    libraryService = mocks.service;
+    documentRepository = mocks.documentRepository;
+    vectorStore = mocks.vectorStore;
+    ownerId = mocks.ownerId;
+    ownerCaller = mocks.ownerCaller;
+    UUID organizationId = ownerCaller.organizationId();
+    KnowledgeLibraryRepository libraryRepository = mocks.libraryRepository;
+    LibraryAccessService accessService = mocks.accessService;
+    when(mocks.grantRepository.findByAssetTypeAndAssetId(eq(KnowledgeLibrary.ASSET_TYPE), any()))
         .thenReturn(List.of());
-    LibraryAccessService accessService = mock(LibraryAccessService.class);
-    PermissionHistoryService permissionHistoryService = mock(PermissionHistoryService.class);
-    AssetVisibilityHistoryService visibilityHistoryService =
-        mock(AssetVisibilityHistoryService.class);
-    AuditEventRecorder auditEventRecorder = mock(AuditEventRecorder.class);
-    vectorStore = mock(VectorStore.class);
-    VectorStoreWriter vectorStoreWriter = mock(VectorStoreWriter.class);
-    when(vectorStoreWriter.tableExists()).thenReturn(true);
-    VectorChunkStore vectorChunkStore =
-        new VectorChunkStore(
-            vectorStore,
-            mock(org.springframework.ai.embedding.EmbeddingModel.class),
-            mock(org.springframework.ai.embedding.BatchingStrategy.class),
-            vectorStoreWriter,
-            mock(FullTextChunkStore.class),
-            new EmbeddingRateEstimator(4.0),
-            2048);
-    FilesystemPathAllowlist filesystemAllowlist = mock(FilesystemPathAllowlist.class);
-    IndexingJobRepository indexingJobRepository = mock(IndexingJobRepository.class);
-    when(indexingJobRepository.existsByStatusAndLibraryIdAndOrganizationId(
+    when(mocks.vectorStoreWriter.tableExists()).thenReturn(true);
+    when(mocks.indexingJobRepository.existsByStatusAndLibraryIdAndOrganizationId(
             eq(JobStatus.RUNNING), any(), any()))
         .thenReturn(false);
-    RssFeedStateRepository rssFeedStateRepository = mock(RssFeedStateRepository.class);
-    IndexingJobService indexingJobService = mock(IndexingJobService.class);
-    LibraryStorageQuotaService storageQuotaService = mock(LibraryStorageQuotaService.class);
-    LibraryFolderRepository folderRepository = mock(LibraryFolderRepository.class);
-    ApplicationEventPublisher eventPublisher = mock(ApplicationEventPublisher.class);
-
-    libraryService =
-        new KnowledgeLibraryService(
-            mock(AssetSuccessionSource.class),
-            libraryRepository,
-            new AssetOwnerNames(userRepository, groupDirectory),
-            mock(CapabilityService.class),
-            documentRepository,
-            grantService,
-            new AssetShellService(
-                new AssetTypes(List.of(new KnowledgeLibraryAssetType())),
-                grantService,
-                grantRepository,
-                mock(AssetOwnershipHistoryService.class),
-                permissionHistoryService,
-                visibilityHistoryService,
-                auditEventRecorder,
-                eventPublisher),
-            accessService,
-            auditEventRecorder,
-            vectorChunkStore,
-            indexingJobRepository,
-            indexingJobService,
-            Clock.systemDefaultZone(),
-            storageQuotaService,
-            mock(LibraryExternalAccessService.class),
-            folderRepository,
-            eventPublisher,
-            TestSourceConnectors.connectors()
-                .filesystemAllowlist(filesystemAllowlist)
-                .rssFeedStateRepository(rssFeedStateRepository)
-                .sourceSyncStateRepository(
-                    org.mockito.Mockito.mock(io.opaa.indexing.spi.SourceSyncStateRepository.class))
-                .confluenceConnectionService(
-                    org.mockito.Mockito.mock(ConfluenceConnectionService.class))
-                .registry(),
-            new LibrarySourceConnectionResolver(),
-            mock(LibraryConnectionService.class),
-            mock(ConnectorReleaseService.class),
-            OwnAddressDrafts.over(TestSourceConnectors.connectors().registry(), libraryRepository),
-            mock(io.opaa.asset.OwnerOnlyRule.class),
-            new FullSyncRhythm(mock(FullSyncRhythmSettingRepository.class)),
-            mock(io.opaa.connection.PrivateLibraryConnections.class));
-
-    ownerId = UUID.randomUUID();
-    UUID organizationId = UUID.randomUUID();
-    User owner = new User("subject", "issuer", "owner@example.com", "Owner");
-    owner.setOrganizationId(organizationId);
-    when(userRepository.findById(ownerId)).thenReturn(Optional.of(owner));
-    ownerCaller = CurrentUser.of(ownerId, organizationId, SystemRole.USER, "Owner");
 
     library =
         KnowledgeLibrary.ownedByUser(
