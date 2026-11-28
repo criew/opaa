@@ -1,39 +1,22 @@
 import { useRef, useState } from 'react'
-import Alert from '@mui/material/Alert'
-import Box from '@mui/material/Box'
-import Button from '@mui/material/Button'
-import Stack from '@mui/material/Stack'
-import Typography from '@mui/material/Typography'
 import AuthLayout from '../components/AuthLayout'
+import AuthForm from '../components/AuthForm'
 import SignInLink from '../components/SignInLink'
 import AuthLoading from '../components/AuthLoading'
 import AuthNotice from '../components/AuthNotice'
 import NewPasswordField from '../components/NewPasswordField'
 import SecretField from '@/shared/ui/form/SecretField'
-import SectionHead from '@/shared/ui/SectionHead'
-import PageHeading from '@/shared/ui/a11y/PageHeading'
 import { TextLink } from '@/shared/ui/DetailSection'
-import { useErrorFocus } from '@/shared/hooks/useErrorFocus'
 import { useLinkToken } from '../hooks/useLinkToken'
-import { FieldValidationError } from '@/shared/session/authApi'
-import {
-  FlowUnavailableError,
-  LinkInvalidError,
-  RateLimitedError,
-  setPassword,
-} from '../api/selfServiceApi'
+import { useSelfServiceSubmit } from '../hooks/useSelfServiceSubmit'
+import { setPassword } from '../api/selfServiceApi'
 import { useAuthStore } from '@/shared/session/authStore'
 import { FORGOT_PASSWORD_ROUTE } from '@/shared/routes'
 import {
-  fieldErrorMessages,
   LINK_INVALID_MESSAGE,
   PASSWORD_SET_MESSAGE,
   passwordPolicyText,
-  SELF_SERVICE_DISABLED_MESSAGE,
-  SELF_SERVICE_UNREACHABLE_MESSAGE,
-  tooManyRequestsMessage,
 } from '@/shared/session/authMessages'
-import { fontSize, radius } from '@/shared/theme/tokens'
 
 const HEADING = 'Passwort festlegen'
 const MISMATCH_MESSAGE = 'Die beiden Eingaben stimmen nicht überein.'
@@ -60,61 +43,24 @@ export default function SetPasswordPage() {
 
   const [password, setPasswordValue] = useState('')
   const [repeated, setRepeated] = useState('')
-  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
-  const [formError, setFormError] = useState<string | null>(null)
-  const [busy, setBusy] = useState(false)
   const [done, setDone] = useState(false)
   const [linkInvalid, setLinkInvalid] = useState(false)
   const newPasswordRef = useRef<HTMLInputElement>(null)
   const repeatedRef = useRef<HTMLInputElement>(null)
-  const alertRef = useRef<HTMLDivElement>(null)
-  const focusFirstError = useErrorFocus(
+  const { fieldErrors, formError, busy, alertRef, submit } = useSelfServiceSubmit(
     FIELDS,
     { newPassword: newPasswordRef, repeatedPassword: repeatedRef },
-    alertRef,
+    minLength,
+    { onLinkInvalid: () => setLinkInvalid(true) },
   )
 
-  function failWith(errors: Record<string, string>, message: string | null) {
-    setFieldErrors(errors)
-    setFormError(message)
-    focusFirstError(errors)
-  }
-
-  async function submit(event: React.FormEvent) {
-    event.preventDefault()
-    if (busy) return
-    if (password !== repeated) {
-      failWith({ repeatedPassword: MISMATCH_MESSAGE }, null)
-      return
-    }
-    setBusy(true)
-    setFieldErrors({})
-    setFormError(null)
-    try {
-      await setPassword(token, password)
-      // The backend revoked every session of the account when it accepted the link. A tab that
-      // still held a local one would otherwise follow "Zur Anmeldung" into the application with a
-      // dead token; ending it here makes the link land on the sign-in page, with the reason.
-      if (sessionKind === 'local') expireSession('session_revoked:password_changed')
-      setDone(true)
-    } catch (err) {
-      if (err instanceof LinkInvalidError) {
-        setLinkInvalid(true)
-      } else if (err instanceof FieldValidationError && err.fieldErrors.length > 0) {
-        const { byField, unassigned } = fieldErrorMessages(err.fieldErrors, minLength, FIELDS)
-        failWith(byField, unassigned.length > 0 ? unassigned.join(' ') : null)
-      } else if (err instanceof FieldValidationError) {
-        failWith({}, err.message)
-      } else if (err instanceof RateLimitedError) {
-        failWith({}, tooManyRequestsMessage(err.retryAfterSeconds))
-      } else if (err instanceof FlowUnavailableError) {
-        failWith({}, SELF_SERVICE_DISABLED_MESSAGE)
-      } else {
-        failWith({}, SELF_SERVICE_UNREACHABLE_MESSAGE)
-      }
-    } finally {
-      setBusy(false)
-    }
+  async function redeem() {
+    await setPassword(token, password)
+    // The backend revoked every session of the account when it accepted the link. A tab that
+    // still held a local one would otherwise follow "Zur Anmeldung" into the application with a
+    // dead token; ending it here makes the link land on the sign-in page, with the reason.
+    if (sessionKind === 'local') expireSession('session_revoked:password_changed')
+    setDone(true)
   }
 
   if (done) {
@@ -164,60 +110,46 @@ export default function SetPasswordPage() {
   }
 
   return (
-    <AuthLayout>
-      <PageHeading title={HEADING} variant="h5" />
-      {formError && (
-        <Alert ref={alertRef} tabIndex={-1} severity="error" sx={{ mt: 2, textAlign: 'left' }}>
-          {formError}
-        </Alert>
-      )}
-      <Box
-        component="form"
-        aria-labelledby="set-password-title"
-        onSubmit={submit}
-        noValidate
-        sx={{ mt: 3 }}
-      >
-        <SectionHead id="set-password-title" underline={false}>
-          Neues Passwort wählen
-        </SectionHead>
-        <Typography sx={{ fontSize: fontSize.text, color: 'text.secondary', mt: 0.5, mb: 2 }}>
-          {passwordPolicyText(minLength)}
-        </Typography>
-        <Stack spacing={2}>
-          <NewPasswordField
-            id="set-password-new"
-            label="Neues Passwort"
-            value={password}
-            onChange={setPasswordValue}
-            minLength={minLength}
-            disabled={busy}
-            errorMessage={fieldErrors.newPassword}
-            onGenerated={setRepeated}
-            inputRef={newPasswordRef}
-          />
-          <SecretField
-            id="set-password-repeat"
-            label="Neues Passwort wiederholen"
-            toggleName="Wiederholung"
-            value={repeated}
-            onChange={setRepeated}
-            autoComplete="new-password"
-            disabled={busy}
-            error={fieldErrors.repeatedPassword}
-            inputRef={repeatedRef}
-          />
-          <Button
-            type="submit"
-            variant="contained"
-            disabled={busy}
-            sx={{ alignSelf: 'flex-start', borderRadius: `${radius.md}px`, minWidth: 140 }}
-          >
-            {busy ? 'Wird gespeichert …' : 'Passwort festlegen'}
-          </Button>
-        </Stack>
-      </Box>
-      <SignInLink sx={{ mt: 3 }} />
-    </AuthLayout>
+    <AuthForm
+      heading={HEADING}
+      formError={formError}
+      alertRef={alertRef}
+      titleId="set-password-title"
+      title="Neues Passwort wählen"
+      intro={passwordPolicyText(minLength)}
+      onSubmit={(event) =>
+        submit(
+          event,
+          redeem,
+          password !== repeated ? { repeatedPassword: MISMATCH_MESSAGE } : undefined,
+        )
+      }
+      busy={busy}
+      submitLabel="Passwort festlegen"
+      busyLabel="Wird gespeichert …"
+    >
+      <NewPasswordField
+        id="set-password-new"
+        label="Neues Passwort"
+        value={password}
+        onChange={setPasswordValue}
+        minLength={minLength}
+        disabled={busy}
+        errorMessage={fieldErrors.newPassword}
+        onGenerated={setRepeated}
+        inputRef={newPasswordRef}
+      />
+      <SecretField
+        id="set-password-repeat"
+        label="Neues Passwort wiederholen"
+        toggleName="Wiederholung"
+        value={repeated}
+        onChange={setRepeated}
+        autoComplete="new-password"
+        disabled={busy}
+        error={fieldErrors.repeatedPassword}
+        inputRef={repeatedRef}
+      />
+    </AuthForm>
   )
 }
