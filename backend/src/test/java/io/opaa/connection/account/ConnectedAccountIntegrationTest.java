@@ -1,5 +1,6 @@
 package io.opaa.connection.account;
 
+import static io.opaa.test.DevRequests.as;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.tuple;
@@ -20,7 +21,6 @@ import io.opaa.api.types.ConnectionOwnership;
 import io.opaa.api.types.SystemRole;
 import io.opaa.asset.AssetShellService;
 import io.opaa.auth.CurrentUser;
-import io.opaa.auth.DevAuthFilter;
 import io.opaa.auth.UserRepository;
 import io.opaa.connection.profile.ConnectionProfileService;
 import io.opaa.connection.profile.ConnectionProfileValues;
@@ -40,6 +40,7 @@ import io.opaa.knowledge.KnowledgeLibrary;
 import io.opaa.knowledge.KnowledgeLibraryRepository;
 import io.opaa.organization.Organization;
 import io.opaa.test.ConnectorReleases;
+import io.opaa.test.LibraryShells;
 import io.opaa.test.OpaaIntegrationTest;
 import io.opaa.test.OwnLibraryFixtures;
 import java.nio.charset.StandardCharsets;
@@ -53,7 +54,6 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
@@ -675,23 +675,21 @@ class ConnectedAccountIntegrationTest {
   /** A private library of the person, connected through the profile as its creation will do. */
   private UUID privateLibraryOnTheProfile() {
     UUID id =
-        transactions.execute(
-            status -> {
-              KnowledgeLibrary saved =
-                  libraryRepository.save(
-                      KnowledgeLibrary.ownerOnly(
-                          Organization.DEFAULT_ID,
-                          "Meine Ablage " + UUID.randomUUID(),
-                          null,
-                          person,
-                          PersonProbeSourceConnector.TYPE,
-                          null,
-                          SERVER + "/ablage",
-                          null));
-              shellService.registerCreated(
-                  saved, person, Map.of("name", saved.getName(), "sourceType", "PERSON_PROBE"));
-              return saved.getId();
-            });
+        LibraryShells.saved(
+                transactions,
+                libraryRepository,
+                shellService,
+                KnowledgeLibrary.ownerOnly(
+                    Organization.DEFAULT_ID,
+                    "Meine Ablage " + UUID.randomUUID(),
+                    null,
+                    person,
+                    PersonProbeSourceConnector.TYPE,
+                    null,
+                    SERVER + "/ablage",
+                    null),
+                person)
+            .getId();
     libraries.add(id);
     jdbc.update(
         "INSERT INTO library_connections (library_id, profile_id, created_at, updated_at,"
@@ -779,12 +777,5 @@ class ConnectedAccountIntegrationTest {
 
   private UUID userIdOf(String email) {
     return jdbc.queryForObject("SELECT id FROM users WHERE email = ?", UUID.class, email);
-  }
-
-  private static MockHttpServletRequestBuilder as(
-      String user, MockHttpServletRequestBuilder request) {
-    return request
-        .header(DevAuthFilter.DEV_USER_HEADER, user)
-        .contentType(MediaType.APPLICATION_JSON);
   }
 }

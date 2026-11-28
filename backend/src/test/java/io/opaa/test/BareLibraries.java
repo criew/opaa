@@ -41,6 +41,37 @@ public final class BareLibraries {
         ownerOnly);
   }
 
+  /** Inserts upload library {@code libraryId} named {@code name}, owned by {@code owner}. */
+  public static void insertUpload(
+      JdbcTemplate jdbc, UUID libraryId, UUID organizationId, String name, UUID owner) {
+    jdbc.update(
+        "WITH shell AS (INSERT INTO assets (id, asset_type, organization_id, name, owner_type,"
+            + " owner_user_id) VALUES (?, 'KNOWLEDGE_LIBRARY', ?, ?, 'USER', ?)"
+            + " RETURNING id, organization_id) INSERT INTO knowledge_libraries (id,"
+            + " organization_id, source_type) SELECT id, organization_id, 'UPLOAD' FROM shell",
+        libraryId,
+        organizationId,
+        name,
+        owner);
+  }
+
+  /**
+   * {@link #insertUpload} plus the owner's explicit OWNER grant: ownership alone grants no read
+   * access, only {@code asset_grants} do.
+   */
+  public static void insertOwnedUpload(
+      JdbcTemplate jdbc, UUID libraryId, UUID organizationId, String name, UUID owner) {
+    insertUpload(jdbc, libraryId, organizationId, name, owner);
+    jdbc.update(
+        "INSERT INTO asset_grants (id, asset_type, asset_id, organization_id, subject_type,"
+            + " subject_user_id, role, created_at, updated_at) VALUES (?, 'KNOWLEDGE_LIBRARY', ?,"
+            + " ?, 'USER', ?, 'OWNER', now(), now())",
+        UUID.randomUUID(),
+        libraryId,
+        organizationId,
+        owner);
+  }
+
   /** Removes what {@link #create} inserted; the chunks are the caller's. */
   public static void remove(JdbcTemplate jdbc, UUID libraryId) {
     UUID owner = ownerOf(libraryId);

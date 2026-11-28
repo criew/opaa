@@ -1,5 +1,8 @@
 package io.opaa.connection.oauth;
 
+import static io.opaa.connection.oauth.OAuthWire.basic;
+import static io.opaa.connection.oauth.OAuthWire.query;
+import static io.opaa.test.DevRequests.as;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.awaitility.Awaitility.await;
@@ -21,7 +24,6 @@ import io.opaa.api.types.ConnectionAuthorizationPurpose;
 import io.opaa.api.types.SystemRole;
 import io.opaa.asset.AssetShellService;
 import io.opaa.auth.CurrentUser;
-import io.opaa.auth.DevAuthFilter;
 import io.opaa.common.PublicBaseUrl;
 import io.opaa.common.PublicBaseUrlProperties;
 import io.opaa.common.TooManyRequestsException;
@@ -50,6 +52,7 @@ import io.opaa.security.TargetAddressValidator;
 import io.opaa.test.ConnectorReleases;
 import io.opaa.test.FakeAuthorizationServer;
 import io.opaa.test.FakeAuthorizationServer.Request;
+import io.opaa.test.LibraryShells;
 import io.opaa.test.MutableClock;
 import io.opaa.test.OpaaIntegrationTest;
 import io.opaa.test.OwnLibraryFixtures;
@@ -61,8 +64,6 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
-import java.util.Base64;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -76,7 +77,6 @@ import org.junit.jupiter.api.Test;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
@@ -814,23 +814,21 @@ class ConnectionAuthorizationIntegrationTest {
   /** A private library of the person, connected through the profile as its creation will do. */
   private UUID privateLibraryOnTheProfile() {
     UUID id =
-        transactions.execute(
-            status -> {
-              KnowledgeLibrary saved =
-                  libraryRepository.save(
-                      KnowledgeLibrary.ownerOnly(
-                          Organization.DEFAULT_ID,
-                          "Meine Ablage " + UUID.randomUUID(),
-                          null,
-                          person,
-                          OAuthProbeSourceConnector.TYPE,
-                          null,
-                          SERVER + "/ablage",
-                          null));
-              shellService.registerCreated(
-                  saved, person, Map.of("name", saved.getName(), "sourceType", "OAUTH_PROBE"));
-              return saved.getId();
-            });
+        LibraryShells.saved(
+                transactions,
+                libraryRepository,
+                shellService,
+                KnowledgeLibrary.ownerOnly(
+                    Organization.DEFAULT_ID,
+                    "Meine Ablage " + UUID.randomUUID(),
+                    null,
+                    person,
+                    OAuthProbeSourceConnector.TYPE,
+                    null,
+                    SERVER + "/ablage",
+                    null),
+                person)
+            .getId();
     libraries.add(id);
     jdbc.update(
         "INSERT INTO library_connections (library_id, profile_id, created_at, updated_at,"
@@ -889,28 +887,5 @@ class ConnectionAuthorizationIntegrationTest {
 
   private UUID userIdOf(String email) {
     return jdbc.queryForObject("SELECT id FROM users WHERE email = ?", UUID.class, email);
-  }
-
-  private static String basic(String id, String secret) {
-    return "Basic "
-        + Base64.getEncoder().encodeToString((id + ":" + secret).getBytes(StandardCharsets.UTF_8));
-  }
-
-  private static Map<String, String> query(URI url) {
-    Map<String, String> query = new LinkedHashMap<>();
-    for (String pair : url.getRawQuery().split("&")) {
-      int equals = pair.indexOf('=');
-      query.put(
-          URLDecoder.decode(pair.substring(0, equals), StandardCharsets.UTF_8),
-          URLDecoder.decode(pair.substring(equals + 1), StandardCharsets.UTF_8));
-    }
-    return query;
-  }
-
-  private static MockHttpServletRequestBuilder as(
-      String user, MockHttpServletRequestBuilder request) {
-    return request
-        .header(DevAuthFilter.DEV_USER_HEADER, user)
-        .contentType(MediaType.APPLICATION_JSON);
   }
 }

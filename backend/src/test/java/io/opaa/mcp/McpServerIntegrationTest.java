@@ -1,5 +1,7 @@
 package io.opaa.mcp;
 
+import static io.opaa.test.DevRequests.devUser;
+import static io.opaa.test.PassageDocuments.passage;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -8,7 +10,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
-import io.opaa.api.types.DocumentStatus;
 import io.opaa.api.types.SystemRole;
 import io.opaa.auth.CurrentUser;
 import io.opaa.auth.DevAuthFilter;
@@ -20,13 +21,14 @@ import io.opaa.externalaccess.ExternalAccessSettingsService;
 import io.opaa.externalaccess.token.ExternalAccessTokenService;
 import io.opaa.externalaccess.token.ServiceAccountConsentService;
 import io.opaa.externalaccess.token.ServiceAccountService;
-import io.opaa.format.chunk.ChunkMetadataKeys;
 import io.opaa.indexing.chunk.VectorChunkStore;
 import io.opaa.knowledge.DocumentRepository;
-import io.opaa.knowledge.SourceType;
 import io.opaa.library.LibraryExternalAccessService;
+import io.opaa.test.BareLibraries;
 import io.opaa.test.LogCapture;
 import io.opaa.test.OpaaIntegrationTest;
+import io.opaa.test.PassageDocuments;
+import io.opaa.test.PassageDocuments.Passage;
 import io.opaa.test.TestSessions;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -47,7 +49,6 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.slf4j.LoggerFactory;
-import org.springframework.ai.document.Document;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.web.server.LocalServerPort;
@@ -945,62 +946,12 @@ class McpServerIntegrationTest {
 
   private UUID insertLibrary(String name, UUID owner) {
     UUID id = UUID.randomUUID();
-    jdbc.update(
-        "WITH shell AS (INSERT INTO assets (id, asset_type, organization_id, name, owner_type,"
-            + " owner_user_id) VALUES (?, 'KNOWLEDGE_LIBRARY', ?, ?, 'USER', ?)"
-            + " RETURNING id, organization_id) INSERT INTO knowledge_libraries (id,"
-            + " organization_id, source_type) SELECT id, organization_id, 'UPLOAD' FROM shell",
-        id,
-        DEFAULT_ORGANIZATION_ID,
-        name,
-        owner);
-    jdbc.update(
-        "INSERT INTO asset_grants (id, asset_type, asset_id, organization_id, subject_type, subject_user_id,"
-            + " role, created_at, updated_at) VALUES (?, 'KNOWLEDGE_LIBRARY', ?, ?, 'USER', ?, 'OWNER', now(), now())",
-        UUID.randomUUID(),
-        id,
-        DEFAULT_ORGANIZATION_ID,
-        owner);
+    BareLibraries.insertOwnedUpload(jdbc, id, DEFAULT_ORGANIZATION_ID, name, owner);
     return id;
   }
 
-  private record Passage(int index, String text, String location) {}
-
-  private static Passage passage(int index, String text, String location) {
-    return new Passage(index, text, location);
-  }
-
   private UUID insertDocument(UUID library, String fileName, List<Passage> passages) {
-    io.opaa.knowledge.Document document =
-        new io.opaa.knowledge.Document(
-            fileName, "/" + fileName, "text/markdown", 100L, SourceType.UPLOAD);
-    document.setLibraryId(library);
-    document.setOrganizationId(DEFAULT_ORGANIZATION_ID);
-    document.setStatus(DocumentStatus.INDEXED);
-    document.setChunkCount(passages.size());
-    document.setIndexedAt(Instant.now());
-    documents.save(document);
-
-    List<Document> chunks = new ArrayList<>();
-    for (Passage passage : passages) {
-      Map<String, Object> metadata = new LinkedHashMap<>();
-      metadata.put("document_id", document.getId().toString());
-      metadata.put("library_id", library.toString());
-      metadata.put("file_name", fileName);
-      metadata.put("chunk_index", passage.index());
-      if (passage.location() != null) {
-        metadata.put(ChunkMetadataKeys.LOCATION_METADATA_KEY, passage.location());
-      }
-      chunks.add(new Document(passage.text(), metadata));
-    }
-    vectorStore.add(chunks);
-    return document.getId();
-  }
-
-  private RequestPostProcessor devUser(String subject) {
-    return request -> {
-      request.addHeader(DevAuthFilter.DEV_USER_HEADER, subject);
-      return request;
-    };
+    return PassageDocuments.insert(
+        documents, vectorStore, DEFAULT_ORGANIZATION_ID, library, fileName, passages);
   }
 }

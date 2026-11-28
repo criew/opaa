@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import io.opaa.api.types.IndexingRunMode;
 import io.opaa.api.types.SystemRole;
 import io.opaa.asset.AssetShellService;
 import io.opaa.format.DocumentFormatRegistry;
@@ -13,32 +12,17 @@ import io.opaa.indexing.IndexingProperties;
 import io.opaa.indexing.attachment.AttachmentLimits;
 import io.opaa.indexing.attachment.AttachmentProperties;
 import io.opaa.indexing.chunk.VectorChunkStore;
-import io.opaa.indexing.credentials.LibrarySourceConnectionResolver;
 import io.opaa.indexing.document.AttachmentFilePath;
 import io.opaa.indexing.document.AttachmentIndexer;
 import io.opaa.indexing.document.ChecksumService;
 import io.opaa.indexing.document.DocumentIngestService;
-import io.opaa.indexing.job.IndexingEventCategory;
 import io.opaa.indexing.job.IndexingJob;
-import io.opaa.indexing.job.IndexingJobRepository;
-import io.opaa.indexing.job.IndexingJobService;
 import io.opaa.indexing.job.IndexingRunEvent;
-import io.opaa.indexing.job.IndexingRunEventRepository;
 import io.opaa.indexing.job.JobStatus;
-import io.opaa.indexing.job.JobTriggerSource;
-import io.opaa.indexing.maintenance.StaleDocumentCleanupService;
-import io.opaa.indexing.run.IndexingRunTemplate;
-import io.opaa.indexing.spi.ConnectorData;
-import io.opaa.indexing.spi.ScanJournal;
-import io.opaa.indexing.spi.SourceIndexingExecutor;
-import io.opaa.indexing.spi.SourceSyncState;
-import io.opaa.indexing.spi.SourceSyncStateRepository;
-import io.opaa.indexing.spi.VanishedDocumentPolicy;
 import io.opaa.knowledge.Document;
 import io.opaa.knowledge.DocumentRepository;
 import io.opaa.knowledge.KnowledgeLibrary;
 import io.opaa.knowledge.KnowledgeLibraryRepository;
-import io.opaa.knowledge.LibraryFolderService;
 import io.opaa.knowledge.LibraryProperties;
 import io.opaa.knowledge.LibraryStorageQuotaService;
 import io.opaa.knowledge.PersonalStorageQuota;
@@ -50,14 +34,12 @@ import io.opaa.metadata.ModelMetadataExtractor;
 import io.opaa.observability.IndexingMetrics;
 import io.opaa.organization.Organization;
 import io.opaa.sourceaccess.BoundedDownloader;
+import io.opaa.test.LibraryShells;
 import io.opaa.test.OpaaIntegrationTest;
 import io.opaa.test.OwnLibraryFixtures;
-import io.opaa.test.ProductionDocumentFormats;
 import io.opaa.test.SourceTypes;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
-import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -79,7 +61,7 @@ import org.springframework.transaction.support.TransactionTemplate;
  * not stored of it yet.
  */
 @OpaaIntegrationTest
-class FileSyncLibraryQuotaIntegrationTest {
+class FileSyncLibraryQuotaIntegrationTest extends FileSyncIntegrationRuns {
 
   private static final SourceType TYPE = SourceTypes.S3;
   private static final String CONTAINER = "A";
@@ -103,15 +85,7 @@ class FileSyncLibraryQuotaIntegrationTest {
   @Autowired private DocumentMetadataService documentMetadataService;
   @Autowired private ModelMetadataExtractor modelMetadataExtractor;
   @Autowired private PersonalStorageQuota personalQuota;
-  @Autowired private IndexingJobService indexingJobService;
-  @Autowired private IndexingJobRepository indexingJobRepository;
-  @Autowired private IndexingRunEventRepository eventRepository;
-  @Autowired private DocumentRepository documentRepository;
   @Autowired private KnowledgeLibraryRepository libraryRepository;
-  @Autowired private LibraryFolderService folderService;
-  @Autowired private StaleDocumentCleanupService cleanupService;
-  @Autowired private SourceSyncStateRepository syncStateRepository;
-  @Autowired private ScanJournal scanJournal;
   @Autowired private AssetShellService shellService;
   @Autowired private TransactionTemplate transactionTemplate;
   @Autowired private OwnLibraryFixtures ownLibraryFixtures;
@@ -135,23 +109,20 @@ class FileSyncLibraryQuotaIntegrationTest {
         SystemRole.USER.name(),
         Organization.DEFAULT_ID);
     library =
-        transactionTemplate.execute(
-            status -> {
-              KnowledgeLibrary stored =
-                  libraryRepository.save(
-                      KnowledgeLibrary.ownedByUser(
-                          Organization.DEFAULT_ID,
-                          "Geteilte Ablage " + ownerId,
-                          null,
-                          ownerId,
-                          TYPE,
-                          null,
-                          "https://ablage.example",
-                          null));
-              shellService.registerCreated(
-                  stored, ownerId, Map.of("name", stored.getName(), "sourceType", TYPE.toString()));
-              return stored;
-            });
+        LibraryShells.saved(
+            transactionTemplate,
+            libraryRepository,
+            shellService,
+            KnowledgeLibrary.ownedByUser(
+                Organization.DEFAULT_ID,
+                "Geteilte Ablage " + ownerId,
+                null,
+                ownerId,
+                TYPE,
+                null,
+                "https://ablage.example",
+                null),
+            ownerId);
     quota =
         new AdjustableQuota(
             documentRepository, personalQuota, transactionTemplate.getTransactionManager());
@@ -374,77 +345,12 @@ class FileSyncLibraryQuotaIntegrationTest {
     return documentRepository.findByLibraryIdAndFilePath(library.getId(), filePath).isPresent();
   }
 
-  private List<IndexingRunEvent> rejectionsOf(IndexingJob job) {
-    return eventRepository.findByJobIdOrderByCreatedAtAsc(job.getId()).stream()
-        .filter(event -> event.getCategory() == IndexingEventCategory.REJECTED)
-        .filter(event -> event.getReference() != null)
-        .toList();
-  }
-
   private IndexingJob run(InMemoryFileStore store) {
-    IndexingJob job =
-        indexingJobService.startJob(
-            library.getId(),
-            Organization.DEFAULT_ID,
-            JobTriggerSource.MANUAL,
-            IndexingRunMode.FULL);
-    IndexingRunTemplate template =
-        new IndexingRunTemplate(
-            indexingJobService,
-            eventRepository,
-            cleanupService,
-            documentRepository,
-            quota,
-            new LibrarySourceConnectionResolver(),
-            Clock.systemUTC());
-    SourceSyncState state =
-        syncStateRepository
-            .findByLibraryId(library.getId())
-            .orElseGet(() -> new SourceSyncState(library.getId()));
-    template.run(
-        job.getId(),
+    return run(
         library,
-        IndexingRunMode.FULL,
-        EXECUTOR,
-        frame -> {
-          frame.recordRequestCost(store.meter());
-          try (FileSync sync =
-              new FileSync(
-                  frame,
-                  store,
-                  new FileSyncSettings(1024 * 1024, 1_000, 1, "library-quota-download-", null),
-                  FileSyncHarness.WORDING,
-                  documentIngestService,
-                  documentRepository,
-                  folderService,
-                  state,
-                  scanJournal,
-                  Clock.systemUTC(),
-                  ProductionDocumentFormats.supportedFormats())) {
-            return sync.run();
-          }
-        });
-    return indexingJobRepository.findById(job.getId()).orElseThrow();
+        store,
+        documentIngestService,
+        quota,
+        new FileSyncSettings(1024 * 1024, 1_000, 1, "library-quota-download-", null));
   }
-
-  private static final SourceIndexingExecutor EXECUTOR =
-      new SourceIndexingExecutor() {
-        @Override
-        public Map<IndexingRunMode, VanishedDocumentPolicy> runModes() {
-          return Map.of(IndexingRunMode.FULL, VanishedDocumentPolicy.REMOVE_ON_ABSENCE);
-        }
-
-        @Override
-        public IndexingRunMode defaultRunMode(KnowledgeLibrary library, ConnectorData settings) {
-          return IndexingRunMode.FULL;
-        }
-
-        @Override
-        public SourceType sourceType() {
-          return TYPE;
-        }
-
-        @Override
-        public void execute(UUID jobId, KnowledgeLibrary targetLibrary, IndexingRunMode mode) {}
-      };
 }

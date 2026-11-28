@@ -21,6 +21,7 @@ import io.opaa.knowledge.KnowledgeLibrary;
 import io.opaa.knowledge.KnowledgeLibraryRepository;
 import io.opaa.organization.Organization;
 import io.opaa.test.ConnectorReleases;
+import io.opaa.test.LibraryShells;
 import io.opaa.test.OpaaIntegrationTest;
 import io.opaa.test.OwnLibraryFixtures;
 import java.nio.charset.StandardCharsets;
@@ -223,23 +224,21 @@ class ConnectedAccountLeakIntegrationTest {
     UUID person =
         jdbc.queryForObject("SELECT id FROM users WHERE email = 'dev-user@opaa.local'", UUID.class);
     UUID id =
-        transactions.execute(
-            status -> {
-              KnowledgeLibrary saved =
-                  libraryRepository.save(
-                      KnowledgeLibrary.ownerOnly(
-                          Organization.DEFAULT_ID,
-                          "Leck " + UUID.randomUUID(),
-                          null,
-                          person,
-                          PersonProbeSourceConnector.TYPE,
-                          null,
-                          "https://person.example.org/ablage",
-                          null));
-              shellService.registerCreated(
-                  saved, person, Map.of("name", saved.getName(), "sourceType", "PERSON_PROBE"));
-              return saved.getId();
-            });
+        LibraryShells.saved(
+                transactions,
+                libraryRepository,
+                shellService,
+                KnowledgeLibrary.ownerOnly(
+                    Organization.DEFAULT_ID,
+                    "Leck " + UUID.randomUUID(),
+                    null,
+                    person,
+                    PersonProbeSourceConnector.TYPE,
+                    null,
+                    "https://person.example.org/ablage",
+                    null),
+                person)
+            .getId();
     libraries.add(id);
     jdbc.update(
         "INSERT INTO library_connections (library_id, profile_id, created_at, updated_at,"

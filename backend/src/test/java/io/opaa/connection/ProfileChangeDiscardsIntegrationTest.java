@@ -1,5 +1,6 @@
 package io.opaa.connection;
 
+import static io.opaa.test.DevRequests.as;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -10,7 +11,6 @@ import com.jayway.jsonpath.JsonPath;
 import io.opaa.api.types.SystemRole;
 import io.opaa.asset.AssetShellService;
 import io.opaa.auth.CurrentUser;
-import io.opaa.auth.DevAuthFilter;
 import io.opaa.connection.account.ConnectedAccountService;
 import io.opaa.indexing.source.profileprobe.PersonProbeSourceConnector;
 import io.opaa.indexing.source.profileprobe.ProfileProbeSourceConnector;
@@ -20,6 +20,7 @@ import io.opaa.knowledge.KnowledgeLibraryRepository;
 import io.opaa.organization.Organization;
 import io.opaa.permission.GroupSizeProperties;
 import io.opaa.test.ConnectorReleases;
+import io.opaa.test.LibraryShells;
 import io.opaa.test.OpaaIntegrationTest;
 import io.opaa.test.OwnLibraryFixtures;
 import java.nio.charset.StandardCharsets;
@@ -33,7 +34,6 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.web.servlet.MockMvc;
@@ -371,23 +371,21 @@ class ProfileChangeDiscardsIntegrationTest {
         "besitzerin",
         PersonProbeSourceConnector.ACCEPTED_PASSWORD);
     UUID id =
-        transactions.execute(
-            status -> {
-              KnowledgeLibrary saved =
-                  libraryRepository.save(
-                      KnowledgeLibrary.ownerOnly(
-                          Organization.DEFAULT_ID,
-                          "Meine Ablage " + UUID.randomUUID(),
-                          null,
-                          owner,
-                          PersonProbeSourceConnector.TYPE,
-                          null,
-                          PERSON_SERVER + "/privat",
-                          null));
-              shellService.registerCreated(
-                  saved, owner, Map.of("name", saved.getName(), "sourceType", "PERSON_PROBE"));
-              return saved.getId();
-            });
+        LibraryShells.saved(
+                transactions,
+                libraryRepository,
+                shellService,
+                KnowledgeLibrary.ownerOnly(
+                    Organization.DEFAULT_ID,
+                    "Meine Ablage " + UUID.randomUUID(),
+                    null,
+                    owner,
+                    PersonProbeSourceConnector.TYPE,
+                    null,
+                    PERSON_SERVER + "/privat",
+                    null),
+                owner)
+            .getId();
     privateLibraries.add(id);
     privateOwners.put(id, owner);
     jdbc.update(
@@ -523,12 +521,5 @@ class ProfileChangeDiscardsIntegrationTest {
         .andReturn()
         .getResponse()
         .getContentAsString(StandardCharsets.UTF_8);
-  }
-
-  private static MockHttpServletRequestBuilder as(
-      String user, MockHttpServletRequestBuilder request) {
-    return request
-        .header(DevAuthFilter.DEV_USER_HEADER, user)
-        .contentType(MediaType.APPLICATION_JSON);
   }
 }

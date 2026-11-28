@@ -1,5 +1,6 @@
 package io.opaa.connection.account;
 
+import static io.opaa.test.DevRequests.as;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.tuple;
@@ -10,7 +11,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.jayway.jsonpath.JsonPath;
 import io.opaa.account.LocalAccountAccessEndedEvent;
-import io.opaa.auth.DevAuthFilter;
 import io.opaa.auth.UserRepository;
 import io.opaa.connection.account.ConnectionLifecycleReconciler.Outcome;
 import io.opaa.connection.profile.SecretTarget;
@@ -34,10 +34,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
-import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -301,12 +299,5 @@ class ConnectionLifecycleIntegrationTest {
         "SELECT event_type, cause, actor_ref, owner_kind FROM connection_log WHERE profile_id = ?"
             + " ORDER BY recorded_at",
         profile);
-  }
-
-  private static MockHttpServletRequestBuilder as(
-      String user, MockHttpServletRequestBuilder request) {
-    return request
-        .header(DevAuthFilter.DEV_USER_HEADER, user)
-        .contentType(MediaType.APPLICATION_JSON);
   }
 }

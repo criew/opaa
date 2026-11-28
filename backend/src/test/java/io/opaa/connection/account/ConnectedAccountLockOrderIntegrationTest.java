@@ -1,5 +1,6 @@
 package io.opaa.connection.account;
 
+import static io.opaa.test.DevRequests.as;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -11,13 +12,13 @@ import com.jayway.jsonpath.JsonPath;
 import io.opaa.api.types.SystemRole;
 import io.opaa.asset.AssetShellService;
 import io.opaa.auth.CurrentUser;
-import io.opaa.auth.DevAuthFilter;
 import io.opaa.indexing.credentials.SourceConnectionResolver;
 import io.opaa.indexing.source.profileprobe.PersonProbeSourceConnector;
 import io.opaa.knowledge.KnowledgeLibrary;
 import io.opaa.knowledge.KnowledgeLibraryRepository;
 import io.opaa.organization.Organization;
 import io.opaa.test.ConnectorReleases;
+import io.opaa.test.LibraryShells;
 import io.opaa.test.OpaaIntegrationTest;
 import io.opaa.test.OwnLibraryFixtures;
 import java.nio.charset.StandardCharsets;
@@ -27,7 +28,6 @@ import java.sql.ResultSet;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -38,10 +38,8 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
@@ -200,23 +198,20 @@ class ConnectedAccountLockOrderIntegrationTest {
   /** A private library of the person on the profile, reached with her connected account. */
   private KnowledgeLibrary privateLibraryOnTheProfile() {
     KnowledgeLibrary library =
-        transactions.execute(
-            status -> {
-              KnowledgeLibrary saved =
-                  libraryRepository.save(
-                      KnowledgeLibrary.ownerOnly(
-                          Organization.DEFAULT_ID,
-                          "Ablage Sperrreihenfolge " + UUID.randomUUID(),
-                          null,
-                          person,
-                          PersonProbeSourceConnector.TYPE,
-                          null,
-                          SERVER + "/ablage",
-                          null));
-              shellService.registerCreated(
-                  saved, person, Map.of("name", saved.getName(), "sourceType", "PERSON_PROBE"));
-              return saved;
-            });
+        LibraryShells.saved(
+            transactions,
+            libraryRepository,
+            shellService,
+            KnowledgeLibrary.ownerOnly(
+                Organization.DEFAULT_ID,
+                "Ablage Sperrreihenfolge " + UUID.randomUUID(),
+                null,
+                person,
+                PersonProbeSourceConnector.TYPE,
+                null,
+                SERVER + "/ablage",
+                null),
+            person);
     libraries.add(library.getId());
     jdbc.update(
         "INSERT INTO library_connections (library_id, profile_id, created_at, updated_at,"
@@ -253,12 +248,5 @@ class ConnectedAccountLockOrderIntegrationTest {
                     holderPid,
                     holderPid),
             waiting -> waiting == count);
-  }
-
-  private static MockHttpServletRequestBuilder as(
-      String user, MockHttpServletRequestBuilder request) {
-    return request
-        .header(DevAuthFilter.DEV_USER_HEADER, user)
-        .contentType(MediaType.APPLICATION_JSON);
   }
 }

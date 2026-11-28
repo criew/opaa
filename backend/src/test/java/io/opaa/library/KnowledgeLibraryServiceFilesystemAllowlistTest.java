@@ -7,55 +7,15 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import io.opaa.api.types.SystemRole;
-import io.opaa.asset.AssetGrantService;
-import io.opaa.asset.AssetOwnerNames;
-import io.opaa.asset.AssetShellService;
-import io.opaa.asset.AssetSuccessionSource;
-import io.opaa.asset.AssetTypes;
-import io.opaa.asset.AssetVisibilityHistoryService;
-import io.opaa.audit.AuditEventRecorder;
 import io.opaa.auth.CurrentUser;
-import io.opaa.auth.User;
-import io.opaa.auth.UserRepository;
 import io.opaa.common.ValidationException;
-import io.opaa.connection.ConnectorReleaseService;
-import io.opaa.connection.LibraryConnectionService;
-import io.opaa.connection.profile.OwnAddressDrafts;
-import io.opaa.indexing.chunk.FullTextChunkStore;
-import io.opaa.indexing.chunk.VectorChunkStore;
-import io.opaa.indexing.chunk.VectorStoreWriter;
-import io.opaa.indexing.credentials.LibrarySourceConnectionResolver;
-import io.opaa.indexing.job.IndexingJobRepository;
-import io.opaa.indexing.job.IndexingJobService;
-import io.opaa.indexing.registry.TestSourceConnectors;
-import io.opaa.indexing.source.confluence.ConfluenceConnectionService;
-import io.opaa.indexing.source.rss.RssFeedStateRepository;
-import io.opaa.indexing.spi.FullSyncRhythm;
-import io.opaa.indexing.spi.FullSyncRhythmSettingRepository;
-import io.opaa.knowledge.DocumentRepository;
 import io.opaa.knowledge.KnowledgeLibraryRepository;
-import io.opaa.knowledge.LibraryAccessService;
-import io.opaa.knowledge.LibraryFolderRepository;
-import io.opaa.knowledge.LibraryStorageQuotaService;
 import io.opaa.knowledge.SourceType;
-import io.opaa.metadata.EmbeddingRateEstimator;
-import io.opaa.permission.AssetGrantRepository;
-import io.opaa.permission.AssetOwnershipHistoryService;
-import io.opaa.permission.CapabilityService;
-import io.opaa.permission.GroupMembershipResolver;
-import io.opaa.permission.GroupSubjectDirectory;
-import io.opaa.permission.PermissionHistoryService;
 import io.opaa.sourceaccess.FilesystemPathAllowlist;
 import io.opaa.test.SourceTypes;
-import java.time.Clock;
-import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.ai.vectorstore.VectorStore;
-import org.springframework.context.ApplicationEventPublisher;
 
 /**
  * Unit-level coverage of {@link KnowledgeLibraryService}'s FILESYSTEM allowlist enforcement (#484,
@@ -74,85 +34,14 @@ class KnowledgeLibraryServiceFilesystemAllowlistTest {
 
   @BeforeEach
   void setUp() {
-    KnowledgeLibraryRepository libraryRepository = mock(KnowledgeLibraryRepository.class);
-    when(libraryRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
-    UserRepository userRepository = mock(UserRepository.class);
-    GroupSubjectDirectory groupDirectory = mock(GroupSubjectDirectory.class);
-    GroupMembershipResolver membershipResolver = mock(GroupMembershipResolver.class);
-    DocumentRepository documentRepository = mock(DocumentRepository.class);
-    AssetGrantRepository grantRepository = mock(AssetGrantRepository.class);
-    when(grantRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
-    AssetGrantService grantService = mock(AssetGrantService.class);
-    LibraryAccessService accessService = mock(LibraryAccessService.class);
-    PermissionHistoryService permissionHistoryService = mock(PermissionHistoryService.class);
-    AssetVisibilityHistoryService visibilityHistoryService =
-        mock(AssetVisibilityHistoryService.class);
-    AuditEventRecorder auditEventRecorder = mock(AuditEventRecorder.class);
-    VectorChunkStore vectorChunkStore =
-        new VectorChunkStore(
-            mock(VectorStore.class),
-            mock(org.springframework.ai.embedding.EmbeddingModel.class),
-            mock(org.springframework.ai.embedding.BatchingStrategy.class),
-            mock(VectorStoreWriter.class),
-            mock(FullTextChunkStore.class),
-            new EmbeddingRateEstimator(4.0),
-            2048);
-    filesystemAllowlist = mock(FilesystemPathAllowlist.class);
-    IndexingJobRepository indexingJobRepository = mock(IndexingJobRepository.class);
-    RssFeedStateRepository rssFeedStateRepository = mock(RssFeedStateRepository.class);
-    IndexingJobService indexingJobService = mock(IndexingJobService.class);
-    LibraryStorageQuotaService storageQuotaService = mock(LibraryStorageQuotaService.class);
-    LibraryFolderRepository folderRepository = mock(LibraryFolderRepository.class);
-    ApplicationEventPublisher eventPublisher = mock(ApplicationEventPublisher.class);
-
-    libraryService =
-        new KnowledgeLibraryService(
-            mock(AssetSuccessionSource.class),
-            libraryRepository,
-            new AssetOwnerNames(userRepository, groupDirectory),
-            mock(CapabilityService.class),
-            documentRepository,
-            grantService,
-            new AssetShellService(
-                new AssetTypes(List.of(new KnowledgeLibraryAssetType())),
-                grantService,
-                grantRepository,
-                mock(AssetOwnershipHistoryService.class),
-                permissionHistoryService,
-                visibilityHistoryService,
-                auditEventRecorder,
-                eventPublisher),
-            accessService,
-            auditEventRecorder,
-            vectorChunkStore,
-            indexingJobRepository,
-            indexingJobService,
-            Clock.systemDefaultZone(),
-            storageQuotaService,
-            mock(LibraryExternalAccessService.class),
-            folderRepository,
-            eventPublisher,
-            TestSourceConnectors.connectors()
-                .filesystemAllowlist(filesystemAllowlist)
-                .rssFeedStateRepository(rssFeedStateRepository)
-                .sourceSyncStateRepository(
-                    org.mockito.Mockito.mock(io.opaa.indexing.spi.SourceSyncStateRepository.class))
-                .confluenceConnectionService(
-                    org.mockito.Mockito.mock(ConfluenceConnectionService.class))
-                .registry(),
-            new LibrarySourceConnectionResolver(),
-            mock(LibraryConnectionService.class),
-            mock(ConnectorReleaseService.class),
-            OwnAddressDrafts.over(TestSourceConnectors.connectors().registry(), libraryRepository),
-            mock(io.opaa.asset.OwnerOnlyRule.class),
-            new FullSyncRhythm(mock(FullSyncRhythmSettingRepository.class)),
-            mock(io.opaa.connection.PrivateLibraryConnections.class));
-
-    ownerId = UUID.randomUUID();
-    User owner = new User("subject", "issuer", "owner@example.com", "Owner");
-    owner.setOrganizationId(UUID.randomUUID());
-    when(userRepository.findById(ownerId)).thenReturn(Optional.of(owner));
-    ownerCaller = CurrentUser.of(ownerId, owner.getOrganizationId(), SystemRole.USER, "Owner");
+    MockedKnowledgeLibraryService mocks =
+        new MockedKnowledgeLibraryService(mock(KnowledgeLibraryRepository.class));
+    libraryService = mocks.service;
+    filesystemAllowlist = mocks.filesystemAllowlist;
+    ownerId = mocks.ownerId;
+    ownerCaller = mocks.ownerCaller;
+    when(mocks.libraryRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+    when(mocks.grantRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
   }
 
   @Test

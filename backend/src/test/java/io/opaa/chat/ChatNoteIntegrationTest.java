@@ -15,6 +15,7 @@ import io.opaa.common.NotFoundException;
 import io.opaa.llm.ActiveChatModelResolver;
 import io.opaa.query.QueryResult;
 import io.opaa.query.QueryService;
+import io.opaa.test.BareLibraries;
 import io.opaa.test.OpaaMockedChatModelIntegrationTest;
 import java.util.ArrayList;
 import java.util.List;
@@ -462,21 +463,8 @@ class ChatNoteIntegrationTest {
    */
   private UUID insertReadableLibrary() {
     UUID libraryId = UUID.randomUUID();
-    jdbcTemplate.update(
-        "WITH shell AS (INSERT INTO assets (id, asset_type, organization_id, name, owner_type,"
-            + " owner_user_id) VALUES (?, 'KNOWLEDGE_LIBRARY', ?, 'Notiz-Bibliothek', 'USER', ?)"
-            + " RETURNING id, organization_id) INSERT INTO knowledge_libraries (id,"
-            + " organization_id, source_type) SELECT id, organization_id, 'UPLOAD' FROM shell",
-        libraryId,
-        DEFAULT_ORGANIZATION_ID,
-        userId);
-    jdbcTemplate.update(
-        "INSERT INTO asset_grants (id, asset_type, asset_id, organization_id, subject_type, subject_user_id,"
-            + " role, created_at, updated_at) VALUES (?, 'KNOWLEDGE_LIBRARY', ?, ?, 'USER', ?, 'OWNER', now(), now())",
-        UUID.randomUUID(),
-        libraryId,
-        DEFAULT_ORGANIZATION_ID,
-        userId);
+    BareLibraries.insertOwnedUpload(
+        jdbcTemplate, libraryId, DEFAULT_ORGANIZATION_ID, "Notiz-Bibliothek", userId);
     jdbcTemplate.update(
         "INSERT INTO space_asset_associations (id, space_id, asset_id, organization_id,"
             + " created_by_user_id, created_at) VALUES (?, ?, ?, ?, ?, now())",

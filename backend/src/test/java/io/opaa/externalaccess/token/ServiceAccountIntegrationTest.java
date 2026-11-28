@@ -1,5 +1,6 @@
 package io.opaa.externalaccess.token;
 
+import static io.opaa.test.DevRequests.devUser;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -15,7 +16,6 @@ import io.opaa.api.types.SystemRole;
 import io.opaa.auth.AccountUsability;
 import io.opaa.auth.CurrentUser;
 import io.opaa.auth.CurrentUserArgumentResolver;
-import io.opaa.auth.DevAuthFilter;
 import io.opaa.auth.User;
 import io.opaa.auth.UserRepository;
 import io.opaa.externalaccess.ExternalAccessNetworkPolicy;
@@ -25,6 +25,7 @@ import io.opaa.externalaccess.security.ExternalAccessTokenAuthenticationFilter;
 import io.opaa.knowledge.KnowledgeLibraryRepository;
 import io.opaa.library.LibraryExternalAccessService;
 import io.opaa.organization.Organization;
+import io.opaa.test.BareLibraries;
 import io.opaa.test.OpaaIntegrationTest;
 import jakarta.servlet.http.HttpServletRequest;
 import java.sql.Timestamp;
@@ -213,14 +214,8 @@ class ServiceAccountIntegrationTest {
     UUID foreignOwner = users.save(foreigner).getId();
     UUID foreignLibrary = UUID.randomUUID();
     try {
-      jdbc.update(
-          "WITH shell AS (INSERT INTO assets (id, asset_type, organization_id, name, owner_type,"
-              + " owner_user_id) VALUES (?, 'KNOWLEDGE_LIBRARY', ?, 'Fremde Bibliothek', 'USER',"
-              + " ?) RETURNING id, organization_id) INSERT INTO knowledge_libraries (id,"
-              + " organization_id, source_type) SELECT id, organization_id, 'UPLOAD' FROM shell",
-          foreignLibrary,
-          foreignOrganization,
-          foreignOwner);
+      BareLibraries.insertUpload(
+          jdbc, foreignLibrary, foreignOrganization, "Fremde Bibliothek", foreignOwner);
       consentRowByHand(foreignLibrary);
 
       assertThat(searchableLibraries(rawValue)).containsExactly(consentedLibraryId.toString());
@@ -802,13 +797,6 @@ class ServiceAccountIntegrationTest {
         .plusHours(12)
         .toInstant()
         .truncatedTo(ChronoUnit.SECONDS);
-  }
-
-  private RequestPostProcessor devUser(String subject) {
-    return request -> {
-      request.addHeader(DevAuthFilter.DEV_USER_HEADER, subject);
-      return request;
-    };
   }
 
   private RequestPostProcessor bearer(String value) {
