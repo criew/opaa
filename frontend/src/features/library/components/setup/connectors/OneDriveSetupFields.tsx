@@ -45,10 +45,9 @@ async function ownDrive(fields: ConnectionFields): Promise<Found> {
 }
 
 /**
- * Finds the OneDrive of the connected account whenever none is known for the way of connection
- * the values were made under, and again on `choose()`. A different OneDrive than before drops the
- * folders, which belong to the old one; a refused lookup after a change of the way drops the old
- * OneDrive as well.
+ * Finds the connected account's OneDrive whenever none is known for the current way of connection,
+ * and again on `choose()`. Another OneDrive than before drops the folders; a refused lookup after
+ * a change of the way drops the old OneDrive too.
  */
 function useOwnDrive({ values, onChange, fields }: SetupFieldsProps<OneDriveSourceValues>) {
   const probeKey = JSON.stringify(fields.probe)
@@ -70,7 +69,7 @@ function useOwnDrive({ values, onChange, fields }: SetupFieldsProps<OneDriveSour
       if (!alive) return
       if ('refusal' in found) {
         setOutcome({ token, refusal: found.refusal })
-        // a OneDrive found under another way of connection is not this account's: drop it
+        // A OneDrive found under another way of connection is not this account's: drop it.
         const before = latest.current.values
         if (before.driveFoundWith !== null && before.driveFoundWith !== probeKey) {
           latest.current.onChange({

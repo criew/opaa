@@ -27,11 +27,9 @@ interface GroupEditDialogProps {
 }
 
 /**
- * Editing a group, as a dialog as for an account. An internal group has name,
- * description, sharing and protection as a draft that „Speichern" adopts, plus its
- * stewards, whose appointment takes effect immediately; a group from a provider or directory
- * only the protection - the source maintains the rest. Only the system administration decides
- * about the protection (ADR-0036, Entscheidung 9).
+ * Editing a group: an internal one edits name, description, sharing and protection as a draft for
+ * „Speichern", stewards take effect at once; a provider or directory group only the protection,
+ * which only the system administration decides (ADR-0036, Entscheidung 9).
  */
 export default function GroupEditDialog({ group, onClose }: GroupEditDialogProps) {
   if (!group) return null
@@ -47,8 +45,7 @@ function GroupEditDialogContent({
   onClose: () => void
 }) {
   const currentUserId = useAuthStore((s) => s.user?.id)
-  // The steward section reloads the groups of `useGroupStore` after every act; the dialog reads
-  // the group from there once it is present, so a new name shows at once.
+  // Reads the group from the store once present, so a new name shows at once.
   const group = useGroupStore((s) => s.groups.find((entry) => entry.id === opened.id)) ?? opened
   const details = useGroupStore((s) => s.groupDetails[opened.id])
   const renameGroup = useGroupStore((s) => s.renameGroup)
@@ -78,7 +75,6 @@ function GroupEditDialogContent({
       setNameMissing(true)
       return
     }
-    // nothing changed: there is nothing to save, the dialog just closes
     if (!nameChanged && !releaseChanged && !protectionChanged) {
       onClose()
       return

@@ -128,9 +128,8 @@ function GroupStateCell({ group }: { group: GroupListResponse }) {
 }
 
 /**
- * What the group is used for in one line - libraries, spaces, ownership, create rights - with every
- * figure spelled out in the tooltip. Answers the question before cleaning up: does anything hang on
- * this group?
+ * What the group is used for in one line (libraries, spaces, ownership, create rights), with every
+ * figure spelled out in the tooltip.
  */
 function UsageCell({ effects }: { effects: GroupEffectsResponse | undefined }) {
   if (!effects)
@@ -161,10 +160,9 @@ function UsageCell({ effects }: { effects: GroupEffectsResponse | undefined }) {
 }
 
 /**
- * The list of all groups of the organization, built like the account list: on desktop a
- * table, below tablet width a list, searched, filtered, sorted and paged server-side.
- * What a group is used for is shown as a summary; the member list is not -
- * its retrieval is an audit event and happens only in the „Mitglieder" dialog (ADR-0036/4, /9).
+ * The list of all groups: a table on desktop, a list below tablet width, searched, filtered,
+ * sorted and paged server-side. Members are not shown: their retrieval is an audit event and
+ * happens only in the „Mitglieder" dialog (ADR-0036/4, /9).
  */
 export default function GroupList({
   createAction,
@@ -184,8 +182,7 @@ export default function GroupList({
   const setFilters = useGroupAdminListStore((s) => s.setFilters)
   const sort = useGroupSort()
 
-  // After a loading error only the notice stands - an empty list below it would look like a
-  // filter without matches.
+  // After a loading error only the notice stands, not an empty list that looks filtered.
   if (error) {
     return (
       <LoadError

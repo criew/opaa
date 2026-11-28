@@ -59,10 +59,8 @@ export function deactivationConsequence(
 }
 
 /**
- * Asks with the quantified consequences before deactivating or reactivating and performs the
- * action. If something stands in the way of deactivating (ownership, last capable
- * space administration), a message names the reason instead of asking.
- *
+ * Confirms with the quantified consequences, then deactivates or reactivates; if something blocks
+ * deactivating (ownership, last capable space administration), a message names it instead.
  * @returns whether the state has changed
  */
 export async function confirmGroupDeactivation(

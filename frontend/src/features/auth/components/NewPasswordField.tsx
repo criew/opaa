@@ -19,20 +19,15 @@ interface NewPasswordFieldProps {
   minLength: number
   disabled?: boolean
   errorMessage?: string
-  /**
-   * Runs in addition to {@link onChange} when the generator filled the field - the one way a page
-   * with a repeat field can keep it in step with a password nobody typed.
-   */
+  /** Also runs when the generator filled the field, so a repeat field can follow. */
   onGenerated?: (value: string) => void
   /** Lets the form move the focus here - the first field with an error takes it after a refusal. */
   inputRef?: React.Ref<HTMLInputElement>
 }
 
 /**
- * A field for a password that is being chosen: the input, the strength estimate and the two
- * self-service actions the policy's renunciation of complexity rules calls for (ADR-0033,
- * Entscheidung 9) - generating one that meets the rule by construction, and copying it. Generating
- * reveals the entry, because a password nobody can read is one nobody can note down.
+ * A field for a new password: input, strength estimate, and generate and copy actions (ADR-0033,
+ * Entscheidung 9). Generating reveals the entry so it can be noted down.
  */
 export default function NewPasswordField({
   id,

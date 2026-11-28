@@ -17,9 +17,7 @@ interface EditLibraryScheduleDialogProps {
   onClose: () => void
   libraryId: string
   schedule: LibrarySchedule | null | undefined
-  // KnowledgeLibraryService#updateLibrary overwrites name/description unconditionally when
-  // present in the request - this dialog only touches the schedule, so the current values must
-  // be resent unchanged rather than omitted.
+  // The backend overwrites name/description whenever present, so they are resent unchanged.
   library: {
     name: string
     description?: string | null
@@ -27,9 +25,8 @@ interface EditLibraryScheduleDialogProps {
 }
 
 /**
- * The Bearbeiten-Weg of the Zeitplan. The fields themselves live in {@link
- * LibraryScheduleForm}, which the Anlage-Assistent uses in its own Betriebsart; this dialog only
- * adds the save.
+ * The Bearbeiten-Weg of the Zeitplan; the fields live in {@link LibraryScheduleForm}, shared with
+ * the Anlage-Assistent, and this dialog adds the save.
  */
 export default function EditLibraryScheduleDialog({
   open,
@@ -61,9 +58,7 @@ export default function EditLibraryScheduleDialog({
       await updateExistingLibrary(libraryId, {
         name: library.name,
         description: library.description ?? undefined,
-        // Deliberately no source configuration field set - mirrors LibraryDetailPage's own
-        // master data form: the backend leaves the stored source configuration unchanged
-        // as long as none of its fields is present in the request.
+        // No source configuration field: the backend then keeps the stored configuration.
         ...scheduleUpdateFrom(values),
       })
       onClose()

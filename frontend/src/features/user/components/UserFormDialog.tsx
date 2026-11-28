@@ -45,18 +45,14 @@ export const NO_EXPIRY_HELP =
   'Ein Konto ohne Ablaufdatum ist eine ausdrückliche Entscheidung und erscheint im Hinweis zur ' +
   'Auflage, bis es befristet wird.'
 
-/**
- * The emergency account does not count for the requirement check (ADR-0033, Entscheidung 11) – the
- * sentence above would otherwise promise it a hint in which it never appears.
- */
+/** The emergency account is exempt from the requirement check (ADR-0033, Entscheidung 11). */
 export const NO_EXPIRY_HELP_BOOTSTRAP =
   'Das Notanker-Konto der Systemverwaltung bleibt unbefristet; es erscheint nicht im Hinweis zur ' +
   'Auflage.'
 
 /**
- * The emergency account accepts no expiry date and does not leave `SYSTEM_ADMIN` (ADR-0033,
- * Entscheidungen 3 and 5; otherwise 409 `BOOTSTRAP_ACCOUNT`). A date or another role from the
- * time before this lock can be withdrawn – that restores the promised state.
+ * The emergency account accepts no expiry date and keeps `SYSTEM_ADMIN` (ADR-0033, Entscheidungen
+ * 3 and 5; otherwise 409 `BOOTSTRAP_ACCOUNT`). An existing date or other role can be withdrawn.
  */
 export const BOOTSTRAP_ROLE_HINT =
   'Das Notanker-Konto behält die Rolle der Systemverwaltung – es ist der Weg zurück in eine ' +
@@ -123,15 +119,9 @@ interface UserFormDialogProps {
 }
 
 /**
- * Creating and editing a local account (ADR-0033 Entscheidung 11). The creation reason
- * is mandatory and purpose-bound – its help text names what does not belong in it; the expiry
- * date is prefilled and can only be deselected explicitly, so that an unlimited account stays a
- * decision and not an oversight.
- *
- * The backend's field errors (`fieldErrors`) land on their field, the conflict codes as a message
- * above the form: `EMAIL_TAKEN` concerns a field, `LAST_LOGIN_CAPABLE_ADMIN` the whole. A role
- * change demands a recent sign-in: its refusal opens the confirmation, after which the same form
- * is sent again.
+ * Creating and editing a local account (ADR-0033 E. 11): mandatory, purpose-bound creation reason;
+ * prefilled expiry date, deselected only explicitly. Field errors land on their field, conflict
+ * codes above the form; a refused recent sign-in confirms and resends the same form.
  */
 export default function UserFormDialog({
   open,
@@ -145,8 +135,7 @@ export default function UserFormDialog({
   const createUser = useUserAdminStore((s) => s.createUser)
   const updateUser = useUserAdminStore((s) => s.updateUser)
 
-  // Seeded once per mount; the page remounts the dialog with a fresh key for every opening, so no
-  // reopened dialog carries the previous draft or error along.
+  // Seeded once per mount; the page remounts the dialog with a fresh key for every opening.
   const [draft, setDraft] = useState<UserDraft>(() => draftOf(user, defaultExpiryDays))
   const [error, setError] = useState<string | null>(null)
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
@@ -187,11 +176,8 @@ export default function UserFormDialog({
     try {
       if (isEdit) {
         /*
-         * The expiry date travels along only when the **day** has changed: an
-         * unchanged field would otherwise be recalculated to 23:59:59 local time and
-         * thus shift the stored date - and because `LOCAL_USER_CHANGED` records before/after
-         * only for `expires_at`, a mere name change would appear as a
-         * period shift in the log.
+         * The expiry date travels only when the **day** changed: otherwise it would be recalculated
+         * to 23:59:59 local time and log a name change as a period shift (`LOCAL_USER_CHANGED`).
          */
         const storedExpiry = toDateInputValue(user.expiresAt)
         const expiryChanged = !draft.noExpiry && draft.expiresAt !== storedExpiry
@@ -201,8 +187,7 @@ export default function UserFormDialog({
           displayName: draft.displayName.trim(),
           systemRole: draft.systemRole,
           createdReason: draft.createdReason.trim(),
-          // noExpiry is the only way to remove a date; `false` plus an absent expiresAt means
-          // „unchanged" (the flag itself is not optional in the request schema).
+          // noExpiry is the only way to remove a date; `false` without expiresAt means unchanged.
           noExpiry: expiryRemoved,
           ...(expiryChanged ? { expiresAt: fromDateInputValue(draft.expiresAt) } : {}),
         }

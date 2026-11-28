@@ -4,9 +4,8 @@ import { readConsentIntent, type SourceConsentIntent } from './sourceConsent'
 import { sourceRegistration } from './sources/registry'
 
 /**
- * The wizard's steps, one word each (guidelines 5.15): the choice of type, the master data, the
- * source, the sharing and a last check of every answer before the library is created. An upload
- * library has no source step, a private one no sharing step: only its owner ever reads it.
+ * The wizard's steps, one word each (guidelines 5.15): type, master data, source, sharing, check.
+ * An upload library has no source step, a private one no sharing step.
  */
 export const STEP_SOURCE_TYPE = 'Quellart'
 export const STEP_SOURCE_SETUP = 'Quelle'

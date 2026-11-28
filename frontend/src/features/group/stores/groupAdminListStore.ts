@@ -64,10 +64,7 @@ interface GroupAdminListState {
   reset: () => void
   /** Loads the page the current {@link GroupFilters} describe, then its effects. */
   loadGroups: (options?: { keepCount?: boolean }) => Promise<void>
-  /**
-   * Merges `patch` into the filters and reloads. Every change but an explicit page jump returns
-   * to the first page, so a narrowing filter never lands on a page that no longer exists.
-   */
+  /** Merges `patch` into the filters and reloads; every change but a page jump resets to page 1. */
   setFilters: (patch: Partial<GroupFilters>) => Promise<void>
 }
 
@@ -83,10 +80,7 @@ const emptyState = {
   error: null as string | null,
 }
 
-/**
- * Monotone counter over `loadGroups` calls: typing in the search field faster than the answers
- * arrive must leave the last query's page in the table, not the one whose response was slowest.
- */
+/** Monotone counter over `loadGroups` calls: only the latest query's answer is adopted. */
 let requestSequence = 0
 
 function messageOf(err: unknown, fallback: string): string {
@@ -94,9 +88,9 @@ function messageOf(err: unknown, fallback: string): string {
 }
 
 /**
- * The group list of the administration, searched, filtered, sorted and paged on the
- * server like the account list. Acts on a single group stay in `useGroupStore`; after one of them
- * the page reloads here, because an act can move a group out of the current filter.
+ * The group list of the administration, searched, filtered, sorted and paged on the server. Acts
+ * on a single group stay in `useGroupStore`; afterwards the page reloads here, because an act can
+ * move a group out of the current filter.
  */
 export const useGroupAdminListStore = create<GroupAdminListState>((set, get) => ({
   ...emptyState,
@@ -114,9 +108,8 @@ export const useGroupAdminListStore = create<GroupAdminListState>((set, get) => 
     const { query, ...rest } = get().filters
     set({ isLoading: true, error: null })
     let groupIds: string[]
-    // The count beside the title needs the unfiltered total. A filter change reuses the known
-    // one; every other load (first, retry, after a write) counts again. A failed count falls
-    // back to the total of the filtered list instead of failing the list.
+    // The unfiltered total is reused on a filter change and counted again on every other load;
+    // a failed count falls back to the filtered total.
     const known = options?.keepCount && !get().countFailed ? get().overallTotal : null
     const overall = !narrowsGroups(get().filters)
       ? null
@@ -144,8 +137,7 @@ export const useGroupAdminListStore = create<GroupAdminListState>((set, get) => 
       set({ error: messageOf(err, 'Die Gruppen konnten nicht geladen werden'), isLoading: false })
       return
     }
-    // The effects are an addition to the rows, not a precondition of them: a failed read leaves
-    // the column empty instead of the list.
+    // A failed effects read leaves the column empty, not the list.
     try {
       const effects = groupIds.length === 0 ? [] : await getGroupEffects({ groupIds })
       if (isStale()) return

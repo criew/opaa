@@ -99,7 +99,7 @@ export function folderSelectionSource(
         name: name.includes('/') ? lastSegment(name) : name,
         selectable: true,
         openable: true,
-        // the stored settings separate folders by comma
+        // The stored settings separate folders by comma.
         ...(key.includes(',') ? { blocked: 'Ordner mit Komma im Pfad sind nicht wählbar.' } : {}),
       }))
     },
@@ -304,13 +304,13 @@ export function spaceSelectionSource(list: () => Promise<SourceBrowseResponse>):
 /** The chosen document libraries and folders as objects of the dialog. */
 export function sharePointItemsOf(libraries: SharePointLibraryChoice[]): SelectionItem[] {
   return libraries.flatMap((library): SelectionItem[] => {
-    // a site stored without its name is shown by a placeholder, never by its long id
+    // A site stored without its name gets a placeholder, never its long id.
     const site: Crumb[] = !library.site
       ? []
       : library.site.name
         ? [{ key: `site:${library.site.id}`, name: library.site.name }]
         : [{ key: `site:${library.site.id}`, name: 'Gespeicherte Site', placeholder: true }]
-    // the stored name repeats the site („Dokumente (Rathaus)“); the site crumb already names it
+    // The stored name repeats the site („Dokumente (Rathaus)“), which the crumb already names.
     const label = sharePointLibraryLabel(library)
     const siteSuffix = library.site?.name ? ` (${library.site.name})` : null
     const drive = {
@@ -381,7 +381,7 @@ export function sharePointSelectionSource(probe: Probe): SelectionSource {
       level.length === 0 ? 'Sites' : level.length === 1 ? 'Dokumentbibliotheken' : 'Ordner',
     noun: ['Dokumentbibliothek oder Ordner', 'Dokumentbibliotheken und Ordner'],
     nested: true,
-    // a library saved without its site takes the site in which the dialog lists it
+    // A library saved without its site takes the site the dialog lists it in.
     adoptsTrail: true,
     max: 50,
     serverSearch: (level) => level.length === 0,

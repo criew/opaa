@@ -19,9 +19,9 @@ interface ConfluenceWebhookSectionProps {
 }
 
 /**
- * The webhook row of a Confluence library's Quellkonfiguration, for managers. The secret is
- * shown exactly once, in the dialog that follows its generation; afterwards the row only knows that
- * one exists. Rotating replaces it immediately, removing closes the endpoint.
+ * The webhook row of a Confluence library's Quellkonfiguration, for managers. The secret is shown
+ * once, in the dialog after its generation; rotating replaces it at once, removing closes the
+ * endpoint.
  */
 export default function ConfluenceWebhookSection({
   libraryId,
@@ -59,9 +59,8 @@ export default function ConfluenceWebhookSection({
     }
   }
 
-  // Rotating and removing invalidate what Confluence has stored: Confluence keeps sending,
-  // OPAA answers 401, and nothing of that is visible in Confluence. A slip must not
-  // trigger that.
+  // Rotating and removing break what Confluence stores: it keeps sending, OPAA answers 401,
+  // invisibly to Confluence. Hence the confirmation.
   const askRotate = async () => {
     const ok = await confirmAction({
       question: 'Geheimnis neu erzeugen?',

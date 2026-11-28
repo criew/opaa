@@ -64,7 +64,7 @@ function QuotaForm({
   const [draft, setDraft] = useState(current.quotaBytes === 0 ? '' : limitDraft(current.quotaBytes))
   const [busy, setBusy] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
-  // an empty field is no error while it is being filled, only once „Speichern“ was pressed
+  // An empty field is an error only once „Speichern“ was pressed.
   const [attempted, setAttempted] = useState(false)
 
   const parsed = validated(draft, current)

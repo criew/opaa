@@ -16,7 +16,7 @@ import { assetRoleLabel, formatFileSize } from '@/shared/utils/labels'
 import { documentSourceTypeShortLabel } from '../components/sources/sourceLabels'
 import { AssetDetailHeader, HeaderFigure } from '@/features/asset'
 import { responsibleParty } from '@/features/asset'
-// a stable empty history: a selector must not return a fresh array for an unchanged slice
+// A stable empty history: a selector must not return a fresh array for an unchanged slice.
 const NO_RUNS: IndexingRunResponse[] = []
 import { ErasingMark, PrivateMark } from '@/features/asset'
 import { useMyPrivateStorage } from '../components/useMyPrivateStorage'
@@ -72,8 +72,7 @@ export default function LibraryDetailPage() {
   const [associationsVersion, setAssociationsVersion] = useState(0)
 
   useEffect(() => {
-    // The list entry (myRole, documentCount, sourceType) may not be loaded yet if this page was
-    // opened directly (e.g. a bookmark) rather than via a link from the overview.
+    // The list entry may be missing when the page was opened directly (e.g. a bookmark).
     if (!listEntry) {
       void loadLibraries()
     }
@@ -95,8 +94,8 @@ export default function LibraryDetailPage() {
   const canEdit = roleGrantsEdit || isSystemAdmin
   const canDelete = roleGrantsDelete || isSystemAdmin
   const isAdministrativeOverride = isSystemAdmin && !roleGrantsEdit
-  // The list holds only what the caller may read, without the administrative bypass: a system
-  // administrator without a grant may open the page, but cannot associate the library anywhere.
+  // The list holds only what the caller may read: a system administrator without a grant may open
+  // the page but cannot associate the library anywhere.
   const mayUseInSpace = (!isSystemAdmin || listEntry !== undefined) && !erasing
   const canTrigger = canManageDocuments(library?.myRole) || isSystemAdmin
   const mayChange = canEdit && !erasing
@@ -112,14 +111,12 @@ export default function LibraryDetailPage() {
   const [storageRefreshToken, setStorageRefreshToken] = useState(0)
   const privateStorage = useMyPrivateStorage(ownsPrivateLibrary, storageRefreshToken)
 
-  // The connector-only concerns (status polling, trigger actions, the "Indizierung" area) hang
-  // off the details' sourceType; a plain UPLOAD library has none of them.
+  // Connector-only concerns (polling, triggers) hang off the details' sourceType.
   const connectorSourceType = details && details.sourceType !== 'UPLOAD' ? details.sourceType : null
   const connectorConfiguration = sourceRegistration(connectorSourceType)?.configuration ?? null
 
-  // Every role sees every area; a reader simply finds less inside it. Only an UPLOAD
-  // library genuinely has no source area. The list entry decides it while the details are
-  // missing, so a failed details load keeps the area and explains itself there.
+  // Every role sees every area; only UPLOAD has no source area. The list entry decides while the
+  // details are missing, so a failed details load keeps the area and explains itself there.
   const knownSourceType = details?.sourceType ?? listEntry?.sourceType
   const showSourceTab = knownSourceType != null && knownSourceType !== 'UPLOAD'
   const showMetadataTab = useFeatureEnabled('metadata')
@@ -131,8 +128,8 @@ export default function LibraryDetailPage() {
     showMetadataTab,
   )
 
-  // Status polling lives at page level, not inside the (hideable) "Indizierung" area: a running
-  // indexing stays visible in the page head no matter which area is active (guidelines 5.7).
+  // Polling lives at page level, so a running run stays visible in the head on every tab
+  // (guidelines 5.7).
   const run = useIndexingStore((s) =>
     libraryId ? (s.runsByLibrary[libraryId] ?? IDLE_RUN_STATE) : IDLE_RUN_STATE,
   )
@@ -145,12 +142,12 @@ export default function LibraryDetailPage() {
     libraryId ? (s.runHistoryByLibrary[libraryId] ?? NO_RUNS) : NO_RUNS,
   )
 
-  // the run history answers from MANAGER on only; below, the head reads the polled status
+  // The run history answers from MANAGER on only; below, the head reads the polled status.
   const mayReadRuns = canEdit
   useEffect(() => {
     if (!libraryId || !connectorSourceType) return
     void loadStatus(libraryId, connectorSourceType)
-    // the head's state reads the newest run, so the history loads with the page
+    // The head's state reads the newest run, so the history loads with the page.
     if (mayReadRuns) void loadRunHistory(libraryId)
     return () => stopPolling(libraryId)
   }, [libraryId, connectorSourceType, mayReadRuns, loadStatus, loadRunHistory, stopPolling])
@@ -161,8 +158,7 @@ export default function LibraryDetailPage() {
       ? Math.round(((run.documentCount + run.documentsSkipped) / run.totalDocuments) * 100)
       : 0
 
-  // A finished run changed the bestand: reload the library head (document count, storage) and
-  // bump the token the documents area reloads its current view on - no manual page reload.
+  // A finished run reloads the library head and bumps the documents area's refresh token.
   const [documentsRefreshToken, setDocumentsRefreshToken] = useState(0)
   const wasRunningRef = useRef(false)
   useEffect(() => {
@@ -186,9 +182,8 @@ export default function LibraryDetailPage() {
         }
       : null
 
-  // Each step of a running run moves rows between the states, a failed one as well: the counts
-  // of the status filter follow, throttled in the store. A run first seen here has moved nothing
-  // since the documents area counted; the run's end counts anew via refreshToken.
+  // Each step of a running run moves rows between states; the filter counts follow, throttled in
+  // the store. The run's end recounts via refreshToken.
   const refreshStatusCountsDuringRun = useDocumentStore((s) => s.refreshStatusCountsDuringRun)
   const stopRunCounting = useDocumentStore((s) => s.stopRunCounting)
   const runSteps = running ? running.done + run.documentsFailed : undefined
@@ -206,8 +201,7 @@ export default function LibraryDetailPage() {
   const uploadQuotaRejected = useDocumentStore((s) =>
     s.uploadErrors.some((message) => /kontingent/i.test(message)),
   )
-  // the failed rows, counted by the documents area - the list is readable from VIEWER on, so
-  // every role may see the number; undefined while the first count runs
+  // Failed rows counted by the documents area (readable from VIEWER on); undefined while counting.
   const statusCounts = useDocumentStore((s) =>
     libraryId ? s.statusCountsByLibrary[libraryId] : undefined,
   )
@@ -217,10 +211,7 @@ export default function LibraryDetailPage() {
   })
   const [uploadMenu, setUploadMenu] = useState<HTMLElement | null>(null)
 
-  /**
-   * The area's own address - a tab is a link, so middle-click and „open in new tab" work, and the
-   * other URL state of the page (open folder, Pflege-Anker filter) survives the change.
-   */
+  /** The area's own address; other URL state (folder, Pflege-Anker filter) survives the change. */
   function tabSearch(tab: LibraryDetailTab): string {
     const next = new URLSearchParams(searchParams)
     if (tab === 'dokumente') next.delete('tab')
@@ -248,10 +239,7 @@ export default function LibraryDetailPage() {
     await Promise.all([loadLibraries(), loadLibraryDetails(libraryId)])
   }
 
-  /**
-   * Name and description from the head. The rejection is thrown on, not swallowed: the editor in
-   * the head shows it next to the fields the draft still holds.
-   */
+  /** Name and description from the head; a rejection is rethrown for the head's editor. */
   async function saveHeadline(nextName: string, nextDescription: string) {
     if (!library) return
     try {
@@ -261,9 +249,7 @@ export default function LibraryDetailPage() {
     }
   }
 
-  // PUT .../diagnostics-lock takes the desired end state, not a toggle - this always
-  // requests the opposite of the currently rendered state, so a stale double-click cannot request
-  // the same state twice.
+  // The endpoint takes the desired end state, always the opposite of the rendered one.
   async function handleToggleDiagnosticsLock() {
     if (!libraryId || !details) return
     setDiagnosticsLockError(null)
@@ -277,8 +263,7 @@ export default function LibraryDetailPage() {
     }
   }
 
-  // the source counts as connected only once a run has read it and the newest did not fail at
-  // the connection
+  // Connected only once a run has read the source and the newest did not fail at the connection.
   const newestWord = runs[0]
     ? runWord(runs[0], connectorConfiguration?.setup?.signsIn ?? true)
     : null
@@ -361,7 +346,7 @@ export default function LibraryDetailPage() {
 
   return (
     <Box sx={{ flexGrow: 1, p: { xs: 2, md: 5 }, overflowY: 'auto' }}>
-      {/* one column for head, tabs and every tab's content - the width of wizard and editing */}
+      {/* One column for head, tabs and content, the width of wizard and editing. */}
       <Box sx={{ maxWidth: contentWidth.detail }}>
         <AssetDetailHeader
           assetType="KNOWLEDGE_LIBRARY"
@@ -373,7 +358,7 @@ export default function LibraryDetailPage() {
             <>
               {privateLibrary && <PrivateMark />}
               {erasing && <ErasingMark />}
-              {/* the short form of the catalog tile (guidelines 5.5), so the chips keep one line */}
+              {/* The catalog tile's short form (guidelines 5.5), so the chips keep one line. */}
               {details && <MetaBadge>{documentSourceTypeShortLabel(details.sourceType)}</MetaBadge>}
               <MetaBadge>{assetRoleLabel(library.myRole)}</MetaBadge>
             </>
@@ -389,8 +374,7 @@ export default function LibraryDetailPage() {
           extent={`${formatNumber(library.documentCount ?? 0)} ${
             (library.documentCount ?? 0) === 1 ? 'Dokument' : 'Dokumente'
           }`}
-          // storageQuotaBytes/storageUsedBytes reach a caller with at least MANAGER only; a full
-          // quota is the state, not a second figure
+          // Storage figures reach MANAGER and above only; a full quota is the state, not a figure.
           figures={
             <>
               {details?.storageQuotaBytes != null && details.storageUsedBytes != null && (
@@ -404,7 +388,7 @@ export default function LibraryDetailPage() {
               )}
               {privateStorage && (
                 <HeaderFigure>
-                  {/* the private storage of all private libraries, not of this one */}
+                  {/* The private storage of all private libraries, not of this one. */}
                   <span
                     data-testid="private-storage-figure"
                     title="Belegter Speicher aller privaten Bibliotheken"
@@ -426,8 +410,7 @@ export default function LibraryDetailPage() {
           })}
           responsibleHref={tabSearch('freigaben')}
           status={
-            // an uncounted upload library is not yet known to be fine: no „Hochgeladen“ that
-            // turns into „Teilweise fehlgeschlagen“ a moment later
+            // An uncounted upload library shows no word yet, so „Hochgeladen“ cannot flip later.
             isUploadLibrary && statusCounts === undefined && state.word === 'Hochgeladen' ? null : (
               <LibraryStateLink
                 state={state}
@@ -438,8 +421,7 @@ export default function LibraryDetailPage() {
               />
             )
           }
-          // the runs with their own „Jetzt indizieren“ and „Vollabgleich starten“ are the
-          // managers'; whoever else may start a run but has no Reiter „Quelle“ finds both here
+          // Who may start a run without the Reiter „Quelle“ finds both run actions here.
           menuItems={
             connectorSourceType && mayManageDocuments && !canEdit
               ? [
@@ -466,8 +448,7 @@ export default function LibraryDetailPage() {
           deleteLabel={privateLibrary ? 'Sofort löschen' : undefined}
           deleteDisabled={eraseBusy}
           actions={
-            // a connector library's „Jetzt indizieren" lives in the Reiter „Quelle", Abschnitt
-            // „Läufe" (and in the „⋯" for whoever has no such tab) - the head keeps only the state
+            // A connector library's „Jetzt indizieren" lives in the Reiter „Quelle" (or the „⋯").
             isUploadLibrary && mayManageDocuments ? (
               <>
                 <Button
@@ -514,8 +495,8 @@ export default function LibraryDetailPage() {
             {localError}
           </Alert>
         )}
-        {/* A failed GET /libraries/{id} while the list entry is cached leaves the typed areas
-          below empty; this notice explains it and offers the reload. */}
+        {/* A failed details load with a cached list entry leaves the areas empty; this explains it
+          and offers the reload. */}
         {!details && storeError && (
           <Box sx={{ mb: 2 }}>
             <LoadError
@@ -535,8 +516,7 @@ export default function LibraryDetailPage() {
 
         <LibraryNextSteps steps={nextSteps.steps} onDismiss={nextSteps.dismiss} />
 
-        {/* Every area stays mounted while another one is active: status polling, running uploads
-          and loaded run protocols keep living, only their visibility toggles. */}
+        {/* Every area stays mounted, so polling, uploads and loaded protocols keep living. */}
         <Box
           role="tabpanel"
           id="library-tabpanel-dokumente"
@@ -545,12 +525,8 @@ export default function LibraryDetailPage() {
         >
           {details && (
             <LibraryDocumentsSection
-              // Forces a remount on library change (rather than resetting local state like
-              // searchInput from within an effect, which react-hooks/set-state-in-effect flags as a
-              // cascading-render risk): a fresh component instance starts every piece of local
-              // state at its initial value for free. The prefix keeps the key distinct from the
-              // other keyed sections of this page - two siblings sharing the bare libraryId made
-              // React duplicate the spaces section into stuck loading clones.
+              // Remounts on library change so local state starts fresh; the prefix keeps the key
+              // distinct from the page's other keyed sections.
               key={`documents-${libraryId}`}
               libraryId={libraryId}
               sourceType={details.sourceType}
@@ -558,9 +534,7 @@ export default function LibraryDetailPage() {
               upload={upload}
               refreshToken={documentsRefreshToken}
               confluenceSpaces={confluenceSettingsOf(details).spaces}
-              // The document count in the header comes from the library
-              // itself, not from documentStore - without this it stays on whatever value was loaded
-              // on mount even after an upload or delete changes it.
+              // The header's document count comes from the library itself, so reload it.
               onDocumentsChanged={() => void loadLibraryDetails(libraryId)}
             />
           )}
@@ -573,8 +547,7 @@ export default function LibraryDetailPage() {
             aria-labelledby="library-tab-quelle"
             hidden={activeTab !== 'quelle'}
           >
-            {/* Source paths and the run protocol stay behind the MANAGER
-              bar (canEditSource); the Umfang above them is visible to every reader. */}
+            {/* Source paths and run protocol need MANAGER (canEditSource); Umfang is for all. */}
             {details ? (
               <LibrarySourceSection
                 libraryId={libraryId}
@@ -666,10 +639,9 @@ export default function LibraryDetailPage() {
 }
 
 /**
- * The newest run as the polled status tells it to a caller who may not read the history: outcome,
- * failed documents and incompleteness, so the head says the same word as for a manager. The
- * failure category is withheld below MANAGER, so a refused sign-in or a quota stays
- * „Fehlgeschlagen“ resp. „Teilweise fehlgeschlagen“.
+ * The newest run as the polled status tells a caller without history access: outcome, failed
+ * documents and incompleteness, so the head says the same word. Below MANAGER the failure category
+ * is withheld, so the word stays „Fehlgeschlagen“ or „Teilweise fehlgeschlagen“.
  */
 function runFromStatus(
   status: {

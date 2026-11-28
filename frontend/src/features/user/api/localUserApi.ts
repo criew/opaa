@@ -127,9 +127,8 @@ export async function requestLocalUserPasswordReset(
 }
 
 /**
- * Starts the handover of a local account to a provider identity (ADR-0033, Entscheidung 12). The
- * administration names the provider and the reason and nothing else - the identity comes from the
- * person's own provider token when they redeem the link.
+ * Starts the handover of a local account to a provider identity (ADR-0033, Entscheidung 12): only
+ * provider and reason; the identity comes from the person's provider token on redemption.
  */
 export async function requestLocalUserHandover(
   id: string,
@@ -157,9 +156,8 @@ export async function getLocalAuthSettings(): Promise<LocalAuthSettingsResponse>
 }
 
 /**
- * Replaces the settings of the local account management. `enabled` is the switch itself; the
- * answer to a PUT that switched it off names how many accounts lost a session
- * (`revokedSessions`).
+ * Replaces the settings of the local account management. `enabled` is the switch; switching it off
+ * reports the revoked sessions (`revokedSessions`).
  */
 export async function updateLocalAuthSettings(
   request: LocalAuthSettingsUpdateRequest,

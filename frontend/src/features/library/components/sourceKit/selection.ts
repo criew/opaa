@@ -50,9 +50,8 @@ export interface ManualEntry {
 }
 
 /**
- * How one connector feeds the shared selection dialog: what a level holds, whether
- * the source searches a level itself, and the nouns the dialog speaks in. A flat source has a
- * single level; a hierarchical one opens entries as levels below.
+ * How one connector feeds the shared selection dialog: what a level holds, whether the source
+ * searches itself, and the dialog's nouns. Flat sources have one level, hierarchical ones more.
  */
 export interface SelectionSource {
   /** The name of the outermost level in the breadcrumb, e.g. „Nextcloud“ or „Spaces“. */
@@ -92,10 +91,9 @@ export function pathLabel(item: SelectionItem) {
 }
 
 /**
- * The selection with each object stored without its levels placed below `level` where `entries`,
- * the listing of `level`, holds it or the outermost level of its trail; a placeholder crumb takes
- * the named crumb of `level` with its key. The same array when nothing changes, which is always so
- * at the outermost level.
+ * Places each object stored without its levels below `level` where `entries` (its listing) holds
+ * it or its trail's outermost level; a placeholder crumb takes the named crumb with its key.
+ * Returns the same array when nothing changes, as always at the outermost level.
  */
 export function adoptTrail(
   selection: SelectionItem[],

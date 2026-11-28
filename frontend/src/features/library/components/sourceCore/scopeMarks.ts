@@ -42,7 +42,7 @@ export function unreadableScopeNames(
         )
       })
     }
-    // one OneDrive per library: its key names the drive, the Umfang the OneDrive
+    // One OneDrive per library: its key names the drive, the Umfang the OneDrive.
     case 'ONEDRIVE':
       return keys.map(() => 'OneDrive')
     case 'GOOGLE_DRIVE': {
@@ -54,7 +54,7 @@ export function unreadableScopeNames(
         return key.startsWith('drive:') ? 'unbekannte Ablage' : 'unbekannter Ordner'
       })
     }
-    // under a team app the keys are the namespace ids of the team folders
+    // Under a team app the keys are the namespace ids of the team folders.
     case 'DROPBOX': {
       const teamFolders = list<{ id: string; name?: string | null }>(settings, 'teamFolders')
       if (teamFolders.length === 0) return keys.map(folderName)
@@ -65,7 +65,7 @@ export function unreadableScopeNames(
     case 'NEXTCLOUD':
     case 'SMB':
       return keys.map(folderName)
-    // a directory or web address is one entry: its unreadable parts are named below it
+    // A directory or web address is one entry: its unreadable parts are named below it.
     case 'FILESYSTEM':
     case 'HTTP_DIRECTORY': {
       const root =

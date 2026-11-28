@@ -50,18 +50,11 @@ import { confirmAction } from '@/shared/stores/confirmStore'
 import { useLibraryStore } from '../stores/libraryStore'
 import { useIndexingStore } from '../stores/indexingStore'
 import { useMyCapabilities } from '@/shared/session/useMyCapabilities'
-import { useMyGroups } from '@/features/principal'
-import { AssetNameFields } from '@/features/asset'
-import { applyPendingGrantsAfterCreation, type PendingGrant } from '@/features/asset'
+import { AssetNameFields, useAssetSharing } from '@/features/asset'
+import { applyPendingGrantsAfterCreation } from '@/features/asset'
 import { capabilityMissingMessage } from '@/shared/utils/labels'
 import { documentSourceTypeDescription } from '../components/sources/sourceLabels'
-import type {
-  Capability,
-  SourceTypeKey,
-  GroupListResponse,
-  AssetOwnerType,
-  PendingSourceConnection,
-} from '@/shared/api/types'
+import type { Capability, SourceTypeKey, PendingSourceConnection } from '@/shared/api/types'
 import {
   CONSENT_REQUIRED,
   NOTHING_CREATABLE,
@@ -85,10 +78,8 @@ import { iconSize } from '@/shared/theme/tokens'
 import { errorMessage } from '@/shared/utils/errorMessage'
 
 /**
- * The creation wizard for knowledge libraries. Every step
- * corresponds to a tab of the detail page and uses its forms - source forms,
- * connection test, schedule and the release building blocks are shared components, not fields
- * of this page.
+ * The creation wizard for knowledge libraries. Each step uses the forms of the matching detail
+ * tab: source forms, connection test, schedule and release blocks are shared components.
  */
 export default function LibraryCreatePage() {
   const navigate = useNavigate()
@@ -101,31 +92,29 @@ export default function LibraryCreatePage() {
   const [activeStep, setActiveStep] = useState(restored ? SOURCE_SETUP_INDEX : 0)
   const [error, setError] = useState<string | null>(null)
   const setupRef = useRef<SourceSetupHandle>(null)
-  // the row of „Quelle“ open on arrival: the first one, or the one „Ändern“ asked for
+  // The open row of „Quelle“: the first, or the one „Ändern“ asked for.
   const [initialRow, setInitialRow] = useState<SetupRowId | null>('connection')
-  // source type and step list „Ändern“ on the review step left from: while both hold, „Weiter“
-  // leads straight back to „Prüfen“; another source type walks its steps, „Quelle“ included
+  // Source type and step list „Ändern“ left from: while both hold, „Weiter“ returns to „Prüfen“;
+  // another source type walks its steps.
   const [reviewSteps, setReviewSteps] = useState<string | null>(null)
   const [stepFailed, setStepFailed] = useState(false)
   const [submitting, setSubmitting] = useState(false)
-  // ADR-0036, Entscheidung 5: uploads and connectors are separate Anlegerechte, because a
-  // connector library reaches server paths and stored credentials. A missing right is explained
-  // rather than hidden; the backend refuses the same call regardless.
+  // ADR-0036, Entscheidung 5: uploads and connectors are separate Anlegerechte; a missing right is
+  // explained, not hidden.
   const { isMissing } = useMyCapabilities()
 
   const [name, setName] = useState(draft?.name ?? '')
   const nameCheck = useFieldError('Name fehlt')
   const [description, setDescription] = useState(draft?.description ?? '')
-  const [ownerType, setOwnerType] = useState<AssetOwnerType>(draft?.ownerType ?? 'USER')
-  const [selectedGroup, setSelectedGroup] = useState<GroupListResponse | null>(
-    draft?.selectedGroup ?? null,
-  )
-  const myGroups = useMyGroups()
-  const groupCheck = useFieldError('Gruppe fehlt')
+  const sharing = useAssetSharing({
+    ownerType: draft?.ownerType,
+    selectedGroup: draft?.selectedGroup,
+    pendingGrants: draft?.pendingGrants,
+  })
+  const { ownerType, selectedGroup, groupCheck, pendingGrants } = sharing
 
   const [chosenType, setSourceType] = useState<SourceTypeKey>(draft?.sourceType ?? 'UPLOAD')
-  // The entered values of every source form, by type key - a form keeps its values when another
-  // tile is chosen and chosen back.
+  // The entered values of every source form by type key, kept across tile changes.
   const [sourceValues, setSourceValues] = useState<Record<SourceTypeKey, unknown>>(() =>
     restoredSourceValues(restored),
   )
@@ -133,14 +122,12 @@ export default function LibraryCreatePage() {
   const [chosenConnections, setChosenConnections] = useState<Record<SourceTypeKey, string>>(
     draft?.chosenConnections ?? {},
   )
-  // a sensible default: nightly, so the small case needs no input here
+  // Default nightly, so the simple case needs no input.
   const [schedule, setSchedule] = useState<LibraryScheduleValues>(
     () => draft?.schedule ?? { ...scheduleValuesFrom(null), frequency: 'DAILY', time: '02:00' },
   )
-  // Opt-out, not opt-in: whoever just configured a source expects content - the first run starts
-  // right after creation unless switched off, for every connector type.
+  // The first run starts right after creation unless switched off.
   const [startFirstRun, setStartFirstRun] = useState(draft?.startFirstRun ?? true)
-  const [pendingGrants, setPendingGrants] = useState<PendingGrant[]>(draft?.pendingGrants ?? [])
   // The consent given at the provider, by the profile it was given on; it waits for the creation.
   const [pending, setPending] = useState<{
     profileId: string
@@ -174,14 +161,12 @@ export default function LibraryCreatePage() {
     : (sourceRegistration(sourceType)?.configuration ?? null)
   const valuesKey = configuration?.valuesKey ?? sourceType
 
-  // The connection profile is a choice of the wizard, not of the source forms: it stands above the
-  // form and hands it address, authentication type and defaults.
+  // The profile is chosen by the wizard above the form and hands it address, auth type and defaults.
   const descriptor = sourceTypes.find((d) => d.type === sourceType)
   const admitsProfiles =
     configuration !== null && descriptor !== undefined && descriptor.profileSupport !== 'FORBIDDEN'
   const profileOptions = useConnectionProfileOptions(admitsProfiles ? sourceType : null)
-  // Freiwilligkeit: the private way exists only on a profile the person already connected an
-  // account on (ConnectionProfileOption.ownAccount); without one nothing hints at it.
+  // The private way exists only on a profile with an own connected account (ownAccount).
   const selectable =
     admitsProfiles && descriptor
       ? selectableConnections(descriptor, profileOptions.options, true)
@@ -219,7 +204,7 @@ export default function LibraryCreatePage() {
       ownAddressAllowed(descriptor)
     )
 
-  // types sharing a valuesKey may differ in their own fields: the empty ones fill what is missing
+  // Types sharing a valuesKey may differ in fields: the empty values fill what is missing.
   const enteredValues = (entered: unknown): unknown =>
     configuration
       ? { ...(configuration.empty as object), ...(entered as object | undefined) }
@@ -240,7 +225,7 @@ export default function LibraryCreatePage() {
     if (next === connectionChoice) return
     setChosenConnections((prev) => ({ ...prev, [sourceType]: next }))
     const nextOption = profileOptions.options.find((option) => option.id === profileOfChoice(next))
-    // private and shared on the same profile share its address and fixed fields
+    // Private and shared on the same profile share its address and fixed fields.
     if (configuration && profileOfChoice(next) !== profileOfChoice(connectionChoice)) {
       setSourceValues((prev) => ({
         ...prev,
@@ -255,12 +240,11 @@ export default function LibraryCreatePage() {
     }
     setError(null)
   }
-  // a new library has no rhythm of its own yet; empty means the instance's, named by the type
+  // A new library has no own rhythm; empty means the instance's.
   const confluenceRhythm: ConfluenceFullSyncRhythm | undefined = configuration?.fullSyncRhythm
     ? { intervalDays: null, defaultDays: descriptor?.fullSyncIntervalDefaultDays ?? null }
     : undefined
-  // Without the list of source types nothing may be chosen - not even the upload library a stale
-  // default would otherwise let through.
+  // Without the list of source types nothing may be chosen, not even a default upload library.
   const typesUnavailable = !sourceTypesLoaded || sourceTypesError != null
 
   const requiredCapability: Capability = capabilityFor(sourceType)
@@ -358,7 +342,7 @@ export default function LibraryCreatePage() {
       )
       return
     }
-    // the hint above the step bar already says why nothing can be created
+    // The hint above the step bar already says why nothing can be created.
     if (currentStep === STEP_SOURCE_TYPE && nothingUsable) return
     if (currentStep === STEP_SOURCE_SETUP && configuration) {
       if (connectionChoice === null) {
@@ -377,19 +361,14 @@ export default function LibraryCreatePage() {
         setStepFailed(true)
         return
       }
-      // every row at once, then the connection test unless it already passed
+      // Every row at once, then the connection test unless it already passed.
       if (!(await setupRef.current?.submit())) {
         setStepFailed(true)
         return
       }
     }
     if (currentStep === STEP_MASTER_DATA && !nameCheck.check(name.trim() !== '')) return
-    if (
-      currentStep === STEP_SHARING &&
-      !groupCheck.check(ownerType !== 'GROUP' || selectedGroup !== null)
-    ) {
-      return
-    }
+    if (currentStep === STEP_SHARING && !sharing.check(false)) return
     setError(null)
     setStepFailed(false)
     if (currentStep === STEP_SOURCE_TYPE && !returnToReview) setInitialRow('connection')
@@ -407,7 +386,7 @@ export default function LibraryCreatePage() {
 
   const handleCreate = async () => {
     if (submitting) return
-    // „Prüfen“ follows both checks; a gap leads back to the step that asks for it
+    // „Prüfen“ follows both checks; a gap leads back to the step that asks for it.
     if (name.trim() === '') {
       setActiveStep(steps.indexOf(STEP_MASTER_DATA))
       return
@@ -427,8 +406,7 @@ export default function LibraryCreatePage() {
       const source = configuration
         ? payloadUnder(configuration.toPayload(values), connectionFields(formContext))
         : {}
-      // Creation and schedule are set atomically; an upload library gets none at all
-      // (the backend would reject anything but DISABLED with 400).
+      // Creation and schedule are set atomically; an upload library gets none (only DISABLED).
       const scheduled = !uploadLibrary
         ? scheduleUpdateFrom(schedule, confluenceRhythm, 'create')
         : undefined
@@ -458,18 +436,16 @@ export default function LibraryCreatePage() {
         await applyPendingGrantsAfterCreation('KNOWLEDGE_LIBRARY', libraryId, pendingGrants)
       }
       if (!uploadLibrary && startFirstRun) {
-        // Awaited so the run is already in the indexing store when the detail page mounts and its
-        // progress strip picks it up. triggerIndexing never throws - a failure surfaces through
-        // the global indexing snackbar, and the detail page still offers "Jetzt indizieren".
+        // Awaited so the detail page finds the run in the store; triggerIndexing never throws.
         await triggerIndexing(libraryId, sourceType)
       }
       forgetConsentIntent()
       notify(`„${name.trim()}“ wurde angelegt.`, 'success')
-      // the detail page shows its next steps after this handover
+      // The detail page shows its next steps after this handover.
       navigate(`/libraries/${libraryId}?justCreated=1`)
     } catch (err) {
       if (apiErrorCode(err) === 'PENDING_CONNECTION_UNUSABLE') {
-        // expired or used up: back to „Quelle einrichten“, where the source is connected again
+        // Expired or used up: back to „Quelle einrichten“ to connect again.
         setPending(null)
         setServiceAccountConfirmed(false)
         setActiveStep(steps.indexOf(STEP_SOURCE_SETUP))
@@ -546,19 +522,13 @@ export default function LibraryCreatePage() {
       object="Neue Wissensbibliothek"
       steps={steps}
       activeStep={activeStep}
-      failed={stepFailed || nameCheck.error !== null || groupCheck.error !== null}
+      failed={stepFailed || nameCheck.error !== null || sharing.failed}
       createBlockedBy={missingCapability}
       error={error}
-      footerNote={
-        currentStep === STEP_SHARING && pendingGrants.length > 0
-          ? pendingGrants.length === 1
-            ? '1 Freigabe vorgemerkt'
-            : `${pendingGrants.length} Freigaben vorgemerkt`
-          : null
-      }
-      // rows end in their own line; a second one above the buttons would double it
+      footerNote={currentStep === STEP_SHARING ? sharing.pendingNote : null}
+      // Rows end in their own line; a second above the buttons would double it.
       footerSeparated={currentStep !== STEP_SOURCE_SETUP && currentStep !== STEP_REVIEW}
-      // back from the provider, the focus lands on the step the person left
+      // Back from the provider, the focus lands on the step the person left.
       focusTitleOnMount={restored !== null}
       submitting={submitting}
       createAnnouncement="Bibliothek wird angelegt"
@@ -632,7 +602,7 @@ export default function LibraryCreatePage() {
           values={values}
           formContext={formContext}
           onSourceChange={(patch: object) => {
-            // from the latest values: a listing or detection may answer after further typing
+            // From the latest values: a listing or detection may answer after further typing.
             setSourceValues((prev) => ({
               ...prev,
               [valuesKey]: {
@@ -685,14 +655,14 @@ export default function LibraryCreatePage() {
           ownerType={ownerType}
           onOwnerTypeChange={(next) => {
             groupCheck.clear()
-            setOwnerType(next)
+            sharing.setOwnerType(next)
             setError(null)
           }}
-          myGroups={myGroups}
+          myGroups={sharing.myGroups}
           selectedGroup={selectedGroup}
           onSelectedGroupChange={(group) => {
             groupCheck.clear()
-            setSelectedGroup(group)
+            sharing.setSelectedGroup(group)
           }}
           groupError={groupCheck.error}
           groupInputRef={groupCheck.ref}
@@ -701,7 +671,7 @@ export default function LibraryCreatePage() {
           responsibleIsGroup={responsibleIsGroup}
           onResponsibleIsGroupChange={setResponsibleIsGroup}
           pendingGrants={pendingGrants}
-          onPendingGrantsChange={setPendingGrants}
+          onPendingGrantsChange={sharing.setPendingGrants}
         />
       )}
 

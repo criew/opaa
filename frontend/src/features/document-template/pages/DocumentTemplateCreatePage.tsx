@@ -69,7 +69,7 @@ export default function DocumentTemplateCreatePage() {
 
   const handleNext = () => {
     if (activeStep === 0) {
-      // both fields report at once; the focus goes to the first one missing
+      // Both fields report at once; the focus goes to the first one missing.
       const fileThere = fileCheck.check(file !== null)
       const nameThere = nameCheck.check(name.trim() !== '')
       if (!nameThere || !fileThere) return

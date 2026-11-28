@@ -10,9 +10,8 @@ import FormDialog from '@/shared/ui/dialog/FormDialog'
 import { errorMessage } from '@/shared/utils/errorMessage'
 
 /**
- * Label and Wirkstellen of an existing field. Type, key and value list stay -
- * the type is what every stored value was checked against, and the value list has its own
- * operations with the confirmed mapping.
+ * Label and Wirkstellen of an existing field. Type, key and value list stay: stored values were
+ * checked against the type, and the value list has its own operations.
  */
 export default function EditFieldDialog({
   libraryId,
@@ -30,8 +29,7 @@ export default function EditFieldDialog({
   /** Removing the field starts here, so the row keeps only „Ändern“ at its edge. */
   onDelete?: () => void
 }) {
-  // Seeded from the field once; the caller remounts this dialog per field (key), so there is no
-  // effect that copies props into state.
+  // Seeded once; the caller remounts this dialog per field (key).
   const [label, setLabel] = useState(field.label)
   const [filter, setFilter] = useState(field.filter)
   const [contextPrefix, setContextPrefix] = useState(field.contextPrefix)
@@ -39,7 +37,7 @@ export default function EditFieldDialog({
   const noEffect = !filter && !contextPrefix
 
   async function submit() {
-    // the warning in the form says why nothing is saved
+    // The warning in the form says why nothing is saved.
     if (noEffect) return
     try {
       await updateLibraryMetadataField(libraryId, field.fieldKey, {

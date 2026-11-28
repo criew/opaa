@@ -1,7 +1,6 @@
 import type { ScheduleFrequency, ScheduleWeekday } from '@/shared/api/types'
 
-// Fixed interval steps for the library schedule - the order is also the
-// option order in EditLibraryScheduleDialog.
+// Fixed interval steps of the library schedule, in option order.
 export const scheduleFrequencies: ScheduleFrequency[] = ['DISABLED', 'HOURLY', 'DAILY', 'WEEKLY']
 
 const scheduleFrequencyLabels: Record<ScheduleFrequency, string> = {

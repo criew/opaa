@@ -45,9 +45,8 @@ function documentCountLabel(count: number): string {
   return `${count} ${count === 1 ? 'Dokument' : 'Dokumente'}`
 }
 
-// Sammelzuweisung - one field, one value, the person's own selection of documents. The
-// decision is taken once and confirmed with the count; every document still gets its own
-// "manuell" value and its own audit event.
+// Sammelzuweisung: one field, one value, the person's own selection, confirmed once with the
+// count; every document still gets its own "manuell" value and audit event.
 export default function BulkMetadataDialog({
   open,
   onClose,
@@ -63,8 +62,8 @@ export default function BulkMetadataDialog({
   const [valueMissing, setValueMissing] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [result, setResult] = useState<BulkMetadataValueResponse | null>(null)
-  // Captured when the assignment is sent: the parent may clear its selection on onDone while the
-  // result step is still open, and the title must keep naming the count that was assigned.
+  // Captured on sending, so the result title keeps the assigned count when the parent clears its
+  // selection.
   const [submittedCount, setSubmittedCount] = useState<number | null>(null)
 
   useEffect(() => {
@@ -84,8 +83,7 @@ export default function BulkMetadataDialog({
     }
   }, [open, libraryId])
 
-  // The library's own fields are offered after the core fields; one being deleted takes no
-  // new values. Without them the dialog still serves the core fields.
+  // Library fields follow the core fields; a field being deleted takes no new values.
   const libraryFields =
     useLoad(
       open

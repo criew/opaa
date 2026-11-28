@@ -23,9 +23,8 @@ function clockTime(value: string): string {
 }
 
 /**
- * The part „Quelle verbinden“ of the wizard's step „Quelle einrichten“ on a profile whose
- * libraries consent at the provider themselves: the confirmation of the service account and the way
- * to the provider, then the account the consent was given as.
+ * „Quelle verbinden“ in the wizard step „Quelle einrichten“ on a profile whose libraries consent
+ * themselves: confirm the service account, go to the provider, then show the consenting account.
  */
 export default function SourceConsentPanel({
   profileName,

@@ -6,10 +6,7 @@ interface PromptVariableInputProps {
   variable: PromptVariable
   value: string
   onChange: (value: string) => void
-  /**
-   * The accessible name when the field carries no visible `label` - the visible label then stays
-   * with the caller's layout.
-   */
+  /** The accessible name when the field carries no visible `label`. */
   ariaLabel?: string
   /** A visible label on the field itself; it is then also the accessible name. */
   label?: string

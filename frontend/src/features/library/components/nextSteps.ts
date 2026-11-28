@@ -82,7 +82,7 @@ export function useNextSteps(input: NextStepsInput): {
     libraryId,
     stored: initialState(libraryId, justCreated),
   }))
-  // another library, or the handover arriving later: start from its own stored state
+  // Another library, or the handover arriving later: start from its own stored state.
   let stored = state.stored
   if (state.libraryId !== libraryId || (justCreated && stored === null)) {
     stored = initialState(libraryId, justCreated)
@@ -111,7 +111,7 @@ export function useNextSteps(input: NextStepsInput): {
       tab: 'zuordnungen',
     },
   ]
-  // the wizard's own step, ticked: the list starts from what is already done
+  // The wizard's own step is ticked: the list starts from what is already done.
   if (input.sourceType !== 'UPLOAD') {
     steps.unshift(
       input.sourceConnected

@@ -38,12 +38,9 @@ function originPatch(value: string): Partial<AccountFilters> {
 }
 
 /**
- * Search and filters of the account list; the primary action is in the head of the
- * area above, so that this row only carries filters. The origin chooses
- * between all, local and provider accounts or a single provider; the three review filters
- * of the requirement from ADR-0033 - „Zustand: Eingeladen", „ohne Ablaufdatum", „länger als 90
- * Tage nicht genutzt" - describe local accounts and narrow the list to them. There is no
- * sorting by activity, it is only a class.
+ * Search and filters of the account list. Origin picks all, local or provider accounts or one
+ * provider; the review filters of ADR-0033 („Zustand: Eingeladen", „ohne Ablaufdatum", „länger als
+ * 90 Tage nicht genutzt") narrow the list to local accounts. Activity is a class, never a sort.
  */
 export default function AccountFilterBar() {
   const filters = useUserAdminStore((s) => s.filters)

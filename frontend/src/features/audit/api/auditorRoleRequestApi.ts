@@ -12,9 +12,8 @@ export async function listAuditorRoleRequests(): Promise<AuditorRoleRequestRespo
 }
 
 /**
- * Grants the requested role and answers the one link that sets the password of a local account -
- * `null` for an account of an identity provider. The backend refuses with 409 when the role can no
- * longer be granted.
+ * Grants the requested role and returns the password link of a local account, `null` for a
+ * provider account. 409 when the role can no longer be granted.
  */
 export async function confirmAuditorRoleRequest(id: string): Promise<string | null> {
   try {

@@ -27,7 +27,7 @@ export default function LibraryDocumentUploadArea({ upload }: { upload: Document
         fontSize: fontSize.text,
       }}
     >
-      {/* „Hochladen“ in the head is the one action; here only the drop target */}
+      {/* „Hochladen“ in the head is the one action; here only the drop target. */}
       Noch keine Dokumente. Dateien oder Ordner hierher ziehen.
     </Box>
   )

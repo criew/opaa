@@ -235,10 +235,8 @@ function PromptsArea({
 }
 
 /**
- * One prompt library, built like the knowledge library's page: the shared head with star
- * and „⋯", then the areas „Prompts", „Freigaben" and „Zuordnungen" - each a route of its own
- * (`/prompts/:id`, `/prompts/:id/freigaben`, `/prompts/:id/zuordnungen`) and open to every
- * reader, who finds them read-only.
+ * One prompt library: the shared head with star and „⋯", then the areas „Prompts", „Freigaben" and
+ * „Zuordnungen", each a route of its own and open read-only to every reader.
  */
 export default function PromptLibraryDetailPage() {
   const { promptLibraryId, tab } = useParams()
@@ -252,8 +250,7 @@ export default function PromptLibraryDetailPage() {
   const updateLibrary = usePromptLibraryStore((s) => s.updateLibrary)
   const deleteLibrary = usePromptLibraryStore((s) => s.deleteLibrary)
   const isSystemAdmin = useAuthStore((s) => s.user?.systemRole === 'SYSTEM_ADMIN')
-  // The list holds only what the caller may read, without the administrative bypass that makes
-  // a system administrator OWNER of every single library.
+  // The list holds only what the caller may read, without the administrative bypass.
   const listed = usePromptLibraryStore((s) => s.libraries.some((l) => l.id === promptLibraryId))
   const mayUseInSpace = !isSystemAdmin || listed
   const catalog = useAssetCatalogEntry('PROMPT_LIBRARY', promptLibraryId ?? '')

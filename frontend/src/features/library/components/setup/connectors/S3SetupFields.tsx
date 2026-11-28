@@ -151,7 +151,6 @@ function useBucketListing(
   loadKey: string,
   list: () => Promise<{ complete: boolean; entries: unknown[] }>,
 ): boolean | null {
-  // the key names everything the listing depends on
   const listable = useLoad(
     () => list().then((result) => result.complete || result.entries.length > 0),
     [loadKey],
@@ -180,7 +179,7 @@ export function S3ScopeFields({
   )
   const unlistable = listable === false
   useEffect(() => {
-    // „Alle Buckets“ is the preselection only where the key may list the buckets
+    // „Alle Buckets“ is preselected only where the key may list the buckets.
     if (unlistable && values.allBuckets) onChange({ allBuckets: false })
   }, [unlistable, values.allBuckets, onChange])
   return (

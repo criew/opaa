@@ -4,9 +4,8 @@ import type { AccountResponse } from '@/shared/api/types'
 export const LOCAL_ORIGIN_LABEL = 'Lokal'
 
 /**
- * An account under an issuer that has no provider row: one whose provider was deleted (the account
- * remains, ADR-0025) and, in the dev mode, every account of the synthetic dev issuer. The word says
- * only what is known - that no provider row carries this issuer - and the tooltip names the issuer.
+ * An account whose issuer has no provider row: its provider was deleted (ADR-0025), or in dev mode
+ * the synthetic dev issuer. The tooltip names the issuer.
  */
 export const PROVIDER_UNKNOWN_LABEL = 'Kein Anbieter'
 
@@ -24,13 +23,11 @@ export function accountOriginLabel(account: AccountResponse): string {
 }
 
 /**
- * The state column of an identity-provider account: its lifecycle lies with the provider, so the
- * cell says where - and, when that provider no longer issues tokens, that nobody gets in this way
- * any more. Deliberately not the origin's word again: the two cells carry two statements.
+ * The state column of a provider account: where its lifecycle is kept and, when the provider no
+ * longer issues tokens, that nobody gets in this way.
  */
 export function providerStateText(account: AccountResponse): string {
-  // The one state of a provider account OPAA itself holds - it outranks the two below,
-  // because it is what stops this account right now, whatever the provider row says.
+  // The one state OPAA itself holds; it outranks the provider row.
   if (account.directoryLocked) return 'Im Verzeichnis gesperrt'
   if (!account.provider) return 'Anmeldung nicht möglich'
   return account.provider.enabled ? 'Beim Anbieter' : 'Anbieter deaktiviert'

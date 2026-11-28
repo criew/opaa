@@ -36,7 +36,7 @@ export default function LibraryDocumentsNotices({
   const clearFolderError = useDocumentStore((s) => s.clearFolderError)
   const clearFolderNotFoundMessage = useDocumentStore((s) => s.clearFolderNotFoundMessage)
 
-  // „Schließen“ folds the message into one fixed line; the files stay listed until the next upload
+  // „Schließen“ folds the message into one line; the files stay listed until the next upload.
   const [foldedFor, setFoldedFor] = useState<string[] | null>(null)
   const folded = foldedFor === uploadErrors
 
@@ -58,8 +58,7 @@ export default function LibraryDocumentsNotices({
           {deleteError}
         </Alert>
       )}
-      {/* Hidden while either folder dialog is open - both already show the same
-          documentStore.folderError locally. */}
+      {/* Hidden while a folder dialog is open, which shows the same error itself. */}
       {folderError && !newFolderDialogOpen && !renameFolderTarget && (
         <Alert severity="error" sx={{ mb: 2 }} onClose={clearFolderError}>
           {folderError}
@@ -113,9 +112,8 @@ function groupByReason(messages: string[]): Array<{ reason: string; files: strin
 }
 
 /**
- * A reason in one short sentence, a format rejection without its list of allowed endings. A quota
- * rejection stays whole: its figures are the only place that says how much is occupied, and a single
- * file can exceed the quota of a library that is nearly empty.
+ * A reason in one short sentence, a format rejection without its list of endings. A quota rejection
+ * stays whole: its figures alone say how much is occupied.
  */
 function shortReason(reason: string): string {
   if (/kontingent/i.test(reason)) return reason.trim()
@@ -130,7 +128,7 @@ function UploadRejections({ messages, onClose }: { messages: string[]; onClose: 
   return (
     <Box role="alert" sx={{ mb: 2, display: 'flex', alignItems: 'baseline', gap: 2 }}>
       <Box sx={{ flexGrow: 1, minWidth: 0 }}>
-        {/* one form for every reason: what was not uploaded, the reason below it */}
+        {/* One form for every reason: what was not uploaded, the reason below it. */}
         {groupByReason(messages).map(({ reason, files }) => (
           <Box key={reason} sx={{ fontSize: fontSize.text, lineHeight: '22px' }}>
             <StateDot

@@ -17,9 +17,8 @@ export const MAX_ONEDRIVE_FOLDERS = 50
 export type OneDriveFolder = SharePointFolder
 
 /**
- * Everything the form edits (ADR-0058): the one OneDrive of the connected account, found by the
- * listing rather than typed, the folders it is narrowed to and the library's own full-sync rhythm.
- * No address, no secret - the person's connected account signs in.
+ * The form values (ADR-0058): the connected account's one OneDrive, found by listing, its chosen
+ * folders and the library's full-sync rhythm. No address, no secret.
  */
 export interface OneDriveSourceValues {
   driveId: string

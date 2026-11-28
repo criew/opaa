@@ -14,8 +14,8 @@ import { withTextFragment } from '../utils/textFragment'
 import { errorMessage } from '@/shared/utils/errorMessage'
 
 /**
- * Everything "Original öffnen"/"Dokument öffnen" needs to decide HOW to open a document -
- * a Confluence document opens at its source URL, every other type through the content endpoint.
+ * What opening a document needs: a Confluence document opens at its source URL, every other type
+ * through the content endpoint.
  */
 export interface OpenableDocument {
   id: string
@@ -23,9 +23,8 @@ export interface OpenableDocument {
   sourceType?: SourceTypeKey | null
   sourceUrl?: string | null
   sourceEntryUrl?: string | null
-  /** Where the cited passage sits - a PDF, Markdown or text file opens there with the passage
-   *  marked, a page at the source through a text fragment. `null` for a citation whose anchor was
-   *  never stored (indexed before anchors existed); the preview then says so. */
+  /** Where the cited passage sits: PDF, Markdown or text open there marked, a source page via a
+   *  text fragment. `null` for a citation stored without an anchor; the preview says so. */
   anchor?: ChunkAnchor | null
   /** SHA-256 of the original as indexed when the citation was made. */
   contentSha256?: string | null
@@ -39,12 +38,9 @@ export function hasOwnOriginal(sourceType: SourceTypeKey | null | undefined): bo
 }
 
 /**
- * The shared "Dokument öffnen"/"Original öffnen" click handling behind
- * {@link ../components/DocumentTextPreviewDialog} - LibraryDetailPage and the chat's
- * source views share the outcome handling (open a preview dialog, notify about a
- * download, surface a fetch failure) here rather than duplicating it per caller. Download
- * notices and failures surface as global popup notifications (guidelines 5.9), never as inline
- * alerts near the triggering element.
+ * The shared „Dokument öffnen“/„Original öffnen“ handling for the library page and the chat's
+ * source views: preview dialog, download notice or fetch failure, the latter two as popups
+ * (guidelines 5.9), never inline.
  */
 export function useDocumentPreview() {
   const [previewDocument, setPreviewDocument] = useState<TextPreviewResult | null>(null)
@@ -52,9 +48,8 @@ export function useDocumentPreview() {
   const [textVersion, setTextVersion] = useState<TextVersionPreview | null>(null)
 
   async function openDocument(document: OpenableDocument) {
-    // ADR-0023: a source whose original is the page at the source (Confluence) has no file of its
-    // own - the backend's content endpoint deliberately answers 404 there. It opens directly at
-    // the source URL, exactly like the citation deep link.
+    // ADR-0023: an original that is the page at the source (Confluence) has no file (the content
+    // endpoint answers 404); it opens at the source URL like the citation deep link.
     if (!hasOwnOriginal(document.sourceType)) {
       // Only an http(s) address is opened; any other scheme counts as no address at all.
       const target = safeExternalHref(document.sourceUrl ?? document.sourceEntryUrl)
@@ -65,7 +60,7 @@ export function useDocumentPreview() {
       window.open(withTextFragment(target, document.anchor), '_blank', 'noopener,noreferrer')
       return
     }
-    // a format the browser cannot show opens as its Textfassung; the original is not fetched
+    // A format the browser cannot show opens as its Textfassung; the original is not fetched.
     if (opensAsTextVersion(document.fileName)) {
       setTextVersion({
         documentId: document.id,
@@ -88,10 +83,8 @@ export function useDocumentPreview() {
           chunkIndex: document.chunkIndex,
         })
       } else if (result.kind === 'download') {
-        // Every format without a preview (DOCX among them) must give visible feedback - a click
-        // that only starts a silent download otherwise looks like it did nothing. A Markdown/plain
-        // text original that only fell back to
-        // a download because it exceeded the size cap gets its own, more informative message.
+        // Every format without a preview gives visible feedback, or the silent download looks
+        // like nothing happened; a text original over the size cap gets its own message.
         notify(
           result.reason === 'too-large-for-preview'
             ? `${result.fileName} ist zu groß für die Vorschau – wird heruntergeladen`

@@ -70,9 +70,8 @@ function Tile({ icon: Icon, label, value, isCount = false, title }: TileProps) {
 }
 
 /**
- * What moves with the account, as four tiles (ADR-0033, Entscheidung 12). The page shows counts on
- * purpose, not lists: it is reachable with the link alone, and a count stays one tile however many
- * spaces and groups there are.
+ * What moves with the account, as four tiles of counts (ADR-0033, Entscheidung 12); the page is
+ * reachable with the link alone, so it shows no lists.
  */
 export default function HandoverScopeSummary({ scope }: { scope: LocalHandoverScope }) {
   const personalSpace = scope.personalSpaceName ?? 'Noch keiner angelegt'

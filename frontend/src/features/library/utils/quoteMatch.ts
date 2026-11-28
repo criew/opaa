@@ -1,9 +1,7 @@
 /**
- * Finds a chunk's anchor quotes in the text items of a rendered page (a PDF text layer) and names
- * the items to mark. Text on both sides is compared case-insensitively and without any whitespace:
- * a text layer splits lines, words and even single words (at a font change) into separate items,
- * so neither the spaces between items nor those inside them can be trusted. The `|` the index
- * joins table cells with is dropped as well - a text layer has no such separator.
+ * Finds a chunk's anchor quotes in a PDF text layer's items and names the items to mark. Compared
+ * case-insensitively without any whitespace, as text layers split lines and words arbitrarily; the
+ * index's table separator `|` is dropped too.
  */
 
 /** The marked items of one page, `[first, last]` inclusive, or `null` when nothing matched. */
@@ -86,10 +84,9 @@ export function containsQuote(items: readonly string[], quote: string): boolean 
 }
 
 /**
- * The items of a page to mark for a passage quoted by `quoteStart`/`quoteEnd`. A page
- * in the middle of a passage is marked whole; the start or end page from or to its quote. A start
- * quote that is not found leaves the page unmarked, so a viewer can say so instead of marking the
- * wrong text; a missing end quote on the start page marks from the start to the end of the page.
+ * The items of a page to mark: a middle page whole, the start and end page from or to the quote.
+ * A start quote not found leaves the page unmarked; a missing end quote on the start page marks to
+ * the end of the page.
  */
 export function markedItems(
   items: readonly string[],

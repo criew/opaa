@@ -42,7 +42,7 @@ export const filesystemSetup: SourceSetupSpec<FilesystemSourceValues> = {
           : path.message.replace('Verzeichnispfad', 'Verzeichnis'),
       )
     }
-    // the pattern rules alone: the path filled with a valid stand-in
+    // The pattern rules alone: the path filled with a valid stand-in.
     const patterns = filesystemIssue({ ...values, sourcePath: '/x' })
     if (patterns?.field) at(patterns.field, patterns.message)
     return list

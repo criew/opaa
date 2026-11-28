@@ -93,9 +93,8 @@ export function genericSourcePayload(
 }
 
 /**
- * Whether `previousUrl` and `nextUrl` name the same origin (scheme, host and port) - the frontend
- * counterpart of the backend's origin binding of stored credentials, used only to phrase an
- * accurate hint; the backend re-derives it from the persisted value.
+ * Whether two addresses share the origin (scheme, host, port), like the backend's binding of stored
+ * credentials; only phrases a hint, the backend re-derives it.
  */
 export function sameLibrarySourceOrigin(
   previousUrl: string | null | undefined,

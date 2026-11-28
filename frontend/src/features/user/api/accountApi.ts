@@ -9,11 +9,8 @@ import { apiClient, apiRequest } from '@/shared/api/api'
 import { LOCAL_USER_PAGE_SIZE } from './localUserApi'
 
 /**
- * The sort fields of the account list: the four of the local list plus the three columns
- * it gained with the provider accounts. The activity class is not among them and never will be
- * (ADR-0033, Entscheidung 11) - a list sortable by „last used" is the evaluation path that
- * decision rules out. Origin, role and state say where an account comes from and whether it can
- * sign in, not when someone worked.
+ * The sort fields of the account list. The activity class is deliberately absent (ADR-0033,
+ * Entscheidung 11): a list sortable by „last used" is the evaluation path that decision rules out.
  */
 export type AccountSortField =
   'displayName' | 'email' | 'origin' | 'role' | 'status' | 'expiresAt' | 'createdAt'
@@ -53,9 +50,8 @@ function queryString(query: AccountQuery): string {
 }
 
 /**
- * Every account of the organization - local accounts with their state and activity class,
- * identity-provider accounts with their provider. No activity timestamp, no export, a
- * page of at most 50 rows: the guardrails of ADR-0033, Entscheidung 11, hold for this list too.
+ * Every account: local ones with state and activity class, provider ones with their provider. No
+ * activity timestamp, no export, at most 50 rows per page (ADR-0033, Entscheidung 11).
  */
 export async function listAccounts(query: AccountQuery): Promise<AccountPageResponse> {
   return apiRequest(() =>

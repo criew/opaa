@@ -21,11 +21,9 @@ const HEADING = 'Konto registrieren'
 const FIELDS = ['email'] as const
 
 /**
- * Registers an account of this installation. The acknowledgement is the same for a free address and
- * a taken one (ADR-0033, Entscheidung 11), so the page never confirms that somebody already has an
- * account here. The assigned role and the expiry date are not shown: both are the installation's
- * decision, not the registrant's. The form asks for the address alone - the name is set by whoever
- * redeems the verification link, so nobody can put a name on somebody else's account.
+ * Registers a local account with the address alone. The acknowledgement is the same for a free and
+ * a taken address (ADR-0033, Entscheidung 11); role and expiry are not shown. The name is set when
+ * the verification link is redeemed.
  */
 export default function RegisterPage() {
   const isLoading = useAuthStore((s) => s.isLoading)
@@ -62,9 +60,7 @@ export default function RegisterPage() {
         >
           <Stack spacing={1.5} sx={{ alignItems: 'flex-start' }}>
             <SignInLink />
-            {/* A second registration of an address that is still unconfirmed sends the
-                verification link again - so "no mail arrived" has a way out that needs no
-                administrator. */}
+            {/* Registering an unconfirmed address again resends the verification link. */}
             <Typography sx={{ fontSize: fontSize.meta, color: 'text.secondary' }}>
               Keine E-Mail erhalten?{' '}
               <Link component="button" type="button" onClick={() => setDone(false)}>
@@ -95,8 +91,7 @@ export default function RegisterPage() {
       submitLabel={busy ? 'Wird registriert …' : 'Registrieren'}
       footer={
         <>
-          {/* The installation's own privacy notice is not a page of this product yet - naming
-              where it is would be a promise the application cannot keep. */}
+          {/* The installation's own privacy notice is not a page of this product. */}
           <Typography sx={{ mt: 3, fontSize: fontSize.meta, color: 'text.secondary' }}>
             Mit der Registrierung wird Ihre E-Mail-Adresse in dieser Installation gespeichert, mit
             der Bestätigung auch Ihr Name. Den Datenschutzhinweis Ihres Hauses erhalten Sie von

@@ -54,9 +54,9 @@ function withSettingsBase<T extends { sourceSettings?: Record<string, unknown> }
 }
 
 /**
- * The Reiter „Quelle“ as summary rows: Verbindung, Umfang and Zeitplan, each with „Ändern“, which
- * opens its fields in place and saves the row alone. A reader sees the Umfang row without „Ändern“.
- * Mounted afresh whenever the stored library changes, so the rows always start from it.
+ * The Reiter „Quelle“ as summary rows Verbindung, Umfang and Zeitplan, each with „Ändern“ that
+ * edits in place and saves the row alone; a reader sees Umfang without „Ändern“. Remounted when
+ * the stored library changes.
  */
 export default function LibrarySourceRows({
   libraryId,
@@ -121,7 +121,7 @@ export default function LibrarySourceRows({
             configuration.rhythmSettingsBase?.(library),
           )
         : payloadUnder(configuration.toPayload(shown), connectionFields(context))
-    // name and description are resent unchanged: the update overwrites both unconditionally
+    // Name and description are resent unchanged: the update overwrites both.
     await updateExistingLibrary(libraryId, {
       name: library.name,
       description: library.description ?? undefined,
@@ -153,7 +153,7 @@ export default function LibrarySourceRows({
       rhythm={rhythm}
       connectionPrelude={connectionPrelude}
       {...marks}
-      // a profile named „Zugang …“ needs no second „Zugang“
+      // A profile named „Zugang …“ needs no second „Zugang“.
       connectionLead={
         profile
           ? /^zugang\b/i.test(profile.name)

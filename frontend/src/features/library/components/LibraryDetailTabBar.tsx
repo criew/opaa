@@ -18,8 +18,8 @@ export default function LibraryDetailTabBar({
   tabs,
   tabSearch,
 }: LibraryDetailTabBarProps) {
-  // the chosen tab stays in sight when the bar gets narrower than its tabs; the bar scrolls to a
-  // tab's start, so the first visible tab is whole and never half under the arrow
+  // Keeps the chosen tab in sight on a narrow bar, scrolled to a tab's start so no tab is half
+  // under the arrow.
   useEffect(() => {
     const reveal = () => {
       const active = document.getElementById(`library-tab-${activeTab}`)
@@ -30,9 +30,8 @@ export default function LibraryDetailTabBar({
       const start = tabs.find((tab) => end - tab.offsetLeft <= scroller.clientWidth) ?? active
       scroller.scrollLeft = start.offsetLeft
     }
-    // the bar animates its own scroll to the selected tab whenever its tabs are measured anew
-    // (first layout, web fonts, resize); for a short while after each, a scroll that ends is
-    // brought to a tab's edge - a scroll by the user later stays as it is
+    // The bar scrolls itself to the selected tab whenever tabs are measured anew; shortly after
+    // that a scroll end snaps to a tab's edge, later user scrolls stay as they are.
     const scroller = document
       .getElementById(`library-tab-${activeTab}`)
       ?.closest<HTMLElement>('.MuiTabs-scroller')
@@ -58,19 +57,19 @@ export default function LibraryDetailTabBar({
   }, [activeTab])
   return (
     <>
-      {/* Every tab is a link to the same page with another `?tab=` — middle click and
-         „in neuem Tab öffnen" work, and a bookmark lands in the right area. */}
+      {/* Every tab links to the same page with another `?tab=`, so middle click and bookmarks
+         work. */}
       <Tabs
         value={activeTab}
         aria-label="Bereiche dieser Bibliothek"
         variant="scrollable"
-        // below 600 px arrows show that further tabs lie beyond, and lead there
+        // Below 600 px arrows show and lead to further tabs.
         scrollButtons="auto"
         allowScrollButtonsMobile
         sx={{
           '& .MuiTabs-scrollButtons.Mui-disabled': { opacity: 0.3 },
           '& .MuiTabs-scrollButtons': { width: 28 },
-          // room after the last tab, so the bar can start at any tab's edge below 600 px
+          // Room after the last tab, so the bar can start at any tab's edge below 600 px.
           '& .MuiTabs-list::after': {
             content: '""',
             flex: 'none',
@@ -96,8 +95,7 @@ export default function LibraryDetailTabBar({
             value={entry.value}
             component={RouterLink}
             to={{ search: tabSearch(entry.value) }}
-            // The area is a state of the same page, not a stop of its own: whoever looks through
-            // four tabs should leave the page with one „Zurück", not with four.
+            // Tabs are states of one page: leaving takes one „Zurück", not one per tab.
             replace
             id={`library-tab-${entry.value}`}
             aria-controls={`library-tabpanel-${entry.value}`}

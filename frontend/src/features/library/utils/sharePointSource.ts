@@ -24,10 +24,7 @@ export interface SharePointLibraryChoice {
   driveId: string
   name: string | null
   folders: SharePointFolder[]
-  /**
-   * The site the library was chosen in, stored with it so the selection dialog reopens there;
-   * none for a library saved before the settings kept the site, until it is chosen anew.
-   */
+  /** The site the library was chosen in, so the dialog reopens there; may be missing on old ones. */
   site?: SharePointSite | null
 }
 

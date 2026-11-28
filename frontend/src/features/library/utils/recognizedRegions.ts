@@ -18,10 +18,8 @@ export function framedPages(
 }
 
 /**
- * Puts the frames into a rendered page div, once per render: pdf.js empties the div when it renders
- * the page again (zoom, scrolling back), so a second call for the same render draws nothing more.
- * The frames are placed in fractions of the page, so they follow every zoom step without a redraw.
- * Returns the first frame of the page, `null` when there is none.
+ * Puts the frames into a rendered page div once per render (pdf.js empties it on re-render), in
+ * page fractions so they follow every zoom step. Returns the page's first frame, `null` without.
  */
 export function drawRegions(pageDiv: HTMLElement, regions: ChunkRegion[]): HTMLElement | null {
   const existing = pageDiv.querySelector<HTMLElement>(`.${REGION_CLASS}`)

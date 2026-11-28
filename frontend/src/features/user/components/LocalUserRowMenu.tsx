@@ -70,18 +70,9 @@ interface LocalUserRowMenuProps {
 }
 
 /**
- * The row menu of a local account. Every action except „Entsperren" presents its
- * consequence beforehand in the confirmation overlay (guideline 5.10); the one-time displays –
- * link and generated password – run through their own dialog.
- *
- * The menu closes before the overlay opens: two stacked layers with their own
- * focus trap could otherwise be left neither with the keyboard nor with a screen reader.
- *
- * „Entsperren" appears only on a locked account (otherwise 409 `NOT_LOCKED`), „Sperren" on every
- * account not yet locked by the administration (otherwise 409 `ALREADY_LOCKED`), „Löschen" is
- * subordinate below a divider: locking is the regular path (ADR-0033, Entscheidung 11).
- * „Personenbezug entfernen“ needs an account locked by the administration or expired and without
- * a system role; the backend decides the rest (held chat deletion, open incident scope).
+ * The row menu of a local account. Every action except „Entsperren" confirms its consequence first
+ * (guideline 5.10); the menu closes before the overlay opens, so no two focus traps stack.
+ * „Löschen" stands below a divider: locking is the regular path (ADR-0033, E. 11).
  */
 export default function LocalUserRowMenu({
   user,
@@ -200,12 +191,11 @@ export default function LocalUserRowMenu({
     }, 'Das Konto konnte nicht gelöscht werden.')
   }
 
-  // A lock for inactivity or failed sign-ins can be turned into one by the administration, which
-  // alone starts the deletion period of the chats.
+  // Only a lock by the administration starts the deletion period of the chats.
   const lockedByAdministration = user.status === 'LOCKED' && user.lockedReason === 'ADMIN'
   const lockDisabled = isSelf || user.bootstrap
-  // an auditor account, or one with an open request for the role, keeps its credentials with its
-  // person; the backend refuses these acts with AUDITOR_ACCOUNT
+  // An auditor account, or one requesting the role, keeps its credentials with its person; the
+  // backend refuses these acts with AUDITOR_ACCOUNT.
   const auditorAccount = user.systemRole === 'AUDITOR' || user.pendingSystemRole === 'AUDITOR'
   const handoverDisabled = user.bootstrap || auditorAccount
   const passwordDisabled = user.bootstrap || auditorAccount

@@ -10,9 +10,8 @@ export const PRIVATE_LIBRARY_ERASURE_CONSEQUENCE =
   'Das lässt sich nicht rückgängig machen – auch nicht durch die Systemverwaltung.'
 
 /**
- * What frees space once a private library's run ended at a quota - either its own or the one its
- * owner's private libraries share. The run skips what does not fit and still reconciles, so
- * deleting at the provider or narrowing the source frees space with the next runs.
+ * What frees space once a private library's run ended at its own or the shared owner quota: the run
+ * skips what does not fit and still reconciles, so deleting or narrowing frees space next run.
  */
 export const QUOTA_EXHAUSTED_REMEDY =
   'Dateien, die nicht mehr passten, hat der Lauf übersprungen. Erschöpft ist entweder das ' +

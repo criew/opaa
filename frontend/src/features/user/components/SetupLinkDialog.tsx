@@ -11,9 +11,8 @@ export interface SetupLinkHandover {
 }
 
 /**
- * The one-time display of an invitation or reset link (ADR-0033 Entscheidung 11).
- * It appears only when the mail did not go out; the delivery path is stated as a sentence,
- * so that a handover outside the system stays distinguishable from a delivery.
+ * The one-time display of an invitation or reset link (ADR-0033 Entscheidung 11), shown only when
+ * the mail did not go out; the delivery path is stated as a sentence.
  */
 export default function SetupLinkDialog({
   handover,

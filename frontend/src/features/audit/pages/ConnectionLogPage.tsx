@@ -55,8 +55,8 @@ export default function ConnectionLogPage() {
   const [reason, setReason] = useState('')
   const [eventType, setEventType] = useState<ConnectionLogEventType | typeof ALL>(ALL)
   const [profileId, setProfileId] = useState(ALL)
-  // Read from the log itself, so a deleted profile stays choosable and the audit needs no read
-  // access to the administration; without the list the filter offers „Alle Zugänge“ only.
+  // Read from the log itself, so deleted profiles stay choosable without administration access;
+  // without the list the filter offers „Alle Zugänge“ only.
   const [loggedProfiles, setLoggedProfiles] = useState<ConnectionLogProfile[]>([])
   const [result, setResult] = useState<LogPage | null>(null)
   const [applied, setApplied] = useState<AppliedQuery | null>(null)

@@ -22,10 +22,9 @@ interface S3EventSectionProps {
 }
 
 /**
- * The event row of an S3 library's Quellkonfiguration, for managers (ADR-0027, Entscheidung 6).
- * The token is shown exactly once, in the dialog that follows its generation, together with the
- * endpoint and the set-up commands per provider; afterwards the row only knows that one exists.
- * Rotating replaces it immediately, removing closes the endpoint.
+ * The event row of an S3 library's Quellkonfiguration, for managers (ADR-0027, Entscheidung 6). The
+ * token is shown once, in the dialog after its generation, with endpoint and set-up commands; then
+ * the row only knows that one exists. Rotating replaces it at once, removing closes the endpoint.
  */
 export default function S3EventSection({ libraryId, tokenSet, scopes }: S3EventSectionProps) {
   const loadLibraryDetails = useLibraryStore((s) => s.loadLibraryDetails)
@@ -60,8 +59,7 @@ export default function S3EventSection({ libraryId, tokenSet, scopes }: S3EventS
     }
   }
 
-  // one subscription per scope, each with its own prefix - a bucket listed twice with two
-  // prefixes needs two lines, a bucket without prefix one without --prefix
+  // One subscription per scope with its own prefix; a scope without prefix omits --prefix.
   const subscriptions = Array.from(
     new Map(
       scopes.map((scope) => [
@@ -74,8 +72,7 @@ export default function S3EventSection({ libraryId, tokenSet, scopes }: S3EventS
   )
   const insecureOrigin = window.location.protocol !== 'https:'
 
-  // Rotating and removing invalidate what is stored in the object storage: it keeps sending,
-  // OPAA answers 401, and nothing of that is visible on its side.
+  // Rotating and removing break what the object storage holds: it keeps sending, OPAA answers 401.
   const askRotate = async () => {
     const ok = await confirmAction({
       question: 'Token neu erzeugen?',

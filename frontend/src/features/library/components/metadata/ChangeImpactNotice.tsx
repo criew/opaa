@@ -7,9 +7,8 @@ import { useLoad } from '@/shared/hooks/useLoad'
 import { formatDuration } from './metadataFieldText'
 
 /**
- * The Folgekosten of a planned change, as concrete as the specification demands: documents,
- * chunks and the expected runtime of the Nachlauf - or the explicit statement that it costs
- * nothing. Loads on mount and on every change of the planned operation.
+ * The Folgekosten of a planned change: documents, chunks and expected runtime of the Nachlauf, or
+ * the statement that it costs nothing. Loads on mount and on every change of the operation.
  */
 export default function ChangeImpactNotice({
   libraryId,

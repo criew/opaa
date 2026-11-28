@@ -20,8 +20,7 @@ interface TextRecognitionNoticeProps {
 
 /**
  * The text recognition of the library's scans (ADR-0069): how many wait for the service, and the
- * scans whose recognition is locked, with the reason and a release for a new attempt. Nothing is
- * shown while nothing waits and nothing is locked.
+ * locked ones with reason and a release for a new attempt. Hidden while nothing waits or is locked.
  */
 export default function TextRecognitionNotice({
   libraryId,

@@ -13,8 +13,7 @@ export interface GeneratedPassword {
 }
 
 /**
- * The one-time display of a generated initial or replacement password (ADR-0033
- * Entscheidung 11). The password is shown in plain text because it is handed over exactly here and
+ * The one-time display of a generated password (ADR-0033 Entscheidung 11), in plain text as it
  * exists nowhere else; it must be changed on the next login.
  */
 export default function GeneratedPasswordDialog({

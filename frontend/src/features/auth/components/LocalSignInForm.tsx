@@ -28,10 +28,9 @@ interface LocalSignInFormProps {
 }
 
 /**
- * The password mask of accounts of this installation, shared by the sign-in page and the system
- * administrators' sign-in. Every refusal reads the same (ADR-0033, Entscheidung 9); the wording
- * comes from the store and appears in the card's one alert, after which the focus returns to the
- * first field so a correction can start straight away.
+ * The password mask of local accounts, shared by the sign-in page and the system administrators'
+ * sign-in. Every refusal reads the same (ADR-0033, Entscheidung 9) and appears in the card's one
+ * alert; the focus then returns to the first field.
  */
 export default function LocalSignInForm({
   title,

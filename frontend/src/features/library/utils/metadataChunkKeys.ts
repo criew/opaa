@@ -1,8 +1,7 @@
 /**
- * The chunk metadata keys that carry schema metadata - the filterable core fields, the library
- * fields and the format fields with their precision and presence marks. Mirrors the backend's
- * `CoreMetadataChunkKeys`, `LibraryMetadataFieldKeys` and `FormatMetadataField`; every other
- * key (document, library, permission, source, Fundort) is no metadata in that sense.
+ * The chunk metadata keys carrying schema metadata (core, library and format fields with precision
+ * and presence marks), matching the backend's `CoreMetadataChunkKeys`, `LibraryMetadataFieldKeys`
+ * and `FormatMetadataField`.
  */
 const CORE_FIELD_KEYS = new Set(['doc_type', 'doc_date', 'doc_date_precision'])
 const FIELD_KEY_PREFIXES = ['lf_', 'lfp_', 'lfs_', 'ff_', 'ffs_']
@@ -12,9 +11,8 @@ export function isSchemaMetadataChunkKey(key: string): boolean {
 }
 
 /**
- * The entries of a chunk's stored metadata a page shows, sorted by key: all of them, or - with
- * metadata switched off for the installation (ADR-0044) - all but the schema metadata keys, which
- * an older chunk may still carry.
+ * The chunk metadata entries a page shows, sorted by key; with metadata switched off (ADR-0044)
+ * without the schema keys an older chunk may still carry.
  */
 export function visibleChunkMetadata(
   metadata: Record<string, unknown>,

@@ -55,9 +55,8 @@ function byListOrder(list: PromptResponse[]): PromptResponse[] {
 }
 
 /**
- * Prompt libraries and their prompts, cached per session. Every write reloads what it changes
- * from the server, so the list's `promptCount` and the detail view never disagree with the
- * server's answer. Grants are not held here - they live in `grantStore` like every asset's.
+ * Prompt libraries and their prompts, cached per session. Every write reloads what it changes, so
+ * `promptCount` and the detail view match the server. Grants live in `grantStore`.
  */
 export const usePromptLibraryStore = create<PromptLibraryState>((set, get) => ({
   libraries: [],

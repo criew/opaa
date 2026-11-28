@@ -25,12 +25,10 @@ interface MetadataValueFormProps {
   error?: string
 }
 
-// The input for one field - free text for the title, a choice from the controlled
-// vocabulary for the Dokumentart (never free text: a value outside the list is not storable),
-// a date plus its precision for Datum/Stand; a library field takes the input of its type. The
-// third state "kein Wert ermittelbar"
-// is offered here as the same operation without a value, not as a separate action. Shared by the
-// single-document and the bulk dialog.
+// The input for one field, shared by the single and the bulk dialog: free text for the title, the
+// controlled vocabulary for the Dokumentart (never free text), a date plus precision for
+// Datum/Stand, a library field by its type. "kein Wert ermittelbar" is the same operation
+// without a value.
 export default function MetadataValueForm({
   fieldKey,
   value,
@@ -57,8 +55,7 @@ export default function MetadataValueForm({
           <Checkbox
             checked={notDeterminable}
             disabled={disabled}
-            // The typed value is kept either way - only the state travels; the request body
-            // drops it (metadataValueRequestFor), so an accidental click costs no retyping.
+            // The typed value is kept; only the state travels (metadataValueRequestFor drops it).
             onChange={(e) =>
               onChange({ ...value, state: e.target.checked ? 'NOT_DETERMINABLE' : 'SET' })
             }

@@ -8,9 +8,9 @@ const MIN_LIMIT_BYTES = 1024 * 1024
 export const DRAFT_PRECISION_BYTES = Math.ceil(BYTES_PER_GB * 0.0000005)
 
 /**
- * A typed limit in GB, read as one of the `exact` byte values when it is exactly how the field
- * shows that value, so a limit that is no multiple of a GB survives being shown and saved; comma
- * or point separate decimals. A value below 1 MB or beyond the safe integer range is refused.
+ * A typed limit in GB (comma or point), matched to one of the `exact` byte values when it is
+ * exactly how the field shows it, so non-GB limits survive a round trip. Below 1 MB or beyond the
+ * safe integer range is refused.
  */
 export function parseLimit(
   draft: string,

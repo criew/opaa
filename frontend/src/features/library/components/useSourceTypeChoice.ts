@@ -12,8 +12,8 @@ export function useSourceTypeChoice(
   chosenType: SourceTypeKey,
   isMissing: (capability: Capability) => boolean,
 ) {
-  // The tiles are the source types the backend has a connector for (ADR-0038), in the
-  // order of the input forms; a type without a form is at the end and cannot be selected.
+  // The source types the backend has a connector for (ADR-0038), in form order; a type without a
+  // form comes last and cannot be selected.
   const {
     sourceTypes,
     error: sourceTypesError,
@@ -51,10 +51,9 @@ export function useSourceTypeChoice(
   }
 
   /**
-   * The connector release applies per type and per profile (ADR-0036): a type the person may create
-   * neither with an own address nor through a profile, or a locked one, has no usable way and gets
-   * no tile; the backend's notice only explains a choice left without a tile. Which way is open is
-   * chosen in the step „Quelle einrichten“.
+   * The connector release applies per type and per profile (ADR-0036): a type with no usable way
+   * (neither own address nor profile, or locked) gets no tile; the backend's notice only explains
+   * a choice left without a tile.
    */
   function releaseMissingFor(type: SourceTypeKey): string | null {
     const descriptor = sourceTypes.find((d) => d.type === type)
@@ -68,21 +67,16 @@ export function useSourceTypeChoice(
   }
 
   const selectableTypes = offeredTypes.filter((type) => missingFor(type) === null)
-  /**
-   * The tiles: a type with a form shows only while the person may use it - right, release and lock
-   * included. A type without a form in this client stays as a locked tile with its reason.
-   */
+  /** Types with a form show only while usable; a type without a form stays as a locked tile. */
   const shownTypes = offeredTypes.filter((type) => !hasForm(type) || missingFor(type) === null)
   /** Nothing the person may create at all: the step shows no tile, only the hint above it. */
   const nothingUsable =
     sourceTypesLoaded && sourceTypesError == null && selectableTypes.length === 0
 
   /**
-   * The type actually chosen. The creation rights arrive only after the first render; whatever
-   * is then disabled must not stay selected, otherwise „Weiter" would lead into a path that can
-   * never create. The choice moves to the first permitted tile - derived, not caught up in
-   * an effect. If none is permitted at all, it stays, and the hint above the
-   * stepper explains why nothing will be created in the end.
+   * The effective choice, derived: the creation rights arrive after the first render, and a
+   * disabled type must not stay selected, so the choice moves to the first permitted tile. If none
+   * is permitted it stays, and the hint above the stepper explains why.
    */
   const sourceType =
     (missingFor(chosenType) !== null || !selectableTypes.includes(chosenType)) &&

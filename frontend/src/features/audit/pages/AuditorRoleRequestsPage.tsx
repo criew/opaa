@@ -30,10 +30,9 @@ function changedOn(iso: string): string {
 }
 
 /**
- * The requests for the role Revision, asked by the system administration or by the roles claim of
- * an identity provider. Neither grants the role alone: it takes effect only once a person of the
- * revision confirms here, so that the administration never reads the audit log through an account
- * of its own. The link that sets the password of a confirmed local account is shown here once.
+ * The requests for the role Revision, from the system administration or a provider's roles claim.
+ * The role takes effect only once an auditor confirms here, so the administration never reads the
+ * audit log through its own account. A confirmed local account's password link is shown once.
  */
 export default function AuditorRoleRequestsPage() {
   const isAuditor = useAuthStore((s) => s.user?.systemRole === 'AUDITOR')

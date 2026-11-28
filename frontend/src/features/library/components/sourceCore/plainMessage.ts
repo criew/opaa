@@ -6,7 +6,7 @@ const CODE =
  * a person reads is the sentence, not the code. A code's own explanation after a colon stays.
  */
 export function plainMessage(message: string): string {
-  // the HTTP client's own wording when no German message came back
+  // The HTTP client's own wording when no German message came back.
   if (/Request failed with status code|Network Error|timeout of \d+ms/i.test(message)) {
     return 'Die Quelle hat nicht geantwortet.'
   }

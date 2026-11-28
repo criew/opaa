@@ -39,10 +39,9 @@ interface ConnectionProfileSelectProps {
   /** A profile not to offer, such as the one a library is already connected through. */
   excludeProfileId?: string
   /**
-   * The options are those of the caller's own connected accounts, for her private library: each
-   * is offered once, and an empty choice leads to „Verbundene Konten“. Otherwise a profile she has
-   * an account of her own on is offered a second time, as a private library, in a group of its
-   * own; a profile only for persons only there.
+   * For a private library: only the caller's own connected accounts, each once; an empty choice
+   * leads to „Verbundene Konten“. Otherwise a profile with an own account is offered again as a
+   * private library in its own group, a persons-only profile only there.
    */
   onlyOwnAccounts?: boolean
   /** Whether the private library is a choice here at all - in the creation wizard. */
@@ -55,9 +54,9 @@ interface ConnectionProfileSelectProps {
 }
 
 /**
- * The choice of a connection profile ("Zugang") for a library among the profiles the person may
- * use now - the server lists no other; „Eigene Adresse“ appears only where the type admits it.
- * Without any usable way the field says who sets up profiles instead.
+ * The choice of a connection profile ("Zugang") among those the person may use now, as listed by
+ * the server; „Eigene Adresse“ only where the type admits it. Without any usable way the field
+ * says who sets up profiles.
  */
 export default function ConnectionProfileSelect({
   descriptor,
@@ -98,11 +97,11 @@ export default function ConnectionProfileSelect({
     ...(ownOffered ? [{ value: OWN_ADDRESS, label: 'Eigene Adresse', detail: '' }] : []),
   ]
 
-  // guidelines 5.11: a type only for persons with one private way has no choice - it stands as a
-  // line, chosen already (effectiveConnection), with its consequence in view
+  // Guidelines 5.11: a persons-only type with one private way has no choice; it stands as a line,
+  // already chosen (effectiveConnection), with its consequence.
   const soleLine = rows.length === 1 && privateOptions.length === 1 && onlyPersons(descriptor)
-  // one way needs no choice where the row „Verbindung“ names it; elsewhere the private way is
-  // never chosen by itself, so it is always listed
+  // One way needs no list where the row „Verbindung“ names it; the private way is never chosen by
+  // itself, so it is always listed.
   const showList =
     !soleLine && (rows.length > 1 || privateOptions.length > 0 || (showSingle && rows.length === 1))
 

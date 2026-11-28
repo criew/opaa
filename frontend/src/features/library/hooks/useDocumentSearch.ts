@@ -3,9 +3,8 @@ import type { Dispatch, SetStateAction } from 'react'
 import { useDocumentStore } from '../stores/documentStore'
 
 /**
- * The search field of the document list: its value and the debounced (300 ms) load of the first
- * page for the typed query. A pending debounce is dropped on clearSearch, on a library change and
- * on unmount, so it never fires for a list the person has already left.
+ * The document list's search field: its value and the debounced (300 ms) load of the first page.
+ * A pending debounce is dropped on clearSearch, library change and unmount.
  */
 export function useDocumentSearch(
   libraryId: string,
@@ -27,8 +26,8 @@ export function useDocumentSearch(
     if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current)
   }
 
-  // The selection is bound to the list the person is looking at - a folder, search or page
-  // change drops it, so a Sammelaktion never acts on documents nobody sees.
+  // A folder, search or page change drops the selection, so a Sammelaktion never acts on hidden
+  // documents.
   function handleSearchChange(value: string) {
     setSearchInput(value)
     setSelectedDocumentIds([])

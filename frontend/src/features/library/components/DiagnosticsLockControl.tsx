@@ -11,11 +11,8 @@ interface DiagnosticsLockControlProps {
   onDismissError: () => void
 }
 
-// Renders the Diagnosesperre state (ADR-0065, Entscheidung 9e) -
-// visible to everyone who may read the library (see LibraryResponse#diagnosticsLocked), but only
-// togglable by the responsible body itself. The 403 a caller without that standing gets back from
-// PUT .../diagnostics-lock is shown verbatim (see normalizeError) - it already names, in German,
-// who may act instead.
+// The Diagnosesperre state (ADR-0065, Entscheidung 9e): visible to every reader of the library,
+// togglable only by the responsible body. A 403 is shown verbatim; it names who may act.
 export default function DiagnosticsLockControl({
   locked,
   canToggle,

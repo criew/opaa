@@ -43,10 +43,9 @@ interface LocalUserChatCleanupSectionProps {
 const smallText = { fontSize: fontSize.text, color: 'text.secondary' } as const
 
 /**
- * The deletion of the account's chats after a lock by the administration, in the single view of the
- * account only – never in the list. Holding it takes two administrators: one requests with a
- * purpose of the closed list and a reason, a second one approves; the hold then ends by itself
- * after the maximum duration. Lifting a hold or rejecting a request takes one.
+ * The deletion of the account's chats after a lock by the administration, in the account's single
+ * view only. A hold takes two administrators (request with purpose and reason, then approval) and
+ * ends after the maximum duration; lifting it or rejecting a request takes one.
  */
 export default function LocalUserChatCleanupSection({ user }: LocalUserChatCleanupSectionProps) {
   const [state, setState] = useState<LocalUserChatCleanupResponse | null>(null)
@@ -55,8 +54,7 @@ export default function LocalUserChatCleanupSection({ user }: LocalUserChatClean
   const [formOpen, setFormOpen] = useState(false)
   const [purpose, setPurpose] = useState<ChatCleanupHoldPurpose | ''>('')
   const [reason, setReason] = useState('')
-  // Where the focus goes once the request form has closed: the request it filed, or the button
-  // that opened it - never the page's body, where the closed form would leave it.
+  // Focus after the request form closes: the filed request or the opener, never the page body.
   const [focusAfterForm, setFocusAfterForm] = useState<'pending' | 'opener' | null>(null)
   const pendingRef = useRef<HTMLDivElement>(null)
   const openerRef = useRef<HTMLButtonElement>(null)
@@ -83,7 +81,7 @@ export default function LocalUserChatCleanupSection({ user }: LocalUserChatClean
       return true
     } catch (err) {
       notify(localUserErrorMessage(err, 'Die Änderung ist fehlgeschlagen.'), 'error')
-      // after any refusal the section shows the state as stored, e.g. a request filed anew
+      // After any refusal the section shows the stored state.
       getLocalUserChatCleanup(user.id)
         .then(setState)
         .catch(() => undefined)
@@ -222,8 +220,7 @@ export default function LocalUserChatCleanupSection({ user }: LocalUserChatClean
           )}
 
           {formOpen && !pending && (
-            // A group, not a form: the section stands inside the account's edit dialog, which is
-            // a form itself, and a nested form would submit (and close) the dialog as well.
+            // A group, not a form: a form nested in the edit dialog's form would submit the dialog.
             <Box role="group" aria-labelledby="chat-cleanup-hold-form-heading">
               <Typography
                 id="chat-cleanup-hold-form-heading"

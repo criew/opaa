@@ -47,10 +47,9 @@ interface Props {
 }
 
 /**
- * The "Metadatenfelder" section of a library's settings (ADR-0024): the
- * library's own fields with their Wirkstellen and value lists, and the two operations the
- * specification guards - a field is only accepted with a retrieval effect, and a value is only
- * removed together with a confirmed mapping whose Folgekosten stand beforehand.
+ * The "Metadatenfelder" section of a library's settings (ADR-0024): own fields with Wirkstellen
+ * and value lists. A field needs a retrieval effect; a value is removed only with a confirmed
+ * mapping whose Folgekosten stand beforehand.
  */
 export default function LibraryMetadataFieldsSection({
   libraryId,
@@ -64,9 +63,8 @@ export default function LibraryMetadataFieldsSection({
   const [awaitingRerun, setAwaitingRerun] = useState(0)
   const [pendingChanges, setPendingChanges] = useState<LibraryMetadataSchemaChangeResponse[]>([])
   const [running, setRunning] = useState(false)
-  // No state: the run reads the marks between two batches, it needs no re-render.
-  // The run survives leaving the page (the running batch is completed), but afterwards
-  // no longer writes into a component that has gone.
+  // A ref, not state: the run reads it between batches. The run survives leaving the page but no
+  // longer writes into the unmounted component.
   const paused = useRef(false)
   const unmounted = useRef(false)
   const [error, setError] = useState<string | null>(null)
@@ -166,10 +164,8 @@ export default function LibraryMetadataFieldsSection({
   }
 
   /**
-   * The follow-up run of a confirmed mapping or field deletion: one batch per call until nothing
-   * is open any more. Pausing means no longer requesting the next batch; the part already
-   * rewritten stays. A batch without progress ends the run as well, otherwise
-   * it would run on endlessly over documents nobody can rewrite right now.
+   * The follow-up run of a confirmed mapping or field deletion, one batch per call until nothing is
+   * open. Pausing stops requesting batches; a batch without progress ends the run too.
    */
   async function runPendingChanges() {
     if (running) return
@@ -397,7 +393,7 @@ export default function LibraryMetadataFieldsSection({
           onClose={() => setDeleteField(null)}
         />
       </DetailSection>
-      {/* the single values as rows of the Reiter „Quelle“ under one line */}
+      {/* The single values as rows of the Reiter „Quelle“ under one line. */}
       <Box sx={{ borderTop: 1, borderColor: 'divider' }}>
         {coreContextPrefix && (
           <ValueRow

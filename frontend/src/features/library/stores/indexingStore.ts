@@ -15,54 +15,40 @@ import { errorMessage } from '@/shared/utils/errorMessage'
 
 const POLL_INTERVAL_MS = 2000
 
-// Consecutive failed status fetches after which polling gives up and the run is shown as
-// "Status unbekannt". Between failures the delay doubles from POLL_INTERVAL_MS up to
-// MAX_POLL_BACKOFF_MS, so a short outage (deployment, token refresh) is ridden out.
+// Consecutive failed status fetches after which polling gives up ("Status unbekannt"). The delay
+// doubles from POLL_INTERVAL_MS up to MAX_POLL_BACKOFF_MS in between.
 export const MAX_CONSECUTIVE_STATUS_FAILURES = 5
 const MAX_POLL_BACKOFF_MS = 30_000
 
-// The exact German text DocumentIndexingService#executorFor
-// sends for an UPLOAD library (no run type at all, 409) - matched here so triggerIndexing can show
-// this specific message instead of the generic failure one, and leave status untouched rather than
-// FAILED, since no run was ever started.
+// The exact German text the backend sends (409) for an UPLOAD library, which has no run type:
+// triggerIndexing shows it and leaves the status untouched instead of FAILED.
 export const UPLOAD_LIBRARY_INDEXING_ERROR =
   'Für UPLOAD-Bibliotheken gibt es keinen Indizierungslauf'
 
-// A single global run status shared across every library would let a stale response for library
-// A overwrite the state shown for library B after a quick switch, while A's interval silently kept
-// polling and B never updated. Keyed state (the same runsByLibrary pattern as
-// documentStore.documentsByLibrary) makes every response, and every poll interval, inherently
-// scoped to the library it belongs to - a library that never successfully loaded a status simply
-// falls back to the IDLE default below rather than showing another library's leftover state.
+// Run state keyed per library, so every response and poll interval stays scoped to its library;
+// one without a loaded status shows the IDLE default.
 interface IndexingRunState {
   status: IndexingStatus
   documentCount: number
   totalDocuments: number
   documentsSkipped: number
   documentsFailed: number
-  // The true count of indexed documents, including RSS attachments - equals documentCount
-  // for FILESYSTEM/HTTP_DIRECTORY runs (one processed file is exactly one document), but can
-  // exceed it for an RSS_FEED run whose entries carry attachments.
+  // Indexed documents including RSS attachments; can exceed documentCount for an RSS_FEED run.
   documentsIndexedTotal: number
   message: string | null
   timestamp: string | null
   isPolling: boolean
-  // Which wording a run uses (feed entries vs. plain document count) must
-  // be decided by the library's own, unchanging sourceType - never by comparing documentCount and
-  // documentsIndexedTotal, which happens to coincide for an RSS_FEED run whose entries carried no
-  // attachments at all and would otherwise make the same library's label flicker from run to run.
+  // The library's sourceType decides the run wording, never a comparison of documentCount and
+  // documentsIndexedTotal, which coincide for feed runs without attachments.
   sourceType: SourceTypeKey | null
-  // The scopes (Confluence spaces, S3 bucket/prefix) the most recent listing-assessing full sync
-  // could not list completely - carried by the status response independently of which run is the
-  // latest one, so the warning at the library survives incremental, webhook and event runs.
+  // Scopes (Confluence spaces, S3 bucket/prefix) the last listing-assessing full sync could not
+  // list completely, independent of the latest run, so the warning survives later runs.
   unlistedScopeKeys: string[]
-  // The category the newest run ended under, e.g. QUOTA_EXHAUSTED; null while it has none - and
-  // always for a caller below MANAGER, who is not told it.
+  // The category the newest run ended under, e.g. QUOTA_EXHAUSTED; always null below MANAGER.
   failureCategory: string | null
   // The newest run completed incomplete (request budget spent, a quota reached).
   incomplete: boolean
-  // Polling gave up after MAX_CONSECUTIVE_STATUS_FAILURES failed fetches. The last known status
-  // is kept as is - a failed fetch says nothing about the run itself.
+  // Polling gave up after MAX_CONSECUTIVE_STATUS_FAILURES; the last known status is kept.
   statusUnknown: boolean
 }
 
@@ -85,9 +71,7 @@ export const IDLE_RUN_STATE: IndexingRunState = {
 
 interface IndexingState {
   runsByLibrary: Record<string, IndexingRunState>
-  // The last 10 runs for a library, each with its own protocol - distinct from
-  // runsByLibrary above, which only ever tracks the single current/most recent run for the
-  // polling-driven "Quellkonfiguration" section.
+  // The last 10 runs per library with their protocols; runsByLibrary holds only the current run.
   runHistoryByLibrary: Record<string, IndexingRunResponse[]>
 
   triggerIndexing: (
@@ -112,10 +96,8 @@ interface PollHandle {
 const pollHandles: Record<string, PollHandle> = {}
 
 /**
- * Formats a completed run's counts for the completion notice. Which wording is used is
- * decided by isRssFeed (the library's own sourceType) rather than by
- * comparing documentsIndexedTotal to documentCount - an RSS_FEED run whose entries carried no
- * attachments would otherwise wrongly fall back to the FILESYSTEM/HTTP_DIRECTORY wording.
+ * Formats a completed run's counts for the completion notice; isRssFeed (the library's
+ * sourceType) picks the wording.
  */
 function formatCompletionMessage(
   response: {
@@ -127,8 +109,7 @@ function formatCompletionMessage(
   },
   isRssFeed: boolean,
 ): string {
-  // documentsFailed is named explicitly, but only when it actually occurred, so a clean run's
-  // message stays short.
+  // Failures are named only when they occurred.
   const failedSuffix =
     response.documentsFailed > 0 ? `, davon ${response.documentsFailed} fehlgeschlagen` : ''
   if (isRssFeed) {
@@ -179,14 +160,12 @@ export const useIndexingStore = create<IndexingState>((set, get) => ({
   ) => {
     const sessionEpoch = currentSessionEpoch()
     try {
-      // sourceType and every typed configuration field come from the library itself
-      // (ADR-0018) - the trigger only ever names the library. sourceType is passed in purely for
-      // this store's own wording decisions, not sent to the backend.
+      // The backend reads source and configuration from the library (ADR-0018); sourceType is
+      // only for this store's wording.
       const response = runMode
         ? await triggerIndexing(libraryId, runMode)
         : await triggerIndexing(libraryId)
-      // A response arriving after a logout must not write into the now-emptied store, nor
-      // start a poll interval whose ticks would keep writing into it afterwards.
+      // After a logout: no write-back and no polling.
       if (isStaleSessionEpoch(sessionEpoch)) return
       setRun(
         libraryId,
@@ -213,8 +192,7 @@ export const useIndexingStore = create<IndexingState>((set, get) => ({
       // A failure arriving after a logout must not write into the now-emptied store either.
       if (isStaleSessionEpoch(sessionEpoch)) return
       const message = errorMessage(err, 'Indizierung konnte nicht gestartet werden')
-      // An UPLOAD library never had a run to fail - overwriting status to FAILED would misleadingly
-      // suggest one started and broke, so only the notice reports it, and status is left as-is.
+      // An UPLOAD library never had a run: only the notice reports it, status stays.
       const isUploadLibrary = message === UPLOAD_LIBRARY_INDEXING_ERROR
       if (!isUploadLibrary) {
         setRun(libraryId, { status: 'FAILED', message, sourceType }, set, get)
@@ -225,14 +203,11 @@ export const useIndexingStore = create<IndexingState>((set, get) => ({
 
   loadStatus: async (libraryId: string, sourceType: SourceTypeKey) => {
     const sessionEpoch = currentSessionEpoch()
-    // Reset to IDLE up front: if this library never had a status loaded before, or the fetch
-    // below fails, the section must show this library's own default rather than whatever another
-    // library left behind in a shared field.
+    // Reset to IDLE first, so a missing or failed fetch shows this library's own default.
     setRun(libraryId, { ...IDLE_RUN_STATE, sourceType }, set, get)
     try {
       const response = await getIndexingStatus(libraryId)
-      // A response arriving after a logout must not write into the now-emptied store, nor
-      // start a poll interval whose ticks would keep writing into it afterwards.
+      // After a logout: no write-back and no polling.
       if (isStaleSessionEpoch(sessionEpoch)) return
       setRun(
         libraryId,
@@ -282,8 +257,7 @@ export const useIndexingStore = create<IndexingState>((set, get) => ({
     Object.keys(pollHandles).forEach((libraryId) => get().stopPolling(libraryId))
     set({
       runsByLibrary: {},
-      // runHistoryByLibrary caches the previous user's last 10 runs per library; left in place it
-      // would stay visible to whichever user signs in next in the same tab.
+      // Per-user data: must not stay visible to the next user in the same tab.
       runHistoryByLibrary: {},
     })
   },
@@ -324,10 +298,8 @@ async function runPollTick(
   set: (partial: Partial<IndexingState>) => void,
   get: () => IndexingState,
 ) {
-  // This tick's token in the session epoch, captured before the await below. stopPolling (called
-  // by reset()) only cancels the *pending* timeout - a tick already in flight when reset() runs
-  // would otherwise still call setRun() once its own await resolves, writing a run status back
-  // into runsByLibrary right after reset() just emptied it.
+  // Captured before the await: stopPolling only cancels the pending timeout, so a tick in flight
+  // during reset() must not write its status back.
   const sessionEpoch = currentSessionEpoch()
   const isCurrent = () => !isStaleSessionEpoch(sessionEpoch) && pollHandles[libraryId] === handle
   let response: IndexingStatusResponse
@@ -346,8 +318,7 @@ async function runPollTick(
   }
   if (!isCurrent()) return
   handle.consecutiveFailures = 0
-  // The run entry already carries sourceType, set by triggerIndexing/loadStatus before
-  // polling ever starts - polling itself never learns it anew.
+  // triggerIndexing/loadStatus set sourceType before polling starts.
   const isRssFeed = Boolean(
     sourceRegistration(get().runsByLibrary[libraryId]?.sourceType)?.runCountsEntries,
   )

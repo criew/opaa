@@ -100,7 +100,7 @@ function afterCompletion(completed: ConnectionAuthorizationCompleteResponse): {
       return {
         target,
         severity: 'success',
-        // the wizard names the account in its own row; no popup on top of it
+        // The wizard names the account in its own row; no popup on top.
         message: null,
       }
     }
@@ -144,12 +144,9 @@ type Outcome =
   | { kind: 'failed'; message: string; signIn?: boolean; accountChanged?: boolean }
 
 /**
- * Where the provider returns after an OAuth consent (ADR-0025): the page hands state and code, or
- * the provider's error, once to the server with the session of this tab and goes on to the page
- * the server names. The address is cleaned at once, so neither code nor state stays in the
- * history. It sits outside the protected routes, so a missing session never carries them into a
- * sign-in redirect. A consent for a library's source returns to the wizard or library that
- * started it, as remembered in this tab before leaving.
+ * The return point of an OAuth consent (ADR-0025): hands state and code (or the error) once to the
+ * server and goes where it says. The address is cleaned at once; the route is unprotected so no
+ * sign-in redirect carries them. A source consent returns to the wizard or library that started it.
  */
 export default function ConnectionCallbackPage() {
   const navigate = useNavigate()
@@ -161,7 +158,7 @@ export default function ConnectionCallbackPage() {
   const [result, setResult] = useState<Outcome>({ kind: 'pending' })
   const [accountChangeOpen, setAccountChangeOpen] = useState(false)
 
-  // what fails before anything is sent follows from the page itself, not from an answer
+  // What fails before anything is sent follows from the page itself.
   const outcome: Outcome = isLoading
     ? { kind: 'pending' }
     : request === null
@@ -219,7 +216,7 @@ export default function ConnectionCallbackPage() {
       navigate(LOGIN_ROUTE, { replace: true, state: { from: CONNECTED_ACCOUNTS_ROUTE } })
       return
     }
-    // the wizard reads its draft back; a library has nothing left to return to
+    // The wizard reads its draft back; a library has nothing to return to.
     if (intent?.purpose === 'LIBRARY_RECONNECT') forgetConsentIntent()
     navigate(back.target, { replace: true })
   }
@@ -262,7 +259,7 @@ export default function ConnectionCallbackPage() {
           </Stack>
           {offersAccountChange && intent?.purpose === 'LIBRARY_RECONNECT' && (
             <ReconnectSourceDialog
-              // a fresh instance on every opening asks for the confirmation anew
+              // A fresh instance per opening asks for the confirmation anew.
               key={accountChangeOpen ? 'account-change-open' : 'account-change-closed'}
               open={accountChangeOpen}
               onClose={() => setAccountChangeOpen(false)}

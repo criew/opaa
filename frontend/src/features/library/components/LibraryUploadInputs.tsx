@@ -4,9 +4,8 @@ import type { DocumentUpload } from '../hooks/useDocumentUpload'
 import { directoryPathFromWebkitRelativePath, filterAcceptedFiles } from '../utils/directoryEntries'
 
 /**
- * The hidden file and folder pickers of an UPLOAD library. They live once on the page; the head's
- * „Hochladen“, the empty state and drag and drop all lead to them. Next to them sits the live
- * region that tells while an upload waits out a 429 before it goes on.
+ * The hidden file and folder pickers of an UPLOAD library, once per page, used by „Hochladen“, the
+ * empty state and drag and drop; beside them the live region announcing a 429 wait.
  */
 export default function LibraryUploadInputs({ upload }: { upload: DocumentUpload }) {
   const {
@@ -49,8 +48,7 @@ export default function LibraryUploadInputs({ upload }: { upload: DocumentUpload
         type="file"
         multiple
         hidden
-        // Browsers do not reliably enforce `accept` for a
-        // `webkitdirectory` selection - filterAcceptedFiles below is the check that holds.
+        // Browsers do not reliably enforce `accept` for `webkitdirectory`; filterAcceptedFiles does.
         accept={ACCEPTED_FILE_EXTENSIONS}
         aria-label="Ordner auswählen"
         onChange={(e) => {

@@ -13,14 +13,20 @@ import {
 /**
  * The answers of the step „Freigaben“ in an asset wizard: owner, pending grants and - where the
  * type has one - the responsible unit, which follows the chosen owner group, else the person's
- * first group, until the person edits it.
+ * first group, until the person edits it. `initial` seeds the answers once, e.g. from a draft.
  */
-export function useAssetSharing() {
+export function useAssetSharing(initial?: {
+  ownerType?: AssetOwnerType
+  selectedGroup?: GroupListResponse | null
+  pendingGrants?: PendingGrant[]
+}) {
   const myGroups = useMyGroups()
-  const [ownerType, setOwnerType] = useState<AssetOwnerType>('USER')
-  const [selectedGroup, setSelectedGroup] = useState<GroupListResponse | null>(null)
+  const [ownerType, setOwnerType] = useState<AssetOwnerType>(initial?.ownerType ?? 'USER')
+  const [selectedGroup, setSelectedGroup] = useState<GroupListResponse | null>(
+    initial?.selectedGroup ?? null,
+  )
   const groupCheck = useFieldError('Gruppe fehlt')
-  const [pendingGrants, setPendingGrants] = useState<PendingGrant[]>([])
+  const [pendingGrants, setPendingGrants] = useState<PendingGrant[]>(initial?.pendingGrants ?? [])
   const [responsible, setResponsible] = useState<ResponsibleDraft | null>(null)
   const responsibleCheck = useFieldError(RESPONSIBLE_REQUIRED)
   const prefill = selectedGroup ?? myGroups.groups.find((group) => !group.deactivated)
