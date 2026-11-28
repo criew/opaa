@@ -10,17 +10,10 @@ import java.util.UUID;
 
 /**
  * {@link QueryService#query}'s return type: answer, sources, metadata and the chat it belongs to.
- * {@code QueryController} maps it to the generated response via {@code QueryResponseMapper}.
  *
- * @param chatTitle the chat's title after this turn, {@code null} for a turn outside a chat.
- * @param noteItems the Gesprächsnotiz state that went into <em>this</em> answer, {@code null} for a
- *     turn outside a chat. Never the state of the condensation this turn triggers - that runs after
- *     this result is built, the same rule {@code chatTitle} follows.
- * @param evidence the answer's Belegstand, {@code null} when there is nothing to assess.
- * @param generatedFiles files a tool of the agent loop produced, bound to the answer's message;
- *     empty on every other path.
- * @param agentRun steps and end of the agent run that gave the answer, {@code null} on every other
- *     path.
+ * @param noteItems the Gesprächsnotiz state that went into <em>this</em> answer, not that of the
+ *     condensation it triggers; {@code null} outside a chat.
+ * @param agentRun steps and end of the agent run, {@code null} on every other path.
  */
 public record QueryResult(
     String answer,

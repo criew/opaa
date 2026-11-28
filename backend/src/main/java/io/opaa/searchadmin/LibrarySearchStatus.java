@@ -8,25 +8,11 @@ import java.time.Instant;
 import java.util.UUID;
 
 /**
- * One library's index state, as the administration page shows it.
+ * One library's index state; full-text counts come only from {@code
+ * io.opaa.indexing.maintenance.FullTextIndexFillStateService}.
  *
- * <p>{@code fullTextIndexedChunks}/{@code fullTextOutdatedChunks} are read from {@code
- * io.opaa.indexing.maintenance.FullTextIndexFillStateService} and counted nowhere else, so no
- * second count with its own logic can contradict this display.
- *
- * @param chunkCount chunks the {@code documents} rows record as produced.
- * @param vectorChunkCount chunks actually present in the vector store. A gap to {@code chunkCount}
- *     means the two stores disagree, which is itself the finding.
- * @param lowChunkDocumentCount documents geführt as indexed with null or auffällig wenige chunks -
- *     a permanent operational metric, not a one-off cleanup number.
- * @param metadataBackfill the core-metadata extraction state and Füllgrad per field, read from the
- *     same selection the backfill itself drains.
- * @param modelExtraction the Zählwerk of the model-backed extraction - without it the only feedback
- *     about the cost of that capability is the model provider's invoice.
- * @param metadataSchemaChanges the running value mappings and field deletions of the library - the
- *     second defined Mischzustand, worked off from the library's own settings.
- * @param contextPrefixRerun the Kontextpräfix state - the defined Mischzustand of a library whose
- *     prefix is being changed, read from the same selection its Nachlauf drains.
+ * @param vectorChunkCount chunks in the vector store; a gap to {@code chunkCount} is a finding
+ * @param lowChunkDocumentCount documents indexed with no or auffällig wenige chunks
  */
 public record LibrarySearchStatus(
     UUID libraryId,

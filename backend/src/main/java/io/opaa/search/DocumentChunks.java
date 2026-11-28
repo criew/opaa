@@ -4,9 +4,8 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Every stored chunk of one document in {@code chunk_index} order. {@code chunkCount} is the number
- * the document entity recorded at indexing time, deliberately kept next to the actual list so a gap
- * between the two is visible rather than papered over.
+ * Every stored chunk of one document in {@code chunk_index} order. {@code chunkCount} is the count
+ * recorded at indexing, so a gap to the list stays visible.
  */
 public record DocumentChunks(
     UUID documentId,

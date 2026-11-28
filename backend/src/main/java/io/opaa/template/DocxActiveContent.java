@@ -33,14 +33,11 @@ import org.xml.sax.SAXException;
 import org.xml.sax.helpers.DefaultHandler;
 
 /**
- * Whether a Word package carries content Word may load or run: macros, also as entry or exit macro
- * of a form field, ActiveX controls, embedded objects, relationships to content outside the file
- * but hyperlinks, mail merge settings with their data source and query, and any field but those of
- * {@link #PASSIVE_FIELDS}. A field is passive only when the first word of its code is on that list
- * and no other field stands inside its code, as Word would evaluate such an inner field (QUOTE, a
- * nested field name) to build the outer one. Field codes are read with an XML parser, so neither a
- * namespace prefix, a character reference nor a code split over several runs hides one. Checks an
- * uploaded template and every DOCX an agent run attaches.
+ * Whether a Word package carries content Word may load or run: macros (also form-field macros),
+ * ActiveX, embedded objects, external relationships except hyperlinks, mail merge data sources, and
+ * any field not in {@link #PASSIVE_FIELDS} or containing another field. Field codes are read with
+ * an XML parser, so prefixes, character references and split runs hide nothing. Used at upload and
+ * for every DOCX an agent run attaches.
  */
 @Component
 public class DocxActiveContent {

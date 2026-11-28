@@ -6,12 +6,9 @@ import java.util.Base64;
 import java.util.Locale;
 
 /**
- * The three ways an S3 event notification proves knowledge of the library's token (ADR-0027,
- * Entscheidung 6), every comparison constant-time: {@code Authorization: Bearer <token>} (MinIO
- * builds exactly that from a one-part {@code auth_token}), {@code Authorization: Basic} with the
- * token as password under any user name (Ceph RGW can only put {@code user:password} into the
- * endpoint URI) and the header {@value #SHARED_SECRET_HEADER} carrying the token itself
- * (EventBridge API destination, any sender with a free header).
+ * The three ways an S3 event notification proves the library's token (ADR-0027, Entscheidung 6),
+ * all constant-time: {@code Authorization: Bearer <token>} (MinIO), {@code Basic} with the token as
+ * password under any user (Ceph RGW), or {@value #SHARED_SECRET_HEADER} (EventBridge and others).
  */
 public final class S3EventAuthentication {
 

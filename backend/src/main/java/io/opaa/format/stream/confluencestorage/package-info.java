@@ -1,10 +1,5 @@
 /**
- * The Confluence storage format (ADR-0023; the format chapter of the Handbuch): a page body in
- * XHTML with {@code ac:}/{@code ri:} macro elements, identical for Cloud and Data Center, cut into
- * heading sections.
- *
- * <p>Reached only through {@code DocumentIngest.pipelineId} from the Confluence connector. Space
- * key and hierarchy path are not in the body; the format declares them as passthrough and the
- * ingest puts them on the chunks.
+ * The Confluence storage format (ADR-0023), reached only via {@code DocumentIngest.pipelineId};
+ * space key and hierarchy path are passthrough keys the ingest writes.
  */
 package io.opaa.format.stream.confluencestorage;

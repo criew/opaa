@@ -17,15 +17,10 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * The one place a token stops working without anyone revoking it, and the only writer of {@code
- * API_TOKEN_EXPIRED} (ADR-0035).
- *
- * <p><b>Marker and entry go together or not at all.</b> {@code lapseRecordedAt} is what keeps the
- * entry to exactly one per token - and it is therefore also what would hide a lost entry forever: a
- * row that carries the marker is never looked at again. Both writes are consequently one
- * transaction per token, opened with {@link Propagation#REQUIRES_NEW} so a single failing token
- * rolls back only itself and the daily run continues with the next one. The marker is read under
- * the row lock, so a second run - on another instance - waits and then finds it set.
+ * The one place a token stops working without revocation and the only writer of {@code
+ * API_TOKEN_EXPIRED} (ADR-0035). Marker {@code lapseRecordedAt} and entry are written in one {@link
+ * Propagation#REQUIRES_NEW} transaction per token, so a failing token rolls back only itself. The
+ * marker is read under the row lock, so a run on another instance waits and then finds it set.
  */
 @Service
 public class ExternalAccessTokenLapseService {
@@ -72,10 +67,8 @@ public class ExternalAccessTokenLapseService {
   }
 
   /**
-   * Ends every still-active token of a person whose access itself ended - a locked account, a
-   * redeemed handover - or whose sessions all ended (password change or reset, refresh replay).
-   * Joins the caller's transaction on purpose: the act and the end of the tokens commit together
-   * (see {@code LocalAccountAccessEndedEvent}, {@code LocalAccountSessionsEndedEvent}).
+   * Ends every active token of a person whose access ended (lock, handover) or whose sessions all
+   * ended. Joins the caller's transaction, so the act and the end of the tokens commit together.
    *
    * @return how many tokens stopped working
    */

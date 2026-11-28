@@ -11,12 +11,10 @@ import java.util.Objects;
 import java.util.UUID;
 
 /**
- * One refresh token of a local session (ADR-0033, Entscheidung 7). Only the HMAC lookup hash of the
- * cookie value is stored. Tokens form a family: rotation revokes the presented token ({@link
- * RevocationReason#ROTATED}) and points it at its successor - atomically, through {@link
- * LocalRefreshTokenRepository#rotateIfActive}, never by a read-then-write on this entity; {@link
- * #getExpiresAt()} is the idle limit, {@link #getFamilyExpiresAt()} the absolute end every
- * successor inherits unchanged.
+ * One refresh token of a local session (ADR-0033, Entscheidung 7); only its HMAC is stored.
+ * Rotation is atomic via {@link LocalRefreshTokenRepository#rotateIfActive}, never read-then-write
+ * here. {@link #getExpiresAt()} is the idle limit, {@link #getFamilyExpiresAt()} the absolute end
+ * every successor inherits.
  */
 @Entity
 @Table(name = "local_refresh_tokens")

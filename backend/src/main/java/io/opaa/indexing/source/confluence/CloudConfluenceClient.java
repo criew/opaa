@@ -11,16 +11,10 @@ import java.util.Set;
 import tools.jackson.databind.JsonNode;
 
 /**
- * Confluence Cloud adapter: {@code /wiki/api/v2} for spaces, pages and attachments (cursor
- * pagination by following the instance's own {@code _links.next}, no {@code expand} - nested data
- * is fetched per relation), the still-supported v1 {@code /wiki/rest/api/search} for CQL (likewise
- * cursor-paginated through {@code _links.next}). Authentication is HTTP Basic from e-mail and API
- * token ({@link ConfluenceCredentials.CloudApiToken}).
- *
- * <p>Cloud hands out links in two shapes - from the host root ({@code /wiki/api/v2/...}) and
- * relative to the {@code /wiki} context ({@code /api/v2/...}, {@code /rest/api/search?...}, {@code
- * /download/attachments/...}); {@link #wikiLink} normalises both and, through {@link
- * ConfluenceHttp#resolveLink}, refuses any link that leaves the instance's origin.
+ * Confluence Cloud adapter: {@code /wiki/api/v2} for spaces, pages and attachments and v1 {@code
+ * /wiki/rest/api/search} for CQL, both paginated by the instance's {@code _links.next}; HTTP Basic
+ * from e-mail and API token. {@link #wikiLink} normalises Cloud's two link shapes and, via {@link
+ * ConfluenceHttp#resolveLink}, refuses any link off the instance's origin.
  */
 final class CloudConfluenceClient extends AbstractConfluenceClient {
 

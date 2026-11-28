@@ -11,15 +11,9 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
 /**
- * Builds the links that go into mail (ADR-0033 Entscheidung 10) from {@code OPAA_PUBLIC_BASE_URL}.
- *
- * <p><b>The {@code Host} header of the request is never used as the base.</b> It is attacker-
- * controlled on any deployment whose reverse proxy passes it through, and a password-reset link
- * built from it is a phishing link OPAA sends itself, signed by its own sender address.
- *
- * <p>{@link #isConfigured()} is a precondition, not a detail: flows that only work with a link -
- * Passwort vergessen, Selbstregistrierung - stay switched off while it is empty (ADR-0033,
- * Entscheidung 10 and 11), rather than sending mail nobody can act on.
+ * Builds the links in mail (ADR-0033 Entscheidung 10) from {@code OPAA_PUBLIC_BASE_URL}, never from
+ * the request's {@code Host} header. While {@link #isConfigured()} is false, link-only flows
+ * (Passwort vergessen, Selbstregistrierung) stay off (Entscheidung 10 and 11).
  */
 @Component
 public class PublicBaseUrl {

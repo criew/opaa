@@ -54,14 +54,10 @@ import org.xml.sax.SAXException;
 import org.xml.sax.helpers.DefaultHandler;
 
 /**
- * The XLSX/CSV/ODS pipeline (the format chapter of the Handbuch): keeps the table structure instead
- * of flattening it into prose like Tika does. Reads blatt- and zellenweise over Apache POI (XLSX),
- * a direct read of the ODF XML (ODS, see {@link #readOds} - POI cannot read OpenDocument), or a
- * delimiter-detecting CSV parser, and cuts along logical row groups instead of tokens.
- *
- * <p>Every chunk repeats its column headers plus a "Blatt: … · Tabelle: …" structural-context line,
- * baked into the chunk's own text since only a fixed, generic metadata set survives into the stored
- * chunk otherwise. Every chunk of one table also carries the same {@link ChunkTable}.
+ * The XLSX/CSV/ODS pipeline, keeping the table structure: POI (XLSX), direct ODF XML ({@link
+ * #readOds}) or a delimiter-detecting CSV parser, cut along row groups. Every chunk repeats the
+ * column headers and a "Blatt: … · Tabelle: …" line in its text and carries the table's {@link
+ * ChunkTable}.
  */
 public class TabularDocumentFormat implements DocumentFormat {
 
@@ -489,12 +485,8 @@ public class TabularDocumentFormat implements DocumentFormat {
   // --- ODS -------------------------------------------------------------------------------------
 
   /**
-   * Reads an ODS spreadsheet directly from its {@code content.xml} - not POI, which never reads
-   * OpenDocument - through {@link OdfPackage}, the hardened ZIP/SAX reader the ODT and ODP
-   * pipelines share, opened once per ingest. Two independent zip-bomb guards apply, a byte ceiling
-   * on the decompressed entry ({@link #maxOdsContentXmlBytes}) and a row count on the parse ({@link
-   * #maxOdsRows}); either one aborts with an {@link IOException} naming the limit, never an {@code
-   * OutOfMemory}.
+   * Reads ODS {@code content.xml} via {@link OdfPackage}, bounded by {@link #maxOdsContentXmlBytes}
+   * and {@link #maxOdsRows}; either aborts with an {@link IOException} naming the limit.
    */
   private List<Document> readOds(DocumentFormatSource source) throws IOException {
     if (source.file() == null) {
@@ -689,16 +681,10 @@ public class TabularDocumentFormat implements DocumentFormat {
   }
 
   /**
-   * Shared title/header/data-row detection for all three readers: leading title rows ({@link
-   * #titleRowCount}) name the table, the first non-blank row after them is the header, every
-   * following one is data, and a table without a non-blank row contributes no chunk. Exactly one
-   * non-blank row is always content, in a chunk of its own - treating it as an empty header would
-   * drop real content (the format chapter of the Handbuch). Every chunk of the table carries the
-   * same {@link ChunkTable}.
-   *
-   * @param sheetName the sheet name, or {@code null} for CSV, forwarded unchanged
-   * @param tableName see {@link #buildChunks}; replaced by the title rows when the table has any
-   * @param tableId the table's 1-based ordinal within its document
+   * Shared detection: leading title rows ({@link #titleRowCount}) name the table, the next
+   * non-blank row is the header, the rest is data; a single non-blank row is content in its own
+   * chunk, none yields no chunk. {@code sheetName} is {@code null} for CSV; {@code tableName} is
+   * replaced by title rows; {@code tableId} is 1-based.
    */
   private List<Document> chunksFromRawRows(
       String sheetName, String tableName, List<RawRow> rows, int tableId) {
@@ -791,17 +777,10 @@ public class TabularDocumentFormat implements DocumentFormat {
   }
 
   /**
-   * Cuts {@code dataRows} into chunks of at most {@link #MAX_ROWS_PER_CHUNK} rows, closing a chunk
-   * early if the next row would push it past the target size - see {@link #splitter} for the
-   * giant-row guard.
-   *
-   * @param sheetName the sheet name, or {@code null} for CSV (which has no sheet concept - the
-   *     rendered "Blatt: …" line is then omitted, see {@link #renderChunk})
-   * @param tableName the table's own name: the sheet name for XLSX (this codebase does not model
-   *     Excel's separate "defined table" objects, so blatt and tabelle coincide there), or the
-   *     file-name-derived title for CSV
-   * @param headerRowNumber the header's own row number, for the chunk of a header too wide to
-   *     repeat in full
+   * Cuts {@code dataRows} into chunks of at most {@link #MAX_ROWS_PER_CHUNK} rows, closing early
+   * before the target size ({@link #splitter}). {@code sheetName} is {@code null} for CSV (no
+   * "Blatt" line); {@code tableName} is the sheet (XLSX) or file title (CSV); {@code
+   * headerRowNumber} serves a header too wide to repeat.
    */
   private List<Document> buildChunks(
       String sheetName,

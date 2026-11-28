@@ -7,12 +7,10 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
- * A fence around text a document controls, as handed to a model: an opening and a closing marker
- * with the tag and an id fresh per use. {@link #strip} cleans such text with {@link PromptText}:
- * invisible characters go, and so does the tag's keyword itself - in any case, in fullwidth letters
- * and with invisible format characters between its letters - until nothing changes, so no text can
- * contain a marker of the fence, also not one a removal or a later cut would reassemble. Whatever
- * else of a marker remains is plain text.
+ * A fence around document-controlled text handed to a model: opening and closing markers with the
+ * tag and a fresh id per use. {@link #strip} cleans the text with {@link PromptText}, removing
+ * invisible characters and the tag's keyword in any case, fullwidth or interleaved with format
+ * characters, until nothing changes, so no text can contain or reassemble a marker.
  */
 public final class ContentFence {
 

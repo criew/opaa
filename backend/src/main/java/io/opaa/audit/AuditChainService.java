@@ -50,11 +50,10 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * The checksum chain of the audit log, one chain per monthly partition (ADR-0059, Entscheidung 4):
- * {@link #run()} chains settled entries in the order {@code (recorded_at, event_id)} with a
- * checkpoint per batch and seals an ended month together with its {@code AUDIT_LOG_MONTH_SEALED}
- * entry; {@link #verify} recomputes a month against checkpoints and seal. A reader of every column
- * of {@code audit_log} that hands none of them out; the primary keys of checkpoint and seal are the
- * markers against a second run (ADR-0053, Entscheidung 7).
+ * {@link #run()} chains settled entries in {@code (recorded_at, event_id)} order with a checkpoint
+ * per batch and seals an ended month; {@link #verify} recomputes a month against checkpoints and
+ * seal. Hands out no column of {@code audit_log}; the primary keys of checkpoint and seal guard
+ * against a second run (ADR-0053, Entscheidung 7).
  */
 @Component
 class AuditChainService {

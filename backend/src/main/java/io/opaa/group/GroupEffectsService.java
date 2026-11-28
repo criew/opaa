@@ -19,12 +19,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Answers "wo wirkt diese Gruppe" for a whole list of groups (ADR-0036, Entscheidung 2) - the
- * per-group counterpart of the aggregate figures a refused provider deletion quotes.
- *
- * <p>Counts, never rows: reading how many members a group has is a membership lookup and an audit
- * event, reading how many grants it holds is neither. The system administration therefore sees the
- * size of the work ahead without the interface fetching a single membership list on the way.
+ * Answers "wo wirkt diese Gruppe" for a list of groups (ADR-0036, Entscheidung 2). Counts only,
+ * never rows: reading members would be a membership lookup and an audit event.
  */
 @Service
 public class GroupEffectsService {
@@ -52,13 +48,9 @@ public class GroupEffectsService {
   }
 
   /**
-   * The effects of the named groups, of one provider's groups, or - with neither narrowing given -
-   * of every group of the caller's organization. Groups without any effect are part of the answer:
-   * that they have none is the very information the work list needs.
-   *
-   * <p><b>A fixed number of queries whatever the list's length.</b> Every one of the five effect
-   * kinds is read for the whole set at once; a count per group would make an organization with a
-   * few hundred directory units a thousand-query page.
+   * The effects of the named groups, of one provider's groups, or of every group of the caller's
+   * organization; groups without effect are included. A fixed number of queries whatever the
+   * length.
    */
   @Transactional(readOnly = true)
   public List<GroupEffectsView> listEffects(

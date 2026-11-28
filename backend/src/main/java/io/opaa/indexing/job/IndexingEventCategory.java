@@ -1,10 +1,8 @@
 package io.opaa.indexing.job;
 
 /**
- * Why a single item was skipped/rejected during an indexing run, or that the run recorded an error
- * for it. Mirrors {@code IndexingRunEventCategory} in the OpenAPI spec - kept as a separate domain
- * enum (like {@link JobStatus}/{@code IndexingStatus}) rather than a typeMappings-generated one,
- * mapped by hand in {@code LibraryController}, since it is never itself part of a request body.
+ * Why a single item was skipped or rejected during a run, or that an error was recorded for it.
+ * Domain twin of {@code IndexingRunEventCategory}, mapped by hand in {@code LibraryController}.
  */
 public enum IndexingEventCategory {
   REJECTED,

@@ -43,14 +43,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Computes and, when requested and plausible, applies the diff between the database and an
- * already-fetched {@link DirectorySnapshot}, so the slow directory fetch never runs inside a
- * transaction. A run sees only its provider's accounts and {@code ORG_UNIT} groups (ADR-0036,
- * Entscheidung 2) and matches groups by {@link Group#getExternalId()} only, so a rename is free of
- * side effects. Membership is flat; parent links are resolved in a second pass.
- *
- * <p>{@link #buildPlan} mutates nothing. Above the threshold, measured on memberships, dissolved
- * groups and locked accounts, a run stores a plan that {@link #confirmPlan} applies only while its
- * fingerprint matches (ADR-0036, Entscheidung 3). The caller records the status afterwards.
+ * already-fetched {@link DirectorySnapshot}. A run sees only its provider's accounts and {@code
+ * ORG_UNIT} groups (ADR-0036, Entscheidung 2), matches groups by {@link Group#getExternalId()};
+ * flat membership. {@link #buildPlan} mutates nothing; above the threshold a plan is stored and
+ * {@link #confirmPlan} applies it only while its fingerprint matches (Entscheidung 3).
  */
 @Service
 class DirectorySyncPlanExecutor {
@@ -143,9 +139,7 @@ class DirectorySyncPlanExecutor {
 
   /**
    * Drops a pending plan and records the decision in one transaction. The delete is scoped to the
-   * plan's own id, so a second, concurrent decision about the same plan removes no row - and then
-   * writes no entry either: an audit trail that claims two people discarded the same plan is worse
-   * than one that names the one who did.
+   * plan's id, so of two concurrent decisions only the one that removed the row writes an entry.
    *
    * @return whether this call was the one that removed the plan
    */
@@ -360,13 +354,10 @@ class DirectorySyncPlanExecutor {
   }
 
   /**
-   * Writes this provider's pending plan, replacing whatever it had - "ein neuer Lauf ersetzt den
-   * ausstehenden Plan" (ADR-0036, Entscheidung 3). The delete and the insert share this class's
-   * transaction, so a provider never ends up with two plans or with none where one was due; {@code
-   * uk_directory_sync_pending_plans_provider} holds the same invariant in the schema. The new plan
-   * keeps the creation time of the one it replaces: the decision has waited since the first plan
-   * nobody decided, and that is the age the status line and {@code plan.pending.age} report. A new
-   * plan takes the database clock, which every instance compares the same.
+   * Replaces this provider's pending plan (ADR-0036, Entscheidung 3) in this class's transaction
+   * ({@code uk_directory_sync_pending_plans_provider}). The new plan keeps the creation time of the
+   * one it replaces, as reported by {@code plan.pending.age}; a first plan takes the database
+   * clock.
    */
   private void storePendingPlan(SyncTarget target, SyncReport report, SyncPlan plan) {
     Optional<DirectorySyncPendingPlan> replaced =
@@ -638,14 +629,10 @@ class DirectorySyncPlanExecutor {
   }
 
   /**
-   * Which accounts of this provider the run would lock or unlock. Desired state per account: locked
-   * when the directory reports it disabled <em>or</em> stops reporting it at all - leaving the
-   * organization looks exactly like the latter from here - and active otherwise. A directory that
-   * reports no account status at all changes nothing.
-   *
-   * <p>The last login-capable system administrator is never locked (ADR-0036, Entscheidung 6),
-   * decided over the whole planned set through the guard of ADR-0033, whose advisory lock holds
-   * until the caller's transaction commits.
+   * Which accounts of this provider the run would lock or unlock: locked when reported disabled or
+   * no longer reported, active otherwise; no account status means no change. The last login-capable
+   * system administrator is never locked (ADR-0036, Entscheidung 6), via the ADR-0033 guard whose
+   * advisory lock holds until the caller's transaction commits.
    */
   private AccountPlan planAccounts(
       UUID organizationId,
@@ -932,13 +919,10 @@ class DirectorySyncPlanExecutor {
   }
 
   /**
-   * Applies the account half of the plan: the lock takes the access away, the unlock gives it back,
-   * each with its own audit entry; the interval in the account-state history follows from the
-   * changed {@code directory_locked_at} in the database.
-   *
-   * <p>A lock is never refused for open succession (ADR-0036, Entscheidung 6); its {@code
-   * LocalAccountAccessEndedEvent} lapses the access tokens in the same transaction (ADR-0035). Only
-   * the changed accounts are loaded as entities.
+   * Applies the account half of the plan, each lock and unlock with its own audit entry; the
+   * account-state history follows in the database. A lock is never refused for open succession
+   * (ADR-0036, Entscheidung 6); its {@code LocalAccountAccessEndedEvent} lapses access tokens in
+   * the same transaction (ADR-0035).
    */
   private void applyAccountStates(
       SyncTarget target, Instant now, SyncPlan plan, UUID correlationRef) {

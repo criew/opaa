@@ -8,14 +8,9 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * Gives each of the indicators that depend on a model endpoint or the vector store a health group
- * of its own instead of a share of the overall status. Each is a separate group, not one common
- * one, because each probe costs a call to a different backend - {@code
- * /actuator/health/embedding-model} embeds, {@code /actuator/health/vector-store} searches - and an
- * operator has to be able to ask exactly one of them.
- *
- * <p>Each bean carries the same switch as its indicator, so switching an indicator off leaves no
- * empty group behind.
+ * Gives each indicator that depends on a model endpoint or the vector store a health group of its
+ * own, so an operator can probe exactly one backend. Each bean carries its indicator's switch, so a
+ * switched-off indicator leaves no empty group.
  */
 @Configuration
 class ModelHealthGroupsConfiguration {

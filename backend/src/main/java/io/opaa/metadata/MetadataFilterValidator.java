@@ -14,19 +14,10 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Checks a {@link MetadataFilter} against the schema before it is stored on a chat or applied to a
- * question: an unknown Dokumentart code, an unknown library field, a condition whose shape does not
- * fit the field's type and a SELECT code outside the field's configured list are caller errors
- * (400). Nothing is mapped to a near match - a filter on a value no document can carry would
- * silently keep exactly the documents without one.
- *
- * <p>A library field is resolved only within the libraries the caller may read. A condition naming
- * any other library is rejected with the same message an unknown field gets, so the answer does not
- * reveal which fields a foreign library defines. It could not have narrowed anything either: the
- * metadata filter is subordinate to the permission filter.
- *
- * <p>With the metadata feature off (ADR-0044) no filter narrows anything: chat, search API and MCP
- * all pass here, so each runs without one, and a filter a chat stores is neither read nor replaced.
+ * Checks a {@link MetadataFilter} against the schema: unknown codes or fields, shape mismatches and
+ * SELECT codes outside the list are caller errors (400), never near-matched. Library fields resolve
+ * only in readable libraries; others get the unknown-field message. With the metadata feature off
+ * (ADR-0044) callers run without filter and a stored chat filter is neither read nor replaced.
  */
 @Component
 public class MetadataFilterValidator {

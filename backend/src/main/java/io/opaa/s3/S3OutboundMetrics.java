@@ -12,14 +12,10 @@ import software.amazon.awssdk.metrics.MetricCollection;
 import software.amazon.awssdk.metrics.MetricPublisher;
 
 /**
- * Hands the SDK's own metrics of every attempt to {@link OutboundMetrics} (ADR-0071, Entscheidung
- * 8): one {@code opaa.outbound.requests} per attempt, a retry included, with the outcome from the
- * answer's status or the SDK's error type. The SDK publishes a synchronous call on the calling
- * thread, which decides the path class. The SDK names no TLS failure apart, so a failed handshake
- * counts as {@code io_error}; an attempt without service time counts with the time of the whole
- * call. An attempt the {@link S3RequestGuard} refused (target, budget) never left the process and
- * does not count; the guard marks it on the calling thread, and since a refusal is not retried, it
- * is always the call's last attempt.
+ * Hands the SDK's per-attempt metrics to {@link OutboundMetrics} (ADR-0071, Entscheidung 8): one
+ * {@code opaa.outbound.requests} per attempt, retries included. A failed TLS handshake counts as
+ * {@code io_error}. An attempt refused by {@link S3RequestGuard} never left the process and does
+ * not count; the guard marks it on the calling thread.
  */
 final class S3OutboundMetrics implements MetricPublisher {
 

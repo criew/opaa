@@ -29,18 +29,11 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * The category {@code audit-log}: the entries in which the person acts, is the subject, is the
- * account object or is named in the payload ({@link AuditPayloadPersons}), found through her
- * existing pseudonym (never minted here) or, in older payloads, her account id. Besides {@link
- * AuditQueryService} the only reader of {@code audit_log}, for the person herself only, and without
- * an access entry of its own: the start and end events of the self-disclosure stand for it.
- *
- * <p>No pseudonym, no {@code reason} and no other person leaves: actor, subject and account object
- * go out as "Sie", "andere Person" or "System", a label of another account is dropped, {@code
- * before}/{@code after} pass {@link AuditSelfDisclosurePayload}. Read month by month: one scan of
- * the window for the ids of the person's entries ({@code subject_ref} has no index on purpose),
- * then the rows in pages of {@link #PAGE_SIZE} by primary key, each read in a short read-only
- * transaction.
+ * The category {@code audit-log}: entries in which the person acts, is subject or account object,
+ * or is named in the payload, found via her existing pseudonym (never minted) or account id. Writes
+ * no access entry of its own. No pseudonym, reason or other person leaves; payloads pass {@link
+ * AuditSelfDisclosurePayload}. Reads month by month in pages of {@link #PAGE_SIZE}, each in a short
+ * read-only transaction.
  */
 @Component
 public class AuditLogSelfDisclosureExporter implements SelfDisclosureExporter {

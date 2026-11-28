@@ -12,31 +12,17 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.ai.document.Document;
-import org.springframework.ai.embedding.BatchingStrategy;
-import org.springframework.ai.embedding.EmbeddingModel;
-import org.springframework.ai.embedding.EmbeddingOptions;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.ObjectMapper;
 
 /**
- * Writes already-embedded chunks into {@code vector_store} and {@code chunk_full_text} in a single
- * transaction - a plain JDBC upsert mirroring {@code PgVectorStore#doAdd}, not {@link
- * org.springframework.ai.vectorstore.VectorStore#add}, which embeds and writes in one step and
- * would hold the connection for the whole embedding round trip. {@link VectorChunkStore#addChunks}
- * embeds first, outside any transaction, so the connection here is held for a few local inserts.
- * Without that split, concurrent sub-batches could exceed HikariCP's pool and starve the query
- * path.
- *
- * <p>The vector goes to the column of the generation it was embedded under, as the database names
- * it under the schema lock held shared until commit ({@link EmbeddingIndexStore#lockGenerations}):
- * the embedding column, or the target column of a running model change. A generation no column
- * carries fails the write with {@link EmbeddingGenerationChangedException} before anything is
- * written, the full-text row included (ADR-0061, Entscheidung 6).
- *
- * <p>Schema and table name come from the same {@code spring.ai.vectorstore.pgvector.*} properties
- * {@code PgVectorStore} binds; {@code id-type} is assumed {@code UUID}, as elsewhere.
+ * Writes already-embedded chunks into {@code vector_store} and {@code chunk_full_text} in one
+ * transaction by plain JDBC upsert, so no connection is held during embedding. The vector goes to
+ * the column of its generation under the shared schema lock ({@link
+ * EmbeddingIndexStore#lockGenerations}); an unknown generation fails with {@link
+ * EmbeddingGenerationChangedException} before anything is written (ADR-0061, Entscheidung 6).
  */
 @Component
 public class VectorStoreWriter {
@@ -83,13 +69,9 @@ public class VectorStoreWriter {
   }
 
   /**
-   * Upserts {@code chunks} (id, content, metadata, embedding - same column layout {@code
-   * PgVectorStore} creates) and, in the same transaction, indexes each into {@code chunk_full_text}
-   * via {@link FullTextChunkStore#indexChunks}. {@code embeddings} must be positionally aligned
-   * with {@code chunks} (index i of one corresponds to index i of the other) - the contract {@link
-   * EmbeddingModel#embed(List, EmbeddingOptions, BatchingStrategy)} already guarantees.
+   * Upserts {@code chunks} and indexes them into {@code chunk_full_text} in the same transaction;
+   * {@code embeddings} is positionally aligned with {@code chunks}.
    *
-   * @param generation the generation of the model that embedded them
    * @throws EmbeddingGenerationChangedException when no column carries {@code generation}
    */
   @Transactional
@@ -134,23 +116,14 @@ public class VectorStoreWriter {
   }
 
   /**
-   * Writes new vectors for chunks that are already stored, by plain {@code UPDATE}: a chunk whose
-   * row is gone, or carries another text than {@code chunks} names, is skipped and never inserted
-   * again. Only the chunks whose vector row was updated get their {@code chunk_full_text} row, in
-   * the same transaction; the update holds their vector rows locked until commit, and every delete
-   * path removes the vector row before the full-text row, so no full-text row outlives its chunk.
-   * {@code embeddings} is positionally aligned with {@code chunks}. Content and metadata stay.
+   * Writes new vectors for stored chunks by plain {@code UPDATE}; a vanished or changed chunk is
+   * skipped, never re-inserted, and only updated chunks get their full-text row. Lock order: column
+   * lock ({@link EmbeddingIndexState#whileWriting}), sorted document locks, vector rows {@code
+   * NOWAIT}; single-document writers take the same document lock, so nobody deadlocks.
    *
-   * <p>Lock order: first the column lock ({@link EmbeddingIndexState#whileWriting}), then the
-   * document lock of every document the chunks name (sorted), then the vector rows, {@code NOWAIT}.
-   * The single-document writers ({@link #deleteChunksOfDocument}, {@link #updateDocumentMetadata})
-   * take the same document lock before their first row, so they wait instead of deadlocking; a
-   * library-wide delete holding a row fails this write at once instead of deadlocking with it.
-   *
-   * @param generation the generation of the model that embedded them
    * @return how many chunks were still stored and got their new vector
-   * @throws org.springframework.dao.CannotAcquireLockException when another writer holds one of the
-   *     vector rows; nothing is written then
+   * @throws org.springframework.dao.CannotAcquireLockException when another writer holds a vector
+   *     row
    * @throws EmbeddingGenerationChangedException when no column carries {@code generation}
    */
   @Transactional
@@ -327,11 +300,9 @@ public class VectorStoreWriter {
   }
 
   /**
-   * Rewrites document-level keys on every chunk of {@code documentId} in place (ADR-0024): removes
-   * every key in {@code keysToClear} first, then merges {@code values}. Touches neither content nor
-   * embedding nor {@code chunk_full_text}, which is what lets a metadata correction skip
-   * re-embedding entirely. Takes the document lock before its first row, like {@link
-   * #deleteChunksOfDocument}.
+   * Rewrites document-level keys on every chunk of {@code documentId} (ADR-0024): clears {@code
+   * keysToClear}, then merges {@code values}; content, embedding and full text stay. Takes the
+   * document lock first.
    *
    * @return the number of chunks updated
    */

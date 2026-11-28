@@ -5,15 +5,9 @@ import org.xml.sax.Attributes;
 import org.xml.sax.SAXException;
 
 /**
- * The {@code text:h}/{@code text:p} text accumulation every ODF handler shares: {@code
- * text:s}/{@code text:tab}/{@code text:line-break} rendering and the character budget guard. A
- * caller forwards every SAX callback and routes the text {@link #endElement} returns to its own
- * structure (events, slides, header/footer roles).
- *
- * <p>A {@code styles.xml} handler ({@link #forStyles}) never collects text inside a known ODF field
- * element ({@link #FIELD_ELEMENTS}), whose cached value is wrong for every page but the one it was
- * computed on; a {@code content.xml} handler ({@link #forContent}) reads a field's text as body
- * text, since there it is the document's own content.
+ * Shared {@code text:h}/{@code text:p} accumulation of the ODF handlers ({@code text:s}, {@code
+ * text:tab}, {@code text:line-break}, character budget). {@link #forStyles} skips {@link
+ * #FIELD_ELEMENTS} (cached values); {@link #forContent} reads them as body text.
  */
 final class OdfParagraphTextCollector {
 

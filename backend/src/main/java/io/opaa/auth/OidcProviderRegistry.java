@@ -34,34 +34,13 @@ import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
 /**
- * The process-local registry of enabled providers the multi-issuer resolver consults for every
- * bearer token (ADR-0025 Entscheidung 1): one {@link JwtDecoder} per enabled row, keyed by the
- * normalized issuer. An issuer no enabled provider owns resolves to a manager that refuses every
- * token with {@code error_description="unknown_issuer"} - the SPA tells that apart from an expired
- * token - so a provider disabled or deleted is refused from the first token after the commit.
- *
- * <p>Refreshed from the enabled rows on every {@link OidcProvidersChangedEvent} <em>after</em> its
- * transaction committed (mirroring {@code ActiveChatModelResolver}), and lazily on first use. A
- * refresh keeps the decoder of every row whose verification inputs (issuer, client id, JWK set
- * address) did not change - a rename, a reorder or a claim-mapping edit fetches nothing - and
- * builds decoders only for new or changed rows. A row whose address the {@link OidcAddressPolicy}
- * rejects or whose decoder cannot be built (discovery not reachable yet - Keycloak regularly starts
- * after OPAA in the Compose stack) is logged and skipped so the remaining providers stay reachable;
- * it is kept as {@link Failure} and rebuilt on the next token of its issuer once {@link
- * #RETRY_INTERVAL} passed - at most once per interval, however many request threads carry that
- * issuer - so it does not stay out until the next restart.
- *
- * <p>Bound to the {@link InvalidationBus} (ADR-0053, Entscheidung 5): a change of {@code
- * oidc_providers} on any instance marks the set stale, and the next lookup rebuilds it; while the
- * bus does not listen, every lookup rebuilds it from the rows. So a provider disabled, a claim
- * mapping changed or the local accounts switched off on another instance take effect here without a
- * restart.
- *
- * <p>The {@code LOCAL} row (ADR-0033, Entscheidung 4) is read from the same enabled rows but gets
- * no decoder from the factory - the local issuer's decoder is fixed and registered next to this
- * registry ({@code io.opaa.account.LocalIssuerAuthenticationManagerResolver}); what the row
- * contributes is its {@code enabled} flag, {@link #localAccountsEnabled()}, the management switch
- * the token validator and the login consult without a query of their own.
+ * Process-local registry of one {@link JwtDecoder} per enabled provider, keyed by normalized issuer
+ * (ADR-0025 Entscheidung 1); unknown issuers are refused with {@code unknown_issuer}. Refreshed
+ * after commit of every {@link OidcProvidersChangedEvent} and lazily, keeping unchanged decoders. A
+ * failing row is skipped as {@link Failure} and retried at most once per {@link #RETRY_INTERVAL}.
+ * Bound to the {@link InvalidationBus} (ADR-0053, Entscheidung 5): a change on any instance marks
+ * it stale; while the bus does not listen, every lookup rebuilds. The LOCAL row only supplies
+ * {@link #localAccountsEnabled()}.
  */
 public class OidcProviderRegistry
     implements AuthenticationManagerResolver<String>, InvalidationSubscriber {

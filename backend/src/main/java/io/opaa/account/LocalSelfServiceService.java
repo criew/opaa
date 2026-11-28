@@ -17,18 +17,11 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
 /**
- * The self-service of local accounts as the API sees it (ADR-0033, Entscheidungen 9, 10 and 11):
- * the two link flows exist only while the management is switched on, the setting is on (with a
- * domain list for registration) and a public base URL can carry a link; the two link endpoints
- * exist always. Nothing here tells the caller whether an address has an account: after the field
- * checks - which reveal nothing about accounts - "forgot password" and a registration hand their
- * account work (lookup, account, mail) to the {@link MailDispatchExecutor} and answer after {@link
- * #RESPONSE_FLOOR}, so the response time is the same constant in every outcome; synchronous lookups
- * would let the time betray the account. A registration carries no password and only a provisional
- * name: both are set when the verification link is redeemed, so only who holds the mailbox decides
- * them. Deliberately not {@code @Transactional}: the account writes are one transaction each in
- * {@link LocalSelfServiceAccountService} and {@link LocalPasswordService}, run on the executor's
- * thread; the link mail goes to the outbox in that transaction and leaves after its commit.
+ * Local self-service (ADR-0033, Entscheidungen 9-11); link flows exist only with management and
+ * setting on and a public base URL. Never reveals whether an address has an account: reset and
+ * registration run on the {@link MailDispatchExecutor} and answer after {@link #RESPONSE_FLOOR}.
+ * Name and password are set only via the verification link. Not {@code @Transactional}: writes are
+ * transactions of {@link LocalSelfServiceAccountService} and {@link LocalPasswordService}.
  */
 @Service
 public class LocalSelfServiceService implements LocalSelfServiceAvailability {

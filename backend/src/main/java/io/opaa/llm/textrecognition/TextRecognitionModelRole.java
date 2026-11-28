@@ -18,17 +18,11 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 /**
- * The text recognition (OCR) model role, built like {@code TranscriptionModelRole}: the one entry
- * point for "may a scanned PDF be read, by which service?" and "what state is the role in?".
- *
- * <p>Two levels must agree: the operation's switch {@link TextRecognitionProperties#enabled()} (off
- * by default) and the role's own switch in the model administration ({@link
- * TextRecognitionEndpoints}), read on every call. While the operation's switch is off the role is
- * neither evaluated nor contacted - no probe, no call, whatever is stored.
- *
- * <p>The indexing asks {@link #active()} for the endpoint in force and reads documents through
- * {@link #convertWithDocling} or {@link #recognizePage}; the limits are {@link #limits()}. The last
- * known state is the installation's ({@link ModelRoleObservations}, ADR-0053, Entscheidung 12).
+ * The OCR model role. Needs both {@link TextRecognitionProperties#enabled()} (off by default; when
+ * off nothing is evaluated or contacted) and the role switch of {@link TextRecognitionEndpoints},
+ * read per call. Indexing uses {@link #active()}, {@link #convertWithDocling}, {@link
+ * #recognizePage} and {@link #limits()}. State is installation-wide ({@link ModelRoleObservations},
+ * ADR-0053, Entscheidung 12).
  */
 @Service
 public class TextRecognitionModelRole extends OptionalModelRole<TextRecognitionEndpoint>
@@ -120,13 +114,11 @@ public class TextRecognitionModelRole extends OptionalModelRole<TextRecognitionE
   }
 
   /**
-   * Converts a whole PDF with docling-serve within {@link TextRecognitionProperties#callTimeout()}.
-   * A call the role cannot make as configured (no answer, key refused, wrong address, server error)
-   * moves the role to {@link OptionalRoleState#UNREACHABLE} with the reason; overload and a
-   * document refusal leave the role as it is.
+   * Converts a PDF with docling-serve within {@link TextRecognitionProperties#callTimeout()};
+   * failures of the configured call move the role to {@link OptionalRoleState#UNREACHABLE},
+   * overload and document refusals do not.
    *
-   * @throws IllegalStateException for another connection type or while the operation's switch is
-   *     off; nothing was sent
+   * @throws IllegalStateException for another connection type or with the switch off; nothing sent
    */
   public TextRecognitionClient.DoclingConversion convertWithDocling(
       ActiveTextRecognition active, byte[] pdf) {

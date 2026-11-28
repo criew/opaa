@@ -15,12 +15,9 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtIss
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Wires the parts of the local issuer that are not plain components (ADR-0033): the password policy
- * over the settings singleton, the resolver {@link OidcSecurityConfig} hands to the resource
- * server, and - in the {@code oidc} profile only, like the endpoints - the {@code pcr} filter
- * {@code OidcSecurityConfig} places after authorization. The filter is a bean here and not a
- * scanned component so the {@code @WebMvcTest} slices of the public paths, which include every
- * scanned {@code Filter}, are not forced to satisfy its dependencies.
+ * Wires the local issuer's non-component parts (ADR-0033): the password policy, the resolver for
+ * the resource server and, in the {@code oidc} profile, the {@code pcr} filter - a bean, not a
+ * scanned component, so {@code @WebMvcTest} slices need not satisfy its dependencies.
  */
 @Configuration
 public class LocalAuthIssuerConfiguration {

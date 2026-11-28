@@ -34,13 +34,10 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * The category {@code chats} of the self-disclosure: the person's own chats ({@code author_id})
- * with their marks and notes, then every message as one flat record. A source of an answer goes out
- * only as document title, library and page ({@link #sourceLine}, {@link #pageOf}), built from a
- * positive list of the stored JSON, never its excerpt, chunk or document id. Chats are read in
- * pages, the messages of a chat in pages of their sequence, each page in a short read-only
- * transaction. A library or space she may no longer see appears without its name ({@link
- * ReadableAssetNames}).
+ * Self-disclosure category {@code chats}: the person's own chats with marks and notes, then every
+ * message. A source goes out only as title, library and page ({@link #sourceLine}), from a positive
+ * list, never excerpt, chunk or id. Read in pages, each in a short read-only transaction; a library
+ * or space she may no longer see appears without its name ({@link ReadableAssetNames}).
  */
 @Component
 public class ChatSelfDisclosureExporter implements SelfDisclosureExporter {

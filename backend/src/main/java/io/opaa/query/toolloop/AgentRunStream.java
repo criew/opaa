@@ -13,16 +13,11 @@ import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
 
 /**
- * The stream of one agent run (ADR-0070, ADR-0053): it tells the reader the steps, keeps the
- * connection alive with a ping every {@code heartbeat} also while the model or a tool works, and
- * decides at each {@link #checkpoint} whether the run must end. A run ends when the person stopped
- * it - the mark lies in the database, set by any instance -, when a write to the reader failed, or
- * when the instance stops. A closed connection is noticed only at a later write, which is why the
- * stop mark and not the failed write is what keeps a tool from running.
- *
- * <p>The stop of the instance interrupts the request thread only while it waits for the model, so
- * that the call returns at once; after the {@link #lastCheckpoint} the run is kept and the stop is
- * ignored, and after {@link #close} the thread - a pooled web server worker - is never interrupted.
+ * The stream of one agent run (ADR-0070, ADR-0053): reports steps, pings every {@code heartbeat}
+ * and decides at each {@link #checkpoint} whether the run must end (stop mark in the database,
+ * failed write, or instance stop). Instance stop interrupts the request thread only while waiting
+ * for the model; after {@link #lastCheckpoint} it is ignored, and after {@link #close} the thread
+ * is never interrupted.
  */
 final class AgentRunStream implements AgentRunEvents, AutoCloseable {
 

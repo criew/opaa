@@ -54,12 +54,9 @@ public final class HtmlContentRoots {
   }
 
   /**
-   * The content root(s) of {@code htmlDoc}, with the boilerplate stripping that has to happen
-   * relative to them already applied: {@link #UNCONDITIONAL_BOILERPLATE_SELECTOR} goes
-   * document-wide first. Every {@code mainContentSelector} match is a root except one nested in
-   * another, which is dropped in favour of its outer one so no content is read twice. Without any
-   * match the body is the root and header/footer go too - there is no narrower area left to
-   * preserve nested chrome for.
+   * The content roots of {@code htmlDoc}, boilerplate stripped ({@link
+   * #UNCONDITIONAL_BOILERPLATE_SELECTOR} document-wide first): every {@code mainContentSelector}
+   * match not nested in another; without a match the body, with header and footer removed.
    */
   public static List<Element> select(Document htmlDoc, String mainContentSelector) {
     return select(htmlDoc, QueryParser.parse(mainContentSelector));

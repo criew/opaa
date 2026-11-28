@@ -29,16 +29,10 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Grants, revokes and evaluates the "Sicht als" befugnis (ADR-0065, Entscheidung 9c). Two
- * properties this class exists to keep:
- *
- * <ul>
- *   <li>Holding {@code SYSTEM_ADMIN} confers nothing here. An administrator may <em>grant</em> the
- *       befugnis, but {@link #requireImpersonationPermission} looks only at rows of {@link
- *       DiagnosticImpersonationGrant} - there is no role branch in it, for any role.
- *   <li>The befugnis is unrelated to reading the protocol, which is {@code SystemRole.AUDITOR}'s
- *       and is checked in {@link DiagnosticContextLogQueryService}. Neither implies the other.
- * </ul>
+ * Grants, revokes and evaluates the "Sicht als" befugnis (ADR-0065, Entscheidung 9c). {@code
+ * SYSTEM_ADMIN} may grant it but confers nothing: {@link #requireImpersonationPermission} looks
+ * only at grant rows. Unrelated to reading the protocol ({@code SystemRole.AUDITOR}, {@link
+ * DiagnosticContextLogQueryService}).
  */
 @Service
 public class DiagnosticImpersonationGrantService {
@@ -75,16 +69,10 @@ public class DiagnosticImpersonationGrantService {
   }
 
   /**
-   * Grants the befugnis. Only a {@code SYSTEM_ADMIN} may do so - granting a right and holding it
-   * are separate acts, and this method is the granting one. Rejects a window that is empty, ends in
-   * the past, or is longer than {@link DiagnosticImpersonationGrant#MAX_VALIDITY_MONTHS} months.
-   *
-   * <p><b>The scope is any provider group of the same organization</b> - {@link GroupKind#ORG_UNIT}
-   * or {@link GroupKind#IDENTITY_PROVIDER} (ADR-0036, Entscheidung 3): a house that stays in token
-   * mode never gets an {@code ORG_UNIT} group, and the befugnis would be ungrantable there for
-   * good. An internal group is no Organisationseinheit and stays out, a group of a switched-off
-   * provider reaches nobody, and a group below the Mindestgruppengröße is a person with a name
-   * rather than a group - {@link #requireUsableScope} is asked here and again on every use.
+   * Grants the befugnis; {@code SYSTEM_ADMIN} only. Rejects a window that is empty, ends in the
+   * past or exceeds {@link DiagnosticImpersonationGrant#MAX_VALIDITY_MONTHS} months. The scope is a
+   * provider group ({@link GroupKind#ORG_UNIT} or {@link GroupKind#IDENTITY_PROVIDER}, ADR-0036,
+   * Entscheidung 3) checked by {@link #requireUsableScope} here and on every use.
    */
   @Transactional
   public DiagnosticImpersonationGrant grant(
@@ -132,14 +120,9 @@ public class DiagnosticImpersonationGrantService {
   }
 
   /**
-   * Revokes what {@code issuerUserId}'s account still confers on others, as the deletion of that
-   * account (ADR-0016, Entscheidung 4: the Auflage on a Kontolöschungsfunktion). Without this the
-   * schema's cascade would take those rows from holders who remain - silently, and without the
-   * revocation event every other end of a befugnis has. The event is the one {@link #revoke}
-   * writes, so an evaluation reads both alike; the rows themselves then go with the cascade.
-   *
-   * <p>{@code MANDATORY}: the revocation is only true if the deletion it belongs to commits, so it
-   * has to run in the caller's transaction, never in one of its own.
+   * Revokes what {@code issuerUserId}'s account still confers on others, as part of its deletion
+   * (ADR-0016, Entscheidung 4), writing the same event as {@link #revoke}; the rows then go with
+   * the cascade. {@code MANDATORY}: runs only in the deleting transaction.
    */
   @Transactional(propagation = Propagation.MANDATORY)
   public List<DiagnosticImpersonationGrant> revokeGrantsIssuedBy(
@@ -164,16 +147,10 @@ public class DiagnosticImpersonationGrantService {
   }
 
   /**
-   * The grant that lets {@code actor} assume {@code targetUserId}'s rights context right now, or an
-   * {@link AccessDeniedException}. Requires an unrevoked, currently valid grant whose
-   * Organisationseinheit the target person is a member of - a valid grant for a different unit is
-   * no permission for this person.
-   *
-   * <p><b>The scope is measured again here</b> (ADR-0036, Entscheidung 3): a group of seven active
-   * accounts at the time of granting can have one half a year later, and the befugnis would then be
-   * a person context without the Schutzmechanik of one. The grant itself is left alone - it stays
-   * valid and unrevoked, it is only not usable - so neither the protocol nor the administration's
-   * overview gets a break out of a group that shrank.
+   * The grant that lets {@code actor} assume {@code targetUserId}'s rights context now, or {@link
+   * AccessDeniedException}: an unrevoked, valid grant whose scope the target belongs to. The scope
+   * is measured again here (ADR-0036, Entscheidung 3); a shrunk scope makes the grant unusable
+   * without revoking it.
    */
   @Transactional(readOnly = true)
   public DiagnosticImpersonationGrant requireImpersonationPermission(
@@ -248,16 +225,10 @@ public class DiagnosticImpersonationGrantService {
   }
 
   /**
-   * Whether the scope is one right now, or why it is not: a provider group of this organization
-   * that is effective - not dissolved, its provider switched on, not a token group its provider no
-   * longer maintains (ADR-0036, Entscheidung 3: a frozen membership is no picture of the present) -
-   * and reaching at least {@link GroupSizeProperties#minimumGroupSize()} active accounts. Asked at
-   * the granting and at every use, so both answers come from one place and the refusal reads the
-   * same in both.
-   *
-   * <p><b>The refusal never carries the size.</b> Below the Mindestgruppengröße a house withholds
-   * the figure (ADR-0036, Entscheidung 9; {@code GroupMemberDisclosureAdapter}), and "reaches one
-   * active account" about a named person's unit would be the disclosure the mark exists to prevent.
+   * Whether the scope is usable now: an effective provider group of this organization (not
+   * dissolved, provider on, not an unmaintained token group; ADR-0036, Entscheidung 3) reaching at
+   * least {@link GroupSizeProperties#minimumGroupSize()} active accounts. Asked at granting and on
+   * every use. The refusal never carries the size (ADR-0036, Entscheidung 9).
    */
   private void requireUsableScope(
       UUID scopeGroupId, UUID organizationId, Function<String, RuntimeException> refusal) {

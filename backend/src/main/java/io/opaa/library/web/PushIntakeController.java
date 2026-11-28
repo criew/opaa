@@ -16,12 +16,9 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * The one endpoint a source calls into OPAA to push a change notification (ADR-0038). Reachable
- * without a session through its own security chain ({@code io.opaa.auth.PushIntakeSecurityConfig});
- * the library's connector authenticates the request against the library's push secret. The body is
- * read as raw bytes, so a signature is verified over exactly what was sent, and through a bound of
- * {@value #MAX_BODY_BYTES} before anything else: a stranger must not make the backend buffer an
- * arbitrarily large body only to be told 401 afterwards.
+ * The endpoint a source calls to push a change notification (ADR-0038), sessionless via {@code
+ * io.opaa.auth.PushIntakeSecurityConfig}. The body is read as raw bytes, so the signature covers
+ * exactly what was sent, and bounded to {@value #MAX_BODY_BYTES} before anything else.
  */
 @RestController
 public class PushIntakeController {

@@ -14,14 +14,10 @@ import java.util.Map;
 import java.util.stream.Stream;
 
 /**
- * Entry point of {@code ./gradlew complianceDocs}: reads the manifest delivered with the build and
- * writes every {@link FactSheet} as {@code <name>.md} plus the JSON form {@value #JSON_FILE} into
- * the output directory, replacing the files of an earlier run.
- *
- * <p>Arguments: output directory, OPAA version, commit and optionally the generation date ({@code
- * YYYY-MM-DD}), else today in UTC; with a given date the same manifest yields the same files. With
- * {@code --anchors <file>} it writes the placeholder targets ({@link #ANCHOR_HEADER}) instead,
- * which the header check of {@code docs/behoerden/} reads.
+ * Entry point of {@code ./gradlew complianceDocs}: writes every {@link FactSheet} as {@code
+ * <name>.md} plus {@value #JSON_FILE}, replacing an earlier run. Arguments: output directory,
+ * version, commit, optional date ({@code YYYY-MM-DD}, else today UTC; deterministic when given).
+ * {@code --anchors <file>} writes the placeholder targets ({@link #ANCHOR_HEADER}) instead.
  */
 public final class FactSheetGenerator {
 

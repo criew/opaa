@@ -47,12 +47,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * An HTTP directory listing. The connection test uses the run's own building blocks - {@link
- * SourceHttpClientFactory}, the shared {@link SourceRequestPolicy} headers, {@link
- * RedirectFollowingFetcher} with the target validation on every hop - and reads the listing page
- * bounded by {@code opaa.indexing.rss.max-page-size-bytes}. It looks at the top level only and
- * counts by file name; the run itself decides from each downloaded file. The original of an indexed
- * document is streamed from its stored URL ({@link RemoteOriginalAccess}).
+ * An HTTP directory listing. The connection test reuses the run's client, headers and {@link
+ * RedirectFollowingFetcher} and reads only the top-level page, bounded, counting by file name.
+ * Originals stream from their stored URL ({@link RemoteOriginalAccess}).
  */
 @DataFlow("source-web")
 public class HttpDirectorySourceConnector implements SourceConnector, OriginalAccess {

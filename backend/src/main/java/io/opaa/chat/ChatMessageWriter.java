@@ -11,12 +11,10 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * The write-phase persistence unit of one {@link ChatService#appendTurn} retry attempt. {@link
- * #writeTurnOnce}'s {@link Propagation#REQUIRES_NEW} guarantees a failed attempt's rollback never
- * poisons a later retry attempt sharing one physical transaction - it says nothing about connection
- * count on its own; {@code appendTurn}'s own {@code Propagation.NOT_SUPPORTED} is what guarantees
- * this method's transaction is never a <em>second</em> connection held alongside an ambient one,
- * which deadlocks the pool under load.
+ * The write-phase unit of one {@link ChatService#appendTurn} attempt. {@link
+ * Propagation#REQUIRES_NEW} keeps a failed attempt's rollback from poisoning a retry; {@code
+ * appendTurn}'s {@code NOT_SUPPORTED} keeps it from being a second connection beside an ambient
+ * one.
  */
 @Service
 class ChatMessageWriter {
@@ -41,17 +39,10 @@ class ChatMessageWriter {
   }
 
   /**
-   * Inserts the question/answer pair at the next free sequence and applies the two atomic, targeted
-   * {@code UPDATE}s {@link ChatRepository}'s Javadoc documents (title-from-first-question fallback,
-   * {@code updated_at} touch) - see {@link ChatService#appendTurn} for the retry loop and
-   * rollback-isolation reasoning around this call. The sender's own message brings the chat back
-   * from the sender's chat archive, in the same transaction as the turn; nobody else's archive
-   * changes. {@code usedPrompt} - may be {@code null} - goes onto the question's message only, as
-   * do {@code attachmentIds}, bound to the chat with the turn; {@code answerAttachmentIds} - files
-   * a tool produced for the answer - go onto the answer's message the same way. One no longer
-   * bindable (deleted, or bound elsewhere meanwhile) rolls the turn back.
-   *
-   * @return true if this turn was the chat's very first ({@code nextSequence == 0})
+   * Inserts the turn at the next free sequence and applies {@link ChatRepository}'s atomic title
+   * fallback and touch; un-archives the chat for the sender only. {@code usedPrompt} and {@code
+   * attachmentIds} go onto the question, {@code answerAttachmentIds} onto the answer; one no longer
+   * bindable rolls the turn back. Returns whether this was the chat's very first turn.
    */
   @Transactional(propagation = Propagation.REQUIRES_NEW)
   boolean writeTurnOnce(

@@ -15,15 +15,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Re-extracts a single attachment from its parent document's own original (ADR-0022): runs the
- * parent's routed pipeline solely for its {@code discoveredAttachments} and copies the one at
- * {@code index} - the extraction order encoded in the attachment's synthetic {@code file_path} - to
- * a temp file <b>the caller owns and must delete</b>. The run is restricted to that index, so a
- * message with many attachments costs one temp file, not one per attachment.
- *
- * <p>Attachment bytes are never stored at indexing time, so every read path re-extracts here.
- * Sharing this one implementation is what keeps the extraction order, and with it the meaning of
- * the stored index, identical to the indexing run's.
+ * Re-extracts one attachment from its parent's original (ADR-0022) by running the parent's pipeline
+ * restricted to {@code index}, copying it to a temp file <b>the caller owns and must delete</b>.
+ * Attachment bytes are never stored, so every read path re-extracts here; sharing this code keeps
+ * the extraction order, and so the stored index, identical to the indexing run's.
  */
 public class AttachmentExtractor {
 

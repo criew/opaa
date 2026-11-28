@@ -21,19 +21,11 @@ import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.stereotype.Service;
 
 /**
- * Splits a question into up to {@code maxSubQueries} independent, self-contained search queries
- * (docs/handbuch/referenz/wie-die-suche-arbeitet.md), resolving a conversation-relative follow-up
- * into a standalone question in the process.
- *
- * <p>{@link #decompose} never throws: any LLM failure, unparsable or empty response, or output
- * unrelated to the question (see {@link #countUnrelated}) yields {@link Optional#empty()}, which
- * {@link SubQueryDecompositionStage} takes as "run the single-query fallback". Every such fallback
- * is logged at WARN with counts only - never with the question or the sub-queries - and counted on
- * {@code opaa.query.decomposition.fallback}, so no path out of here is silent. A message without
- * anything to search for is <b>not</b> a fallback: the model answers {@link #NO_SEARCH_SENTINEL},
- * which yields an empty list and is counted on {@code opaa.query.decomposition.no-search}. The
- * {@link ChatClient} is resolved fresh per call, from the same systemwide active chat model the
- * answer uses.
+ * Splits a question into up to {@code maxSubQueries} self-contained search queries, resolving
+ * follow-ups. {@link #decompose} never throws: any failure or unrelated output ({@link
+ * #countUnrelated}) yields {@link Optional#empty()}, logged at WARN with counts only and counted on
+ * {@code opaa.query.decomposition.fallback}. {@link #NO_SEARCH_SENTINEL} yields an empty list
+ * ({@code ...no-search}). The {@link ChatClient} is resolved per call from the active chat model.
  */
 @DataFlow("chat-model")
 @Service
@@ -99,15 +91,8 @@ public class QueryDecompositionService {
           .collect(Collectors.toUnmodifiableSet());
 
   /**
-   * Deliberately carries <b>no</b> example sentence: a small instruct model regularly mistakes an
-   * example inside a rule for the task itself and returns it verbatim, discarding the user's
-   * question while still looking like a successful decomposition. The output format is therefore
-   * described, never demonstrated; the sentinel rule names sentence beginnings, not sentences.
-   *
-   * <p>Equally deliberately a <b>fixed</b> text, the Gesprächsnotiz rule included: the rule is an
-   * instruction, not context, and stating it unconditionally keeps this template free of anything
-   * derived from the run - which is what {@link DecompositionContext}'s anchor-space invariant
-   * rests on. The note itself arrives as a context block, never here.
+   * Carries no example sentence (small models return examples verbatim) and is fixed text, nothing
+   * derived from the run, which {@link DecompositionContext}'s anchor-space invariant relies on.
    */
   private static final String SYSTEM_PROMPT_TEMPLATE =
       """
@@ -257,18 +242,10 @@ public class QueryDecompositionService {
   }
 
   /**
-   * How many of {@code subQueries} share no anchor token with {@code context}: a decomposition is a
-   * reformulation of what the user asked in the context it was asked in, so a sub-query without a
-   * single word in common with any of that material is model output that replaced the question.
-   *
-   * <p>The anchor space is {@link DecompositionContext#contextTexts()} - the material the model was
-   * given, minus the boilerplate of any rendered block, by construction rather than by an
-   * enumeration here. See that method for why a block's own heading must stay out of it.
-   *
-   * <p>All or nothing: {@link #decompose} falls back as soon as this returns anything above zero,
-   * because dropping one sub-query of a correct decomposition loses a whole topic. The check is
-   * skipped - returning zero - when the context yields at most one anchor, and for a script without
-   * word separators, where every sub-query would look unrelated.
+   * How many {@code subQueries} share no anchor token with {@link
+   * DecompositionContext#contextTexts()}; {@link #decompose} falls back on any value above zero.
+   * Returns zero (check skipped) when the context yields at most one anchor, or for scripts without
+   * word separators.
    */
   private static long countUnrelated(List<String> subQueries, DecompositionContext context) {
     Set<String> anchors = new HashSet<>();

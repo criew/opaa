@@ -52,12 +52,9 @@ public class DocumentService {
           + " Texterkennung nötig, die derzeit nicht eingerichtet ist";
 
   /**
-   * Everything found below the document directory, split into what will be indexed, what was
-   * rejected because of its format, and which of the indexed files carried an extension that did
-   * not match their actually detected content. The rejected files are carried out of here on
-   * purpose: they belong in the indexing job's counters, not in a filter nobody sees. {@code
-   * unreadable} names the entries below the directory the walk could not enter or inspect - what
-   * lies beneath them is unknown, so a non-empty list means the listing is incomplete.
+   * Everything below the document directory: indexed, rejected by format, and indexed with
+   * mismatching extension. {@code unreadable} names entries the walk could not inspect; non-empty
+   * means incomplete.
    */
   public record DiscoveredFiles(
       List<Path> supported,
@@ -79,15 +76,10 @@ public class DocumentService {
   public record FormatMismatch(Path file, String detectedExtension) {}
 
   /**
-   * @param supportedFormats what the caller's run admits - passed in rather than held as a field,
-   *     because it is derived from the registered formats and the fallback format needs this class
-   *     to parse, which a field would close into a bean cycle
-   * @throws IOException if {@code directory} does not exist or is not a directory - a missing
-   *     source path must fail the run rather than report an empty, successful bestand, which {@code
-   *     AsyncIndexingExecutor}'s stale-document cleanup would read as "every indexed document
-   *     vanished" and act on by deleting the whole library's content. The same holds when {@code
-   *     directory} itself cannot be listed; an unreadable entry below it is skipped and reported in
-   *     {@link DiscoveredFiles#unreadable()} instead.
+   * @param supportedFormats what the caller's run admits; a parameter to avoid a bean cycle
+   * @throws IOException if {@code directory} is missing, not a directory or not listable, so the
+   *     stale-document cleanup never deletes a library; unreadable entries below go to {@link
+   *     DiscoveredFiles#unreadable()}
    */
   public DiscoveredFiles discoverFiles(Path directory, SupportedDocumentFormats supportedFormats)
       throws IOException {

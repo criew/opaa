@@ -17,28 +17,11 @@ import java.util.UUID;
 import org.springframework.data.domain.Persistable;
 
 /**
- * One entry of the append-only audit trail (ADR-0059): "wer, wann, was, an welchem Objekt, mit
- * welchem Ergebnis". Immutable by design - there is no update method and no setter beyond the
- * constructor. That is only the application-level half of "nur anfügend"; the binding half is a
- * database privilege restriction on the underlying table.
- *
- * <p>{@code recordedAt} is stamped once by {@link AuditLogService#record} from the database clock;
- * {@code audit_log.recorded_at} has no database-level {@code DEFAULT} precisely so that is the
- * single source of the timestamp, and {@code @PrePersist} refuses an entry without it. This class
- * implements {@link Persistable} with {@link #isNew()} always {@code true}: without it, Spring Data
- * JPA treats an entity whose {@code @Id} is already assigned (as it always is here - {@code
- * eventId} is generated in the constructor, not by the database) as not-new and routes {@code save}
- * through {@code EntityManager#merge} instead of {@code #persist}, which operates on a copy and
- * leaves the instance the caller passed to {@link AuditLogService#record} detached.
- *
- * <p>{@code before}/{@code after} deliberately hold pre-serialized JSON text rather than a
- * structured type: the protocol rules require them "eng begrenzt auf das rechtlich Erhebliche", not
- * a full object dump, and what counts as relevant differs per {@link AuditEventType} - the calling
- * service decides what goes in, within the keys {@link AuditEventCatalog} lists for the type.
- *
- * <p>{@code actorRef} and {@code subjectRef} (when the subject is a {@link AuditSubjectKind#USER})
- * are pseudonym ids from {@link AuditActorPseudonym}, not user ids - the whole point of keeping
- * that mapping in a separate, independently deletable table.
+ * One immutable entry of the append-only audit trail (ADR-0059); the binding guarantee is a
+ * database privilege restriction. {@code recordedAt} is set only by {@link AuditLogService#record};
+ * {@code @PrePersist} refuses an entry without it. {@link #isNew()} is always {@code true} so
+ * {@code save} persists, never merges. {@code before}/{@code after} hold JSON limited to {@link
+ * AuditEventCatalog}'s keys; actor/subject refs are pseudonym ids, never user ids.
  */
 @Entity
 @Table(name = "audit_log")

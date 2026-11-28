@@ -1,10 +1,10 @@
 package io.opaa.selfdisclosure;
 
+import io.opaa.common.Sha256;
 import java.io.FilterOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
 
 /**
@@ -21,11 +21,7 @@ final class DeliveredBytes extends FilterOutputStream {
 
   DeliveredBytes(OutputStream out) {
     super(out);
-    try {
-      this.digest = MessageDigest.getInstance("SHA-256");
-    } catch (NoSuchAlgorithmException e) {
-      throw new IllegalStateException("SHA-256 is part of every JRE", e);
-    }
+    this.digest = Sha256.newDigest();
   }
 
   @Override

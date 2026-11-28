@@ -5,23 +5,11 @@ import io.opaa.metadata.MetadataFilter;
 import java.util.UUID;
 
 /**
- * One diagnosis run's input.
+ * One diagnosis run's input; no chat or message id by construction (ADR-0065, Entscheidung 9a).
  *
- * <p>There is no chat id and no message id, by construction: the diagnosis is always a freshly
- * entered test question, and there is no way from this page into anyone's actual conversations
- * (ADR-0065, Entscheidung 9a).
- *
- * @param permissionProfileId the group whose rights context to use; required for {@link
- *     DiagnosisContextType#PERMISSION_PROFILE}, {@code null} otherwise.
- * @param targetUserId the person whose rights context to use; required for {@link
- *     DiagnosisContextType#USER}, {@code null} otherwise.
- * @param justification the free-text justification Leitplanke (d) demands for a person context;
- *     required for {@link DiagnosisContextType#USER}, ignored otherwise.
- * @param spaceId the space whose Suchbereich to intersect the profile's readable libraries with;
- *     only for {@link DiagnosisContextType#PERMISSION_PROFILE}, {@code null} otherwise.
- * @param trackedDocumentId a document to follow through every stage, or {@code null}.
- * @param metadataFilter the core-field filter to run with, applied exactly as a chat query applies
- *     it; {@link MetadataFilter#NONE} or {@code null} for none.
+ * @param permissionProfileId required for {@link DiagnosisContextType#PERMISSION_PROFILE}
+ * @param targetUserId required for {@link DiagnosisContextType#USER}, as is {@code justification}
+ * @param metadataFilter applied exactly as a chat query applies it; {@code null} for none.
  */
 public record DiagnosisQuery(
     String question,

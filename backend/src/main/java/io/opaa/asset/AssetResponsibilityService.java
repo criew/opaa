@@ -33,14 +33,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * The responsible unit and the lock of agents and document templates, the shell's one mechanism for
- * both types. A unit is required on creation and validated here; a change, a lock and an unlock
- * each write one audit entry, using an object writes none. The lock is read from the table on every
- * call and never cached, so it holds on every instance from the next call on (ADR-0053).
- *
- * <p>The responsibility counts as missing while no unit is named, the named group is unknown,
- * dissolved, switched off or deactivated, or the object's owner is in open succession. {@link
- * ResponsibilityLockRun} starts the period and locks once it is over; nothing is deleted.
+ * The responsible unit and the lock of agents and document templates. A unit is required on
+ * creation; change, lock and unlock each write one audit entry. The lock is read uncached on every
+ * call, so it holds on every instance (ADR-0053). Responsibility counts as missing without a unit,
+ * with an ineffective group, or with an owner in open succession; {@link ResponsibilityLockRun}
+ * locks after the period. Nothing is deleted.
  */
 @Service
 @Transactional(readOnly = true)

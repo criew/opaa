@@ -17,18 +17,10 @@ import org.springframework.ai.retry.TransientAiException;
 import org.springframework.stereotype.Component;
 
 /**
- * The outcome of the last real call of each chat and embedding model on this instance (ADR-0053, je
- * Instanz), read from the observations Spring AI makes of every call anyway, so knowing it costs no
- * call of its own. The embedding role's health probe embeds through the same observed model, so its
- * result lands here as well. A success makes a model available; only a failure of reach, key or
- * server (transport, {@code 401}, {@code 403}, {@code 5xx}) makes it unavailable. A rejected
- * request or {@code 429} leaves it as it was: the model answered.
- *
- * <p>Outcomes are held per model identifier, so a call of another model (a title or decomposition
- * model of its own) never speaks for the role's model, and a model never called is available. When
- * the identifier asked for differs from the one asked for before, the role's model has changed and
- * everything held for other models is dropped; a lost or rebuilt connection of the invalidation bus
- * changes nothing here.
+ * Last real call outcome per chat and embedding model on this instance (ADR-0053, je Instanz), from
+ * Spring AI's observations, the embedding health probe included. Success makes a model available;
+ * only transport, {@code 401}, {@code 403} or {@code 5xx} make it unavailable. Held per model
+ * identifier; a changed requested identifier drops the others. Never-called models are available.
  */
 @Component
 public class ModelCallOutcomes implements ObservationHandler<Observation.Context> {

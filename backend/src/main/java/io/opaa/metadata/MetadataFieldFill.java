@@ -1,17 +1,11 @@
 package io.opaa.metadata;
 
 /**
- * How far one metadata field is filled over one bestand: the three counts and the two figures
- * derived from them. The single definition of {@code documentsWithoutValue} and {@code
- * missingShare} - the Pflege-Anker in a library's settings and the Zustandsübersicht of the
- * organization say the same thing about the same field and must not be able to drift apart. The
- * bestand it is measured over is the caller's scope: one library in the person's rights context, or
- * the organization's libraries in the administrative context (ADR-0024, Rechte-Invariante).
+ * How far one field is filled over the caller's scope (ADR-0024, Rechte-Invariante); the single
+ * definition of {@code documentsWithoutValue} and {@code missingShare} for Pflege-Anker and
+ * Zustandsübersicht.
  *
- * @param totalDocuments indexed documents of the scope - the base of both shares
- * @param filledDocuments documents carrying a {@code SET} value
- * @param notDeterminableDocuments documents a person marked as having no value to find - done, not
- *     open, which is what lets {@link #documentsWithoutValue()} reach zero
+ * @param notDeterminableDocuments documents marked as having no value to find; count as done
  */
 public record MetadataFieldFill(
     long totalDocuments, long filledDocuments, long notDeterminableDocuments) {

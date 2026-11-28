@@ -11,23 +11,10 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 
 /**
- * The text behind one hit (ADR-0035): by default the hit's passage with its adjoining passages and
- * its heading path, and only on an explicit request the whole extracted text of the document,
- * capped at {@link SearchProperties#fetchMaxCharacters()}.
- *
- * <p>Two rules point the same way and are the reason the default is not the document: an assistant
- * works with a bounded context window, where the difference between passage and document is a
- * multiple; and whoever wants the holdings has to ask for them, instead of receiving them in
- * passing.
- *
- * <p><b>The cap bounds the work, not only the answer.</b> The default path reads exactly the index
- * window it returns, and the whole-document path reads page by page and stops as soon as the cap is
- * reached - a document with tens of thousands of chunks is therefore never materialized for a
- * request that keeps 200 000 characters of it.
- *
- * <p><b>A hit outside the caller's effective view answers exactly like an unknown one</b> - one
- * {@link NotFoundException} with one message for both, so the endpoint never confirms that a
- * foreign id exists.
+ * The text behind one hit (ADR-0035): by default its passage with neighbours and heading path, the
+ * whole document only on explicit request, capped at {@link SearchProperties#fetchMaxCharacters()}.
+ * The cap bounds the work too: only the returned window, or pages until the cap, are read. A hit
+ * outside the view answers exactly like an unknown one ({@link NotFoundException}).
  */
 @Service
 public class PassageFetchService {
@@ -88,16 +75,11 @@ public class PassageFetchService {
   }
 
   /**
-   * The same text by the document rather than by one of its passages: a hit names both, and a
-   * caller that reaches for the document id must not be refused for it. Without {@code whole} it
-   * yields the document's <b>first</b> passage with its context - the entry into a document one
-   * reads from the top, not a second search.
+   * The same text by document id; without {@code whole} the document's first passage with its
+   * context. Rights, quota and alert as {@link #fetch}.
    *
-   * <p>Right, quota and alert are exactly those of {@link #fetch}: the same scope decides, and an
-   * unknown document answers like a foreign one.
-   *
-   * @throws NotFoundException when the document is unknown, belongs to another organization, lies
-   *     outside {@code caller}'s effective view or has no indexed passage.
+   * @throws NotFoundException when the document is unknown, foreign, outside {@code caller}'s view
+   *     or without indexed passage.
    */
   public FetchedPassage fetchDocument(CurrentUser caller, UUID documentId, boolean whole) {
     SearchRequestScope scope = searchScopeSource.scopeFor(caller);

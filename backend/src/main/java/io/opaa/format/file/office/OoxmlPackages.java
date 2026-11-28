@@ -13,17 +13,11 @@ import org.apache.poi.openxml4j.opc.OPCPackage;
 import org.apache.poi.openxml4j.opc.PackageAccess;
 
 /**
- * Opens a DOCX/PPTX/XLSX package for POI only after its XML parts have been measured: POI builds a
- * DOM of every XML part it reads, and a small, highly compressed part can unpack to a DOM far
- * larger than the heap. Neither a part's name nor its declared content type decides whether POI
- * parses it - a relationship may point the main document at {@code word/document.png} - so every
- * entry is decompressed and counted against {@link ParserLimitProperties#maxOoxmlPartBytes()} and,
- * together with the others, {@link ParserLimitProperties#maxOoxmlTotalBytes()}: the bytes actually
- * inflated, not the sizes the archive declares. Only an entry whose first bytes cannot start an XML
- * document in any encoding an XML parser detects ({@link #mayBeXml}) is left uncounted - an image
- * or embedded file, which POI reads only on demand and no XML parser gets past the first byte of.
- *
- * <p>Public solely so {@code io.opaa.format.file.tabular} can open XLSX the same way.
+ * Opens a DOCX/PPTX/XLSX package for POI only after measuring its XML parts: every entry is
+ * inflated and counted against {@link ParserLimitProperties#maxOoxmlPartBytes()} and, summed,
+ * {@link ParserLimitProperties#maxOoxmlTotalBytes()} (actual bytes, regardless of name or content
+ * type). Only entries that cannot start XML in any encoding ({@link #mayBeXml}) stay uncounted.
+ * Public only for {@code io.opaa.format.file.tabular}.
  */
 public final class OoxmlPackages {
 
@@ -115,15 +109,11 @@ public final class OoxmlPackages {
   }
 
   /**
-   * Whether {@code length} leading bytes can open an XML document: whitespace or {@code <} in an
-   * ASCII-compatible encoding (which covers UTF-16LE and UCS-4LE without a byte order mark), a
-   * UTF-8, UTF-16 or UCS-4 byte order mark, {@code <} or {@code <?} in UTF-16BE or UCS-4 without
-   * one, or {@code <?xm} in EBCDIC. A leading zero byte counts only in these four-byte patterns, so
-   * MP4/MOV media ({@code 00 00 00 xx ftyp}) and TrueType fonts ({@code 00 01 00 00}) stay
-   * uncounted. In an ASCII-compatible encoding the whitespace must lead to a {@code <} followed by
-   * {@code ?}, {@code !}, a name start or a zero byte, so binary data that merely opens with one of
-   * these bytes, such as an obfuscated font, stays uncounted too; whitespace filling the whole head
-   * counts. An entry shorter than four bytes counts, at its harmless size.
+   * Whether the head can open an XML document: whitespace or {@code <} (ASCII-compatible, incl.
+   * BOM-less UTF-16LE/UCS-4LE), a UTF-8/16 or UCS-4 BOM, {@code <}/{@code <?} in UTF-16BE or UCS-4,
+   * or {@code <?xm} in EBCDIC. Leading zeros count only in these patterns (so MP4 and TrueType stay
+   * uncounted); ASCII whitespace must lead to {@code <} plus {@code ?}, {@code !}, a name start or
+   * zero, unless it fills the head. Fewer than four bytes count.
    */
   static boolean mayBeXml(byte[] head, int length) {
     if (length < 4) {

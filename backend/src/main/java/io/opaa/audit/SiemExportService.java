@@ -23,20 +23,11 @@ import org.slf4j.LoggerFactory;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
- * Sends the audit log, in the order it was recorded, to the SIEM (ADR-0055). The position of the
- * last sent entry lives in {@code siem_export_cursor}; it moves only after a delivery succeeded, so
- * an unreachable receiver loses nothing and gets the same entries again (Entscheidung 5). An entry
- * goes out only once it lies below the settled limit of {@link AuditSettledLimit}. The export
- * starts at the moment it is first switched on, and again after it was switched off; that pause and
- * entries the retention removed before they were sent are reported as gaps (Entscheidung 6). The
- * run itself is guarded by the scheduler lock of {@link SiemExportSchedule}; the conditional cursor
- * update keeps a second run from moving the position twice (ADR-0053).
- *
- * <p>A reader of {@code audit_log} besides the revision's access paths, the self-disclosure and the
- * checksum chain (Entscheidung 3). Its query never selects a pseudonym, a reason or a payload and
- * masks in SQL the id of an object that belongs to one person; {@link PersonalAuditObjects} masks
- * what the label alone does not tell. The one payload that goes out is the month seal, read from
- * {@code audit_chain_seals} next to its {@code AUDIT_LOG_MONTH_SEALED} entry (Entscheidung 2).
+ * Sends the audit log in recorded order to the SIEM (ADR-0055). The cursor moves only after a
+ * successful delivery (Entscheidung 5); only entries below {@link AuditSettledLimit} go out; pauses
+ * and entries removed before sending are reported as gaps (Entscheidung 6). Guarded by {@link
+ * SiemExportSchedule}'s lock plus a conditional cursor update (ADR-0053). Selects no pseudonym,
+ * reason or payload except the month seal, and masks ids of personal objects.
  */
 class SiemExportService {
 

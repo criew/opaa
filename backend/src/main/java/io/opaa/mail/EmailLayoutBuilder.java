@@ -3,17 +3,11 @@ package io.opaa.mail;
 import org.springframework.stereotype.Component;
 
 /**
- * Wraps a rendered content fragment in the branded HTML frame every OPAA mail shares (ADR-0033
- * Entscheidung 10): product name and accent colour from {@code BrandingSettings}, no logo in this
- * phase.
- *
- * <p>Built for mail clients, not browsers: one centred table with a fixed maximum width, inline
- * styles only, a declared light colour scheme, and a hidden preheader.
- *
- * <p><b>Preconditions.</b> {@code contentHtml} arrives already rendered and HTML-escaped; {@code
- * accentColor} must match {@code ^#[0-9A-Fa-f]{6}$} - {@code BrandingSettingsService} enforces that
- * on write, and this class interpolates the value raw into a {@code style} attribute. Every other
- * value it places into the frame is escaped here.
+ * Wraps a rendered content fragment in the branded HTML frame of every OPAA mail (ADR-0033
+ * Entscheidung 10): one centred table, inline styles, light colour scheme, hidden preheader. {@code
+ * contentHtml} must already be escaped and {@code accentColor} must match {@code ^#[0-9A-Fa-f]{6}$}
+ * (enforced by {@code BrandingSettingsService}), since it is interpolated raw into a {@code style}
+ * attribute; every other value is escaped here.
  */
 @Component
 public class EmailLayoutBuilder {

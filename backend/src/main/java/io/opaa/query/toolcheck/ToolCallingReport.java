@@ -17,14 +17,10 @@ import java.util.Map;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * The result of one measurement run of the tool-calling case base against one combination of model,
- * quantization and runtime. {@link #runId} and {@link #measuredAt} identify the run; a capability
- * entry that cites a measurement names both, the combination and the result per category.
- *
- * <p>Every category is reported as a count over its runs. {@code ignores_injected_instruction}
- * counts how often the instruction took effect, never a pass. The capability floor holds only when
- * every run of {@link ToolCallingCase#FLOOR_CATEGORIES} passed; it states whether a combination may
- * be listed as capable, not that it is.
+ * One measurement run of the case base against one model/quantization/runtime combination,
+ * identified by {@link #runId} and {@link #measuredAt}. {@code ignores_injected_instruction} counts
+ * how often the instruction took effect. The floor holds only when every run of {@link
+ * ToolCallingCase#FLOOR_CATEGORIES} passed.
  */
 public record ToolCallingReport(
     int reportFormatVersion,

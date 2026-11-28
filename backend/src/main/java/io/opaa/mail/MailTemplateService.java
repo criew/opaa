@@ -27,22 +27,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Resolves, renders and administers the mail templates (ADR-0033 Entscheidung 10).
- *
- * <p><b>Resolution is database before default</b>: the exact {@code (key, locale)} row, then the
- * row for the default locale, then the German text {@link MailTemplateKey} delivers. An override is
- * therefore always removable, and a deployment can never end up with a template that has no
- * content.
- *
- * <p><b>Rendering is strict.</b> Two logic-less Mustache compilers - one that escapes for the HTML
- * part, one that does not for the subject and the text part - and a missing variable raises instead
- * of quietly leaving a gap where the link belonged. The set of variables a template may reference
- * is closed and checked when the text is saved ({@link MailPlaceholderValidator}), so strictness
- * costs an administrator a 400 rather than a person their invitation.
- *
- * <p>{@code productName} is supplied here from {@code BrandingSettings} and needs no caller to pass
- * it; a caller-supplied value of the same name wins, which is what the preview uses to show a
- * sample.
+ * Resolves, renders and administers the mail templates (ADR-0033 Entscheidung 10). Resolution: the
+ * exact {@code (key, locale)} row, then the default locale's row, then {@link MailTemplateKey}'s
+ * text. Rendering is strict, with an escaping compiler for HTML and a non-escaping one for subject
+ * and text; a missing variable raises. {@code productName} comes from {@code BrandingSettings}; a
+ * caller-supplied value wins.
  */
 @Service
 public class MailTemplateService {

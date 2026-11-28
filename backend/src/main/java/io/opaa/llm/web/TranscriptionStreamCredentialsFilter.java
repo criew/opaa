@@ -18,13 +18,10 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
- * Hands the credentials of a WebSocket upgrade to the security chain as ordinary headers. A browser
- * cannot set headers on a WebSocket, so the SPA offers its bearer token as a second subprotocol
- * {@code opaa-bearer.<token>} next to {@link #PROTOCOL} (in the {@code dev} profile the user as
- * {@code opaa-dev-user.<subject>}). This filter turns them into {@code Authorization} and the dev
- * user header - never overriding one the request carries - and removes them from {@code
- * Sec-WebSocket-Protocol}, so the handshake can only ever select and answer {@link #PROTOCOL} and
- * the token is not echoed back.
+ * Turns the subprotocols {@code opaa-bearer.<token>} (and in {@code dev} {@code
+ * opaa-dev-user.<subject>}) of a WebSocket upgrade into {@code Authorization} and the dev user
+ * header, never overriding existing ones, and strips them from {@code Sec-WebSocket-Protocol}, so
+ * only {@link #PROTOCOL} is answered and the token is never echoed.
  */
 class TranscriptionStreamCredentialsFilter extends OncePerRequestFilter {
 

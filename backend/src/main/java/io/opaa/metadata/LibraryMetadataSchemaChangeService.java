@@ -32,23 +32,12 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * The Nachlauf of a retired list value and of a retired field (ADR-0024). It runs on the same
- * chargen loop as the Bestandslauf and the Kontextpräfix rerun ({@link DocumentBatchLoop}); its
- * selection is the {@link LibraryMetadataSchemaChange} row, and its processing unit is one document
- * in one transaction with its own audit event.
- *
- * <p><b>The invalid state stays unreachable the whole run.</b> A retired value remains listed and
- * filterable until the last document has left it, and it is what no new document may be given; the
- * list entry - respectively the field - is dropped only in the same transaction that finds no
- * document carrying it any more, under a row lock that a concurrent write would have to take too.
- * Only the <b>value</b> mapping has a second guard beneath that: the document rows reference a list
- * entry with {@code ON DELETE RESTRICT}. They reference their <b>field</b> with {@code ON DELETE
- * CASCADE}, so a field deletion rests on that row lock alone - dropping the field too early would
- * not fail, it would take the document values with it.
- *
- * <p>Resumable and idempotent by construction: an advanced document leaves the selection, a
- * document that cannot be advanced keeps everything it had and stays pending, and pausing is not
- * calling again.
+ * The Nachlauf of a retired list value or field (ADR-0024) on {@link DocumentBatchLoop}: selection
+ * is the {@link LibraryMetadataSchemaChange} row, one document per transaction with its audit
+ * event. A subject is dropped only in the transaction that finds no carrier, under a row lock
+ * concurrent writes also take; field values reference their field with {@code ON DELETE CASCADE},
+ * so that lock is the only guard there. Resumable and idempotent: unadvanceable documents stay
+ * pending unchanged.
  */
 @Service
 public class LibraryMetadataSchemaChangeService {
@@ -356,12 +345,9 @@ public class LibraryMetadataSchemaChangeService {
   }
 
   /**
-   * Removes the retired list entry - respectively the retired field with its list - once no
-   * document carries it any more, and reports whether it did. The subject row is locked before it
-   * is counted: a concurrent write of that very value has to take a conflicting lock for its
-   * foreign key, so it either lands before the count (and postpones the removal) or after the
-   * removal (and fails on the foreign key). Neither can leave a document with a value the schema no
-   * longer lists.
+   * Removes the retired entry or field once no document carries it and reports whether it did. The
+   * subject row is locked before counting, so a concurrent write of that value either lands before
+   * the count or fails on the foreign key afterwards.
    */
   private boolean completeIfDrained(LibraryMetadataSchemaChange change) {
     return Boolean.TRUE.equals(

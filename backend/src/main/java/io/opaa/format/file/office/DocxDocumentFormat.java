@@ -39,16 +39,11 @@ import org.slf4j.LoggerFactory;
 import org.springframework.ai.document.Document;
 
 /**
- * The DOCX pipeline (the format chapter of the Handbuch), reading {@code .docx} through POI's
- * {@link XWPFDocument} rather than Tika, whose flattened extraction discards the heading levels
- * this pipeline cuts on. Heading level comes from a built-in Word heading style (English or
- * localized) or its own {@code w:outlineLvl}; cutting stops at {@link #MAX_CUTTING_LEVEL}, a table
- * becomes one text block, and the legacy binary {@code .doc} stays with the Tika fallback.
- *
- * <p>Every header/footer part becomes one deduplicated leading chunk (see {@link
- * RepeatingHeaderChunk}), since none is part of {@link XWPFDocument#getBodyElements()}; a field's
- * cached value is excluded rather than indexed as static text. That chunk never rescues a body-less
- * document from {@code NO_CONTENT}/{@code NO_EXTRACTABLE_TEXT} - a scan must stay OCR-needing.
+ * The DOCX pipeline via POI {@link XWPFDocument}: heading levels from built-in heading styles or
+ * {@code w:outlineLvl}, cut up to {@link #MAX_CUTTING_LEVEL}; a table is one text block. Header and
+ * footer parts become one deduplicated leading chunk ({@link RepeatingHeaderChunk}) without field
+ * values, which never rescues a body-less document from {@code NO_CONTENT}/{@code
+ * NO_EXTRACTABLE_TEXT}.
  */
 public class DocxDocumentFormat extends FileDocumentFormat<DocxDocumentFormat.DocxContent> {
 
@@ -204,18 +199,9 @@ public class DocxDocumentFormat extends FileDocumentFormat<DocxDocumentFormat.Do
   }
 
   /**
-   * The paragraph's text without any complex field's cached display value - that value is correct
-   * for at most one page or moment, not document content. Nested fields are tracked with a stack of
-   * open-field frames: a run is inside a result exactly when the stack holds at least one separated
-   * frame, so an inner field with no result of its own does not end an outer field's exclusion. An
-   * unbalanced marker is a no-op, never an error; the stack is local to this call, so the worst
-   * case is over-collection within one paragraph, never text loss. A {@code w:fldSimple} field
-   * (LibreOffice's export form) is excluded by run type instead.
-   *
-   * <p>Uses {@link XWPFRun#text()}, not {@link XWPFRun#getText(int)}: the latter returns only a
-   * run's first {@code w:t} child, while a tab-separated letterhead is routinely one run with
-   * several. It already skips {@code w:instrText} but not {@code w:delText}, so tracked-changes
-   * deletions are excluded by this method's own check below.
+   * Paragraph text without cached complex-field values (nested fields via a stack; unbalanced
+   * markers are no-ops), {@code w:fldSimple} results or {@code w:delText}. Uses {@link
+   * XWPFRun#text()}, since {@link XWPFRun#getText(int)} returns only a run's first {@code w:t}.
    */
   private static String paragraphTextExcludingFieldValues(XWPFParagraph paragraph) {
     StringBuilder text = new StringBuilder();

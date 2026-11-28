@@ -68,12 +68,9 @@ public class EmbeddingIndexStore {
   }
 
   /**
-   * The generations of both columns, read under the schema lock in shared mode until the caller's
-   * transaction ends. A model change, a discard, a switch and the startup reconciliation take that
-   * lock exclusively before they touch the row or the vector table, so the caller writes into the
-   * column as it was decided. The lock queues fairly: a writer arriving behind a waiting change
-   * waits for it. A target generation without a target model counts as none. Empty without a row.
-   * Called inside a transaction only.
+   * Generations of both columns, read under the schema lock in shared mode until the transaction
+   * ends; changes take it exclusively, and the lock queues fairly. A target generation without
+   * target model counts as none; empty without a row. Call inside a transaction only.
    */
   public Optional<Generations> lockGenerations() {
     jdbcTemplate.query(

@@ -36,22 +36,12 @@ import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.node.ObjectNode;
 
 /**
- * The live dictation of one person over {@code WS /api/v1/transcriptions/stream} (ADR-0072). The
- * browser speaks OPAA's own protocol whatever dialect the upstream has: the server sends {@code
- * ready} with the sample rate, the browser sends binary PCM16 frames and {@code commit}, the server
- * answers {@code delta} (the text so far), {@code done} and {@code error}. Any {@code error} ends
- * the session; the browser then sends its parallel recording to the batch endpoint.
- *
- * <p><b>Audio passes through and is never stored or logged</b>, and neither is recognised text. A
- * recording ends at the latest after {@link #HARD_LIMIT}, after {@link #IDLE_LIMIT} without audio,
- * after more audio than {@link #HARD_LIMIT} holds, or once the audio runs ahead of real time by
- * more than {@link #PACE_FACTOR} and {@link #PACE_ALLOWANCE}; once committed, only {@link
- * #DONE_LIMIT} applies. A session therefore lasts at most {@code HARD_LIMIT + DONE_LIMIT}, below
- * the slot's {@code RealtimeTranscriptionSlots.STALE_AFTER}. The timers are this process's and end
- * with its sessions (ADR-0053).
- *
- * <p>{@code opaa.transcription.live.sessions} counts every session once at its end by {@link End},
- * without naming a person (ADR-0071).
+ * Live dictation of one person (ADR-0072): server {@code ready}, browser PCM16 frames and {@code
+ * commit}, server {@code delta}, {@code done}, {@code error}; any error ends the session (the
+ * browser falls back to batch). Audio and text are never stored or logged. Ends after {@link
+ * #HARD_LIMIT}, {@link #IDLE_LIMIT} idle, too much audio or pace beyond {@link #PACE_FACTOR}/{@link
+ * #PACE_ALLOWANCE}; after commit only {@link #DONE_LIMIT}, below the slot's {@code STALE_AFTER}.
+ * Timers are per process (ADR-0053).
  */
 class TranscriptionStreamHandler extends BinaryWebSocketHandler {
 
@@ -76,6 +66,7 @@ class TranscriptionStreamHandler extends BinaryWebSocketHandler {
   /** The largest text message accepted; the browser sends only {@code commit}. */
   static final int MAX_TEXT_BYTES = 1024;
 
+  /** Counts every session once at its end by {@link End}, naming no person (ADR-0071). */
   static final String SESSIONS_METRIC = "opaa.transcription.live.sessions";
 
   static final String CALLER_ATTRIBUTE = TranscriptionStreamHandler.class.getName() + ".caller";

@@ -5,20 +5,11 @@ import io.opaa.api.types.VerdictReason;
 import java.util.UUID;
 
 /**
- * What became of one specific document in one diagnosis run - the answer to the question the whole
- * tool exists for: was the document never found (an indexing or chunking problem), or was it found
- * and displaced at a named stage (a ranking problem)?
+ * What became of one document in a diagnosis run: never found, or displaced at a named stage. File
+ * and library are {@code null} outside a foreign context's searched scope (Leitplanke (e)).
  *
- * <p>{@code fileName}, {@code libraryId} and {@code libraryName} are {@code null} when the document
- * lies outside the searched scope of a foreign rights context: naming it would describe a library
- * that context did not search - and for {@link Outcome#IN_LOCKED_AREA} it would be exactly the
- * Dokumenttitel Leitplanke (e) rules out.
- *
- * @param displacedAtStage set only for {@link Outcome#DISPLACED}: the <b>last</b> stage that
- *     dropped one of this document's chunks. Last, not first - a chunk dropped from one candidate
- *     list may still survive in another, so the earliest drop is not where the document was
- *     actually lost.
- * @param displacedReason the reason recorded with that drop.
+ * @param displacedAtStage only for {@link Outcome#DISPLACED}: the <b>last</b> stage that dropped
+ *     one of its chunks, since an earlier drop may survive in another list
  */
 public record TrackedDocumentVerdict(
     UUID documentId,

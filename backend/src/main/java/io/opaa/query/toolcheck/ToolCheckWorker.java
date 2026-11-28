@@ -26,14 +26,11 @@ import org.springframework.transaction.support.TransactionTemplate;
 import reactor.core.publisher.Flux;
 
 /**
- * Runs one tool check on the tool-check pool: a readiness call, then every case of the case base
- * against the model entry with the agent loop's {@code search_knowledge} definition, answered
- * without streaming like the agent loop. Each model call renews the heartbeat, each judged run the
- * progress; the end is written only while the row is still running. Between two cases it stops when
- * the row was given up meanwhile or agents were switched off; a run that hit an error of the
- * endpoint ends the check as failed, never as a measured result. No transaction spans a model call.
- * Every model call counts as {@code opaa.outbound.requests{target=model_check}}, not as {@code
- * gen_ai.client.operation}, so a check never shows up as chat traffic (ADR-0071).
+ * Runs one tool check on the tool-check pool (ADR-0053): readiness call, then every case without
+ * streaming. Each model call renews the heartbeat; the end is written only while the row still
+ * runs. Stops between cases when the row was given up or agents were switched off; an endpoint
+ * error ends as failed. No transaction spans a model call. Model calls count as {@code
+ * opaa.outbound.requests{target=model_check}}, not as chat traffic (ADR-0071).
  */
 @Component
 class ToolCheckWorker {

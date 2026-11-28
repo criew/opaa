@@ -22,15 +22,10 @@ import java.util.UUID;
 import org.springframework.stereotype.Component;
 
 /**
- * Deactivating an internal group for the time being, and lifting it again (ADR-0036, Entscheidung
- * 14). Who may do it and on which group is decided by {@link GroupService} before it gets here.
- *
- * <p>The switch itself is one column; what makes it take effect is {@link GroupMembershipResolver},
- * which leaves a deactivated group out of every resolution. This class owns the three things around
- * the switch: the refusal while the group is the only acting party of something, the membership
- * history - every interval of the group ends with the deactivation and starts again with the
- * reactivation, so the Stichtagsauskunft knows the group reached nobody meanwhile - and the cache
- * eviction after commit, so the change applies to running sessions at once.
+ * Deactivating an internal group and lifting it again (ADR-0036, Entscheidung 14); authorized by
+ * {@link GroupService}. {@link GroupMembershipResolver} leaves a deactivated group out. This class
+ * refuses while the group is the only acting party of something, ends and restarts every membership
+ * interval, and evicts the cache after commit.
  */
 @Component
 class GroupDeactivation {

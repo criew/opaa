@@ -1,5 +1,6 @@
 package io.opaa.indexing.source.sharepoint;
 
+import io.opaa.common.Sha256;
 import io.opaa.compliance.DataFlow;
 import io.opaa.indexing.filesync.AbsenceProof;
 import io.opaa.indexing.filesync.Change;
@@ -19,15 +20,11 @@ import io.opaa.msgraph.GraphException;
 import io.opaa.msgraph.GraphPage;
 import io.opaa.sourceaccess.SourceRequestMeter;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
-import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -39,13 +36,10 @@ import org.slf4j.LoggerFactory;
 import tools.jackson.databind.JsonNode;
 
 /**
- * The {@link FileStore} and {@link ChangeFeed} of the Graph drives of one library for one run
- * (ADR-0047), each drive of the kind its {@link DriveRule} admits. Every drive is a container,
- * listed and followed through {@code /drives/<id>/root/delta}; a page token is both the
- * continuation within a run and the checkpoint across runs, a delta token the stream's cursor.
- * Delta entries carry no path: the folder chain follows the parents by id, each unknown folder read
- * once per run. A folder filter keeps only files below one of its folders. The identity is {@link
- * DriveRule#filePath}.
+ * {@link FileStore} and {@link ChangeFeed} of a library's Graph drives for one run (ADR-0047).
+ * Every drive is a container followed via {@code /root/delta}: a page token is continuation and
+ * checkpoint, a delta token the cursor. The folder chain follows parent ids, each unknown folder
+ * read once per run. Identity is {@link DriveRule#filePath}.
  */
 @DataFlow({"source-sharepoint", "source-onedrive"})
 final class DriveFileStore implements FileStore, ChangeFeed {
@@ -540,13 +534,7 @@ final class DriveFileStore implements FileStore, ChangeFeed {
   }
 
   private static String digest(String text) {
-    try {
-      return HexFormat.of()
-          .formatHex(
-              MessageDigest.getInstance("SHA-256").digest(text.getBytes(StandardCharsets.UTF_8)));
-    } catch (NoSuchAlgorithmException e) {
-      throw new IllegalStateException("SHA-256 is always available", e);
-    }
+    return Sha256.hex(text);
   }
 
   // --- helpers ---------------------------------------------------------------------------------

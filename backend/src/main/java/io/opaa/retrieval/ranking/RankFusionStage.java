@@ -25,23 +25,11 @@ import org.springframework.ai.document.Document;
 import org.springframework.stereotype.Component;
 
 /**
- * The {@link RetrievalStageName#RANK_FUSION} stage: merges every candidate list - two per search
- * query, the vector path's and the lexical path's - into one by {@link CandidateFusion} as {@link
- * QueryProperties.Fusion} says, and caps it at {@link RetrievalContext#candidateBudget()}.
- *
- * <p>Runs for a single list too, where it is provably the identity: within one list every rank is
- * distinct, so the fused scores are strictly decreasing in the list's own order. Deduplicates by
- * chunk id, never by score - a chunk two lists found independently is one candidate with two
- * contributions, and every verdict names them.
- *
- * <p>The budget is the context's, not {@link QueryProperties#topK} directly: with reranking active
- * fusion keeps the wider rerank candidate window and {@link RerankStage} restores the cap.
- *
- * <p>The top candidates of every list ({@link QueryProperties.Fusion#guaranteedPerList()}) are
- * taken whatever their fused rank, by {@link GuaranteedSelection}; the selection keeps the fused
- * order. A guaranteed candidate beyond the budget is reported as {@link
- * VerdictReason#GUARANTEED_LIST_TOP}, the candidate it displaced as {@link
- * VerdictReason#DISPLACED_BY_GUARANTEED_LIST_TOP}.
+ * The {@link RetrievalStageName#RANK_FUSION} stage: merges all lists via {@link CandidateFusion}
+ * (identity for a single list), deduplicating by chunk id, and caps at {@link
+ * RetrievalContext#candidateBudget()} (wider while reranking). Guaranteed top candidates are taken
+ * via {@link GuaranteedSelection}, reported as {@link VerdictReason#GUARANTEED_LIST_TOP} beyond the
+ * budget, the displaced ones as {@link VerdictReason#DISPLACED_BY_GUARANTEED_LIST_TOP}.
  */
 @Component
 public class RankFusionStage implements RetrievalStage {

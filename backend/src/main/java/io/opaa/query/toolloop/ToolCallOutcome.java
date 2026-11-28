@@ -6,13 +6,8 @@ import org.springframework.ai.document.Document;
 /**
  * What one tool call produced.
  *
- * @param modelText the result as the model reads it; passages inside a {@code DocumentBlock} fence.
- *     The reminder of the binding rules is appended by the loop, not by the tool.
- * @param result the outcome class.
- * @param detail what the step was about in the person's words, {@code null} for none.
- * @param hits passages found, {@code null} for a tool that finds none.
- * @param passages the passages the call handed to the model; they become citable for the rest of
- *     the run.
+ * @param modelText the result as the model reads it; the rule reminder is appended by the loop.
+ * @param passages handed to the model; they become citable for the rest of the run.
  */
 public record ToolCallOutcome(
     String modelText, ToolCallResult result, String detail, Integer hits, List<Document> passages) {

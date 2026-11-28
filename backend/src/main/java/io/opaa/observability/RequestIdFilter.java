@@ -17,13 +17,10 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
- * Takes the request id of {@link RequestIds#HEADER} or generates one, binds it to the MDC for the
- * whole filter chain and answers it in the same header before anything else can commit the
- * response. Ordered first, so the security chain's refusals carry it too.
- *
- * <p>The chain sees no trace context of the caller ({@code traceparent}, {@code tracestate}, {@code
- * baggage}, B3): a caller's trace id would otherwise become the trace of the request, and the ratio
- * sampler, which decides on that id, would sample whatever the caller chose.
+ * Takes the request id from {@link RequestIds#HEADER} or generates one, binds it to the MDC for the
+ * chain and answers it in the same header before the response commits. Ordered first. Strips the
+ * caller's trace context ({@code traceparent}, {@code tracestate}, {@code baggage}, B3), so a
+ * caller cannot choose the trace id the sampler decides on.
  */
 @Component
 @Order(RequestIdFilter.ORDER)

@@ -9,13 +9,10 @@ import java.util.Optional;
 import org.springframework.stereotype.Component;
 
 /**
- * The registered {@link AssetTypeDefinition}s, by key. An asset type without a definition is not
- * served: every request naming it answers like an unknown asset.
- *
- * <p>Registered is not the same as active (ADR-0044): an inactive type keeps its definition for the
- * paths that must handle existing assets whatever their type - ownership transfer, group and
- * account removal, history, audit - while every read interface asks {@link #active()} or {@link
- * #isActive} and a request path naming it gets the {@code 404} of {@link #requireActive(String)}.
+ * The registered {@link AssetTypeDefinition}s, by key; an unregistered type answers like an unknown
+ * asset. An inactive type (ADR-0044) stays registered for ownership, removal, history and audit,
+ * while read interfaces ask {@link #active()}/{@link #isActive} and request paths get the 404 of
+ * {@link #requireActive(String)}.
  */
 @Component
 public class AssetTypes {

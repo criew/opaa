@@ -5,7 +5,6 @@ import io.opaa.indexing.chunk.FullTextIdentifiers;
 import io.opaa.knowledge.VectorTable;
 import io.opaa.metadata.MetadataFilter;
 import io.opaa.retrieval.scope.MetadataFilterExpressions;
-import io.opaa.retrieval.scope.MetadataFilterStage;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -24,23 +23,12 @@ import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 
 /**
- * The lexical half of the hybrid search (docs/handbuch/referenz/wie-die-suche-arbeitet.md): one
- * PostgreSQL full-text query against {@code chunk_full_text}, ranked by {@code ts_rank}, in the
- * {@link Document} shape the vector path returns. The permission filter is part of that query,
- * never a filter on its result: {@code library_id = ANY(?)} sits in the {@code WHERE} clause.
- *
- * <p>The query mirrors {@link FullTextChunkStore#indexChunks}: the German analysis chain over the
- * question's words, OR-ed rather than AND-ed because this path feeds a fusion, plus the identifier
- * lexemes of {@link FullTextIdentifiers} - weight {@code A}, which keeps "§ 34" and "§ 35" apart
- * and lets every spelling of a code ({@code AB08}, {@code AB-08}, {@code AB 08}) reach the others.
- * An uppercase word form among them ({@code ELSTER}) keeps weight {@code A} only while at most
- * {@code limit} chunks of the search scope carry it; a more common one would fill the whole list
- * with its chunks and is searched as an ordinary word of the question instead. Both halves use
- * sanitized tokens, so no character of the question reaches {@code to_tsquery} as an operator.
- *
- * <p>Two accepted limits: {@code ts_rank} is not BM25, which the fusion tolerates because it
- * consumes ranks; and an older {@code content_tsv_version} row is searched unfiltered (ADR-0028),
- * valid only while a version raise stays additive.
+ * The lexical half of the hybrid search: one full-text query on {@code chunk_full_text} ranked by
+ * {@code ts_rank}, permission filter in the {@code WHERE} clause. Mirrors {@link
+ * FullTextChunkStore#indexChunks}: OR-ed German words plus weight-{@code A} {@link
+ * FullTextIdentifiers} (uppercase forms only while in at most {@code limit} chunks); tokens are
+ * sanitized for {@code to_tsquery}. Older {@code content_tsv_version} rows are searched unfiltered
+ * (ADR-0028).
  */
 @Component
 public class FullTextChunkSearch {
@@ -53,12 +41,8 @@ public class FullTextChunkSearch {
   static final int MAX_QUERY_TOKENS = 32;
 
   /**
-   * Upper bound on the length of a single word token, in characters. PostgreSQL rejects a lexeme of
-   * 2047 bytes or more in {@code to_tsquery}, and a question of multi-byte letters without a
-   * separator reaches that within the 2000 characters a question may have - the query would fail on
-   * input no operator can recognize as malformed. 500 stays below the limit at UTF-8's worst case
-   * of three bytes per character, and costs nothing real: no word comes close, and a truncated
-   * token still matches the stems its full form would.
+   * Maximum word token length in characters: keeps a lexeme below PostgreSQL's 2047-byte {@code
+   * to_tsquery} limit even at three UTF-8 bytes per character.
    */
   static final int MAX_QUERY_TOKEN_LENGTH = 500;
 
@@ -74,28 +58,12 @@ public class FullTextChunkSearch {
   }
 
   /**
-   * The best {@code limit} chunks for {@code question} within {@code libraryIds}, best first, with
-   * the core-field filter as further {@code WHERE} conditions over the chunk's {@code metadata} -
-   * the lexical twin of the vector path's filter expression, built by {@link
-   * MetadataFilterExpressions#sqlPredicate} from the same rule, and placed after the permission
-   * filter in the same clause: it narrows, it never widens.
-   *
-   * <p>Before the ranked query, each uppercase word form of the question is counted in the scope,
-   * under the same permission and metadata filter, and counting stops after {@code limit + 1}
-   * chunks. A word form found in more than {@code limit} chunks is dropped from the identifier
-   * lexemes and named in {@link FullTextSearchResult#demotedIdentifiers()}; paragraph, file-number,
-   * ordinance, email, letter-digit code ({@code AB-08}) and structured field-name lexemes are never
-   * counted.
-   *
-   * <p>Returns an empty result without touching the database when there is nothing that could match
-   * - no libraries, no limit, or a question that carries neither a usable word token nor an
-   * identifier. An empty {@code libraryIds} in particular must never widen into "all libraries"; it
-   * means the caller resolved no readable library at all.
-   *
-   * @param vocabularyCodes the complete Dokumentart value set the "no value" condition is built
-   *     over - the one snapshot {@link MetadataFilterStage} read for the run, so every sub-query of
-   *     both paths filters against the same vocabulary. Ignored unless the filter constrains the
-   *     Dokumentart.
+   * The best {@code limit} chunks for {@code question} in {@code libraryIds}, with the metadata
+   * filter ({@link MetadataFilterExpressions#sqlPredicate}) after the permission filter. Uppercase
+   * word forms in more than {@code limit} scoped chunks are demoted ({@link
+   * FullTextSearchResult#demotedIdentifiers()}). Returns empty without a query for no libraries, no
+   * limit or nothing matchable; never "all libraries". {@code vocabularyCodes} is the run's
+   * Dokumentart snapshot for the "no value" condition.
    */
   public FullTextSearchResult search(
       String question,
@@ -152,22 +120,10 @@ public class FullTextChunkSearch {
             + "WHERE f.library_id = ANY(?) "
             + "  AND f.content_tsv @@ q.tsq "
             + metadataPredicate
-            // Ties in ts_rank are common - identically structured documents of one office score the
-            // same for a question naming none of them. The tie-break is therefore derived from the
-            // chunk's content, not from its identity: a chunk id and a document id are fresh UUIDs
-            // per indexing run, so an id-based order silently reshuffles the tail between two runs
-            // over the same corpus and costs the retrieval benchmark its run-to-run
-            // reproducibility (ADR-0013). That is also why document_id is deliberately *not* an
-            // earlier key than file_name, tempting as it would be for disambiguation.
-            //
-            // chunk_index is cast to int because "10" sorts before "2" as text; the value is
-            // written as a number by DocumentIngestService and by nothing else. The id remains the
-            // last key so the order is total.
-            //
-            // Honest limit: two documents that share a file name - possible across libraries, or
-            // after the same file was uploaded twice - fall through to the id and are therefore
-            // ordered stably within one database, but not identically across a re-indexing run.
-            // Stronger would need a content hash per chunk, which no column carries today.
+            // Content-derived tie-break, reproducible across indexing runs (ADR-0013): ids are
+            // fresh UUIDs per run, so document_id must not precede file_name. chunk_index is cast
+            // to int (text sorts "10" before "2"); the id keeps the order total. Duplicate file
+            // names fall through to the id and are stable only within one database.
             + "ORDER BY rank DESC, v.metadata->>'file_name',"
             + " (v.metadata->>'chunk_index')::int, chunk_id "
             + "LIMIT ?";

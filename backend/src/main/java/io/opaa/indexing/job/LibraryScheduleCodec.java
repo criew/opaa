@@ -12,14 +12,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.support.CronExpression;
 
 /**
- * Translates between the four fixed intervalstufen a library's indexing schedule may take and the
- * cron expression {@link io.opaa.knowledge.KnowledgeLibrary#getScheduleCron()} stores - the single
- * place that knows the mapping. Every expression this class writes it can also read back exactly,
- * and {@link #parse} only ever meets data this class itself wrote, since the API never accepts a
- * raw cron string.
- *
- * <p>Uses {@link CronExpression}'s six-field dialect (seconds first); the second field is always
- * {@code "0"}, as none of the four intervalstufen need sub-minute precision.
+ * Translates between the four intervalstufen of a library schedule and the stored six-field cron
+ * ({@link io.opaa.knowledge.KnowledgeLibrary#getScheduleCron()}); {@link #parse} reads back exactly
+ * what this class writes, since the API never accepts raw cron.
  */
 public final class LibraryScheduleCodec {
 
@@ -54,10 +49,8 @@ public final class LibraryScheduleCodec {
   }
 
   /**
-   * Decodes a stored cron expression back into the four-intervalstufen shape the API works with;
-   * {@code null} decodes to {@link Schedule#DISABLED}, matching the stored pair. An unrecognized
-   * shape logs a warning and falls back to {@link Schedule#DISABLED} rather than throwing - it can
-   * only occur for a row this class did not write, and must not fail the whole load.
+   * Decodes a stored cron into the four-intervalstufen shape; {@code null} and an unrecognised
+   * shape (logged) decode to {@link Schedule#DISABLED}.
    */
   public static Schedule parse(String cron) {
     if (cron == null) {
@@ -92,11 +85,8 @@ public final class LibraryScheduleCodec {
   }
 
   /**
-   * The next time {@code cron} fires strictly after {@code now}, at {@code zone}, or {@code null}
-   * without a schedule. {@link CronExpression#parse} throws for a value that passes {@link
-   * #parse}'s field-shape check but fails its own range validation, so that is caught here: an
-   * undecodable value degrades to "never due / no next run" rather than propagating out of every
-   * caller.
+   * The next time {@code cron} fires strictly after {@code now} at {@code zone}, or {@code null}
+   * without a schedule or for a value {@link CronExpression#parse} rejects.
    */
   public static Instant nextRunAt(String cron, Instant now, ZoneId zone) {
     if (cron == null) {

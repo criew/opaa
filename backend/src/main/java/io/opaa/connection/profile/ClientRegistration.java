@@ -5,13 +5,11 @@ import io.opaa.indexing.spi.SignInDetails;
 import java.util.UUID;
 
 /**
- * What a profile's sign-in needs, read for {@code connection.oauth} only: the registration with its
- * decrypted secret (for a service account key the key file), the sign-in its connector declares,
- * the endpoints the profile names and the imitated account. {@link #toString} never shows the
- * secret.
+ * What a profile's sign-in needs, for {@code connection.oauth} only. {@link #toString} never shows
+ * the secret.
  *
- * @param resource the resource indicator (RFC 8707) every authorization, token and renewal request
- *     names - an MCP server's address -, {@code null} for a connector
+ * @param resource the resource indicator (RFC 8707) every request names, an MCP server's address;
+ *     {@code null} for a connector
  * @param secret {@code null} when none is stored or it cannot be decrypted
  * @param scopes the profile's scopes, {@code null} for the declared default
  * @param version the profile's row version the values were read at

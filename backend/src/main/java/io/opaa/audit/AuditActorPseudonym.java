@@ -8,16 +8,10 @@ import java.time.Instant;
 import java.util.UUID;
 
 /**
- * The separately held mapping from a person's pseudonym id to their real {@code user_id}. {@code
- * audit_log} carries only the pseudonym (as {@code actor_ref}/{@code subject_ref}); this is the
- * only place that connects it back to a person, and it is the row deleted - independently of and
- * without touching any {@link AuditLogEntry} - when the account is deleted, via an {@code ON DELETE
- * CASCADE} foreign key so the removal happens at the database level.
- *
- * <p>Rows are only ever created via {@link AuditActorPseudonymRepository#insertIfAbsent}'s native
- * {@code INSERT ... ON CONFLICT} query, never through this entity's constructor - so there is
- * deliberately no public constructor beyond the protected no-arg one JPA needs to hydrate rows it
- * reads back.
+ * The separately held mapping from a person's pseudonym id to their real {@code user_id}; {@code
+ * audit_log} carries only the pseudonym. The row is deleted with the account via an {@code ON
+ * DELETE CASCADE} foreign key, without touching any {@link AuditLogEntry}. Rows are only created by
+ * {@link AuditActorPseudonymRepository#insertIfAbsent}, hence no public constructor.
  */
 @Entity
 @Table(name = "audit_actor_pseudonyms")

@@ -48,33 +48,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Manages groups as permission subjects. The right to maintain one is decided <b>per group</b>
- * rather than by role (ADR-0036 Entscheidung 4): its stewards may, and so may a system
- * administrator; anybody else gets the answer an unknown group gets, {@code 404}. The organization
- * boundary is enforced on top of that the same way {@code SpaceService} does it, because a system
- * admin exists per organization and must never see or touch another organization's groups.
- *
- * <p>The one exception to "a system administrator may" is the protection mark of ADR-0036,
- * Entscheidung 9: it is set and released by the body concerned itself, never by the administration,
- * so {@link #setProtection} refuses an administrator who is no steward.
- *
- * <p>Only {@link GroupKind#AD_HOC} groups can be created, renamed, deleted or have their membership
- * managed here. {@link GroupKind#ORG_UNIT} groups are synchronised from the directory and are
- * read-only through this service.
- *
- * <p>Deleting a group that owns an asset is blocked until ownership is transferred (see the feature
- * spec's "Eigentuemerschaft und Verwaisung"). Which asset types exist is not this class's business:
- * every one of them contributes an {@link AssetOwnershipDirectory}, and {@link #deleteGroup} asks
- * all of them.
- *
- * <p>Deleting a group that merely <em>holds a grant</em> - not necessarily owns anything - is
- * blocked too, and independently of the ownership check above. {@code
- * fk_asset_grants_subject_group_organization} is RESTRICT, exactly like the owner keys; without the
- * check in {@link #deleteGroup}, the everyday case the feature spec's "Freigabestufen und
- * Auffindbarkeit" describes - "an Abteilung 5 freigeben" is a grant to the group representing
- * Abteilung 5, not ownership - would be refused by the constraint alone, with the generic
- * foreign-key message {@code GlobalExceptionHandler} turns a {@code
- * DataIntegrityViolationException} into and without naming what still holds the group.
+ * Manages groups as permission subjects, authorized <b>per group</b> (ADR-0036 Entscheidung 4): its
+ * stewards and a system administrator of the same organization; everybody else gets 404. Only
+ * stewards set the protection mark (Entscheidung 9). Only {@link GroupKind#AD_HOC} groups are
+ * mutable here. Deletion is refused while the group owns an asset (every {@link
+ * AssetOwnershipDirectory}) or holds a grant, with a reason instead of the RESTRICT foreign key.
  */
 @Service
 @Transactional(readOnly = true)
@@ -218,30 +196,10 @@ public class GroupService {
   }
 
   /**
-   * Lists the groups the given user is a direct member of - not admin-restricted, unlike {@link
-   * #listGroups}. Backs {@code GET /api/v1/me/groups}, which the frontend's library-creation dialog
-   * uses to offer only groups the caller can actually own a library through (see {@code
-   * KnowledgeLibraryService#createLibrary}, which rejects a GROUP owner the caller is not a member
-   * of).
-   *
-   * <p>Excludes dissolved groups: a dissolved group's membership is frozen rather than cleared (see
-   * {@link Group#isDissolved()}), so it would otherwise still surface here. {@code
-   * KnowledgeLibraryService#createLibrary} does not currently check {@code isDissolved()} itself
-   * before writing the owner grant - so today, offering a dissolved group here is the only thing
-   * standing between the picker and a library owned by a group that no longer organisationally
-   * exists.
-   *
-   * <p>Also filters to the caller's organization, mirroring {@link #listGroups}: as of migration
-   * 047 this filter is structurally unreachable, not merely unexercised - {@code
-   * fk_group_memberships_user_organization} (composite on {@code user_id, organization_id}) and
-   * {@code fk_group_memberships_group_organization} (composite on {@code group_id,
-   * organization_id}) together force a membership row's {@code organization_id} to match both the
-   * member's and the group's actual organization, so no row this filter would ever reject can exist
-   * in the first place - see {@code
-   * GroupServiceIntegrationTest#aMembershipRowCanNeverCrossAnOrganizationBoundaryAtTheDatabaseLevel},
-   * which proves the database rejects constructing one directly. Left in place anyway as a second,
-   * independent defense line the class Javadoc's philosophy calls for - one that does not rely on
-   * the schema invariant above continuing to hold, in case a future migration ever loosens it.
+   * The groups the caller is a direct member of, for {@code GET /api/v1/me/groups} (the owner
+   * picker of the library-creation dialog); not admin-restricted. Excludes dissolved groups, whose
+   * membership is frozen. The organization filter is a second defense line beside the composite
+   * foreign keys of {@code group_memberships}.
    */
   public List<GroupOverview> listMyGroups(CurrentUser caller) {
     Set<UUID> groupIds = membershipRepository.findGroupIdsOfMember(caller.id());
@@ -256,19 +214,11 @@ public class GroupService {
   }
 
   /**
-   * The groups the caller may name as a grant subject or a space member (ADR-0036 Entscheidung 9).
-   * Every provider group of the organization is offered; an internal group only once its stewards
-   * released it for use - unless the caller is a member, a steward or a system administrator, for
-   * whom it was never invisible.
-   *
-   * <p>A protected group is not findable by a substring: it appears only when the query is its
-   * complete name, and then without any size. An ineffective group - dissolved, provider switched
-   * off, a token group its provider no longer maintains, or a deactivated internal group - is
-   * returned as not selectable with the reason instead of being dropped, so the selection can say
-   * why. "Own" groups are the ones the caller is a member of, deactivated ones included.
-   *
-   * <p>This list applies the same rule the write paths apply ({@code
-   * GroupSubjectDirectory#isSelectableBy}); it is the convenience, never the enforcement.
+   * The groups the caller may name as grant subject or space member (ADR-0036 Entscheidung 9):
+   * every provider group, internal ones once released or for members, stewards and system
+   * administrators. A protected group appears only for its complete name, without size; ineffective
+   * groups come back as not selectable with the reason. Convenience only; {@code
+   * GroupSubjectDirectory#isSelectableBy} enforces.
    */
   public List<SelectableGroup> searchSelectableGroups(String query, CurrentUser caller) {
     String text = query == null ? "" : query.trim();
@@ -304,15 +254,10 @@ public class GroupService {
   }
 
   /**
-   * One group by its id, under the rule {@link #searchSelectableGroups} applies. The way in for the
-   * caller who types a designation by hand: the group is resolved <b>before</b> a right is granted,
-   * so origin and provider reach the interface on that path too - without them, the question back
-   * for a group of an external provider would be missing on exactly the path that shows the least
-   * (ADR-0036, Entscheidung 2).
-   *
-   * <p>A group this caller may not name answers like one that does not exist. A protected group
-   * comes back <b>without its name</b>: the caller did not name it here, and handing a name back
-   * for an id would undo the namelessness of Entscheidung 9.
+   * One group by its id under the rule of {@link #searchSelectableGroups}, for a designation typed
+   * by hand, so origin and provider show before a grant (ADR-0036, Entscheidung 2). A group the
+   * caller may not name answers like a nonexistent one; a protected group comes back without its
+   * name.
    */
   public Optional<SelectableGroup> resolveSelectableGroup(UUID groupId, CurrentUser caller) {
     Group group = groupRepository.findById(groupId).orElse(null);
@@ -727,13 +672,8 @@ public class GroupService {
 
     List<UUID> affectedUserIds =
         group.getMemberships().stream().map(GroupMembership::getUserId).toList();
-    // group_id carries no foreign key on group_membership_history (deliberately - see
-    // PermissionHistoryService's class Javadoc), so the CASCADE delete below
-    // (fk_group_memberships_group_organization) never closes these intervals on its own. Without
-    // this, a deleted group's still-open membership intervals kept reporting "currently a member"
-    // of a group that no longer exists. Read the live memberships before the delete cascades them
-    // away - deleteGroup is only reachable once the guards above confirm no live grant remains, so
-    // there is nothing to close on the asset_grant_history side.
+    // group_membership_history.group_id has no foreign key, so the cascade below never closes these
+    // intervals; close them from the live memberships first. No asset grant remains at this point.
     for (GroupMembership membership : group.getMemberships()) {
       permissionHistoryService.recordMembershipRemoved(
           group.getId(),
@@ -897,19 +837,9 @@ public class GroupService {
   }
 
   /**
-   * Defers a cache invalidation until the enclosing transaction has finished, instead of running it
-   * immediately at the point of the call. Every {@code @Transactional} method here commits through
-   * the Spring proxy only after it returns, so invalidating inline would race a concurrent reader:
-   * it can observe the pre-image under {@code READ COMMITTED}, repopulate the cache with it, and
-   * then have this transaction commit - leaving a revoked membership readable from the cache for up
-   * to the cache's expiry (see {@link GroupMembershipResolver}).
-   *
-   * <p>Registered as {@code afterCompletion} rather than {@code afterCommit} so a rollback also
-   * evicts the entry the transaction may have touched - a stale hit is the wrong failure mode
-   * either way, so there is no reason to skip cleanup on the rollback path.
-   *
-   * <p>Falls back to running immediately when no transaction is active (e.g. called directly in a
-   * test), so the invalidation is never silently dropped.
+   * Defers a cache invalidation until the enclosing transaction completes; inline invalidation
+   * would let a concurrent reader repopulate the cache with the pre-image. Runs on {@code
+   * afterCompletion}, so a rollback evicts too, and immediately when no transaction is active.
    */
   static void invalidateAfterCommit(Runnable invalidation) {
     TransactionCallbacks.afterCompletionOrNow(invalidation);

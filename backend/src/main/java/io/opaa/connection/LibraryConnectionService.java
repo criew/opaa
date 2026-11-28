@@ -41,16 +41,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Which profile a library is connected through, for the library administration. The rights of the
- * caller are checked there; here only what the profile admits: the same connector, libraries as
- * owners, and an address under its server address. Connecting and releasing a saved library pass
- * its connector ({@link SourceTransitions}).
- *
- * <p>Every write of a library through a profile holds the profile row as it read it (shared, after
- * the connector's check, before its first write); a change of the profile holds the row exclusively
- * from its first statement. So the change either sees the library, or the write is refused with 409
- * {@value #PROFILE_CHANGED}. A library's own consent ({@link SourceConsentService}) ends - deleted
- * and revoked - when the library leaves its profile or is deleted.
+ * Which profile a library is connected through; checks only what the profile admits (same
+ * connector, libraries as owners, address under its server address). A library write holds the
+ * profile row shared, a profile change exclusively, so a write racing a change gets 409 {@value
+ * #PROFILE_CHANGED}. A library's own consent ({@link SourceConsentService}) ends when it leaves its
+ * profile or is deleted.
  */
 @Service
 @Transactional(readOnly = true)
@@ -203,11 +198,11 @@ public class LibraryConnectionService {
   }
 
   /**
-   * Connects a saved library through {@code profileId} at {@code requestedUrl}, which must lie
-   * under the profile; without one an address under the previous profile moves under the new one.
-   * The connector checks the configuration the profile gives the library (German 400 when it
-   * refuses); then the library adopts the frame (bound defaults - own values give way), and its
-   * secret stays only while its {@link io.opaa.connection.profile.SecretTarget} does.
+   * Connects a saved library through {@code profileId} at {@code requestedUrl} (under the profile;
+   * without one an address under the previous profile moves along). The connector checks the
+   * resulting configuration (German 400 on refusal); own values give way to the frame's bound
+   * defaults, and the secret stays only while its {@link io.opaa.connection.profile.SecretTarget}
+   * does.
    *
    * @return the fields the move changed, as the audit of a direct change names them
    */

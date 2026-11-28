@@ -37,23 +37,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Moves every effect one subject has onto another in a single, recorded operation (ADR-0036
- * Entscheidung 10) - the one mechanic behind reorganisation, provider replacement, a change of
- * group mechanism and succession.
- *
- * <p><b>The preview is mandatory and is itself an event</b>, also when the caller then abandons it;
- * the execution needs an explicit confirmation. Every moved row closes the source's interval and
- * opens the target's at <b>one</b> boundary instant carrying <b>one</b> transfer id, so the
- * Stichtagsauskunft shows exactly one subject per object and day.
- *
- * <p><b>A person as the source is limited to ownership and stewardship.</b> Grants and space
- * memberships of a person are neither transferable nor listable here: the preview would otherwise
- * be an "every effect of person X" query for the administration, without authorisation and without
- * a reason.
- *
- * <p><b>A transfer never lowers what the target already holds.</b> Where both sides meet on the
- * same object, the stronger role stays and only the source's row goes; the target then gets no new
- * interval, because its state did not change.
+ * Moves every effect of one subject onto another in one recorded operation (ADR-0036 Entscheidung
+ * 10), after a mandatory preview (itself an event) and explicit confirmation. Every moved row
+ * closes and opens at one boundary with one transfer id. A person as source moves only ownership
+ * and stewardship. A transfer never lowers the target: the stronger role stays.
  */
 @Service
 @Transactional(readOnly = true)
@@ -296,14 +283,10 @@ public class PermissionTransferService {
   }
 
   /**
-   * The preview this execution stands on: it must exist, belong to this caller, name the same
-   * subjects and the same scope, and still describe the current state. Anything else is answered
-   * with a conflict and a fresh preview - the treatment a directory-sync plan gets when the
-   * snapshot moved under it (ADR-0036, Entscheidung 3).
-   *
-   * <p>Stored nowhere: the preview id is signed ({@link PermissionTransferPreviewToken}), so any
-   * instance can check it for {@link #PREVIEW_VALIDITY}. Once the transfer ran, the rows it showed
-   * are gone and a second confirmation of the same preview is refused as outdated.
+   * Requires the preview to exist, belong to this caller, name the same subjects and scope and
+   * still match the current state, else a conflict with a fresh preview (as ADR-0036, Entscheidung
+   * 3). The id is signed ({@link PermissionTransferPreviewToken}), valid for {@link
+   * #PREVIEW_VALIDITY}; a second confirmation after execution is refused as outdated.
    */
   private void requireUnchangedPreview(
       String previewId, Parties parties, PermissionTransferSnapshot snapshot, CurrentUser caller) {
@@ -546,15 +529,9 @@ public class PermissionTransferService {
   // -------------------------------------------------------------------------------------------
 
   /**
-   * The transfer that last touched this object, for its sharing view - resolved for {@code caller}.
-   * Empty for an object no transfer ever touched: the ordinary case, and one extra indexed read per
-   * detail view.
-   *
-   * <p><b>Whether the source group is named is the caller's question, not the record's</b>
-   * (ADR-0036, Entscheidung 9). The snapshot in {@code permission_transfers.source_label} is
-   * complete; who gets to read it is decided here: a protected group is never named, a group the
-   * caller may not see is not named either, and a source group that no longer exists is named to
-   * the system administration alone - nobody can ask a deleted group about its visibility any more.
+   * The transfer that last touched this object, resolved for {@code caller}; empty if none. A
+   * protected or invisible source group is never named, a deleted one only to the system
+   * administration (ADR-0036, Entscheidung 9).
    */
   public Optional<PermissionTransferMark> markOf(
       AssetType assetType, UUID assetId, CurrentUser caller) {

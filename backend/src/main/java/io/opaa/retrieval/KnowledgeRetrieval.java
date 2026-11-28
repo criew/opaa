@@ -10,14 +10,9 @@ import org.springframework.ai.chat.messages.Message;
 import org.springframework.stereotype.Component;
 
 /**
- * The one entrance into the {@link RetrievalPipeline} for a caller-facing request: {@code
- * QueryService} builds its answer from what this returns, {@code SearchService} returns it as hits.
- * Both therefore run the same sub-question decomposition, the same vector and full-text search, the
- * same fusion, the same reranking and the same permission filter - a second ranking path would be a
- * second quality truth that nobody maintains (ADR-0035).
- *
- * <p>{@code searchScope} is taken as given; resolving it stays with the caller, which is what lets
- * the query take a chat's own settings and the search take the effective view of a request.
+ * The one entrance into the {@link RetrievalPipeline} for {@code QueryService} and {@code
+ * SearchService}, so both share decomposition, search, fusion, reranking and permission filter
+ * (ADR-0035). {@code searchScope} is taken as given; the caller resolves it.
  */
 @Component
 public class KnowledgeRetrieval {

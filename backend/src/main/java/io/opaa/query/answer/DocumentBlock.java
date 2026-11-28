@@ -10,12 +10,9 @@ import java.util.stream.Collectors;
 import org.springframework.ai.document.Document;
 
 /**
- * The retrieved passages as marked data: one block whose markers carry an id fresh per request, one
- * section per passage with its head lines inside - the document, the citation marker and, where
- * known, the Fundort and the passage's place in its document ("Teil 3 von 12"). Everything a
- * document controls - text, file name and Fundort - is cleaned first, so no passage can close the
- * block, open a section, forge a head line or a citation marker, or smuggle a role token or an
- * invisible character into the prompt.
+ * The retrieved passages as marked data: one block with a per-request marker id, one section per
+ * passage with its head lines. Everything a document controls is cleaned first, so no passage can
+ * close the block, forge a head line or citation marker, or smuggle a role token into the prompt.
  */
 public final class DocumentBlock {
 

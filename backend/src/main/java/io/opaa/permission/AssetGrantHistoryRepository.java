@@ -61,13 +61,9 @@ public interface AssetGrantHistoryRepository
   void deleteBySubjectUserIdIn(Collection<UUID> subjectUserIds);
 
   /**
-   * Every asset of {@code assetType} a direct grant to {@code userId} covered at {@code asOf}, i.e.
-   * the interval's {@code validFrom <= asOf} and ({@code validTo IS NULL OR validTo > asOf}) - and,
-   * since {@link AssetGrantHistory#getExpiresAt()} is not itself a bound on {@code validTo},
-   * additionally not already expired at {@code asOf} per the grant's own {@code expiresAt}. Mirrors
-   * {@link AssetGrantRepository#findReadableAssetIdsByDirectGrant}'s "any role counts" semantics -
-   * {@link io.opaa.api.types.AssetRole#VIEWER} is the floor for read access, so the role itself is
-   * not filtered on here either.
+   * Every asset of {@code assetType} a direct grant to {@code userId} covered at {@code asOf}: the
+   * interval contains {@code asOf} and the grant's own {@code expiresAt} had not passed. Any role
+   * counts, as in {@link AssetGrantRepository#findReadableAssetIdsByDirectGrant}.
    */
   @Query(
       "select h.assetId from AssetGrantHistory h "

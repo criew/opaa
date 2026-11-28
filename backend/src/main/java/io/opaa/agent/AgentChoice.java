@@ -25,12 +25,10 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * The agents a person can choose in a chat: associated with the chat's space and readable by the
- * formula, while agents are switched on. The offer in the @ menu ({@link #available}) and the check
- * of a chosen agent ({@link #resolve}) apply the same rule, so an agent the menu does not offer is
- * refused when sent. Choosing grants nothing: a run reads only what the caller may read. A locked
- * agent is never offered; sent anyway, it is refused with {@link AgentService#LOCKED_CODE} once the
- * caller is known to see it, so the lock is never confirmed for a foreign id.
+ * The agents a person can choose in a chat: associated with the space and readable by the formula,
+ * while agents are on. {@link #available} and {@link #resolve} apply the same rule. Choosing grants
+ * nothing. A locked agent is never offered; sent anyway it is refused with {@link
+ * AgentService#LOCKED_CODE} only once the caller is known to see it.
  */
 @Service
 @Transactional(readOnly = true)

@@ -21,6 +21,7 @@ import io.opaa.auth.CurrentUser;
 import io.opaa.common.NotFoundException;
 import io.opaa.common.PayloadTooLargeException;
 import io.opaa.common.ServiceUnavailableException;
+import io.opaa.common.Sha256;
 import io.opaa.common.ValidationException;
 import io.opaa.knowledge.MalwareScanService;
 import io.opaa.permission.AssetAccessService;
@@ -33,11 +34,8 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -52,19 +50,11 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * Create, read, change and delete document templates. Every rights question goes to the asset
- * shell, as for prompt libraries: the list is the formula's, a single template the administration's
- * ({@code VIEWER} to read and download it, {@code EDITOR} to replace its file, {@code MANAGER} to
- * rename it and {@code OWNER} to delete it, a system administrator counting as {@code OWNER}).
- * Every path answers 404 while the switch "Vorlagen" is off.
- *
- * <p>An upload is admitted by {@link DocxTemplateInspector} and the malware scan before anything is
- * stored, outside any transaction, so neither holds a database connection; the write then checks
- * switch and rights again. The file is stored as received and never rendered here.
- *
- * <p>Every template names a responsible unit ({@link AssetResponsibilityService}); the system
- * administration may lock a single template, which then reaches no agent run ({@link
- * AssetResponsibilityService#lockedAmong}) and stays manageable.
+ * CRUD of document templates; rights go to the asset shell ({@code VIEWER} read/download, {@code
+ * EDITOR} replace file, {@code MANAGER} rename, {@code OWNER} delete). 404 while "Vorlagen" is off.
+ * An upload passes {@link DocxTemplateInspector} and the malware scan outside any transaction; the
+ * write rechecks switch and rights. Stored as received, never rendered. A locked template reaches
+ * no agent run ({@link AssetResponsibilityService#lockedAmong}).
  */
 @Service
 @Transactional(readOnly = true)
@@ -414,11 +404,7 @@ public class DocumentTemplateService {
   }
 
   private static String sha256(byte[] content) {
-    try {
-      return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(content));
-    } catch (NoSuchAlgorithmException e) {
-      throw new IllegalStateException("SHA-256 is part of every JVM", e);
-    }
+    return Sha256.hex(content);
   }
 
   private static String validateFileName(String fileName) {

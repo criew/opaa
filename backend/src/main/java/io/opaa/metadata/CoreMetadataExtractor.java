@@ -15,16 +15,11 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * The deterministic core-field extraction (ADR-0024): pure rules over a file name and the {@link
- * DocumentProperties} a pipeline declared, no model, no similarity. Per field the sources are tried
- * in a fixed order and the first hit wins - title first from frontmatter, then a title line, then
- * the file name; document type and date follow the analogous order in their own private extraction
- * methods below.
- *
- * <p>Three rules hold across all fields: a title is always found, falling back to the humanized
- * file name; an ambiguous source yields nothing from that source but does not stop the next one
- * from being asked; and a {@link DocumentProperties#syntheticName() synthetic name} is no naming
- * convention, so it becomes a title but never a Dokumentart or a Datum.
+ * Deterministic core-field extraction (ADR-0024) from a file name and the declared {@link
+ * DocumentProperties}; per field the sources are tried in fixed order, first hit wins. A title is
+ * always found (falling back to the humanized file name); an ambiguous source yields nothing but
+ * the next is still asked; a {@link DocumentProperties#syntheticName() synthetic name} gives only a
+ * title.
  */
 public final class CoreMetadataExtractor {
 

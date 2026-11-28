@@ -5,16 +5,11 @@ import java.time.Instant;
 import java.util.UUID;
 
 /**
- * A library's Fremdzugangsfreigabe as the API shows it - the entity's own fields plus the two
- * things it cannot answer alone: who set it, resolved for display, and how many Zugangstokens
- * contain the library.
+ * A library's Fremdzugangsfreigabe as the API shows it, plus setter display name and token count.
  *
- * @param setByDisplayName {@code null} when the account no longer exists; the binding,
- *     pseudonymised record of the act is the audit entry, never this field
- * @param tokenCount a number, never names, persons or usage (ADR-0035). Always {@code 0} until the
- *     tokens exist
- * @param maxReleaseDays the systemwide upper bound of a Befristung, so a client can offer the
- *     latest admissible date instead of hard-coding one
+ * @param setByDisplayName {@code null} when the account no longer exists; the audit entry is
+ *     binding
+ * @param tokenCount a number, never names, persons or usage (ADR-0035)
  */
 public record LibraryExternalAccess(
     UUID libraryId,

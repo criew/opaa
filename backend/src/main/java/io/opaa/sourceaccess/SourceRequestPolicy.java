@@ -8,12 +8,10 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * What every request to a source OPAA does not operate carries and tolerates: the truthful {@code
- * User-Agent}, the {@link RateLimitPolicy} a {@code 429} is waited out under, the {@link Sleeper}
- * that waits, and the bounds of one run - how many requests it may send ({@code 0}: unbounded), how
- * long it may wait on throttled answers in total and how many distinct hosts it may contact. One
- * instance per deployment ({@code opaa.indexing.http}); a connector with rate-limit numbers of its
- * own derives from it via {@link #withRateLimit}.
+ * What every request to an external source carries and tolerates: the truthful {@code User-Agent},
+ * the {@link RateLimitPolicy} and {@link Sleeper} for {@code 429}, and per-run bounds on requests
+ * ({@code 0}: unbounded), total throttle wait and distinct hosts. One instance per deployment
+ * ({@code opaa.indexing.http}); {@link #withRateLimit} derives a connector's own.
  */
 public record SourceRequestPolicy(
     String userAgent,

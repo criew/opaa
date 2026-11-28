@@ -93,12 +93,9 @@ public class PromptService {
   }
 
   /**
-   * The prompt {@code promptId} if its library is associated with the space {@code spaceId} and the
-   * caller may read it by the formula - the check a question built from it has to pass. Without a
-   * space no prompt is usable. An unknown prompt, one of another organization, one whose library
-   * the caller cannot (or can no longer) read and one outside the space all answer the same {@code
-   * 403}, so a foreign id is never confirmed. While prompt libraries are switched off, no prompt is
-   * usable at all.
+   * The prompt {@code promptId} if its library is associated with {@code spaceId} and readable by
+   * the caller. Unknown, foreign, unreadable and out-of-space prompts all answer the same {@code
+   * 403}. No prompt is usable without a space or while prompt libraries are off.
    */
   public Prompt requireUsable(UUID promptId, UUID spaceId, CurrentUser caller) {
     if (!featureFlags.isEnabled(Feature.PROMPT_LIBRARIES)) {

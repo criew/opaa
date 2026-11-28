@@ -4,7 +4,7 @@ import java.time.Instant;
 
 /**
  * The installation-wide switch and daily limit of the self-disclosure, read from the database on
- * every request, so a change acts on all instances at once without a cache (ADR-0053).
+ * every request, uncached (ADR-0053).
  *
  * @param enabled whether persons may export at all (emergency switch, on by default)
  * @param dailyLimit completed exports per person and calendar day, 1 to 10

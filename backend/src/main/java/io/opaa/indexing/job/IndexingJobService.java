@@ -92,9 +92,7 @@ public class IndexingJobService {
 
   /**
    * Starts a run for {@code libraryId} in an explicit {@link IndexingRunMode} (ADR-0023,
-   * Entscheidung 4) - there is no default mode, the caller resolves it from the executor's own
-   * declaration. Only one running job is allowed per library ({@code
-   * uk_indexing_jobs_library_running}): a concurrent second start fails with a 409 here.
+   * Entscheidung 4); a second running job per library fails with 409.
    *
    * @throws io.opaa.llm.embedding.EmbeddingModelNotInstalledException before an embedding model is
    *     installed; nothing is written then
@@ -106,11 +104,8 @@ public class IndexingJobService {
   }
 
   /**
-   * The actual work behind both {@code startJob} overloads above - deliberately a private helper
-   * both public, {@code @Transactional} entry points delegate to, rather than one overload calling
-   * the other directly: a same-class call to another method on {@code this} never goes through the
-   * Spring AOP proxy that applies {@code @Transactional}, since the proxy only intercepts calls
-   * arriving from outside the bean.
+   * Shared work of both {@code startJob} overloads; a private helper because a self-call would
+   * bypass the {@code @Transactional} proxy.
    */
   private IndexingJob doStartJob(
       UUID libraryId, UUID organizationId, JobTriggerSource triggeredBy, IndexingRunMode runMode) {
@@ -161,13 +156,10 @@ public class IndexingJobService {
   }
 
   /**
-   * Completes {@code jobId} - unless it is no longer {@link JobStatus#RUNNING}. Without that guard,
-   * a job the stale-run sweep or startup recovery already failed - while its own executor thread,
-   * unaware, kept running regardless - would have this call silently flip the row back from {@code
-   * FAILED} to {@code COMPLETED} once that thread finally finishes. See {@link
-   * IndexingJobRepository#completeIfRunning}'s Javadoc for the conditional-update mechanics.
+   * Completes {@code jobId} unless it is no longer {@link JobStatus#RUNNING}, so a recovered job
+   * stays {@code FAILED}.
    *
-   * @return whether this call completed the run - {@code false} for one already recovered
+   * @return whether this call completed the run
    */
   @Transactional(propagation = Propagation.REQUIRES_NEW)
   public boolean completeJob(
@@ -340,13 +332,11 @@ public class IndexingJobService {
   }
 
   /**
-   * Reports progress and touches {@link IndexingJob#getLastProgressAt()}, the heartbeat {@link
-   * #recoverStaleJobs} compares against. Called once per file or entry an active run processes, so
-   * a genuinely active run's heartbeat never falls behind however long the run grows. One
-   * conditional {@code UPDATE}: a job the recovery failed meanwhile stays failed.
+   * Reports progress and touches the heartbeat {@link #recoverStaleJobs} compares against, by one
+   * conditional {@code UPDATE}; called once per processed item.
    *
-   * @throws RunAbandonedException when the job is no longer {@link JobStatus#RUNNING} or the
-   *     heartbeat of this instance lapsed - the run ends there
+   * @throws RunAbandonedException when the job is no longer {@link JobStatus#RUNNING} or this
+   *     instance's heartbeat lapsed
    */
   @Transactional(propagation = Propagation.REQUIRES_NEW)
   public void updateProgress(
@@ -508,11 +498,8 @@ public class IndexingJobService {
   }
 
   /**
-   * Fails every row still {@link JobStatus#RUNNING} whose owner the instance register counts as
-   * dead - signed off, or without heartbeat for {@code opaa.instance.dead-after} (ADR-0053,
-   * Entscheidung 8). Neither the start of this process nor "not mine" is a criterion: a replaced
-   * pod has a new identity, and the live run of another instance stays. A dead instance stays dead,
-   * so judging it before the {@code UPDATE} cannot fail the run of a live one.
+   * Fails every {@link JobStatus#RUNNING} row whose owner the instance register counts as dead
+   * (ADR-0053, Entscheidung 8); another instance's live run stays.
    *
    * @return the number of rows recovered
    */
@@ -550,10 +537,8 @@ public class IndexingJobService {
   }
 
   /**
-   * Fails every row still {@link JobStatus#RUNNING} whose {@link IndexingJob#getLastProgressAt()}
-   * heartbeat is older than {@code staleAfter} - the only guard against a run orphaned without a
-   * restart. Compares against {@code lastProgressAt}, not {@code startedAt}, since a large corpus
-   * can genuinely exceed {@code staleAfter} in wall-clock age while still processing files.
+   * Fails every {@link JobStatus#RUNNING} row whose heartbeat {@code lastProgressAt} is older than
+   * {@code staleAfter}.
    *
    * @return the number of rows recovered
    */

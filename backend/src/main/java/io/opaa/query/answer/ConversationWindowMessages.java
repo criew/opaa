@@ -10,15 +10,10 @@ import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.messages.UserMessage;
 
 /**
- * The two entrances into the conversation window, in one place (ADR-0031): {@link #answer} for the
- * answer just generated, {@link #reloaded} for the persisted history read back on a cache miss.
- *
- * <p>Both normalize identically - every message loses its invisible characters ({@link
- * PromptText#withoutInvisible}), answers also lose their citation markers while questions keep the
- * person's wording otherwise, and an answer that is nothing but markers yields no window message at
- * all. That is the whole point of them living together: the same chat must send the same prompt
- * before and after a restart or a cache eviction, and two entrances normalizing separately is
- * exactly how that stops being true.
+ * The two entrances into the conversation window (ADR-0031): {@link #answer} and {@link #reloaded}.
+ * Both normalize identically (no invisible characters; answers lose citation markers, a
+ * markers-only answer yields nothing), so the same chat sends the same prompt after a restart or
+ * cache eviction.
  */
 public final class ConversationWindowMessages {
 

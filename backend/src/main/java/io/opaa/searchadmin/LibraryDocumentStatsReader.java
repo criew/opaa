@@ -8,17 +8,9 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
 /**
- * Reads the per-library {@code documents} aggregates of one organization in a single grouped query
- * - never one query per library, which would put a round trip per row of the status table onto an
- * administrative page load.
- *
- * <p>All counts come from one statement rather than several: under {@code READ COMMITTED} a running
- * indexing job could otherwise be counted as pending by one statement and as indexed by the next,
- * producing a status row that never existed.
- *
- * <p>Deliberately read-only and its own component rather than a method on {@code
- * io.opaa.knowledge.DocumentRepository}: this package observes the indexing bestand, it does not
- * extend the indexing domain.
+ * Reads the per-library {@code documents} aggregates of one organization in a single grouped
+ * statement, so under {@code READ COMMITTED} no row mixes states of a running job. Read-only and
+ * kept out of {@code io.opaa.knowledge.DocumentRepository}.
  */
 @Component
 public class LibraryDocumentStatsReader {

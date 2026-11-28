@@ -1,15 +1,10 @@
 package io.opaa.auth;
 
 /**
- * Published by {@link UserService} once per provisioning of an account, after the {@code users} row
- * is committed and the token's roles claim has been applied.
- *
- * <p>Listeners run synchronously in the publishing thread through a plain {@code @EventListener},
- * not {@code @TransactionalEventListener}: {@link UserService#findOrCreateUser} deliberately has no
- * transaction to hang a phase on (a transactional listener would be skipped outright), and the
- * request must not be authorized before the memberships a listener writes are in place. Each
- * listener brings its own transaction; an exception from one fails the publishing request and stops
- * the later ones, so the order below is a contract, not a preference.
+ * Published by {@link UserService} once per provisioning, after the {@code users} row is committed
+ * and the roles claim applied. Listeners are plain {@code @EventListener}s ({@link
+ * UserService#findOrCreateUser} has no transaction), each with its own transaction; an exception
+ * fails the request and stops later listeners, so their order is a contract.
  */
 public record UserProvisionedEvent(
     User user, boolean createdHere, OidcProvider provider, TokenGroups tokenGroups) {

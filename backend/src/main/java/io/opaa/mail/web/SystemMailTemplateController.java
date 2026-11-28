@@ -28,16 +28,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * The wording of the mails this installation sends (ADR-0033 Entscheidung 10), {@code SYSTEM_ADMIN}
- * only.
- *
- * <p><b>The registry is closed</b>: there is no create and no delete, only override ({@code PUT})
- * and reset ({@code DELETE}) of one of the twelve keys {@link MailTemplateKey} declares. That is
- * what makes "zurück zum Standard" always possible and keeps a deployment from ending up with a
- * template that has no content.
- *
- * <p>Preview and test send exist next to each other on purpose: the preview shows the rendering,
- * the test shows what a real mail client makes of it - and only the second one proves that SMTP
- * works.
+ * only. The registry is closed: only override ({@code PUT}) and reset ({@code DELETE}) of a key
+ * {@link MailTemplateKey} declares.
  */
 @RestController
 @RequestMapping("/api/v1/system/mail-templates")

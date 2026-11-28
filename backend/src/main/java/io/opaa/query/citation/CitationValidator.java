@@ -14,14 +14,9 @@ import org.springframework.ai.document.Document;
 import org.springframework.stereotype.Service;
 
 /**
- * Deterministic citation validation (docs/handbuch/referenz/wie-die-suche-arbeitet.md): checks
- * every citation a model placed in an answer against the chunks actually retrieved for that answer
- * - no second model call, no LLM judgment. A citation is valid only when its document id, section
- * (chunk index) and file name all agree with one and the same retrieved chunk, so a merely
- * well-shaped citation that points at nothing this answer used is detectable rather than trusted.
- *
- * <p>A citation that passes that check is additionally held against {@link CitationFactChecker}.
- * That second check can only push a citation from valid to invalid, never the other way round.
+ * Deterministic citation validation (docs/handbuch/referenz/wie-die-suche-arbeitet.md): a citation
+ * is valid only when document id, chunk index and file name agree with one retrieved chunk of this
+ * answer. {@link CitationFactChecker} can then only push a citation from valid to invalid.
  */
 @Service
 public class CitationValidator {
@@ -31,15 +26,10 @@ public class CitationValidator {
       String documentId, int chunkIndex, String fileName, boolean valid) {}
 
   /**
-   * Validates {@code citations} against {@code retrievedChunks} - the exact set handed to the
-   * answer model, never a broader one, because a citation must be grounded in what <em>this</em>
-   * answer used. A chunk without {@code chunk_index} defaults to {@code 0}, the same default the
-   * citation instructions use. The file name comparison is Unicode-normalised (NFC) and
-   * case-insensitive; no other leniency.
-   *
-   * <p>The content check ({@link CitationFactChecker}) then compares the statement preceding the
-   * marker against every retrieved chunk of the cited <b>document</b>, not only the chunk the
-   * marker names, and can only tighten the retrieval-based verdict.
+   * Validates {@code citations} against exactly the chunks handed to the answer model. A missing
+   * {@code chunk_index} defaults to {@code 0}; file names compare NFC-normalised and
+   * case-insensitive. The fact check compares the preceding statement with every retrieved chunk of
+   * the cited document.
    */
   public List<ValidatedCitation> validate(
       List<CitationParser.ParsedCitation> citations,

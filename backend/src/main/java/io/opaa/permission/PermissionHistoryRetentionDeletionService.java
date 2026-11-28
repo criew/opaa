@@ -14,25 +14,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * The retention deletion of the rights history (ADR-0036, Entscheidung 8): one pass over every
- * {@link PermissionHistorySweeper}, removing the closed intervals that ended before the cutoff the
- * configured period yields. {@link PermissionHistoryRetentionScheduler} is the only production
- * caller; both are separate so a test can run the deletion without Spring's scheduling machinery.
- *
- * <p><b>A shortening takes effect with the next pass</b>, in full. Deliberately no cap of one
- * calendar month of progress per elapsed month: with the cutoff of the configured period moving
- * forward by a month every month as well, such a cap never closes a gap it once opened - a
- * shortening would stay without effect for good, which is the opposite of what the setting is for
- * (Datensparsamkeit, Personalrat D1). What a pass may delete is therefore decided by the configured
- * period alone.
- *
- * <p><b>A lengthening takes effect at once and takes nothing back.</b> The pass then deletes by the
- * longer period's own, earlier cutoff, while {@code last_cutoff} stays where a previous pass
- * already got: what is deleted does not come back, and that high-water mark is the boundary of what
- * the Stichtag reconstruction can still answer.
- *
- * <p>One transaction per pass, with the settings row locked: either every table is swept to the new
- * cutoff and the progress is recorded, or neither. A pass that dies halfway leaves the progress
- * untouched and is simply redone.
+ * {@link PermissionHistorySweeper} by the cutoff of the configured period. A shortening takes full
+ * effect with the next pass; a lengthening deletes nothing back while {@code last_cutoff} stays a
+ * high-water mark. One transaction per pass with the settings row locked; a failed pass is redone.
  */
 @Service
 public class PermissionHistoryRetentionDeletionService {

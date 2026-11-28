@@ -18,13 +18,10 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 /**
- * Erases private libraries without anyone acting (ADR-0041, Entscheidung 4): daily those of persons
- * whose deletion period ran out - counted from their current deactivation by an act that ends the
- * account ({@link ConnectionLifecycle#deletionPeriodStartedBefore}) - and every few minutes the
- * erasures a running run held up. A resting account, a local inactivity lock and a person
- * reactivated within the period keep their libraries. Each library is erased on its own; a failure
- * leaves its marker for the next run. The log names counts only. The ticks are {@link
- * PrivateLibraryDeletionSchedule}'s.
+ * Erases private libraries without anyone acting (ADR-0041, Entscheidung 4): daily those whose
+ * owner's deletion period ran out ({@link ConnectionLifecycle#deletionPeriodStartedBefore}), every
+ * few minutes erasures a running run held up. Resting, inactivity-locked or reactivated accounts
+ * keep theirs. Each library on its own; a failure keeps its marker. Logs counts only.
  */
 @Service
 public class PrivateLibraryDeletionRun {

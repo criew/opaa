@@ -6,16 +6,10 @@ import java.net.URI;
 import java.util.UUID;
 
 /**
- * What a caller hands in to list what a source of {@code sourceType} offers for selection before
- * the configuration is saved. {@code libraryId} names an existing library whose stored credentials
- * may stand in for omitted ones (same-origin rule, see {@link SourceConnectionTestService}).
+ * What a caller hands in to list a source's offer before saving; {@code libraryId}'s stored
+ * credentials may stand in under the same-origin rule ({@link SourceConnectionTestService}).
  *
- * @param query the listing's own parameters as the type's connector reads them, {@code null} for
- *     none
- * @param connectionProfileId the profile the probe runs through; {@code null} for the library's
- *     current one, or without {@code libraryId} for its own address
- * @param privateLibrary as {@link SourceConnectionTest#privateLibrary}
- * @param pendingConnectionId as {@link SourceConnectionTest#pendingConnectionId}
+ * @param connectionProfileId {@code null}: the library's current one, without library own address
  */
 public record SourceBrowseRequest(
     SourceType sourceType,

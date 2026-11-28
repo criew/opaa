@@ -24,21 +24,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * The Wiedervorlage before a Freigabe für Fremdzugänge expires (ADR-0033's mail mechanics). The
- * Befristung makes the renewal a deliberate act; this is what keeps it from being a surprise.
- *
- * <p>Goes to the person who last set the release - they made the decision and are the one who can
- * renew it - falling back to the library's owner where that account is gone and the library is
- * owned by a person. A group-owned library with no reachable setter is logged and skipped rather
- * than mailed to a group address the product does not have; the release still expires on its own,
- * which is the behaviour that matters.
- *
- * <p>Sends at most one mail per release: {@code external_access_reminder_sent_at} is written in the
- * transaction that queues the mail to the outbox ({@link MailService#enqueue}), and it is cleared
- * by every change of the release, so a renewed release earns a fresh reminder. The releases are
- * selected under a row lock, so a run on another instance at the same moment waits and then finds
- * the marker set. The mail leaves after the commit and only with it - a rolled-back run sends
- * nothing - and its delivery retries are the outbox's; the run itself is not repeated the next day.
+ * Reminder before a Fremdzugangsfreigabe expires (ADR-0033's mail mechanics), to its last setter,
+ * else a person owner; otherwise logged and skipped. At most one mail per release: {@code
+ * external_access_reminder_sent_at} is set in the outbox transaction under a row lock and cleared
+ * by every change of the release. A rolled-back run sends nothing.
  */
 @DataFlow("mail")
 @Service

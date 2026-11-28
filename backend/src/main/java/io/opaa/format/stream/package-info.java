@@ -1,11 +1,6 @@
 /**
- * The data formats a single source delivers directly, without a file: {@link
- * io.opaa.format.DocumentFormat#handledFormats()} is empty, so routing never reaches them and the
- * source names the format itself through {@code DocumentIngest.pipelineId}.
- *
- * <p>The distinction to {@code file} is the delivery, not the syntax - Confluence storage format is
- * XHTML, but it arrives as an API response body, never as a file with an extension a user could
- * upload. A source that hands over an ordinary file uses {@code file} instead, the way RSS passes
- * detail pages to the HTML format.
+ * Data formats a single source delivers without a file (e.g. Confluence storage XHTML): never
+ * routed, the source names the format via {@code DocumentIngest.pipelineId}. Sources handing over
+ * files use {@code file}.
  */
 package io.opaa.format.stream;

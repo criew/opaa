@@ -37,17 +37,10 @@ import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 
 /**
- * The Nachlauf that brings a library's chunks onto their current Kontextpräfix (ADR-0026). Its
- * selection is the document-level prefix stamp: a document whose {@code context_prefix_stamp} is
- * cleared waits for the run, and it is cleared by exactly the changes that alter that document's
- * prefix - so the number the Folgekosten preview shows and the number this run processes are the
- * same set.
- *
- * <p>The processing unit is one document, and it keeps its chunks: they are re-embedded in place
- * under their own ids with the new prefix, vector row and {@code chunk_full_text} together, without
- * re-chunking and without touching the stored chunk text. Nothing is destroyed before its
- * replacement exists - a document that cannot be advanced keeps everything it had and stays
- * selected. Resumable by construction, idempotent, and only ever driven by an explicit admin call.
+ * Nachlauf bringing a library's chunks onto their current Kontextpräfix (ADR-0026). Selects
+ * documents with a cleared {@code context_prefix_stamp}, the same set the Folgekosten preview
+ * counts. Chunks are re-embedded in place under their ids, nothing is destroyed before its
+ * replacement exists. Resumable, idempotent, driven only by an explicit admin call.
  */
 @Service
 public class ContextPrefixRerunService implements ContextPrefixBacklog {
@@ -96,12 +89,10 @@ public class ContextPrefixRerunService implements ContextPrefixBacklog {
   }
 
   /**
-   * Advances up to {@code batchSize} pending documents of {@code libraryId}, which must belong to
-   * {@code organizationId} (a foreign library is absent, not forbidden: 404). Call repeatedly until
-   * the result {@link ContextPrefixRerunResult#isEmpty() is empty}; pausing is not calling again.
-   * Deliberately not {@code @Transactional}: embedding is an HTTP round trip, and one transaction
-   * over a whole batch would pin a connection for its duration. With the metadata feature off
-   * (ADR-0044) nothing is re-embedded; the documents stay pending.
+   * Advances up to {@code batchSize} pending documents of {@code libraryId} (a foreign library is
+   * 404). Call until the result {@link ContextPrefixRerunResult#isEmpty() is empty}. Not
+   * {@code @Transactional}, so no connection is pinned during embedding. With the metadata feature
+   * off (ADR-0044) nothing is re-embedded.
    */
   public ContextPrefixRerunResult rerunBatch(UUID organizationId, UUID libraryId, int batchSize) {
     if (!featureFlags.isEnabled(Feature.METADATA)) {
@@ -153,13 +144,10 @@ public class ContextPrefixRerunService implements ContextPrefixBacklog {
   }
 
   /**
-   * Re-embeds every chunk of {@code document} in place: same ids, same stored text, the input
-   * rebuilt with the document's current Kontextpräfix exactly as the ingest builds it, vector row
-   * and full-text row together. Records the prefix stamp afterwards, but only when every stored
-   * chunk was rewritten. Throws when embedding or writing fails; the document then keeps what it
-   * had. Holds no lock over the embedding: a chunk that a concurrent ingest replaced or a deletion
-   * removed after it was read is not written back, and a prefix changed in the meantime is not
-   * recorded, so the document stays pending.
+   * Re-embeds every chunk of {@code document} in place with its current Kontextpräfix, vector and
+   * full-text row together; records the stamp only when every chunk was rewritten. Throws on
+   * failure, the document keeps what it had. Holds no lock: a chunk replaced or deleted meanwhile
+   * is not written back, and a prefix changed meanwhile is not recorded.
    */
   public void reembedInPlace(Document document) {
     UUID documentId = document.getId();

@@ -20,28 +20,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Which of a set of accounts may exercise their rights right now - the one place that joins the two
- * halves the installation already stores, rather than inventing a third notion of "active":
- *
- * <ul>
- *   <li>a lock from the directory synchronisation takes the access away regardless of the issuer
- *       behind it ({@link User#isDirectoryLocked()}) - the same rule {@code UserProvisioningFilter}
- *       applies to every request;
- *   <li>for a local account the derived state of its credentials decides ({@link
- *       LocalCredentials#isLoginCapable}, ADR-0033 Entscheidung 3), so a locked, expired or still
- *       invited account counts as little as a locked one. A local account without a credentials row
- *       cannot sign in and is not active either, exactly as {@code LocalAdminAvailabilityGuard}
- *       reads it.
- * </ul>
- *
- * <p><b>Whether a provider is switched off is deliberately not part of this</b>: that is a property
- * of the provider, not of the account, and it is decided where a group's effectiveness is decided
- * ({@code GroupSubject#providerDisabled}), not per member.
- *
- * <p>This answers a <em>counting</em> question (ADR-0036, Entscheidung 7, Schutzpunkt 3). It is not
- * the rights resolution: a membership of a locked account stays in force, and {@code
- * GroupMembershipResolver#resolveUserIds} keeps returning it - the lock is enforced at the request,
- * not by rewriting who a grant reaches.
+ * Which accounts may exercise their rights right now: not directory-locked ({@link
+ * User#isDirectoryLocked()}) and, for local accounts, {@link LocalCredentials#isLoginCapable}
+ * (ADR-0033 Entscheidung 3; no credentials row means inactive). A disabled provider is not part of
+ * this. Answers a counting question (ADR-0036, Entscheidung 7); memberships of locked accounts stay
+ * in force in {@code GroupMembershipResolver#resolveUserIds}.
  */
 @Service
 public class AccountActivityService {

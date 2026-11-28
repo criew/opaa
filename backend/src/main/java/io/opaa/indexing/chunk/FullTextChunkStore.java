@@ -8,15 +8,9 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
 /**
- * Writes/deletes rows in {@code chunk_full_text} (ADR-0065) - the lexical-search counterpart of
- * {@link VectorChunkStore}'s {@code vector_store} writes. A dedicated table without foreign keys,
- * mirroring {@code vector_store} (knowledge migration, {@code db/migration/knowledge/}).
- *
- * <p>Never called directly by {@link io.opaa.indexing.document.DocumentIngestService} - {@link
- * VectorChunkStore} owns both writes (see {@link VectorChunkStore#addChunks}) so a chunk can never
- * be vectorized without also being full-text-indexed, and both deletes (see {@link
- * VectorChunkStore#deleteByDocumentId}/{@link VectorChunkStore#deleteByLibraryId}) so a full-text
- * row can never outlive the vector chunk it belongs to.
+ * Writes and deletes {@code chunk_full_text} rows (ADR-0065). Called only by {@link
+ * VectorChunkStore}, which owns both writes and deletes, so no chunk is vectorised without a
+ * full-text row and no full-text row outlives its vector chunk.
  */
 @Component
 public class FullTextChunkStore {
@@ -39,17 +33,11 @@ public class FullTextChunkStore {
   static final String IDENTIFIER_LEXEME_WEIGHT = "A";
 
   /**
-   * The {@code content_tsv_version} every row written by {@link #indexChunks} carries. <b>Raise it
-   * whenever the lexemes this class stores change</b>: rows at another version are counted as the
-   * version backlog by {@link io.opaa.indexing.maintenance.FullTextIndexFillStateService} and
-   * brought up to date only by {@link
-   * io.opaa.indexing.maintenance.PipelineReindexService#reindexBatch}, never by a background job.
-   * The lexical search path does not filter on it (ADR-0028): an older row stays searchable and
-   * merely lacks the newer lexemes. <b>That is only sound while every raise is additive.</b> A
-   * change that breaks the lexeme form of existing rows - e.g. a different {@link
-   * #TEXT_SEARCH_CONFIGURATION} - must reintroduce a version filter in {@code FullTextChunkSearch}
-   * before it ships. Public because the {@code io.opaa.retrieval} tests seed rows below it to pin
-   * that contract.
+   * {@code content_tsv_version} of every written row. <b>Raise it whenever the stored lexemes
+   * change</b>; older rows are refreshed only by {@link
+   * io.opaa.indexing.maintenance.PipelineReindexService#reindexBatch}. Search does not filter on it
+   * (ADR-0028), which is only sound while every raise is additive; a breaking change must
+   * reintroduce a version filter in {@code FullTextChunkSearch}.
    */
   public static final short CURRENT_TSV_VERSION = 7;
 
@@ -60,18 +48,10 @@ public class FullTextChunkStore {
   }
 
   /**
-   * Inserts one {@code chunk_full_text} row per chunk, keyed by the id {@code VectorStore#add}
-   * persists as {@code vector_store.id}: the German analysis chain's output concatenated with
-   * {@link FullTextIdentifiers}' undecomposed lexemes at weight {@link #IDENTIFIER_LEXEME_WEIGHT}.
-   * Built with {@code to_tsvector}, never the positionless {@code array_to_tsvector} that would
-   * make {@code setweight} a no-op; {@code ON CONFLICT DO UPDATE} brings an older row up to date.
-   *
-   * <p>Indexes the chunk's {@code EMBED} form, not its raw text: the Kontextpraefix goes into
-   * embedding <b>and</b> full-text index (ADR-0024), and reading it off the same formatter the
-   * embedding uses is what keeps the two from drifting apart. A chunk still carrying Spring AI's
-   * default formatter is indexed by its raw text instead - that formatter would spell every
-   * metadata key into {@code content_tsv}, and a caller who forgot to set one must not silently
-   * poison the lexical index.
+   * Upserts one row per chunk under its {@code vector_store.id}: German analysis plus {@link
+   * FullTextIdentifiers} lexemes at {@link #IDENTIFIER_LEXEME_WEIGHT}, built with {@code
+   * to_tsvector} so {@code setweight} applies. Indexes the chunk's {@code EMBED} form, prefix
+   * included (ADR-0024); a chunk with Spring AI's default formatter is indexed by its raw text.
    */
   void indexChunks(List<org.springframework.ai.document.Document> chunks) {
     if (chunks.isEmpty()) {

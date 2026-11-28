@@ -18,33 +18,13 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Follows a provider's roles claim for {@code SYSTEM_ADMIN} and {@code AUDITOR} (ADR-0025,
- * Entscheidung 4): for a provider with a {@code roles_claim}, the token is authoritative - {@code
- * SYSTEM_ADMIN} before {@code AUDITOR} when a token carries both, {@code USER} when it carries
- * neither - and only a deviation from the stored role is written, as a role change with its audit
- * event under the {@value #IDENTITY_PROVIDER_ACTOR} system actor.
- *
- * <p>The last login-capable {@code SYSTEM_ADMIN} is never withdrawn by a token: the withdrawal runs
- * through {@link LocalAdminAvailabilityGuard} (ADR-0033, Entscheidung 4) - a conditional {@code
- * UPDATE} under the organization's advisory lock that writes only if another administrator who can
- * actually sign in remains. A refused withdrawal is logged and audited ({@link
- * AuditEventType#SYSTEM_ADMIN_ROLE_REVOCATION_REFUSED}); the account keeps the role the provider
- * withdrew. {@code AUDITOR} has no such protection: a claim that no longer names it withdraws it,
- * which is told to every remaining auditor ({@link AuditorRoleRevokedEvent}).
- *
- * <p>A claim never grants {@code AUDITOR} alone - the provider may be run by the same
- * administration the role is to be separated from. While the organization has an auditor, a claim
- * naming the role opens a request an auditor decides ({@link AuditorRoles#requestFromProvider});
- * without one, the claim grants nothing and the first auditor comes from the operations ({@link
- * AuditorRoleProperties}). Until confirmed, the account holds {@code USER}. A confirmed role stays
- * while the claim keeps naming it; a claim that no longer names it ends the request.
- *
- * <p>Only a claim the token actually carried is authoritative: a claim that names none of the
- * configured role values is the provider withdrawing the elevated role, but a token whose claim is
- * absent, of another shape or replaced by an overage reference leaves the stored role as it is and
- * is logged per provider and cause at most once per {@link #INCIDENT_WINDOW_SECONDS} seconds.
- * Without that distinction a removed role mapper at the provider would demote every auditor and
- * every administrator but the last one, one sign-in at a time.
+ * Follows a roles claim for {@code SYSTEM_ADMIN} and {@code AUDITOR} (ADR-0025, Entscheidung 4):
+ * admin before auditor, else {@code USER}; only deviations are written and audited as {@value
+ * #IDENTITY_PROVIDER_ACTOR}. The last login-capable admin is never withdrawn ({@link
+ * LocalAdminAvailabilityGuard}; refusal audited). A claim never grants {@code AUDITOR} alone: it
+ * opens a request ({@link AuditorRoles#requestFromProvider}). Only a claim actually carried counts;
+ * an absent, malformed or overage claim keeps the role, logged at most once per {@link
+ * #INCIDENT_WINDOW_SECONDS} per provider/cause.
  */
 @Component
 public class TokenRoleSynchronizer {

@@ -8,10 +8,8 @@ import java.util.Locale;
 import java.util.Optional;
 
 /**
- * The share a library reads, from {@code sourceUrl}: {@code smb://server[:port]/freigabe}. A UNC
- * path ({@code \\server\freigabe}) is accepted and stored in the same normalised form; a path below
- * the share is refused, folders are connector settings. Every request of the library goes to {@link
- * #host()}.
+ * The share from {@code sourceUrl}, {@code smb://server[:port]/freigabe} (UNC accepted and
+ * normalised); a path below the share is refused. Every request goes to {@link #host()}.
  *
  * @param port the TCP port, {@code 445} unless the address names another
  */

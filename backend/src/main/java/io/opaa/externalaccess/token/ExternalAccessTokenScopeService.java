@@ -15,21 +15,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * The effective view of one token, computed <b>per call</b> and never frozen (ADR-0035,
- * Entscheidung 5): rights of the person ∩ release of the library ∩ selection of the token ∩ switch
- * of the installation - for a token of a service account consent to its account ∩ token ∩ account ∩
- * switch (Entscheidung 7). Four factors, four collaborators, one intersection - none of them is
- * copied into the token, so withdrawing any one of them takes the library out of the next call's
- * view without anyone touching the token.
- *
- * <p>Two of the four are seams into neighbouring issues: {@link
- * ExternalAccessSettingsService#isEnabled()} and {@link ExternalAccessLibraryRelease}. Adding them
- * here rather than in front of the search means there is exactly one place the intersection is
- * formed - a second filtering site would be a second truth.
- *
- * <p>A library whose release is gone is not merely filtered out: its selection entry is
- * extinguished, so a later release does not revive it. That is the one write on this read path, and
- * it happens at most once per entry.
+ * The effective view of one token, computed per call and never frozen (ADR-0035, Entscheidung 5):
+ * rights ∩ release ∩ selection ∩ switch; for a service-account token consent ∩ token ∩ account ∩
+ * switch (Entscheidung 7). The one place the intersection is formed. A library whose release is
+ * gone gets its selection entry extinguished, the one write on this read path, at most once per
+ * entry.
  */
 @Service
 public class ExternalAccessTokenScopeService {
@@ -69,12 +59,9 @@ public class ExternalAccessTokenScopeService {
   }
 
   /**
-   * The libraries this token may be used against right now. Empty when the channel is closed, the
-   * token is no longer active or its person is gone - the caller then learns nothing about which of
-   * the three it was, the same way a missing chunk is never explained in the web interface.
-   *
-   * <p>Takes the token id and nothing else: person <em>and</em> organisation are read from the
-   * token's own row, so no caller can widen or narrow the intersection by passing a different one.
+   * The libraries this token may be used against right now; empty when the channel is closed, the
+   * token inactive or its person gone, without saying which. Person and organisation come from the
+   * token's own row only.
    */
   @Transactional
   public Set<UUID> effectiveLibraryIds(UUID tokenId) {

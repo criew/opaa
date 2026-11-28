@@ -16,14 +16,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Handing one asset to another owner - the per-asset counterpart of the transfer that moves
- * everything a subject holds ({@code PermissionTransferService}). Only {@link AssetRole#OWNER} may
- * do it, and only within their own organization.
- *
- * <p>The move itself belongs to {@link AssetShellOwnershipDirectory}, where every owner change of
- * every asset type lives. What this service adds is the decision to allow it: who may hand over,
- * who may take over, and that the Nachfolge record of an asset that had no capable owner is closed
- * naming the caller - this operation <i>is</i> the Übernahme the Nachfolgeliste points at.
+ * Hands one asset to another owner - the per-asset counterpart of {@code
+ * PermissionTransferService}. Only {@link AssetRole#OWNER}, within their organization. Decides who
+ * may hand over and take over and closes the asset's open Nachfolge record naming the caller; the
+ * move itself is {@link AssetShellOwnershipDirectory}'s.
  */
 @Service
 public class AssetOwnershipTransferService {

@@ -26,27 +26,11 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 /**
- * Finds and, on explicit request, removes orphaned originals in {@link UploadedOriginalStore}
- * (ADR-0030, "Konsequenzen" - a failed delete, a process killed between storing and inserting, a
- * restored database each leave one behind). Two runs over the same machinery: one <b>inside a
- * library</b>, where an original is orphaned when no document row of that library points to it, and
- * one <b>over an organization's whole storage area</b>, which finds the storage areas whose library
- * row is gone and which no library-bound run could ever reach.
- *
- * <p><b>Two steps, never one.</b> Reporting changes nothing; deleting removes only the locators it
- * is handed and checks each of them once more against a fresh reading of rows and store.
- * <b>Orphaned is what no row points to</b> - whatever the row's status, source type or parent: a
- * {@code PENDING} or {@code FAILED} row keeps its original, and an attachment row's synthetic path
- * can never match a stored locator, so including every row costs nothing and filtering would be an
- * assumption about the future. <b>An original inside the grace period is never touched</b>: an
- * upload whose row is being written this moment is not an orphan. The known-locator set is bounded
- * by the library's rows; the store is walked one original at a time, never held as a whole.
- *
- * <p><b>The organization is the boundary of both runs</b>, and the store draws it: every locator is
- * resolved against the storage area of the caller's own organization and the named library, so an
- * original of another organization is {@code NOT_IN_STORE} rather than deletable. The storage-bound
- * run additionally leaves alone every storage area a library row exists for - <em>any</em> row, not
- * only one of the caller's organization.
+ * Finds and, on explicit request, removes orphaned originals (ADR-0030, "Konsequenzen"), inside one
+ * library or over an organization's whole storage area. Reporting changes nothing; deleting removes
+ * only the locators handed in after re-checking each. Orphaned is what no row of any status points
+ * to; nothing inside the grace period is touched. Locators resolve within the caller's
+ * organization.
  */
 @Service
 public class OrphanedOriginalCleanupService {
@@ -79,10 +63,8 @@ public class OrphanedOriginalCleanupService {
   }
 
   /**
-   * Lists the orphaned originals of {@code libraryId}, which must belong to {@code organizationId}
-   * (a foreign library is absent, not forbidden: 404). {@code minimumAgeMinutes} may raise the
-   * configured grace period, never lower it; {@code null} applies the configured one. At most
-   * {@link #MAX_LISTED} orphans are listed, all are counted.
+   * Lists the orphaned originals of {@code libraryId} (foreign: 404), at most {@link #MAX_LISTED}.
+   * {@code minimumAgeMinutes} may raise the grace period, never lower it.
    *
    * @throws ValidationException when {@code minimumAgeMinutes} undercuts the grace period
    * @throws UploadStoreUnavailableException when the store cannot be listed right now
@@ -115,16 +97,8 @@ public class OrphanedOriginalCleanupService {
   }
 
   /**
-   * Lists the storage areas of {@code organizationId} that no library row belongs to any more, each
-   * with the orphaned originals it still holds. An area holding no original at all is left out - an
-   * emptied directory is nothing this run could remove. At most {@link #MAX_LISTED} areas and
-   * {@link #MAX_LISTED} orphans across all of them are listed; all are counted.
-   *
-   * <p>Every stored original of such an area is orphaned by definition, and the grace period is the
-   * only thing that keeps one out. <b>It is measured from when the original was written, not from
-   * when the library was deleted</b>: an original older than the period is offered the moment its
-   * library's row is gone, so deleting a library opens no window in which its originals could still
-   * be recovered.
+   * Lists the organization's non-empty storage areas without a library row, capped at {@link
+   * #MAX_LISTED} areas and orphans. The grace period counts from when each original was written.
    *
    * @throws ValidationException when {@code minimumAgeMinutes} undercuts the grace period
    * @throws UploadStoreUnavailableException when the store cannot be listed right now
@@ -196,19 +170,12 @@ public class OrphanedOriginalCleanupService {
   }
 
   /**
-   * Removes the originals behind {@code locators} from {@code libraryId}'s storage area - and only
-   * those. Rows and store are read once at the start of this call, and every locator is checked
-   * against that reading before it goes: one a row points to, one still inside the configured grace
-   * period and one the store does not hold for this library are skipped with their reason.
-   *
-   * <p><b>A removal that is not confirmed ends that locator, not the call.</b> A store that refuses
-   * or becomes unreachable mid-call makes the remaining locators {@code DELETE_FAILED} and the
-   * result still names every original that actually went - the bytes are gone for good, so the one
-   * record of which ones must survive the failure that happened next.
+   * Removes only the originals behind {@code locators} that one fresh reading shows unreferenced,
+   * past the grace period and held for this library; a failed removal marks the rest {@code
+   * DELETE_FAILED}, and the result still names every original that went.
    *
    * @throws ValidationException when no or more than {@link #MAX_LISTED} locators are given
-   * @throws UploadStoreUnavailableException when the store cannot be read at all, before anything
-   *     has been removed
+   * @throws UploadStoreUnavailableException when the store is unreadable before any removal
    */
   public OrphanedOriginalDeletion delete(
       UUID organizationId, UUID libraryId, List<String> locators) {
@@ -219,16 +186,11 @@ public class OrphanedOriginalCleanupService {
   }
 
   /**
-   * {@link #delete} for a library that no longer exists anywhere - same grace period, same
-   * per-locator checks, same containment. One that does exist is rejected instead, because its
-   * originals are the business of {@link #delete}, which holds them against their rows; the
-   * rejection reads the same whether that library is the caller's own or another organization's, so
-   * it tells nobody about a library they cannot see otherwise.
+   * {@link #delete} for a library that no longer exists anywhere; an existing one is rejected the
+   * same way whatever its organization.
    *
-   * @throws ValidationException when the library still exists, or when no or more than {@link
-   *     #MAX_LISTED} locators are given
-   * @throws UploadStoreUnavailableException when the store cannot be read at all, before anything
-   *     has been removed
+   * @throws ValidationException when the library exists, or for no or too many locators
+   * @throws UploadStoreUnavailableException when the store is unreadable before any removal
    */
   public OrphanedOriginalDeletion deleteInOrphanedLibrary(
       UUID organizationId, UUID libraryId, List<String> locators) {

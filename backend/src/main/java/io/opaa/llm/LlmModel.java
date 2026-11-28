@@ -14,31 +14,11 @@ import java.util.UUID;
 import org.hibernate.annotations.DynamicUpdate;
 
 /**
- * A managed chat model (ADR-0067): a row in {@code llm_models}, not environment variables.
- *
- * <p><b>Exactly one row may be {@link #active} at a time</b>, enforced by the partial unique index
- * {@code ux_llm_models_single_active} - the database backstop for {@link
- * LlmModelService#activateModel}, which is the primary defense the same way {@code
- * BrandingSettingsService}'s validation is the primary defense for {@code branding_settings}'s own
- * constraints.
- *
- * <p><b>No provider-type column</b>: the connection is always the OpenAI-compatible protocol.
- * Ollama is entered via its own {@code /v1} endpoint like any other target; there is deliberately
- * no second, native code path.
- *
- * <p><b>{@link #apiKeyCiphertext} is write-only and encrypted</b> ({@link
- * io.opaa.security.SettingsEncryptor}, AES-256-GCM, {@code OPAA_SETTINGS_ENCRYPTION_KEY}) -
- * optional, because locally operated endpoints regularly run without authentication. It never
- * appears decrypted outside {@link LlmModelService}, and no read path built on top of this entity
- * is expected to return it at all.
- *
- * <p><b>The tool capability belongs to the combination of endpoint and model identifier</b>: {@link
- * #replaceDetails} resets it to {@link ToolCapability#UNVERIFIED} whenever either changes, and an
- * {@code UNVERIFIED} statement carries no basis, date or measurement run ({@code
- * chk_llm_models_tool_capability_statement}).
- *
- * <p>{@link DynamicUpdate} writes only the changed columns, so a save from one path (activation, a
- * recorded capability) never overwrites a column another transaction changed meanwhile.
+ * A managed chat model (ADR-0067), always OpenAI-compatible. At most one row is {@link #active}
+ * (backstop {@code ux_llm_models_single_active}). {@link #apiKeyCiphertext} is optional, encrypted
+ * ({@link io.opaa.security.SettingsEncryptor}) and never decrypted outside {@link LlmModelService}.
+ * {@link #replaceDetails} resets the tool capability to {@link ToolCapability#UNVERIFIED} when
+ * endpoint or model change. {@link DynamicUpdate} writes only changed columns.
  */
 @Entity
 @DynamicUpdate

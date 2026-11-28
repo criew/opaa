@@ -6,14 +6,10 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
- * One category of the self-disclosure with its positive list: the data entry {@code id} of the fact
- * manifest, a German title and the sections whose records the exporter writes. A record is flat; a
- * sub-list (a chat's messages, an answer's sources) is a section of its own whose records refer
- * back by a field. {@code SelfDisclosureCoverageTest} holds the fields against the manifest.
- *
- * @param id the {@code id} of the manifest data entry, also the JSON file name
- * @param title the German heading of the category
- * @param sections the sections in the order the exporter writes them
+ * One self-disclosure category with its positive list: the manifest data entry {@code id} (also the
+ * JSON file name), a German title and the sections in export order. Records are flat; a sub-list is
+ * its own section referring back by a field. {@code SelfDisclosureCoverageTest} checks the
+ * manifest.
  */
 public record SelfDisclosureCategory(String id, String title, List<Section> sections) {
 
@@ -58,14 +54,10 @@ public record SelfDisclosureCategory(String id, String title, List<Section> sect
   }
 
   /**
-   * One field of the positive list.
-   *
-   * @param key stable key, also the JSON property of a record
-   * @param label the German column heading of the overview
-   * @param columns the manifest columns ({@code table.column}) the value comes from
-   * @param derived whether the value only says something about the columns without repeating them:
-   *     a yes/no or one of {@link SelfDisclosureLabels#ALL}, enforced by the sink. Only a derived
-   *     field may name a column the manifest excludes from the disclosure.
+   * One field of the positive list; {@code key} is also the JSON property, {@code columns} are
+   * manifest {@code table.column}s. A {@code derived} value only says something about its columns
+   * (yes/no or one of {@link SelfDisclosureLabels#ALL}, enforced by the sink); only a derived field
+   * may name a column the manifest excludes.
    */
   public record Field(String key, String label, List<String> columns, boolean derived) {
 

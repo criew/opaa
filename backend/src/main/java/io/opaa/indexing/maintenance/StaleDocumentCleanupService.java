@@ -28,17 +28,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Removes documents - and their chunks - that a source no longer contains: after a successful run,
- * every document whose {@code filePath} is missing from the run's current paths ({@link
- * #reconcile}, {@link #cleanupVanished}, scoped to one {@code (library, sourceType)} pair), and on
- * a source's own positive finding one document with its attachments ({@link
- * #removeWithAttachments}). Children always go before their parent.
- *
- * <p><b>Callers carry the "successful, uncapped run" invariant.</b> A run that failed, was
- * cancelled or was truncated must never call {@link #reconcile} or {@link #cleanupVanished}; the
- * run frame only does so for a complete listing in a {@link
- * VanishedDocumentPolicy#REMOVE_ON_ABSENCE} mode. An empty set of current paths deletes nothing
- * either - it is indistinguishable from an unreachable source.
+ * Removes documents a source no longer contains: by absence after a run ({@link #reconcile}, {@link
+ * #cleanupVanished}, per library and source type) or on a positive finding ({@link
+ * #removeWithAttachments}); children before parents. Callers guarantee a successful, uncapped run
+ * in {@link VanishedDocumentPolicy#REMOVE_ON_ABSENCE} mode; an empty set of current paths deletes
+ * nothing.
  */
 public class StaleDocumentCleanupService implements VanishedDocumentReconciler {
 
@@ -91,10 +85,9 @@ public class StaleDocumentCleanupService implements VanishedDocumentReconciler {
   }
 
   /**
-   * Deletes every {@code sourceType} document of {@code library} whose {@code filePath} is not in
-   * {@code currentFilePaths}, and nothing at all when that set is empty. Chunks go before the row,
-   * unlike {@code LibraryDocumentService#deleteDocument}, whose race with a concurrent upload
-   * cannot occur here. Each removal is its own {@link IndexingEventCategory#REMOVED} event.
+   * Deletes every {@code sourceType} document of {@code library} not in {@code currentFilePaths},
+   * and nothing when that set is empty; chunks before the row, one {@link
+   * IndexingEventCategory#REMOVED} event each.
    *
    * @return the number of documents removed
    */
@@ -144,12 +137,9 @@ public class StaleDocumentCleanupService implements VanishedDocumentReconciler {
   }
 
   /**
-   * Deletes {@code document} and every attachment below it - a source's positive finding that an
-   * item is gone, outside the reconciliation. The children come from the repository, not from the
-   * caller: an attachment can carry children of its own (a {@code .eml} attached to a page). Each
-   * removal is its own {@link IndexingEventCategory#REMOVED} event with {@code message}, deepest
-   * first as in {@link #sortedDeepestFirst}; a cyclic {@code parent_document_id} chain is walked
-   * once.
+   * Deletes {@code document} and every attachment below it, children read from the repository,
+   * deepest first ({@link #sortedDeepestFirst}); one {@link IndexingEventCategory#REMOVED} event
+   * each. A cyclic {@code parent_document_id} chain is walked once.
    */
   @Override
   public void removeWithAttachments(
@@ -270,10 +260,8 @@ public class StaleDocumentCleanupService implements VanishedDocumentReconciler {
   }
 
   /**
-   * The nesting depth of {@code document} within {@code byId} (see {@link #sortedDeepestFirst}),
-   * memoized in {@code depthCache} so a shared chain is walked once. {@code visiting} guards a
-   * cyclic {@code parentDocumentId} chain - never expected from well-formed data, but a corrupt one
-   * must terminate rather than overflow the stack; a document on a cycle counts as its own root.
+   * Nesting depth of {@code document} within {@code byId}, memoised in {@code depthCache}; {@code
+   * visiting} makes a cyclic chain terminate, a document on a cycle counting as its own root.
    */
   private static int depthOf(
       Document document, Map<UUID, Document> byId, Map<UUID, Integer> depthCache) {

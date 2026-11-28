@@ -30,37 +30,11 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * The revision access path (AUDITOR role only) - exactly the four bounded queries the specification
- * allows plus the one personenbezogene exception and the verification of the checksum chain, all
- * funnelled through {@link AuditQueryService}, the single seam of the self-logging. Deliberately no
- * generic "search" endpoint and no {@code actor}/{@code sort} request parameter anywhere below -
- * see {@link AuditQueryService}'s own Javadoc for why.
- *
- * <p>None of the six read endpoints below declares {@code @PreAuthorize} - both the AUDITOR role
- * and the mandatory {@code reason} are enforced inside {@link AuditQueryService} itself, the only
- * place a rejected attempt can also be logged (see that class's Javadoc). {@code reason} is bound
- * {@code required = false} here even though the OpenAPI spec documents it as required - the same
- * deliberate gap, for the same purpose: a request missing it must still reach {@link
- * AuditQueryService} so the rejection itself is logged, rather than being short-circuited by Spring
- * MVC's own "missing parameter" 400.
- *
- * <p><b>Deliberate, narrower scope boundary:</b> {@code reason} is the only parameter given this
- * treatment. {@code from}/{@code to}/{@code objectType}/{@code eventType}/{@code page}/{@code size}
- * are still bound as their real types with Spring MVC's normal {@code required = true} default (or
- * {@code int}, which cannot even represent "absent") - a missing or unparsable value there (e.g.
- * {@code ?objectType=NOT_A_REAL_TYPE} or {@code ?from=gestern}) is rejected by Spring MVC's
- * argument resolution before this controller's method body, and therefore before {@link
- * AuditQueryService}, ever runs; {@code
- * GlobalExceptionHandler#handleMissingServletRequestParameterException}/{@code
- * #handleMethodArgumentTypeMismatchException} turn that into the same 400 an AUDITOR would see for
- * a well-formed but business-invalid request, but - unlike every rejection {@link
- * AuditQueryService#loggedAccess} handles - <b>no {@code audit_log} entry is written for it.</b>
- * "Der Zugriff auf Protokolldaten erzeugt selbst einen Eintrag" is therefore accurate for every
- * request that reaches the funnel, not for every HTTP request against these five paths; extending
- * self-logging to cover binding failures too would mean binding every one of these parameters as
- * {@code String} and parsing/validating them inside {@link AuditQueryService} instead of relying on
- * Spring MVC's argument resolution - a larger, separately reviewable change, tracked as a follow-up
- * rather than folded into this one.
+ * The revision access path (AUDITOR role only), funnelled through {@link AuditQueryService}; no
+ * generic search, no {@code actor}/{@code sort} parameter. No {@code @PreAuthorize} and {@code
+ * reason} bound {@code required = false}, so a rejection reaches the funnel and is logged. Other
+ * parameters are bound as real types: a missing or unparsable one yields a Spring MVC 400 without
+ * an {@code audit_log} entry.
  */
 @RestController
 @RequestMapping("/api/v1/audit")

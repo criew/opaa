@@ -22,12 +22,10 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * The category {@code documents} of the self-disclosure, a directory only: the person's uploads
- * into libraries other than her private ones (name, date, library, its name only while she may
- * still read it, {@link ReadableAssetNames}), then the documents of her private libraries,
- * connector-fed ones included, with path and folder in the source. The path of an uploaded document
- * is the locator of its stored original and never goes out; contents, originals and technical
- * source keys never either. Read in pages, each in a short read-only transaction.
+ * Self-disclosure category {@code documents}, a directory only: the person's uploads into
+ * non-private libraries (library name only while readable, {@link ReadableAssetNames}), then her
+ * private libraries' documents with path and folder. An upload's stored path, contents, originals
+ * and source keys never go out. Read in pages, each in a short read-only transaction.
  */
 @Component
 public class DocumentSelfDisclosureExporter implements SelfDisclosureExporter {

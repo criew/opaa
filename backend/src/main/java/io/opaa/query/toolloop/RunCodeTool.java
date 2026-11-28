@@ -21,15 +21,11 @@ import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
 
 /**
- * Runs a Python script in the run's sandbox (ADR-0070 rights class isolated, ADR-0073). The first
- * sandbox call of a run opens one {@link RunSandbox} without network for this run alone; later
- * calls of the same run, also of {@code fill_template}, work in the same directory, so a correction
- * builds on the files of the call before. When the run has its answer, every file then lying in
- * {@link Sandboxes#OUTPUT_DIR} becomes an attachment of the asker in the chat's space, through
- * every check of an ordinary upload, and is bound to the answer; then the sandbox is deleted. Space
- * and person come only from the {@link AgentRun}. A failing script is reported to the model so it
- * can correct it; an unreachable sandbox fails the call. A file that cannot be collected or
- * attached is left out without failing the answer.
+ * Runs a Python script in the run's sandbox without network (ADR-0070, ADR-0073), shared with
+ * {@code fill_template}. At the end every file in {@link Sandboxes#OUTPUT_DIR} becomes an
+ * attachment of the asker through every upload check. Space and person come only from the {@link
+ * AgentRun}. A failing script is reported to the model; an unreachable sandbox fails the call; an
+ * uncollectable file is left out.
  */
 @Component
 @ConditionalOnProperty(name = "opaa.sandbox.enabled", havingValue = "true")

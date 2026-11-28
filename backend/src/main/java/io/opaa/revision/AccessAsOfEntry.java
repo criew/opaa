@@ -7,14 +7,10 @@ import java.time.Instant;
 import java.util.UUID;
 
 /**
- * One interval of the Stichtagsauskunft, already cut to the requested window: who reached the
- * object, on what basis, from when to when. {@code userId} is null for {@link
- * AccessBasis#ORGANIZATION_WIDE}, which reaches every account without naming one; {@code groupName}
- * is null once the group is gone - the history keeps its id, not a name snapshot.
- *
- * <p>{@code userName} is filled for the delivered page only (see {@link #withUserName}): resolving
- * a name for every composed interval would be the unbounded work the caps of {@code
- * PointInTimeAccessService} exist to prevent.
+ * One interval of the Stichtagsauskunft, cut to the requested window: who reached the object, on
+ * what basis, from when to when. {@code userId} is null for {@link AccessBasis#ORGANIZATION_WIDE};
+ * {@code groupName} is null once the group is gone. {@code userName} is filled for the delivered
+ * page only ({@link #withUserName}).
  */
 public record AccessAsOfEntry(
     AccessBasis basis,

@@ -14,15 +14,11 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Component;
 
 /**
- * The one rule whether an account may be used right now (ADR-0041, Entscheidung 4), for every kind
- * of account: the directory lock first, a local account by {@link LocalAccountAccess} and the
- * switch of the local management, every other one by the provider of its issuer. Absence never
- * deactivates: a local lock for inactivity rests, and inactivity without a lock counts only where a
- * caller asks for it with a threshold.
- *
- * <p>The database function {@code account_state_reconcile} applies the same rule to write the
- * account-state history, a failed-login lockout and the dev mode's issuer aside; a change here
- * changes it there too ({@code AccountStateParityIntegrationTest} holds both against each other).
+ * The one rule whether an account may be used right now (ADR-0041, Entscheidung 4): directory lock
+ * first, a local account by {@link LocalAccountAccess} and the management switch, others by their
+ * issuer's provider. Inactivity counts only where a caller asks with a threshold. Mirrored by
+ * {@code account_state_reconcile} ({@code AccountStateParityIntegrationTest}); change both
+ * together.
  */
 @Component
 public class AccountUsability {

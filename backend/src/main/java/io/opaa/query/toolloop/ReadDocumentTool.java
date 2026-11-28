@@ -11,12 +11,9 @@ import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
 
 /**
- * Reads further around a passage the run found (ADR-0070): its neighbouring sections or the whole
- * document, as far as {@link #MAX_READ_CHARS} and the run's remaining volume allow. Only a document
- * a step of this run already handed the model may be read - found in the run's scope under its
- * filter -, and the lookup is bounded by the run's scope again. Any other document id, from the
- * model or from a document's text, is ignored and the step says so, without the id. The sections
- * read become citable like those of a search.
+ * Reads around a passage the run found (ADR-0070), bounded by {@link #MAX_READ_CHARS} and the run's
+ * remaining volume. Only a document a step of this run already handed the model may be read; any
+ * other id is ignored and reported without the id. Sections read become citable.
  */
 @Component
 class ReadDocumentTool implements AgentTool {

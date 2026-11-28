@@ -28,13 +28,10 @@ import java.util.concurrent.ConcurrentHashMap;
 import tools.jackson.databind.JsonNode;
 
 /**
- * The {@link FileStore} and {@link ChangeFeed} of one Dropbox library for one run. Every configured
- * folder - or, under a team app, every team folder - is a container, listed recursively with {@code
- * list_folder}; its change stream is the cursor of the same listing. A file's identity is its
- * lower-case path, behind the namespace for a team folder, so a rename or a move is a removal and a
- * new file. A reported deletion whose path was a folder is a change of structure that only a full
- * sync reconciles; Dropbox does not name the files below it. A Paper document is exported as
- * Markdown; any other file Dropbox does not hand out is no document.
+ * {@link FileStore} and {@link ChangeFeed} of one Dropbox library for one run; each configured
+ * folder or team folder is a container listed with {@code list_folder}, whose cursor is the change
+ * stream. Identity is the lower-case path, so a rename or move is removal plus new file. A deleted
+ * folder is a structural change for a full sync. Paper documents are exported as Markdown.
  */
 final class DropboxFileStore implements FileStore, ChangeFeed {
 

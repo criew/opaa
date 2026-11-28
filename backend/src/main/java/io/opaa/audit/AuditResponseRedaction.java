@@ -9,15 +9,10 @@ import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
 
 /**
- * What a revision response leaves out: every reference to a person. Not the stored pseudonym and no
- * per-response substitute either - two overlapping answers share event ids and times, so any
- * reference that names a person within an answer could be chained from answer to answer into a
- * lasting one.
- *
- * <p>Left out are the actor (unless a system process, whose label names no person), a {@code USER}
- * subject, the object id of a {@code USER_ACCOUNT} object and the payload keys of {@link
- * AuditPayloadPersons#ALL} for their event types. That a person acted or was affected stays visible
- * through {@code actorKind} and {@code subjectKind}.
+ * Removes every reference to a person from a revision response, with no per-response substitute:
+ * the actor (unless a system process), a {@code USER} subject, the object id of a {@code
+ * USER_ACCOUNT} object and the payload keys of {@link AuditPayloadPersons#ALL}. {@code actorKind}
+ * and {@code subjectKind} stay visible.
  */
 public final class AuditResponseRedaction {
 

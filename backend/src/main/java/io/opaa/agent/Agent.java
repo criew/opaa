@@ -21,13 +21,9 @@ import java.util.UUID;
 
 /**
  * An agent: a catalog entry that runs the tool loop (ADR-0070) with its own instruction, libraries,
- * tools, plan step and limits. Name, description, owner and reach are the shell's.
- *
- * <p>{@link #revision} counts every saved change of what a run uses (the "Fassung"): instruction,
- * libraries, tools, document templates, plan step and limits, not a new name or purpose; the
- * shell's {@code updatedAt} moves with every change. The libraries are ids only: a library that is
- * deleted or no longer readable stays assigned, and the agent says so instead of losing it
- * silently. The same holds for the document templates, except that a deleted template drops out.
+ * tools, plan step and limits; name, description, owner and reach are the shell's. {@link
+ * #revision} (the "Fassung") counts every saved change of what a run uses, not of name or purpose.
+ * Libraries are ids that stay assigned when deleted or unreadable; a deleted template drops out.
  */
 @Entity
 @Table(name = "agents")

@@ -13,12 +13,9 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Persistence for {@link LocalRefreshToken}. Rotation and revocation are single atomic {@code
- * UPDATE}s decided by the database and return the number of rows they changed: two concurrent
- * refreshes with the same cookie race on {@link #rotateIfActive}, exactly one wins, and the loser
- * (0 rows) is judged like any presentation of an already rotated token. The bulk updates clear and
- * flush the persistence context so a service holding entities of the same rows never reads stale
- * state afterwards.
+ * Persistence for {@link LocalRefreshToken}. Rotation and revocation are atomic {@code UPDATE}s
+ * returning the changed row count: of two concurrent {@link #rotateIfActive} exactly one wins. Bulk
+ * updates clear and flush the persistence context.
  */
 @Repository
 public interface LocalRefreshTokenRepository extends JpaRepository<LocalRefreshToken, UUID> {

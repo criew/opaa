@@ -4,12 +4,9 @@ import io.opaa.indexing.spi.SourceGlob;
 import java.util.List;
 
 /**
- * The include and exclude globs of a library applied to an object key (ADR-0027, Entscheidung 1):
- * with include patterns a key must match at least one, and a key matching any exclude pattern is
- * out. A key outside the patterns is not part of the library's bestand - it is neither listed as
- * present nor counted, so narrowing the patterns removes what they no longer admit, like narrowing
- * a scope does. The globs are {@link SourceGlob}s on the key split at every {@code /}, validated by
- * {@link S3SourceSettings}; {@code *} stays within one level, a level {@code **} spans any number.
+ * Include and exclude globs on an object key (ADR-0027, Entscheidung 1), as {@link SourceGlob}s on
+ * the {@code /}-split key. A key outside the patterns is not part of the stock, so narrowing them
+ * removes what they no longer admit.
  */
 public final class S3KeyPatterns {
 

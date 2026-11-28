@@ -7,23 +7,18 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * One object a {@link SuccessionFindingSource} currently reports - the state as it is derived right
- * now, without the {@code first_seen_at} the detection run keeps for it.
+ * One object a {@link SuccessionFindingSource} currently reports, without {@code first_seen_at}.
  *
- * @param assetType the type of the asset - set exactly when {@code objectType} is {@link
- *     SuccessionObjectType#ASSET}
- * @param objectName the name as it stands today; a protected group is named by its protection alone
- * @param ownerHint who holds the object today, for the administration's orientation - readable in
- *     the list, never a query parameter, a sort key or a count (Personalrat E1, Z7)
- * @param membershipHints the directory groups the departed person belonged to ("war Mitglied von
- *     Referat 50") - Bestandsinformation as a suggestion where to look, never an activity
- *     evaluation (Personalrat E4)
- * @param affectedObjects how many objects hang on this finding - the figure the tab "Freigaben ohne
- *     Empfänger" needs; zero where the finding is the object itself
- * @param ownerType the kind of owner of an asset, {@code null} for a space or a group - the kind
- *     only, never a query axis (Personalrat E1)
- * @param ownerGroupId the owning group, set exactly when {@code ownerType} is {@link
- *     SuccessionOwnerType#GROUP} - the source a transfer of the asset names
+ * @param assetType set exactly when {@code objectType} is {@link SuccessionObjectType#ASSET}
+ * @param objectName today's name; a protected group is named by its protection alone
+ * @param ownerHint who holds the object today; readable only, never a query parameter, sort key or
+ *     count (Personalrat E1, Z7)
+ * @param membershipHints the directory groups the departed person belonged to, as a hint only,
+ *     never an activity evaluation (Personalrat E4)
+ * @param affectedObjects how many objects hang on this finding; zero where it is the object itself
+ * @param ownerType the kind of owner of an asset, {@code null} for a space or group; never a query
+ *     axis (Personalrat E1)
+ * @param ownerGroupId set exactly when {@code ownerType} is {@link SuccessionOwnerType#GROUP}
  */
 public record SuccessionFinding(
     SuccessionObjectType objectType,

@@ -17,23 +17,11 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 /**
- * Condenses the user message of a finished turn into zero to {@link
- * ChatNoteExtraction#MAX_POINTS_PER_TURN} Gesprächsnotiz points (ADR-0031), built on the same
- * blueprint as {@link ChatTitleGenerationService}: off the request thread, on the systemwide active
- * chat model resolved fresh per call, parsed defensively, and never surfacing a failure to anyone.
- *
- * <p><b>Only user messages, never answers.</b> A point derived from an answer would be an unsourced
- * claim in a system prompt that no Belegprüfung can reach anymore (ADR-0031, "Verworfene
- * Alternativen").
- *
- * <p><b>No retry, no catch-up.</b> A failed condensation means this turn contributes no points,
- * full stop - counter and log line remain, no state is kept, and the next turn condenses normally.
- * The alternative would need a mechanism surviving a restart and inventing a "next run" for the
- * last turn of a chat; the blueprint above has no second attempt either.
- *
- * <p><b>No self-invocation and no {@code @Transactional} here.</b> The write goes through {@link
- * ChatNoteService#append}, called directly on the injected bean, which carries the transaction
- * itself.
+ * Condenses the user message of a finished turn into at most {@link
+ * ChatNoteExtraction#MAX_POINTS_PER_TURN} Gesprächsnotiz points (ADR-0031), off the request thread,
+ * on the active chat model. Only user messages, never answers. No retry: a failure means this turn
+ * contributes no points and surfaces to nobody. The write goes through {@link
+ * ChatNoteService#append}.
  */
 @DataFlow("chat-model")
 @Service
@@ -71,9 +59,8 @@ public class ChatNoteExtractionService {
         metrics.recordEmptyNoteExtraction();
         return;
       }
-      // The space can be archived between the answer and this write; an archived space accepts no
-      // change to an existing chat, so the result is thrown away rather than written. Deliberately
-      // the guard ChatService#appendTurn already uses, not a second reading of the same rule.
+      // An archived space accepts no change to an existing chat, so the result is discarded; the
+      // same guard ChatService#appendTurn uses.
       if (spaceArchivedOrGone(spaceId)) {
         metrics.recordDiscardedNoteExtraction();
         log.debug(
@@ -99,9 +86,8 @@ public class ChatNoteExtractionService {
   }
 
   /**
-   * The model call and the parsing alone, synchronous and without any persistence - the unit the
-   * multi-turn evaluation harness drives, so the note it measures is produced by the production
-   * condensation rather than by a scripted stand-in. Throws whatever the model call throws.
+   * The model call and parsing alone, synchronous and without persistence, for the multi-turn
+   * evaluation harness. Throws whatever the model call throws.
    */
   public List<ChatNoteCandidate> condense(String userMessage) {
     if (userMessage == null || userMessage.isBlank()) {

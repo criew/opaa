@@ -24,12 +24,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * The reading path without generation: hits instead of an answer, and the text behind one hit.
- *
- * <p>A regular endpoint of this API, open to every signed-in person with exactly the rights check
- * {@code POST /api/v1/query} applies. It deliberately does <b>not</b> hang on the external-access
- * switch: that switch is the emergency stop of the external-access channel, not of the search
- * endpoint - for a token call it applies, enforced where the token is read.
+ * The reading path without generation: hits and the text behind one hit, for every signed-in person
+ * with the rights check of {@code POST /api/v1/query}. Independent of the external-access switch,
+ * which applies to token calls where the token is read.
  */
 @RestController
 @RequestMapping("/api/v1/search")

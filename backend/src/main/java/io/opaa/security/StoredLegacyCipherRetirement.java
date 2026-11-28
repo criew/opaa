@@ -21,21 +21,12 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
 /**
- * {@link LegacyCipherRetirement} from {@code cipher_legacy_retirements} (ADR-0053: "Datenbank"):
- * each instance asks at most once per heartbeat interval per purpose, so a retirement recorded or
- * lapsed elsewhere counts here within that interval. A retirement lapses once an instance of
- * another version has sent a heartbeat after it, as long as the register still holds that
- * instance's row; the next measurement then deletes it and starts anew. New values stay keyed while
- * a retirement is recorded, lapsed or not. With {@link CipherFormatProperties#keyed()} {@code
- * false} nothing is refused, and the start of such an instance clears every retirement: it writes
- * {@code enc:v1:} again, which the re-encryption must still be able to read once the keyed format
- * is opened again.
- *
- * <p>Two measurements without unbound values are at least {@link #MIN_CONFIRMATION} and two
- * heartbeat intervals apart: longer than an instance keeps the answer of {@link CipherFormatGate}
- * or of this class, and than a transaction that wrote such a value before the first one takes to
- * commit. The {@link JdbcTemplate} is looked up on first use: the encryptors are built together
- * with the JPA converters, before the data source is ready.
+ * {@link LegacyCipherRetirement} from {@code cipher_legacy_retirements} (ADR-0053), asked at most
+ * once per heartbeat interval per purpose. A retirement lapses once a registered instance of
+ * another version heartbeats after it; the next measurement deletes it. New values stay keyed while
+ * one is recorded. With {@link CipherFormatProperties#keyed()} {@code false} nothing is refused and
+ * startup clears every retirement. The two confirming measurements are at least {@link
+ * #MIN_CONFIRMATION} and two heartbeat intervals apart; {@link JdbcTemplate} is looked up lazily.
  */
 @Component
 class StoredLegacyCipherRetirement implements LegacyCipherRetirement, ApplicationRunner {

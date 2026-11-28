@@ -14,13 +14,11 @@ import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
 /**
- * Takes the reference anchor of an installed model that has none (ADR-0061, Entscheidung 5): after
- * the installation, at the start and after the first successful embedding of the installed client,
- * the status probe among them, it embeds {@link EmbeddingAnchor#TEXTS} with the installed client
- * and stores them only while the row still has no anchor and still names the same generation and
- * address. So the anchor is there before an outage asks for an endpoint change. One attempt at a
- * time per instance, off the calling thread (ADR-0053: "je Instanz"); the conditional write makes
- * concurrent instances harmless.
+ * Takes the missing reference anchor of the installed model (ADR-0061, Entscheidung 5) after
+ * installation, at start and after the first successful embedding: embeds {@link
+ * EmbeddingAnchor#TEXTS} and stores them only while the row still lacks an anchor with the same
+ * generation and address. One attempt per instance at a time, off the calling thread (ADR-0053: "je
+ * Instanz").
  */
 @DataFlow("embedding-model")
 @Component

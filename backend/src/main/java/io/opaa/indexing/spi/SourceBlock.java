@@ -4,11 +4,8 @@ import java.time.LocalDate;
 import java.util.Objects;
 
 /**
- * Why a library's source is not reached now, who can change that, and the German notice a refused
- * run, a refused original and the library itself carry (spec "Konnektor-Freigabe und Sperre").
+ * Why a library's source is not reached now, who can change that, and the German notice.
  *
- * @param responsible the German name of who is in charge ("Systemverwaltung", "Verwaltende der
- *     Bibliothek")
  * @param action what {@code responsible} does to lift it, {@code null} where only the system
  *     administration can
  * @param contentDeletedOn the day from which the content is erased, {@code null} where none is set

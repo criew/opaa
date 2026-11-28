@@ -37,14 +37,12 @@ final class ConfluenceAttachmentIndexing {
   }
 
   /**
-   * Lists and indexes the attachments of one page. Every listed attachment is marked present
-   * whether or not it is (re)indexed; the page is marked reprocessed once its list was fetched, so
-   * an attachment missing from it is a deletion finding for the reconciliation. An unchanged
-   * attachment (version) is skipped before any download; an unlistable page leaves the listing
-   * incomplete, since its attachments would otherwise look vanished.
+   * Lists and indexes one page's attachments; every listed one is marked present, the page
+   * reprocessed once its list was fetched. Unchanged versions are skipped before download; an
+   * unlistable page leaves the listing incomplete.
    *
-   * @param pageDocumentId the page's own row, the parent of every attachment (ADR-0022,
-   *     Entscheidung 4); {@code null} for a page without a row of its own
+   * @param pageDocumentId parent row of every attachment (ADR-0022, Entscheidung 4), or {@code
+   *     null}
    */
   void indexAttachments(
       ConfluenceRun run,

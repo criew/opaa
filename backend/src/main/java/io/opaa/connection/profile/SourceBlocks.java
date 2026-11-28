@@ -39,14 +39,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 /**
- * The only place that decides whether and why a library's source is blocked. The reasons are tried
- * in their order of declaration in {@link Reason}, and the first that applies is the block; a
- * library without a connection is blocked only by a type lock and by the profile requirement of its
- * type. Callers name the reasons they consider, as one of the sets derived here from the properties
- * of {@link Reason}.
- *
- * <p>Holds no transaction of its own, so a refusal does not mark a caller's transaction for
- * rollback.
+ * The only place that decides whether and why a library's source is blocked: the first applying
+ * {@link Reason} in declaration order; a library without connection is blocked only by a type lock
+ * or its type's profile requirement. Callers pass reason sets derived from {@link Reason}. No
+ * transaction of its own, so a refusal never marks a caller's transaction for rollback.
  */
 @Component
 public class SourceBlocks {

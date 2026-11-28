@@ -5,10 +5,8 @@ import java.util.List;
 /**
  * What a {@link SourceBrowser} found.
  *
- * @param complete {@code false} when the source refused the listing itself - {@code message} then
- *     says what to do instead, and {@code entries} is empty - or when the listing stopped at a
- *     limit of the connector, {@code entries} then holding the first ones found (see {@link
- *     #cutAt})
+ * @param complete {@code false} when the source refused the listing (empty {@code entries}) or a
+ *     connector limit cut it ({@link #cutAt})
  * @param message German, user-facing; {@code null} for a complete listing
  */
 public record SourceListing(boolean complete, List<Entry> entries, String message) {

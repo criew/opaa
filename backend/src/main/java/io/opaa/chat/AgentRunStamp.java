@@ -7,16 +7,10 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
- * The version stamp of an agent answer (Fassungsstempel), kept with the answer in its agent run
- * (ADR-0070, Entscheidung 4, Bestand a) and deleted with the chat: the agent's revision, the
- * libraries the run could search, the templates it filled and the model - each as it was at the
- * time of the run. Which agent ran is named once, by {@link AgentRunRecord#agentId()} and {@link
- * AgentRunRecord#agentName()}. Every stamped answer is an unchecked draft.
+ * The version stamp (Fassungsstempel) of an agent answer (ADR-0070, Entscheidung 4, Bestand a):
+ * revision, libraries, templates and model as at run time; always an unchecked draft.
  *
- * @param agentRevision the agent's revision ("Fassung") the run used.
- * @param libraries the run's search scope by id and name at the time, sorted by name, never a
- *     library the asker could not read.
- * @param templates the templates the run filled, each with the revision it filled.
+ * @param libraries by id and name, sorted by name, never one the asker could not read.
  * @param model the chat model's identifier, {@code null} when unknown.
  */
 public record AgentRunStamp(

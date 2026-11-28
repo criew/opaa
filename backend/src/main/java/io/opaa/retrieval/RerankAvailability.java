@@ -3,12 +3,8 @@ package io.opaa.retrieval;
 import io.opaa.llm.OptionalRoleState;
 
 /**
- * What the rerank model role can contribute to one retrieval run, decided once when the {@link
- * RetrievalContext} is built.
- *
- * <p>Three states, not a boolean: "switched off" is an operator's decision, "switched on but not
- * usable" a Störung, and the explanation protocol must tell them apart - a boolean would collapse
- * both into the same {@link StageStatus#DISABLED}.
+ * What the rerank role can contribute to one run, decided once when the {@link RetrievalContext} is
+ * built; "off" and "on but unusable" (a Störung) must stay distinguishable in the protocol.
  */
 public enum RerankAvailability {
 

@@ -18,17 +18,9 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * The content half of citation checking: a deterministic, LLM-free comparison of hard facts (money
- * amounts, dates, paragraph references, other "hard" numbers with a thousands separator or decimal
- * comma) between a statement in the answer and the text of the chunk(s) it cites. {@link
- * CitationValidator} calls it only for citations that already passed the retrieval-based check, and
- * it only tightens that verdict, never loosens it.
- *
- * <p>Deliberately conservative: a statement without an extractable fact counts as supported, and a
- * fact is compared only against same-category facts of the chunk ({@link Fact#category()}; money
- * amounts and other hard numbers share one category, an amount being a formatted number). Only a
- * same-category fact with a different value is a contradiction - a category the chunk does not
- * carry means "not confirmed here", never "contradicted".
+ * Deterministic, LLM-free comparison of hard facts (amounts, dates, paragraphs, formatted numbers)
+ * between an answer statement and the cited chunks. Only tightens {@link CitationValidator}'s
+ * verdict. Conservative: only a same-category fact with a different value contradicts.
  */
 final class CitationFactChecker {
 

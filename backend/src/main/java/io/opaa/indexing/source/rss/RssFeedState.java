@@ -1,6 +1,5 @@
 package io.opaa.indexing.source.rss;
 
-import io.opaa.knowledge.Document;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -10,18 +9,9 @@ import java.time.Instant;
 import java.util.UUID;
 
 /**
- * The {@code ETag}/{@code Last-Modified} pair {@link RssFeedIndexingExecutor} last saw for a given
- * feed URL (ADR-0017), keyed by {@code (libraryId, feedUrl)} - lets a run send a conditional GET
- * and end in a single request when the feed itself has not changed. Its own table rather than a
- * {@link Document} row.
- *
- * <p>Keyed per library, not per URL alone: {@code feed_url} alone as unique key would let a library
- * deleted or reconfigured to a different {@code sourceUrl} leave its row behind, so a new library
- * later pointed at the same feed address would find that stale row, send a conditional GET, get a
- * {@code 304}, and end its very first run with zero documents - reported as success, not failure.
- * {@code libraryId} plus {@code onDelete: CASCADE} on {@code fk_rss_feed_state_library} means a
- * library's own deletion takes its state row with it, and a library that changes its {@code
- * sourceUrl} simply finds no row for the new address.
+ * {@code ETag}/{@code Last-Modified} last seen per {@code (libraryId, feedUrl)} (ADR-0017), for the
+ * conditional GET. Keyed per library and cascaded on its deletion, so a new library on the same
+ * feed never inherits a stale row and a {@code 304} on its first run.
  */
 @Entity
 @Table(

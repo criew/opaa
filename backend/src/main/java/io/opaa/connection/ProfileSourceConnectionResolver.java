@@ -16,13 +16,11 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Component;
 
 /**
- * The core's port, answered by {@link EffectiveSourceSettings} (ADR-0041, Entscheidung 3); whether
- * a library is blocked decides {@link SourceBlocks}, its stored secret {@link ConnectionSecrets}.
- *
- * <p>A lock of the type or the profile blocks {@link #resolve}, which starts a run or fetches an
- * original; {@link #currentCredentials} and {@link #resolveForChange} do not, so a run already
- * going ends regularly and a locked library can still be repaired. A rejected person's secret
- * expires their connected account; a rejected token of a profile's own sign-in is obtained anew.
+ * The core's port, answered by {@link EffectiveSourceSettings} (ADR-0041, Entscheidung 3), {@link
+ * SourceBlocks} and {@link ConnectionSecrets}. A type or profile lock blocks {@link #resolve} but
+ * not {@link #currentCredentials} or {@link #resolveForChange}, so a running run ends regularly and
+ * a locked library can be repaired. A rejected person's secret expires their connected account; a
+ * rejected profile token is obtained anew.
  */
 @Component
 public class ProfileSourceConnectionResolver implements SourceConnectionResolver {

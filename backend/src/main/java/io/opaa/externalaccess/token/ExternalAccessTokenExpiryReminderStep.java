@@ -27,20 +27,10 @@ import org.springframework.transaction.support.TransactionOperations;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * The reminder before a token expires (ADR-0035): every live token whose expiry falls on the
- * calendar day {@code n} days after the day of the run gets a mail, for each configured lead time -
- * 14 and 3 days by default.
- *
- * <p>Without it every token dies silently and the failure lands as a ticket with an operator who
- * cannot do anything about it: only the person can issue a new one, and an expired token cannot be
- * extended.
- *
- * <p>Sent once per lead time because an expiry falls on exactly one calendar day, computed in the
- * zone of the run so a daylight-saving change neither doubles nor skips a day, and because the
- * reminder is claimed in {@code external_access_tokens.expiry_reminded_days} in the transaction
- * that queues the mail, so a second run - on another instance - finds it claimed. A day on which
- * the run did not happen is a reminder not sent, not one sent twice - the same trade-off {@code
- * ExpiryReminderStep} makes for accounts.
+ * Reminder before a token expires (ADR-0035): a mail per live token expiring on the calendar day
+ * {@code n} days after the run, per configured lead (default 14 and 3), computed in the run's zone.
+ * Claimed in {@code expiry_reminded_days} in the mail-queuing transaction, so a run on another
+ * instance finds it claimed; a missed day is a reminder not sent, never one sent twice.
  */
 @ConditionalOnFeature(Feature.EXTERNAL_ACCESS)
 @Component

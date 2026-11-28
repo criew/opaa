@@ -28,14 +28,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * The account writes of the self-service (ADR-0033, Entscheidungen 3, 11 and 13), one transaction
- * each: the registration that creates a {@code users} row of the local issuer together with its
- * {@code local_credentials} row (the invariant {@link LocalUserService} keeps for the
- * administration), and the issue of a self-requested reset link. The confirmation of the address
- * sets the password and is therefore {@link LocalPasswordService#confirmRegistration}. The link
- * mail goes to the outbox in the same transaction, so it leaves after the commit and only with it
- * (ADR-0053, Entscheidung 11). Registration is audited under the system process {@code local-auth}
- * with the account as a pseudonym and never with the address or the name.
+ * The self-service account writes (ADR-0033, Entscheidungen 3, 11, 13), one transaction each:
+ * registration ({@code users} plus {@code local_credentials}) and self-requested reset links. The
+ * link mail goes to the outbox in the same transaction (ADR-0053, Entscheidung 11). Registration is
+ * audited under {@code local-auth} with the account as pseudonym, never with address or name.
  */
 @Service
 public class LocalSelfServiceAccountService {
@@ -90,17 +86,11 @@ public class LocalSelfServiceAccountService {
   }
 
   /**
-   * Creates the account for an already validated address, without a password and with the address
-   * as display name: role {@code USER}, expiry {@code default_expiry_days} from now (mandatory),
-   * reason {@link #CREATED_REASON}, address unconfirmed. Name and password are set only by
-   * redeeming the verification link, so whoever registers somebody else's address decides neither.
-   * A taken address is a {@link ConflictException} ({@code EMAIL_TAKEN}); an insert lost to a
-   * concurrent registration surfaces as the unique index's {@code DataIntegrityViolationException}
-   * - the caller treats both as "no account", silently. The one exception is a still unconfirmed
-   * self-registration of the same address: it gets a fresh verification link (the older one is
-   * voided) and nothing else. The personal space is not provisioned here: the first sign-in after
-   * the confirmation creates it on the path every sign-in takes, so an unconfirmed registration
-   * leaves no space behind. Both outcomes that issue a link queue its verification mail.
+   * Creates an account for a validated address: no password, address as display name, role {@code
+   * USER}, mandatory expiry, unconfirmed. A taken address throws {@link ConflictException} ({@code
+   * EMAIL_TAKEN}), a lost race the unique index's {@code DataIntegrityViolationException}; the
+   * caller treats both silently. A still unconfirmed self-registration gets a fresh verification
+   * link instead. No personal space is provisioned here.
    */
   @Transactional
   public Registered register(String email) {

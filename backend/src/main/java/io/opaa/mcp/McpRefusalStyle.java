@@ -20,15 +20,9 @@ import org.springframework.stereotype.Component;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * How the MCP endpoint answers a refused call (ADR-0035), with three codes:
- *
- * <ul>
- *   <li>switch off, usable token - {@code 503} naming the cause, so operations and the person
- *       setting a client up can tell "Kanal zu" from "falscher Pfad" and from "Proxy kaputt";
- *   <li>switch off, anything else - {@code 404}, which does not confirm that the service exists;
- *   <li>switch on - the {@code 401} of the rest of the channel, with the reason in {@code
- *       WWW-Authenticate}: a tool whose token expired needs to see that, not a missing page.
- * </ul>
+ * How the MCP endpoint answers a refused call (ADR-0035): switch off with a usable token {@code
+ * 503} naming the cause; switch off otherwise {@code 404}; switch on the channel's {@code 401} with
+ * the reason in {@code WWW-Authenticate}.
  */
 @ConditionalOnFeature(Feature.EXTERNAL_ACCESS)
 @Component

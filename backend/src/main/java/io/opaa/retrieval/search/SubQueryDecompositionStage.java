@@ -19,29 +19,11 @@ import org.springframework.ai.chat.messages.MessageType;
 import org.springframework.stereotype.Component;
 
 /**
- * The {@link RetrievalStageName#SUB_QUERY_DECOMPOSITION} stage: produces the search queries the
- * search stages run, one search call each.
- *
- * <p>{@link QueryDecompositionService#decompose} returns 1 to {@link QueryProperties#maxSubQueries}
- * self-contained queries, or nothing on any failure, which falls back to the single query {@link
- * #buildSearchQuery} builds. {@link QueryProperties#queryDecompositionEnabled} {@code = false}
- * skips the LLM round trip and takes that same fallback. Touches no candidates: at this point in
- * the run there are none.
- *
- * <p><b>A message without anything to search for is searched all the same</b>, with that same
- * fallback query, and the state records {@link RetrievalState#searchNeeded()} {@code = false} for
- * the answer. The classification misjudges follow-up questions without a question mark often enough
- * that skipping the search would leave questions without sources; a searched remark costs a few
- * uncited passages.
- *
- * <p>The chat's Gesprächsnotiz reaches the model here too, as a rendered context block of the
- * {@link DecompositionContext} - see {@link #decompositionContext}.
- *
- * <p><b>The search window is cut here, not before the run.</b> A {@link RetrievalContext} carries
- * the whole conversation window; this stage narrows it to {@link QueryProperties#searchWindowTurns}
- * turns for the decomposition and for the fallback (ADR-0031). Cutting it in the caller instead
- * would leave every other entry point into the pipeline - the administration's diagnosis, the
- * evaluation harness - searching on a window production never uses.
+ * The {@link RetrievalStageName#SUB_QUERY_DECOMPOSITION} stage: 1 to {@link
+ * QueryProperties#maxSubQueries} queries from {@link QueryDecompositionService#decompose}, else (or
+ * when disabled) the single {@link #buildSearchQuery}. "Nothing to search" is searched anyway with
+ * {@link RetrievalState#searchNeeded()} {@code = false}. Cuts the window to {@link
+ * QueryProperties#searchWindowTurns} here for every entry point (ADR-0031).
  */
 @Component
 public class SubQueryDecompositionStage implements RetrievalStage {
@@ -100,20 +82,10 @@ public class SubQueryDecompositionStage implements RetrievalStage {
   }
 
   /**
-   * The decomposition's context: question and search window, plus the rendered Gesprächsnotiz block
-   * when the chat has {@code RAHMEN} points.
-   *
-   * <p><b>Through {@link DecompositionContext#withContextBlock}, never through the instruction
-   * argument of {@link DecompositionContext#systemText}.</b> Only the former puts the note's points
-   * into {@link DecompositionContext#contextTexts()} as well, and the safety belt of {@link
-   * QueryDecompositionService} anchors against exactly those texts. A note rendered into the
-   * instruction instead would reach the model while leaving {@code countUnrelated} blind to it -
-   * and because that belt is all or nothing, an enriched sub-query the note legitimizes
-   * ("Bezugsjahr 2024" -&gt; "Anwohnerparkausweis Gebühren 2024") would take the whole run into the
-   * fallback, precisely in the {@code constraint_carryover} cases the note exists for.
-   *
-   * <p>The block's heading stays out of the anchor space - {@link ConversationNoteBlock} hands the
-   * two halves over together, for the reason documented there.
+   * The decomposition's context: question, search window and, with {@code RAHMEN} points, the
+   * Gesprächsnotiz block, always via {@link DecompositionContext#withContextBlock} so its points
+   * enter the safety belt's anchor space, never via the instruction of {@link
+   * DecompositionContext#systemText}.
    */
   private static DecompositionContext decompositionContext(
       RetrievalContext context, List<Message> searchWindow) {

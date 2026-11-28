@@ -39,25 +39,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 /**
- * Writes chunks to the {@link VectorStore} and deletes them by {@code document_id} or {@code
- * library_id}. {@link #DOCUMENT_ID_METADATA_KEY} and {@link #LIBRARY_ID_METADATA_KEY} are the
- * single source of truth for those two chunk metadata keys. {@link #addChunks} also writes {@code
- * chunk_full_text} in the same transaction as the vector write, via {@link VectorStoreWriter} -
- * never one without the other; embedding happens before that transaction opens.
- *
- * <p>No chunk is stored with a vector the endpoint cut short without saying so: an input that could
- * reach the input limit of the installed embedding model is embedded alone and kept only when the
- * endpoint's token count stays below the limit, see {@link #checkInputs}.
- *
- * <p>Each write embeds with one client pinned for it ({@link EmbeddingClients#pin}) and hands its
- * generation to {@link VectorStoreWriter}, which writes only into the column of that generation. A
- * model change, a discard or a switch in between fails the write before anything is stored; it is
- * then embedded again with the current client, at most {@value #GENERATION_ATTEMPTS} times
- * (ADR-0061, Entscheidung 6).
- *
- * <p>The delete methods deliberately do not share a transaction across the two stores: a caller
- * deleting from {@code afterCommit} cannot reliably start a fresh one, and each delete is a single
- * atomic statement, idempotent if only one of the two ever runs.
+ * Writes chunks to the {@link VectorStore} and {@code chunk_full_text} in one transaction via
+ * {@link VectorStoreWriter}, embedding before it opens, and deletes them by document or library
+ * (each delete atomic and idempotent, no shared transaction). An input that could reach the model's
+ * limit is embedded alone and kept only if the endpoint's token count stays below it ({@link
+ * #checkInputs}). Each write pins one client ({@link EmbeddingClients#pin}); a generation change in
+ * between re-embeds, at most {@value #GENERATION_ATTEMPTS} times (ADR-0061, Entscheidung 6).
  */
 @DataFlow("embedding-model")
 @Component
@@ -136,14 +123,11 @@ public class VectorChunkStore implements ChunkMetadataStore {
   }
 
   /**
-   * Embeds {@code chunks} on the calling thread - the same {@link EmbeddingModel}/{@link
-   * BatchingStrategy} beans {@code PgVectorStore} uses - and only then hands them to {@link
-   * VectorStoreWriter#writeEmbeddedChunks}, which writes both stores in one transaction. Two steps
-   * rather than one {@code VectorStore#add} inside a transaction: embedding is an HTTP round trip,
-   * and holding a pooled connection for its duration risks exhausting the pool.
+   * Embeds {@code chunks} on the calling thread, outside any transaction, then writes both stores
+   * via {@link VectorStoreWriter#writeEmbeddedChunks}.
    *
-   * @throws ChunkNotEmbeddableException when one chunk alone exceeds the batching strategy's token
-   *     budget or the endpoint proves it too long; nothing is written then
+   * @throws ChunkNotEmbeddableException when one chunk alone exceeds the token budget or the
+   *     endpoint proves it too long; nothing is written then
    */
   public void addChunks(List<Document> chunks) {
     addChunks(chunks, Map.of(), 0);
@@ -204,15 +188,12 @@ public class VectorChunkStore implements ChunkMetadataStore {
   }
 
   /**
-   * Re-embeds chunks of one document that are already stored, under their own ids and with their
-   * stored text, and writes the new vectors and full-text rows only for those still stored at write
-   * time - see {@link VectorStoreWriter#rewriteEmbeddedChunks}. This path cannot split: a chunk the
-   * endpoint cut silently keeps its cut vector, so a re-embedding run can finish, and the
-   * document's chunks are then marked with pipeline version 0, which makes the pipeline re-index
-   * read the document again and split it.
+   * Re-embeds stored chunks under their ids and text, writing only those still stored ({@link
+   * VectorStoreWriter#rewriteEmbeddedChunks}). Cannot split: a silently cut chunk keeps its vector
+   * and its document gets pipeline version 0, so the pipeline re-index splits it later.
    *
-   * @throws ChunkNotEmbeddableException when the endpoint refuses a chunk instead of cutting it, or
-   *     a chunk alone exceeds the batching strategy's token budget; nothing is written then
+   * @throws ChunkNotEmbeddableException when the endpoint refuses a chunk or it exceeds the token
+   *     budget; nothing is written then
    */
   public Reembedded reembedChunks(List<Document> chunks) {
     if (chunks.isEmpty()) {
@@ -260,12 +241,8 @@ public class VectorChunkStore implements ChunkMetadataStore {
   }
 
   /**
-   * The outcome of {@link #reembedChunks}.
-   *
-   * @param rewritten chunks still stored at write time that got their new vector
-   * @param cut chunks written with a vector the endpoint cut short; their document waits for the
-   *     pipeline re-index
-   * @param unverified chunks that could reach the limit, embedded without a token count
+   * Outcome of {@link #reembedChunks}: chunks rewritten, written with a cut vector (awaiting the
+   * pipeline re-index), and embedded near the limit without a token count.
    */
   public record Reembedded(int rewritten, int cut, int unverified) {}
 
@@ -320,12 +297,11 @@ public class VectorChunkStore implements ChunkMetadataStore {
   }
 
   /**
-   * Embeds alone every chunk whose input could reach the input limit and is not in {@code known},
-   * each call on {@code executor}. A chunk counts as too long when the endpoint refuses it as such
-   * or reports a token count at the limit: a silently cutting endpoint (Ollama's OpenAI-compatible
-   * route) counts exactly the tokens it kept. Every other chunk costs no call here.
+   * Embeds alone every chunk whose input could reach the limit and is not in {@code known}, on
+   * {@code executor}. Too long means refused as such or a token count at the limit (a silently
+   * cutting endpoint counts exactly the kept tokens).
    *
-   * @throws RuntimeException the endpoint's own failure when it is not a refusal for length
+   * @throws RuntimeException the endpoint's own failure when it is not a length refusal
    */
   private EmbeddingInputCheck checkInputs(
       Pinned pinned, List<Document> chunks, Map<String, float[]> known, Executor executor) {

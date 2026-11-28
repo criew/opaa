@@ -5,14 +5,10 @@ import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 
 /**
- * Credentials of a Confluence library, typed by edition (ADR-0023, Entscheidung 3). Stored as one
- * string in {@code knowledge_libraries.source_credentials}: Cloud as {@code <e-mail>:<API-Token>}
- * (HTTP Basic with the e-mail as user name - exactly what Cloud is), Data Center as the bare
- * personal access token (sent as {@code Bearer}).
- *
- * <p>{@link Object#toString() toString()} never reveals the secret and no implementation exposes
- * the raw token beyond {@link #authorizationHeader()} - the single place the header value is built
- * - so a credential can appear in no log line, exception message or API response by accident.
+ * Credentials of a Confluence library by edition (ADR-0023, Entscheidung 3), stored as one string:
+ * Cloud {@code <e-mail>:<API-Token>} (HTTP Basic), Data Center the bare PAT ({@code Bearer}). The
+ * secret appears in no log line, exception message or API response: {@link Object#toString()
+ * toString()} never reveals it; only {@link #authorizationHeader()} builds the header value.
  */
 public sealed interface ConfluenceCredentials {
 

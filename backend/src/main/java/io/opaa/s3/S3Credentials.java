@@ -1,16 +1,10 @@
 package io.opaa.s3;
 
 /**
- * Static S3 credentials (ADR-0027, Entscheidung 7): an access key and secret key, optionally with a
- * session token, in the stored form {@code accessKey:secretKey[:sessionToken]} ({@link #parse},
- * {@link #stored}). Neither key may contain a colon - MinIO and Ceph let an operator choose them
- * freely, and a colon would be split silently and show up as a misleading {@code
- * SignatureDoesNotMatch}; the stored form therefore never carries more than two separators (a
- * session token is base64 or a JWT and contains none).
- *
- * <p>{@link #toString()} never reveals any part; {@link S3ClientSettings} is the only class that
- * hands the values to the SDK, so a credential can appear in no log line, exception message or API
- * response by accident.
+ * Static S3 credentials (ADR-0027, Entscheidung 7), stored as {@code
+ * accessKey:secretKey[:sessionToken]}; neither key may contain a colon. No key appears in a log
+ * line, exception message or API response: {@link #toString()} reveals no part, and only {@link
+ * S3ClientSettings} hands the values to the SDK.
  */
 public record S3Credentials(String accessKey, String secretKey, String sessionToken) {
 

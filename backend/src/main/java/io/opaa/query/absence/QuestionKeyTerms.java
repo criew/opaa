@@ -9,19 +9,11 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * The key terms of a question, read without a model: identifiers (a token with digits and letters
- * or separators such as {@code AB-08} or {@code 4.2}, a paragraph such as {@code § 34}, an
- * uppercase name of six letters or more) and content words (five letters or more, a number of three
- * digits or more, or a short uppercase abbreviation such as {@code DSGVO}, outside a fixed list of
- * question and filler words). In a question written entirely in capitals no word without a digit is
- * read as a name or abbreviation, only as an ordinary word; "ß", which has no common capital, does
- * not count as lowercase there.
- *
- * <p>A passage {@link #matches} when it contains one of the identifiers, or - for a question
- * without any - at least two of the content words (all of them when there are fewer): a short
- * abbreviation alone is too common to single out a passage. A content word of five characters or
- * more matches by its stem, its leading characters without the last three (at least five), so
- * "Gebühr" finds "Gebühren"; a shorter one and an identifier match only as a whole token.
+ * The key terms of a question, read without a model: identifiers (such as {@code AB-08}, {@code §
+ * 34}, uppercase names of six letters or more) and content words outside a fixed filler list. A
+ * passage {@link #matches} with one identifier or, without any, at least two content words (all
+ * when fewer); content words of five or more characters match by stem, everything else only as a
+ * whole token.
  */
 public record QuestionKeyTerms(List<String> identifiers, List<String> words) {
 

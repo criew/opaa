@@ -49,12 +49,10 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.util.WebUtils;
 
 /**
- * The endpoints of the local token issuer (ADR-0033, Entscheidungen 6-9): sign-in, rotation,
- * sign-out, the person's own password change and the confirmation of a sign-in under {@code
- * /api/v1/auth/local}. Access tokens travel in the body, the refresh token only as the HttpOnly
- * cookie. Every refused sign-in is the one {@link UnauthorizedException} with the one message; a
- * refused refresh clears the cookie and looks the same whether the token was unknown, expired or
- * replayed. Exists in the {@code oidc} profile only - the {@code dev} profile has no issuer.
+ * The local token issuer's endpoints (ADR-0033, Entscheidungen 6-9), {@code oidc} profile only.
+ * Access tokens travel in the body, the refresh token only as HttpOnly cookie. Every refused
+ * sign-in is the same {@link UnauthorizedException}; a refused refresh clears the cookie and looks
+ * the same whether the token was unknown, expired or replayed.
  */
 @RestController
 @RequestMapping("/api/v1/auth/local")

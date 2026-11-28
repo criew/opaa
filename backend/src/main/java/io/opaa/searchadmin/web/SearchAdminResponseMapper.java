@@ -88,9 +88,8 @@ final class SearchAdminResponseMapper {
   }
 
   /**
-   * Names which of the three states the caller is in and why, rather than only that a control is
-   * disabled: the befugnis follows from no role, so "you are an administrator" is no answer - and
-   * "Sie halten keine" would be wrong for somebody who holds one whose scope shrank.
+   * Names which of the three states the caller is in and why, since the befugnis follows from no
+   * role and a holder whose scope shrank must not read "Sie halten keine".
    */
   private static String personContextHint(ImpersonationAvailability availability) {
     return switch (availability) {

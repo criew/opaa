@@ -8,13 +8,11 @@ import java.util.UUID;
 import java.util.regex.Pattern;
 
 /**
- * Formats the SIEM export as RFC 5424 syslog messages with a CEF body (ADR-0055, Entscheidung 4).
- * One message per audit entry, carrying its event id as {@code externalId} so that a receiver can
- * drop a duplicate after a delivery that was sent but not confirmed; one gap message for entries
- * that were removed before they could be sent. The version of the event contract an entry was
- * written under goes out as {@code cn1} ({@code schemaVersion}), absent for entries from before it.
- * The month seal of the checksum chain travels as {@code cs5} (month), {@code cs6} (head hash) and
- * {@code cn2} (chained entries) of its {@code AUDIT_LOG_MONTH_SEALED} message.
+ * Formats the SIEM export as RFC 5424 syslog messages with a CEF body (ADR-0055, Entscheidung 4):
+ * one message per entry with its event id as {@code externalId} for receiver-side deduplication,
+ * one gap message for entries removed before sending. {@code cn1} carries the schema version
+ * (absent for older entries); the month seal travels as {@code cs5} (month), {@code cs6} (head
+ * hash) and {@code cn2} (chained entries).
  */
 final class CefSyslogFormatter {
 

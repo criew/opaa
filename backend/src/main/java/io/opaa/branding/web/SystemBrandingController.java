@@ -19,17 +19,8 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 /**
- * The write side of operator branding, {@code SYSTEM_ADMIN} only. Separate from {@link
- * BrandingController} because the two have different audiences and different paths: reading is for
- * every signed-in user under {@code /api/v1/branding}, changing is an administrative act under
- * {@code /api/v1/system}.
- *
- * <p>Each image has its own endpoints rather than riding along in {@link #updateBranding}: welding
- * a binary upload into the JSON settings request would force every settings edit to be a multipart
- * request and would make "change the colour" and "replace the logo" indistinguishable to a caller
- * who only wants one of them. Every endpoint answers with the same {@link BrandingResponse} the
- * read endpoint returns, so a management form always has the effective state in hand after a write
- * without a follow-up request.
+ * The write side of operator branding, {@code SYSTEM_ADMIN} only. Each image has its own endpoints;
+ * every endpoint answers with the effective {@link BrandingResponse}.
  */
 @RestController
 @RequestMapping("/api/v1/system/branding")

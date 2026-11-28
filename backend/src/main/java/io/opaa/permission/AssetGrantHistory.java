@@ -14,16 +14,10 @@ import java.time.Instant;
 import java.util.UUID;
 
 /**
- * A half-open interval {@code [validFrom, validTo)} recording one state {@link AssetGrant} was in.
- * {@code validTo == null} means the interval is still open, i.e. the grant is in this state right
- * now. Written and closed exclusively by {@link PermissionHistoryService}, never updated in place
- * except to set {@link #close}: a change closes the currently open row and opens a new one, so the
- * table is append-only from the outside.
- *
- * <p>{@link #expiresAt} is a copy of the live {@link AssetGrant#getExpiresAt()} at the moment this
- * interval was opened - not itself a bound on {@link #validTo}, so a Stichtag reconstruction can
- * additionally check it against the requested instant without needing a scheduled job to close
- * intervals the moment a grant's own expiry passes.
+ * A half-open interval {@code [validFrom, validTo)} of one state of an {@link AssetGrant}; {@code
+ * validTo == null} means right now. Append-only, written only by {@link PermissionHistoryService}.
+ * {@link #expiresAt} copies the grant's expiry at opening and does not bound {@link #validTo}; a
+ * Stichtag reconstruction checks it separately.
  */
 @Entity
 @Table(name = "asset_grant_history")
@@ -128,14 +122,9 @@ public class AssetGrantHistory {
   }
 
   /**
-   * A zero-length marker interval ({@code validFrom == validTo == at}) recording that {@code grant}
-   * was revoked - {@link AssetGrantHistoryCause#REVOKED} never opens a lasting interval (a revoked
-   * grant grants nothing from that instant on), but the revocation itself is still a permission
-   * change with a triggering actor that has to be recorded, distinct from the closing of the
-   * previous {@link AssetGrantHistoryCause#GRANTED}/ {@link AssetGrantHistoryCause#ROLE_CHANGED}
-   * interval (whose own cause must stay unchanged - it really was granted or role-changed at the
-   * time). Never selected by {@link PermissionHistoryService#readableAssetIdsAsOf}'s {@code
-   * validFrom <= asOf < validTo} check, since that is never true for a zero-length interval.
+   * A zero-length marker interval ({@code validFrom == validTo == at}) recording the revocation of
+   * {@code grant} with its actor; the closed previous interval keeps its own cause. Never matched
+   * by {@link PermissionHistoryService#readableAssetIdsAsOf}'s {@code validFrom <= asOf < validTo}.
    */
   static AssetGrantHistory terminal(
       AssetGrant grant, AssetGrantHistoryCause cause, UUID actorUserId, Instant at) {

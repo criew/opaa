@@ -68,12 +68,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * One signed-in share of one run or probe: listing, a single look-up and bounded downloads, every
- * SMB message charged to the {@link RequestBudget} before it leaves. The socket is opened only
- * after the target validation passed for the host of {@code sourceUrl}, signing is required,
- * encryption is used where the server offers it, and DFS referrals are not followed - credentials
- * never leave that host. A guest or anonymous session is refused. Every sign-in, folder opening and
- * download counts in {@code opaa.outbound.requests} as kind {@code smb} ({@link #outcome}).
+ * One signed-in share of a run or probe; every SMB message charged to the {@link RequestBudget}.
+ * Opens the socket only after target validation, requires signing, encrypts where offered, never
+ * follows DFS referrals, refuses guest sessions, so credentials never leave the host. Counted in
+ * {@code opaa.outbound.requests} as kind {@code smb}.
  */
 @DataFlow("source-smb")
 final class SmbShareClient implements AutoCloseable {
@@ -279,7 +277,7 @@ final class SmbShareClient implements AutoCloseable {
   }
 
   /**
-   * Connects to the share's host, signs in and opens the share, unless that already happened.
+   * Connects, signs in and opens the share once.
    *
    * @throws SmbAccessException.Authentication for a refused or guest sign-in
    * @throws SmbAccessException.ShareNotFound when the server has no such share

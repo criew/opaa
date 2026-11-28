@@ -389,9 +389,8 @@ public class KnowledgeLibraryService {
     connectors
         .connector(sourceConfiguration.sourceType())
         .configureNew(library, sourceConfiguration.settings().withoutCredentials());
-    // The rhythm is set with the library, not in a second call right after it - same validation as
-    // on an update, so an UPLOAD library is refused here too instead of by the database's own
-    // chk_knowledge_libraries_schedule.
+    // The schedule is set with the library under update validation, so an UPLOAD library is refused
+    // here.
     if (request.schedule() != null) {
       LibraryFields.Schedule schedule =
           LibraryFields.schedule(
@@ -435,10 +434,8 @@ public class KnowledgeLibraryService {
   private Map<String, Object> libraryAuditPayload(KnowledgeLibrary library) {
     Map<String, Object> payload = new LinkedHashMap<>();
     payload.put("name", library.auditName());
-    // sourceType only, deliberately never sourcePath/sourceUrl/sourceCredentials - the audit log
-    // is append-only and never purged the way the library row itself can be (ADR-0018,
-    // Entscheidung 4: credentials must appear in no log, and path/url are not "rechtlich
-    // erheblich" - the same reasoning updateLibrary applies to the description).
+    // sourceType only, never sourcePath/sourceUrl/sourceCredentials: the audit log is append-only
+    // and credentials appear in no log (ADR-0018, Entscheidung 4).
     payload.put("sourceType", library.getSourceType().key());
     return payload;
   }
@@ -763,11 +760,8 @@ public class KnowledgeLibraryService {
     // grant, reach and ownership intervals before the row is gone.
     shellService.registerDeleted(library, currentUserId);
 
-    // Recorded before the row is gone, same reasoning as the history calls above. For a connector
-    // library whose bestand was just taken with it (ADR-0018, Entscheidung 5), the removed document
-    // count rides along in this same entry rather than a separate event - AuditEventType has no
-    // dedicated "bestand removed" event, and this deletion is one atomic administrative action, not
-    // two.
+    // Recorded before the row is gone; for a connector library the removed document count rides
+    // along in this entry (ADR-0018, Entscheidung 5).
     Map<String, Object> deletionPayload = libraryAuditPayload(library);
     if (documentsRemoved > 0) {
       deletionPayload.put("documentsRemoved", documentsRemoved);
@@ -831,9 +825,7 @@ public class KnowledgeLibraryService {
         libraryRepository.requireInOrganization(libraryId, caller.organizationId());
     accessService.requireRole(library, caller.id(), caller.isSystemAdmin(), AssetRole.VIEWER);
 
-    // Validated unconditionally, before either branch below - a folderId from another library or
-    // one that does not exist answers 404 whether or not q is also set, instead of q silently
-    // bypassing the check.
+    // Validated before either branch, so a foreign or unknown folderId is 404 also with q set.
     if (folderId != null) {
       requireFolderInLibrary(libraryId, folderId);
     }
@@ -1166,11 +1158,8 @@ public class KnowledgeLibraryService {
   }
 
   /**
-   * Whether {@code request} carries at least one source configuration field - the signal {@link
-   * #updateLibrary} uses to decide whether this call intends to touch the configuration at all.
-   * {@code sourceType} deliberately does not count here: it is accepted purely for the
-   * resend-the-current-value case (see {@link #updateLibrary}'s own Javadoc comment) and carries no
-   * configuration-change intent of its own.
+   * Whether {@code request} carries at least one source configuration field; {@code sourceType}
+   * does not count, as it is accepted only to resend the current value.
    */
   private boolean hasSourceConfigurationFields(LibraryUpdate request) {
     return request.sourcePath() != null
@@ -1179,12 +1168,10 @@ public class KnowledgeLibraryService {
   }
 
   /**
-   * The change {@code request} asks for, as its connector validates it: the connection fields when
-   * {@code replacesConnection}, every connector-owned field as sent, always the library's own
-   * {@code sourceType}. An omitted {@code sourceCredentials} keeps the stored, write-only value
-   * only while the connector's {@link SecretTarget} still admits the new target (same origin and
-   * binding); a changed binding on the same origin is refused, a new origin drops it. Blank means
-   * "unchanged".
+   * The change {@code request} asks for, as its connector validates it. An omitted {@code
+   * sourceCredentials} keeps the stored value only while the connector's {@link SecretTarget} still
+   * admits the new target; a changed binding on the same origin is refused, a new origin drops it.
+   * Blank means "unchanged".
    */
   private SourceSettings requestedSettingsChange(
       KnowledgeLibrary library, LibraryUpdate request, boolean replacesConnection) {
@@ -1337,11 +1324,8 @@ public class KnowledgeLibraryService {
     // - attachments are visible inside their parent's group, not in this count.
     long documentCount =
         documentRepository.countByLibraryIdAndParentDocumentIdIsNull(library.getId());
-    // SourcePath/sourceUrl/schedule/storage quota are administration detail - internal server
-    // paths, crawl targets and bestand size - gated at MANAGER, not exposed to a mere VIEWER (or
-    // even EDITOR) of an organization-wide library. sourceCredentials is deliberately never read
-    // here - ADR-0018 makes it a write-only field that appears in no API response, not even for the
-    // library's own owner.
+    // Source path, URL, schedule and storage quota are MANAGER-gated administration detail;
+    // sourceCredentials is never read here, a write-only field (ADR-0018).
     SourceConnector connector = connectors.connector(library.getSourceType());
     LibraryManagementDetail managementDetail =
         myRole.atLeast(AssetRole.MANAGER)

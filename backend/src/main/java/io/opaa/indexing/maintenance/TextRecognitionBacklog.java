@@ -31,17 +31,11 @@ import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
 
 /**
- * Catches up on uploaded scans for text recognition (ADR-0069): an upload library has no runs, so
- * its scans rejected as without text - before text recognition was switched on, or left by a busy
- * instance, a failure of the service or an exhausted budget - are read here, in every library, in
- * passes of at most {@link io.opaa.llm.textrecognition.TextRecognitionProperties#maxPagesPerRun()}
- * pages. Source libraries catch up in their next run, which reads a rejected document again anyway.
- *
- * <p>A pass runs on its own scheduler under a cluster-wide lock (ADR-0053, Entscheidung 7), so one
- * instance at a time works through the backlog; each document is ingested with the conditional
- * writes of {@link DocumentIngestService}. It stops at the next document once the operation or the
- * role is switched off, the budget is spent or {@link #PASS_DURATION} has passed - that is how it
- * is halted. A locked scan is not selected again.
+ * Catches up text recognition (ADR-0069) of uploaded scans rejected as without text, in passes of
+ * at most {@link io.opaa.llm.textrecognition.TextRecognitionProperties#maxPagesPerRun()} pages.
+ * Runs under a cluster-wide lock on its own scheduler (ADR-0053, Entscheidung 7) and stops once the
+ * operation or role is off, the budget is spent or {@link #PASS_DURATION} passed. Locked scans are
+ * not selected again.
  */
 public class TextRecognitionBacklog {
 

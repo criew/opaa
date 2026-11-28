@@ -26,15 +26,10 @@ import java.util.regex.Pattern;
 import org.springframework.ai.document.Document;
 
 /**
- * The Markdown pipeline (the format chapter of the Handbuch): cuts along ATX headings level 1-3 via
- * {@link HeadingSectionSplitter}, recognizing a heading line only outside a fenced code block, so a
- * commented-out {@code #} line in an embedded snippet is not cut on.
- *
- * <p>A YAML frontmatter block at the very start, before any heading, is metadata and is dropped
- * rather than becoming a headingless leading chunk; a {@code ---} anywhere else is content. Its
- * fields are handed over uninterpreted via {@link DocumentProperties#frontmatter()} (ADR-0024). The
- * evaluation corpus is entirely Markdown, so this pipeline's cut is also the eval domains'
- * measurement contract.
+ * The Markdown pipeline: cuts at ATX headings 1-3 outside fenced code ({@link
+ * HeadingSectionSplitter}). A leading YAML frontmatter is dropped and handed over raw via {@link
+ * DocumentProperties#frontmatter()} (ADR-0024); {@code ---} elsewhere is content. The evaluation
+ * corpus is Markdown, so this cut is also the eval measurement contract.
  */
 public class MarkdownDocumentFormat implements DocumentFormat {
 

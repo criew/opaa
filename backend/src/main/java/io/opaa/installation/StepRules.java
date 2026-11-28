@@ -176,9 +176,8 @@ class StepRules {
   }
 
   /**
-   * Validates {@code input} and returns what is stored; {@code previousPayload} and {@code
-   * previousSecret} are what was saved before. A chat model step without a new key keeps the saved
-   * one only for an unchanged endpoint.
+   * Validates {@code input} and returns what is stored. A chat model step without a new key keeps
+   * {@code previousSecret} only for an unchanged endpoint.
    *
    * @throws FieldValidationException naming every violated field
    * @throws ValidationException for an address the address check refuses

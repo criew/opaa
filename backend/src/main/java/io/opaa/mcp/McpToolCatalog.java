@@ -11,20 +11,10 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Component;
 
 /**
- * The three tools, and the descriptions a foreign model decides by (ADR-0035).
- *
- * <p>The descriptions are built <b>per request</b> from the caller's effective view, never from the
- * installation's holdings: "Sucht in Wissensbibliotheken" does not answer the question the model
- * asks, "Sucht in den Beständen <i>Baugenehmigungen 2024</i> und <i>Vergaberecht</i>" does. It is
- * no additional disclosure - {@code list_libraries} returns the same names to the same token - and
- * it is <b>display text only</b>: no permission decision is made here, and a stale description can
- * never produce a hit outside the effective view, because the filter sits in the search.
- *
- * <p>A library description is free text from the administration surface, so it is fitted into a
- * fixed structure rather than pasted: invisible characters go, newlines and control characters
- * collapse into spaces, each text is cut to {@link #DESCRIPTION_CHARACTERS}, and at most {@link
- * #LISTED_LIBRARIES} libraries are named before the rest becomes a count. Free text that could
- * restructure the tool description is the one thing this generation must not allow.
+ * The three tools and their descriptions (ADR-0035), built per request from the caller's effective
+ * view; display text only, no permission decision. Library descriptions are free text: invisible
+ * characters removed, newlines and controls collapsed, each cut to {@link #DESCRIPTION_CHARACTERS},
+ * at most {@link #LISTED_LIBRARIES} named, so free text cannot restructure the tool description.
  */
 @ConditionalOnFeature(Feature.EXTERNAL_ACCESS)
 @Component

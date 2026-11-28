@@ -4,14 +4,13 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 
 /**
- * Which token claims a provider's users are read from (ADR-0025, Entscheidung 4). Stored on the
- * provider row and evaluated by the provisioning path. {@code null} for {@code rolesClaim}/{@code
- * groupsClaim} means "this provider derives no roles / no groups from its tokens"; the two role
- * values name the token role that grants the respective system role.
+ * Which token claims a provider's users are read from (ADR-0025, Entscheidung 4). {@code null}
+ * {@code rolesClaim}/{@code groupsClaim} means no roles / no groups from tokens; the two role
+ * values name the token role granting each system role.
  *
  * @param emailClaim source of {@code users.email}; {@code email} for every OIDC-conformant provider
- * @param displayNameClaim source of {@code users.display_name}; the provisioning path falls back to
- *     {@code preferred_username}, never to the subject (a raw identifier is no display name)
+ * @param displayNameClaim source of {@code users.display_name}; falls back to {@code
+ *     preferred_username}, never to the subject
  * @param rolesClaim dot-separated path to the roles claim, e.g. {@code realm_access.roles}
  * @param groupsClaim dot-separated path to the groups claim, e.g. {@code groups}
  */

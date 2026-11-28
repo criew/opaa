@@ -15,18 +15,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * The read side of operator branding - open to every signed-in user, not just administrators,
- * because every rendered page needs it. The write side lives in {@link SystemBrandingController}
- * under {@code /api/v1/system}, restricted to {@code SystemRole.SYSTEM_ADMIN}.
- *
- * <p><b>Reachable without authentication at all</b> - both security chains ({@code
- * DevSecurityConfig}/{@code OidcSecurityConfig}) list these paths among their {@code permitAll}
- * exceptions: the sign-in page renders before there is a session and still carries the operator's
- * product name, claim and logo. What this exposes is deliberate and bounded - the name, claim,
- * accent colour and images of the deployment, i.e. which Behörde runs it, which anyone reaching its
- * sign-in page can already tell. No user, space, library or configuration data is reachable through
- * either path, and every write still requires {@code SYSTEM_ADMIN} ({@link
- * SystemBrandingController}). {@code BrandingPublicAccessTest} proves both halves.
+ * The read side of operator branding, reachable without authentication (both security chains list
+ * these paths as {@code permitAll}) because the sign-in page needs it. It exposes only name, claim,
+ * accent colour and images, no other data; writes require {@code SYSTEM_ADMIN} ({@link
+ * SystemBrandingController}). {@code BrandingPublicAccessTest} proves both.
  */
 @RestController
 @RequestMapping("/api/v1/branding")
@@ -44,23 +36,10 @@ public class BrandingController {
   }
 
   /**
-   * Serves the configured logo's bytes under the content type the server itself detected at upload
-   * time ("Content-Type beim Ausliefern erzwingen"). Three headers do the actual work of keeping a
-   * stored file from becoming an execution vector, and each is load-bearing:
-   *
-   * <ul>
-   *   <li>{@code X-Content-Type-Options: nosniff} - without it a browser may disregard the declared
-   *       type and sniff the bytes, which is the whole mechanism by which a file uploaded as an
-   *       image gets treated as something else.
-   *   <li>{@code Content-Disposition: inline} with an explicit, fixed file name - the response
-   *       never carries an uploader-influenced name that a download could land under.
-   *   <li>{@code Content-Security-Policy: default-src 'none'; sandbox} - belt and braces for the
-   *       case where the response is opened as a top-level document rather than as an {@code <img>}
-   *       source: nothing it might contain may load or execute anything.
-   * </ul>
-   *
-   * <p>{@link io.opaa.branding.BrandingImageValidator} is what makes those headers a second line of
-   * defense rather than the only one - the bytes were already required to be a real PNG or JPEG.
+   * Serves the logo's bytes under the content type detected at upload, with {@code
+   * X-Content-Type-Options: nosniff}, {@code Content-Disposition: inline} with a fixed file name,
+   * and {@code Content-Security-Policy: default-src 'none'; sandbox}. These are the second line of
+   * defense after {@link io.opaa.branding.BrandingImageValidator}.
    */
   @GetMapping("/logo")
   public ResponseEntity<byte[]> getBrandingLogo() {

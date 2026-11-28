@@ -90,12 +90,9 @@ public interface CapabilityGrantRepository extends JpaRepository<CapabilityGrant
       @Param("subjectId") UUID subjectId);
 
   /**
-   * Whether the given group holds any capability - read by {@code GroupService#deleteGroup} before
-   * deleting a group, for the same reason as {@code AssetGrantRepository#existsBySubjectGroupId}:
-   * {@code fk_capability_grants_subject_group_organization} is RESTRICT. Without the check the
-   * refusal still arrives as a {@code 409} ({@code GlobalExceptionHandler} maps a foreign-key
-   * violation there), but with the generic "Der Datensatz wird noch verwendet" instead of the
-   * reason - and the caller cannot tell an Anlegerecht from an asset grant or an ownership.
+   * Whether the group holds any capability; lets {@code GroupService#deleteGroup} name the reason
+   * instead of the generic 409 of the RESTRICT foreign key {@code
+   * fk_capability_grants_subject_group_organization}.
    */
   boolean existsBySubjectGroupId(UUID subjectGroupId);
 

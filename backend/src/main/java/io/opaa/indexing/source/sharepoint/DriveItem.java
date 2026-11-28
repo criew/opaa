@@ -3,13 +3,10 @@ package io.opaa.indexing.source.sharepoint;
 import tools.jackson.databind.JsonNode;
 
 /**
- * The fields of a Graph {@code driveItem} the connector reads. A {@code delta} entry carries no
- * path; the folder chain follows the parents by id. Facets decide the kind: {@code deleted} for a
- * removal, {@code root}, {@code folder}, {@code package} (a OneNote notebook) or {@code file}.
+ * Fields of a Graph {@code driveItem} the connector reads; facets decide the kind.
  *
  * @param size in bytes, {@code -1} when the answer names none
- * @param remoteItem whether the item is a shortcut to an item of another drive ({@code remoteItem}
- *     facet), whose content is never this drive's
+ * @param remoteItem a shortcut to another drive's item, whose content is never this drive's
  */
 record DriveItem(
     String id,

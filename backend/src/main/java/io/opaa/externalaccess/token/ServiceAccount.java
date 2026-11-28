@@ -10,14 +10,9 @@ import java.util.Objects;
 import java.util.UUID;
 
 /**
- * The identity of one Fachverfahren on the external access channel (ADR-0035, Entscheidung 7). Not
- * a person: no sign-in, no role, no membership, and no row in {@code users} - which is what keeps
- * it out of every person list, selection field, directory sync, inactivity rule and
- * self-disclosure.
- *
- * <p>The responsible person is a contact for renewals and nothing else. Her account may be locked
- * or deleted without the service account or its tokens noticing; deactivation is the one act that
- * ends the tokens, and it is final.
+ * The identity of one Fachverfahren on the external-access channel (ADR-0035, Entscheidung 7): no
+ * sign-in, role, membership or {@code users} row. The responsible person is a renewal contact only;
+ * deactivation is the one act ending the tokens, and it is final.
  */
 @Entity
 @Table(name = "service_accounts")

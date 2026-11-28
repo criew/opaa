@@ -9,22 +9,11 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * The disclosure of the data collection ("Auskunft über die Datenerhebung") of one running
- * instance: the {@link ComplianceManifest} of its version joined with the values the instance
- * actually uses. It holds no secret, no personal data and no content; a configuration value appears
- * only for a key the manifest lists under {@code settings}, and every value is passed through
- * {@link InstanceDisclosureAssembler#exportable(String)}.
- *
- * @param opaaVersion the version of the running backend, {@code 0.0.0-dev} outside a release
- * @param commit the commit the running image was built from, {@code unbekannt} when not known
- * @param generatedAt when the disclosure was assembled
- * @param settings every setting of the manifest, in manifest order, with its effective value
- * @param dataFlows every outbound data flow of the manifest with whether it is switched on
- * @param connectorTypes the connector types libraries or connection profiles use, by type
- * @param modelProviders the configured model endpoints of every model role
- * @param instances the running instances of the installation, the answering one included
- * @param protocol the description of the audit log for the staff council
- * @param dataSets further data sets described field by field for the staff council, by id
+ * The disclosure of the data collection ("Auskunft über die Datenerhebung") of one instance: the
+ * manifest of its version joined with the effective values. Holds no secret, personal data or
+ * content; values appear only for manifest {@code settings} keys and pass {@link
+ * InstanceDisclosureAssembler#exportable(String)}. {@code opaaVersion} is {@code 0.0.0-dev} outside
+ * a release, {@code commit} is {@code unbekannt} when not known.
  */
 public record InstanceDisclosure(
     String opaaVersion,
@@ -61,11 +50,8 @@ public record InstanceDisclosure(
   /**
    * One setting of the manifest in this instance.
    *
-   * @param effectiveValue the value of the installation; {@code null} when it could not be
-   *     determined or differs between the running instances
-   * @param deviates whether {@code effectiveValue} differs from {@code defaultValue}
+   * @param effectiveValue {@code null} when undeterminable or different between running instances
    * @param changedAt the last change of the settings row holding a {@code DATABASE} setting
-   * @param sameOnAllInstances whether every running instance holds the same value
    */
   public record SettingValue(
       String area,
@@ -126,22 +112,16 @@ public record InstanceDisclosure(
    * A configured model endpoint.
    *
    * @param role {@code CHAT}, {@code EMBEDDING}, {@code RERANK} or {@code TRANSCRIPTION}
-   * @param name the display name the administration gave it, where it has one
    * @param baseUrl the address; {@code null} when the role is unbound
-   * @param active whether the role sends data to this endpoint
    */
   public record ModelProvider(
       String role, String name, String baseUrl, String model, boolean active) {}
 
   /**
    * The description of the audit log, not its content ("Auszug für die Personalvertretung"); the
-   * event types with their purpose are the {@code auditEvents} of the manifest.
+   * event types are the manifest's {@code auditEvents}.
    *
-   * @param fields every field of the protocol record
-   * @param queryPaths the ways the log can be read
    * @param absentQueryPaths the ways that deliberately do not exist
-   * @param networkAddress whether the network address is recorded
-   * @param incidentScopeCases the anlassbezogenen Klärungen of the reporting period, by purpose
    */
   public record Protocol(
       List<ProtocolField> fields,
@@ -180,16 +160,10 @@ public record InstanceDisclosure(
   }
 
   /**
-   * How often the anlassbezogene Klärung was requested, approved and ended in a reporting period,
-   * by purpose. It holds no person, no reason, no grant and no date finer than a month, and only
-   * completed months, so repeated disclosures cannot show a case while its month runs.
-   *
-   * @param purposes every purpose of the closed list, zero counts included
-   * @param heldChatDeletions how often a hold of the deletion of the chats of a locked account took
-   *     effect in the period
-   * @param chatDeletionHolds the steps of those holds by purpose, every purpose of their closed
-   *     list
-   * @param notes what the counts mean and where they end
+   * Counts of the anlassbezogene Klärung per purpose (requested, approved, ended) and of held chat
+   * deletions of locked accounts in a reporting period. Holds no person, reason, grant or date
+   * finer than a month, and only completed months, so repeated disclosures cannot show a running
+   * case. Every purpose of the closed lists is listed, zero counts included.
    */
   public record IncidentScopeCases(
       ReportingPeriod period,
@@ -225,10 +199,6 @@ public record InstanceDisclosure(
   /**
    * The counts of one purpose.
    *
-   * @param purpose the purpose as its constant, such as {@code SECURITY_INCIDENT}
-   * @param label the purpose in words
-   * @param requested requests made in the period
-   * @param approved approvals given in the period
    * @param expired approvals whose usability ended in the period
    */
   public record PurposeCases(

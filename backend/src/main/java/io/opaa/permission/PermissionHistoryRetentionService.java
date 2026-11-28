@@ -11,14 +11,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Reads and changes the maximum retention period of the rights history (ADR-0036, Entscheidung 8) -
- * the only path in this codebase that writes {@code retention_months}. The period is bounded
- * 12..120 months; there is deliberately no method to switch the deletion off, and none can be added
- * without also removing {@link PermissionHistoryRetentionScheduler}, whose run is unconditional.
- *
- * <p>Every change is a governance event ({@link AuditEventType#PERMISSION_HISTORY_RETENTION_CHANGED
- * }) with the previous and the new value, so the personnel council's extract shows when the period
- * of the personal history sources was changed and by whom.
+ * Reads and changes the retention period of the rights history (ADR-0036, Entscheidung 8), the only
+ * writer of {@code retention_months}; bounded 12..120, never switchable off. Every change is
+ * audited as {@link AuditEventType#PERMISSION_HISTORY_RETENTION_CHANGED} with previous and new
+ * value.
  */
 @Service
 public class PermissionHistoryRetentionService {
@@ -74,14 +70,9 @@ public class PermissionHistoryRetentionService {
   }
 
   /**
-   * Changes the configured period. Rejects anything outside {@link
+   * Changes the configured period; rejects anything outside {@link
    * PermissionHistoryRetentionSettings#MIN_RETENTION_MONTHS}..{@link
-   * PermissionHistoryRetentionSettings#MAX_RETENTION_MONTHS} before writing; the database's own
-   * check constraint is the backstop, not the primary defense.
-   *
-   * <p>Does not itself delete anything, and a shortening does not take effect at once: how far one
-   * deletion pass may advance is decided entirely by {@link
-   * PermissionHistoryRetentionDeletionService}.
+   * PermissionHistoryRetentionSettings#MAX_RETENTION_MONTHS}. Deletes nothing itself.
    */
   @Transactional
   public PermissionHistoryRetentionSettings updateRetentionMonths(CurrentUser actor, int months) {

@@ -1,13 +1,10 @@
 package io.opaa.indexing.attachment;
 
 /**
- * How many attachments of one parent {@code AttachmentIndexer} indexes and how large a downloaded
- * one may be - plain values, so a connector supplies its own numbers without this package depending
- * on its configuration type; {@link AttachmentProperties#limits()} is the shared default.
+ * Attachment limits per parent as plain values; {@link AttachmentProperties#limits()} is the
+ * default.
  *
- * @param maxPerParent the maximum number of attachments indexed per parent document
- * @param maxSizeBytes the maximum number of bytes read from a single {@link
- *     AttachmentSource.Download}; a {@link AttachmentSource.LocalFile} was bounded by whoever
- *     produced it
+ * @param maxSizeBytes the maximum bytes read from one {@link AttachmentSource.Download}; a {@link
+ *     AttachmentSource.LocalFile} was bounded by whoever produced it
  */
 public record AttachmentLimits(int maxPerParent, long maxSizeBytes) {}

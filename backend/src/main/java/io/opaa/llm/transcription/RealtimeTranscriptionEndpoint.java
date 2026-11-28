@@ -8,14 +8,10 @@ import java.net.URI;
 import java.util.Locale;
 
 /**
- * The live upstream of the transcription role as the administration stored it (ADR-0072): dialect,
- * WebSocket address, model, the key to send and how many live sessions the installation holds at
- * once. Unconfigured while protocol, address or model is missing; then dictation works by recording
- * only. {@code apiKey} is the key sent - the live upstream's own key, or the batch endpoint's when
- * none of its own is stored. {@link #toString()} never names the key.
- *
- * <p>As an {@link OptionalRoleEndpoint}, storing the live upstream is its switch; the batch switch
- * above it is {@link RealtimeTranscriptionRole}'s business.
+ * The stored live upstream (ADR-0072): dialect, WebSocket address, model, key to send (own, else
+ * the batch key) and the installation's session cap. Unconfigured without protocol, address or
+ * model. Storing it is its switch; the batch switch is {@link RealtimeTranscriptionRole}'s. {@link
+ * #toString()} never names the key.
  */
 public record RealtimeTranscriptionEndpoint(
     RealtimeTranscriptionProtocol protocol,

@@ -11,17 +11,12 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
 /**
- * Encrypts/decrypts stored access credentials at rest (ADR-0018 Entscheidung 4, ADR-0064) in the
- * formats of {@link EncryptionKeyring}, keys from {@link CredentialsEncryptionProperties} ({@code
- * OPAA_CREDENTIALS_ENCRYPTION_KEY}, decrypt-only {@code OPAA_CREDENTIALS_ENCRYPTION_PREVIOUS_KEYS},
- * Base64). Every call names the {@link CipherBinding} of the row the value belongs to.
- *
- * <p><b>Legacy cleartext:</b> Values written before encryption existed are plain {@code
- * user:password} text; they cannot be migrated in place because only the application holds the key.
- * {@link #decrypt} therefore returns any value without an {@code "enc:"} prefix unchanged, and the
- * next {@link #encrypt} of that row encrypts it. A value that starts with {@code "enc:"} in an
- * unknown format is never treated as cleartext. Once {@link LegacyCipherRetirement} retires the
- * unbound forms, cleartext and {@code enc:v1:} are refused like an unreadable value.
+ * Encrypts/decrypts stored access credentials (ADR-0018 Entscheidung 4, ADR-0064) in the formats of
+ * {@link EncryptionKeyring}, keys from {@link CredentialsEncryptionProperties}; every call names
+ * the row's {@link CipherBinding}. Legacy cleartext: {@link #decrypt} returns a value without
+ * {@code "enc:"} prefix unchanged and the next {@link #encrypt} encrypts it; an unknown {@code
+ * "enc:"} format is never cleartext. Once {@link LegacyCipherRetirement} retires the unbound forms,
+ * cleartext and {@code enc:v1:} are refused as unreadable.
  */
 @Component
 public class CredentialsEncryptor {
@@ -82,15 +77,11 @@ public class CredentialsEncryptor {
   }
 
   /**
-   * Decrypts a value {@link #encrypt} wrote for the row of {@code binding}, or returns it unchanged
-   * if blank or without any {@code "enc:"} prefix - see class Javadoc "Legacy cleartext"; once the
-   * unbound forms are retired, such cleartext and an {@code enc:v1:} value fail as unreadable.
-   *
-   * <p>Throws {@link CredentialsEncryptionKeyMissingException} - never returns a plaintext-looking
-   * garbage string - for an unknown format version, a corrupted/non-Base64 blob, a value of another
-   * row, a wrong/missing key or a key that is neither current nor decrypt-only. Readers of
-   * persisted values are expected to catch this and fail soft rather than let one undecryptable row
-   * block every other row in the same read; writers are expected to fail hard.
+   * Decrypts a value {@link #encrypt} wrote for the row of {@code binding}; returns blank or
+   * unprefixed (legacy cleartext) values unchanged until the unbound forms are retired. Throws
+   * {@link CredentialsEncryptionKeyMissingException}, never garbage, for an unknown format, corrupt
+   * blob, another row's value or a wrong, missing or unknown key. Readers should fail soft per row,
+   * writers fail hard.
    */
   public String decrypt(String stored, CipherBinding binding) {
     if (!isEncrypted(stored)) {

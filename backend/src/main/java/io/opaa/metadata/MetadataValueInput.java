@@ -104,12 +104,9 @@ public record MetadataValueInput(
   }
 
   /**
-   * The same input, checked and normalised for the library field {@code field}: a SELECT value must
-   * name an entry of {@code valuesByCode} - nothing is mapped to a near match, and the resolved
-   * entry id is what the database checks; a DATE value follows the core date rules; a PATTERN value
-   * must match the pattern the field definition carries, which is the whole reason the pattern
-   * belongs to the definition. "Kein Wert ermittelbar" is valid for a library field exactly as for
-   * a core field.
+   * This input checked and normalised for library field {@code field}: a SELECT value must name an
+   * entry of {@code valuesByCode} (never near-matched), a DATE follows the core rules, a PATTERN
+   * value must match the field's pattern; "Kein Wert ermittelbar" is valid.
    */
   public MetadataValueInput validatedForLibraryField(
       LibraryMetadataField field, Map<String, LibraryMetadataFieldValue> valuesByCode) {

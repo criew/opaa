@@ -17,12 +17,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * The operational list of the lifecycle (ADR-0036 Entscheidung 6) - three tabs, one mechanic.
- *
- * <p><b>There is deliberately no parameter by previous owner or by acting person</b> (Personalrat
- * E1, Z7), and no sort parameter at all: the order is fixed, oldest first, so no axis can appear by
- * the back door. The staging of the addressee is an angabe in every line, not a filter on the list:
- * the administration sees all of it, whoever is meant to act.
+ * The operational list of the lifecycle (ADR-0036 Entscheidung 6). No parameter by previous owner
+ * or acting person and no sort parameter (Personalrat E1, Z7); the order is fixed, oldest first.
+ * The addressee is shown per line, never a filter.
  */
 @RestController
 @RequestMapping("/api/v1/admin/succession")

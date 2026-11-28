@@ -7,15 +7,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-/**
- * Encapsulates all Micrometer metrics related to authentication and user provisioning.
- *
- * <p>A repeatedly failing personal-space provisioning (see {@code PersonalSpaceProvisioner}) must
- * be genuinely visible, not merely logged with a hand-rolled counter that resets on every restart
- * and lives outside every dashboard/alerting rule the existing {@link IndexingMetrics}/{@link
- * QueryMetrics} counters already feed - this is that same, already standing Micrometer
- * infrastructure, not new infrastructure of its own.
- */
+/** Micrometer metrics of authentication and user provisioning. */
 public class AuthMetrics {
 
   public static final String ACCOUNT_LOCKOUT_METRIC = "opaa.auth.local_account_lockout";

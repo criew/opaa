@@ -18,17 +18,9 @@ import org.springframework.ai.vectorstore.filter.Filter;
 import org.springframework.stereotype.Component;
 
 /**
- * The {@link RetrievalStageName#METADATA_FILTER} stage (ADR-0024): translates {@link
- * RetrievalContext#metadataFilter()} once into the vector-path expression and hands both forms on
- * in the state, so {@code VectorSearchStage} and {@code FullTextSearchStage} apply the identical
- * condition inside their queries. It touches nothing {@link SearchScopeStage} established: the
- * permission filter stays the outer condition.
- *
- * <p>The Dokumentart vocabulary is read once per run - never per sub-query or per path - because
- * both forms express "no value" as NOT IN over the complete value set (see {@link
- * MetadataFilterExpressions}); the snapshot travels in the state to the lexical path. A code
- * outside the vocabulary is rejected at the API before it reaches this stage: selecting only
- * unknown codes would keep exactly the documents without a Dokumentart.
+ * The {@link RetrievalStageName#METADATA_FILTER} stage (ADR-0024): translates the filter once and
+ * hands both forms on, so both search stages apply the identical condition inside the permission
+ * filter. Reads the Dokumentart vocabulary once per run for the {@code NOT IN} "no value" form.
  */
 @Component
 public class MetadataFilterStage implements RetrievalStage {

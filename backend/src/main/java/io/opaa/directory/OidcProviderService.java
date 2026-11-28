@@ -51,32 +51,14 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Reads and changes the identity providers (ADR-0025) - the persistence and audit layer {@code
- * LlmModelService} is modelled after. Every write records one audit event ({@link
- * AuditEventType#OIDC_PROVIDER_CREATED} and siblings) and publishes {@link
- * OidcProvidersChangedEvent}, so {@link OidcProviderRegistry} rebuilds after the commit and a
- * change is effective without a restart.
- *
- * <p><b>Invariants enforced here, backed by the schema:</b> an issuer names exactly one provider
- * ({@code ux_oidc_providers_issuer_uri_normalized} - trailing slashes do not make a second one);
- * exactly one OIDC provider is the default while any exist ({@code
- * ux_oidc_providers_single_default}) - the directory provider the synchronisation is bound to - so
- * it can be neither disabled nor deleted while another OIDC provider exists, and a provider whose
- * keys cannot be fetched cannot take its place. The very first OIDC provider becomes the default
- * automatically.
- *
- * <p><b>ADR-0033, Entscheidung 4:</b> a state without any OIDC provider is allowed - the local
- * bootstrap administrator is the sign-in path that always remains. Disabling or deleting the
- * <em>last enabled</em> OIDC provider therefore needs the caller's {@code acknowledgeLastProvider}
- * and a login-capable local administrator, confirmed by {@link LocalAdminAvailabilityGuard} under
- * its lock. The one {@code LOCAL} row is no identity provider: never the default, not deletable,
- * its issuer fixed, its name the only editable field, no address check - and its {@code enabled} is
- * the switch of the local account management ({@code LOCAL_ACCOUNTS_ENABLED}/{@code _DISABLED});
- * switching off ends the sessions of every regular local account, system administrators excepted.
- *
- * <p>Every operator-entered address of an OIDC provider passes {@link OidcAddressPolicy} before the
- * row is written. Deleting a provider deletes no account: {@code users(subject, issuer)} keeps
- * every row, only the sign-in through that issuer stops (ADR-0025, Entscheidung 2).
+ * Reads and changes the identity providers (ADR-0025). Every write is audited and publishes {@link
+ * OidcProvidersChangedEvent}, so {@link OidcProviderRegistry} rebuilds after commit. One provider
+ * per normalized issuer; exactly one OIDC default while any exist, which can be neither disabled
+ * nor deleted while another exists. The last enabled OIDC provider needs {@code
+ * acknowledgeLastProvider} and a login-capable local admin ({@link LocalAdminAvailabilityGuard},
+ * ADR-0033, Entscheidung 4). The LOCAL row is the switch of the local account management; switching
+ * off ends the sessions of regular local accounts. Addresses pass {@link OidcAddressPolicy};
+ * deletion deletes no account.
  */
 @Service
 public class OidcProviderService implements LocalAccountsSwitch {
@@ -262,14 +244,9 @@ public class OidcProviderService implements LocalAccountsSwitch {
 
   /**
    * The issuer of a provider that already provisioned accounts cannot be changed (ADR-0025,
-   * Entscheidung 2): the identity is {@code (issuer, subject)} and there is no merging, so every
-   * account of the old issuer would silently become a new, empty account on its next sign-in. The
-   * comparison is byte for byte, like the token check and {@code users.issuer}: a trailing slash
-   * added or removed is an issuer change too. A directory access whose admin address the issuer
-   * derives does not follow a changed issuer with its secret. For the LOCAL row only the name is
-   * editable. A change of anything that decides whose tokens are trusted or what they grant demands
-   * a recent sign-in (see {@link #trustSettingsOf}); only the display name and the display-name
-   * claim change without one.
+   * Entscheidung 2), compared byte for byte. For the LOCAL row only the name is editable. A change
+   * of any trust setting ({@link #trustSettingsOf}) demands a recent sign-in; only the display name
+   * and the display-name claim change without one.
    */
   @Transactional
   public OidcProvider updateProvider(
@@ -413,19 +390,11 @@ public class OidcProviderService implements LocalAccountsSwitch {
   }
 
   /**
-   * Accounts provisioned through the deleted provider stay ({@code users} carries no FK to this
-   * table); only their sign-in stops until a provider with the same issuer exists again. The LOCAL
-   * row is never deleted; the last enabled OIDC provider only with {@code acknowledgeLastProvider}
-   * and a login-capable local administrator.
-   *
-   * <p>Its groups go with it - but only while none of them still carries a right (ADR-0036,
-   * Entscheidung 2). Until the transfer operation exists the only way past this 409 is to remove
-   * those rights; disabling the provider stays possible at any time.
-   *
-   * <p>Its accounts count as deactivated afterwards: their connections end at once and the deletion
-   * period of their private libraries begins with this deletion, even after an earlier one of the
-   * same issuer - so the deletion needs {@code confirmConnections} wherever persons may have
-   * connections.
+   * Deletes a provider; its accounts stay (no FK) but count as deactivated, so connections end and
+   * private-library deletion periods begin - hence {@code confirmConnections}. Never the LOCAL row;
+   * the last enabled OIDC provider only with {@code acknowledgeLastProvider} and a login-capable
+   * local admin. Its groups go with it unless one still carries a right (409, ADR-0036,
+   * Entscheidung 2).
    */
   @Transactional
   public void deleteProvider(
@@ -484,12 +453,8 @@ public class OidcProviderService implements LocalAccountsSwitch {
 
   /**
    * Marks a provider as belonging to another organisation, or takes that mark back (ADR-0036,
-   * Entscheidung 2) - system administration only, like every other write here, and audited as a
-   * change of the provider row. The LOCAL row of the local account management is never external.
-   *
-   * <p>Publishes no {@link OidcProvidersChangedEvent}: the mark decides how this provider's groups
-   * are presented, and {@link OidcProviderRegistry} builds decoders from issuer, client id and JWK
-   * set alone - a rebuild would cost every provider's decoder for a change none of them reads.
+   * Entscheidung 2); audited, never for the LOCAL row. Publishes no {@link
+   * OidcProvidersChangedEvent}: decoders do not depend on the mark.
    */
   @Transactional
   public OidcProvider setExternal(
@@ -517,14 +482,8 @@ public class OidcProviderService implements LocalAccountsSwitch {
 
   /**
    * Switches a provider's directory run on or off and sets its interval (ADR-0036, Entscheidung 2
-   * and 3). A provider has exactly one group mechanism: switching the run on while a groups claim
-   * is set is refused, and so is the reverse in {@link #updateProvider}. Without that rule the same
-   * directory group would exist twice, with two truths about its membership and two moments of
-   * revocation.
-   *
-   * <p>Publishes no {@link OidcProvidersChangedEvent}, for the same reason {@link #setExternal}
-   * does not: {@link OidcProviderRegistry} builds decoders from issuer, client id and JWK set
-   * alone, none of which this touches.
+   * and 3). Refused while a groups claim is set (and vice versa in {@link #updateProvider}): one
+   * group mechanism per provider. Publishes no {@link OidcProvidersChangedEvent}.
    */
   @Transactional
   public OidcProvider setDirectorySync(

@@ -33,14 +33,11 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * The Dropbox API v2 as the connector uses it: RPC calls ({@code POST} with a JSON body) to the API
- * host and content calls ({@code POST} with the argument in {@code Dropbox-API-Arg}) to the content
- * host, both over {@link RedirectFollowingFetcher#sendWithBody} - target validation first, no
- * redirect followed. The access token is asked anew per request, every attempt is charged to the
- * run's {@link RequestBudget}, and a {@code 429} is waited out as its {@code Retry-After} says. A
- * rejected token ({@code 401}) is retried once when the run's credentials hold a renewed one; every
- * other failure becomes a {@link DropboxApiException}. A team token reads a team folder through
- * {@link #asAdminIn}: a view with the folder's namespace as root and the consenting admin selected.
+ * Dropbox API v2 as the connector uses it: RPC and content calls via {@link
+ * RedirectFollowingFetcher#sendWithBody}, target-validated, no redirect followed. The token is
+ * asked per request, every attempt charged to the {@link RequestBudget}, {@code 429} waited out; a
+ * {@code 401} retries once with a renewed token, other failures become {@link DropboxApiException}.
+ * A team token reads a team folder via {@link #asAdminIn}.
  */
 @DataFlow("source-dropbox")
 final class DropboxApi {

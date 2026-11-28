@@ -12,9 +12,8 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 public class SourceEventConfiguration {
 
   /**
-   * A dedicated scheduler rather than the shared one: the drain only starts a job and hands the
-   * work to {@code indexingTaskExecutor}, so one thread is enough for every connector together, and
-   * a due batch must not compete with the schedule sweep or the rerank probe for a slot.
+   * Dedicated one-thread scheduler of the drain (ADR-0053), so a due batch does not compete with
+   * the shared scheduler; the work itself runs on {@code indexingTaskExecutor}.
    */
   @Bean(destroyMethod = "shutdown")
   TaskScheduler sourceEventScheduler() {

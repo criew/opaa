@@ -7,12 +7,10 @@ import io.opaa.compliance.InstanceDisclosure.QueryPath;
 import java.util.List;
 
 /**
- * The description of the audit log for the staff council ("Auszug für die Personalvertretung",
- * ADR-0068): every column of {@code audit_log} with granularity, purpose and retention, the query
- * paths {@link AuditQueryService} offers with the bounds of {@link AuditAccessGate}, the
- * self-disclosure of the person herself ({@link AuditLogSelfDisclosureExporter}), and the paths
- * that deliberately do not exist. A new column of {@code audit_log} or a new query path changes
- * this list in the same change.
+ * The description of the audit log for the staff council (ADR-0068): every column of {@code
+ * audit_log} with granularity, purpose and retention, the query paths and their bounds, the
+ * self-disclosure and the paths that do not exist. A new column or query path changes this list in
+ * the same change.
  */
 final class AuditProtocolDescription {
 

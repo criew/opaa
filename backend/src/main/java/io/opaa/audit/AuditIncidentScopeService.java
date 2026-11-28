@@ -46,16 +46,12 @@ public class AuditIncidentScopeService {
   }
 
   /**
-   * Creates a new {@code PENDING} incident scope grant, not usable for querying until approved,
-   * counts the request in the current month and records it as {@link
+   * Creates a {@code PENDING} grant, counts the request in the current month and records {@link
    * AuditEventType#INCIDENT_SCOPE_REQUESTED}. The time range must lie in the past and span at most
-   * {@link AuditIncidentScopeProperties#maxDays()}: a Klärung looks back at a bounded incident, it
-   * never watches a person live.
+   * {@link AuditIncidentScopeProperties#maxDays()}.
    *
    * @throws ValidationException if the time range ends in the future or is too long
-   * @throws NotFoundException if {@code subjectUserId} does not belong to {@code organizationId} -
-   *     a grant must never be created, and no pseudonym ever minted at query time, against a person
-   *     outside the requester's own organization.
+   * @throws NotFoundException if {@code subjectUserId} does not belong to {@code organizationId}
    */
   @Transactional
   public AuditIncidentScopeGrant request(
@@ -87,13 +83,10 @@ public class AuditIncidentScopeService {
   }
 
   /**
-   * Approves a pending grant, counting the approval in the current month and its end of usability
-   * in the month of {@link AuditIncidentScopeGrant#getUsableUntil()}, and records it as {@link
-   * AuditEventType#INCIDENT_SCOPE_APPROVED}. The bounds of {@link #request} are checked again at
-   * the moment of approval and against the bound in force then, so neither an older request nor a
-   * lowered bound lets a grant through that could not be requested now. Throws {@link
-   * ValidationException} on Selbstfreigabe or a grant not pending. The row is locked, so of two
-   * concurrent approvals exactly one succeeds and is counted; the other is rejected.
+   * Approves a pending grant, counts the approval and its end of usability, and records {@link
+   * AuditEventType#INCIDENT_SCOPE_APPROVED}. The bounds of {@link #request} are re-checked against
+   * the bound in force now. Throws {@link ValidationException} on Selbstfreigabe or a grant not
+   * pending. The row is locked, so of two concurrent approvals exactly one succeeds.
    */
   @Transactional
   public AuditIncidentScopeGrant approve(UUID organizationId, UUID scopeId, UUID approvedByUserId) {

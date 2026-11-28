@@ -25,21 +25,11 @@ import org.springframework.transaction.support.TransactionOperations;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * The reminder to the person fourteen days before an expiry (ADR-0033, Entscheidung 11): every
- * {@code ACTIVE} local account whose expiry falls on the calendar day fourteen days after the day
- * of the run - in the zone of the run, so a daylight-saving change neither doubles nor skips a day
- * - gets {@code ACCOUNT_EXPIRING}. Sent once because each expiry lies on exactly one calendar day
- * and the reminder is claimed in {@code local_credentials.expiry_reminded_for} in the transaction
- * that queues the mail, so a second run - on another instance - finds it claimed; a day on which
- * the run did not happen is a reminder not sent, not one sent twice. The system administrators are
- * told by {@link AdminReviewReminderStep}, which merges the count with the quarterly review.
- * Locked, expired and still invited accounts get no reminder.
- *
- * <p>The run is bounded by time, not by a number of mails: the daily run holds the one scheduler
- * thread for the whole synchronous send, so after {@link #TIME_BUDGET} since the step began it
- * stops with an ERROR line naming how many accounts got no reminder. Unlike the inactivity lock,
- * which catches up on the next day, a reminder not sent today is not sent tomorrow - the window has
- * moved on - which is why the budget is generous and the abort is an error, not a warning.
+ * Sends {@code ACCOUNT_EXPIRING} to every {@code ACTIVE} local account expiring on the calendar day
+ * fourteen days after the run, in the run's zone (ADR-0033, Entscheidung 11). Claimed in {@code
+ * local_credentials.expiry_reminded_for} with the mail, so another instance never sends twice;
+ * missed days are not caught up. Stops after {@link #TIME_BUDGET} with an ERROR line naming the
+ * accounts left out.
  */
 @Component
 @Order(20)

@@ -10,15 +10,9 @@ import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 /**
- * The daily pass that lets {@link ExternalAccessTokenLapseService} record every token which has
- * stopped working (ADR-0035).
- *
- * <p>Why this exists at all: with a mandatory expiry of at most 90 days, <b>the ordinary end of a
- * token is the expiry, not the revocation</b>. An access that ends without an entry is the same gap
- * in the trail as one that begins without one.
- *
- * <p>Each token is handled in its own transaction, so a failing one leaves its row without the
- * marker and is picked up again by the next run instead of losing its entry for good.
+ * Daily pass letting {@link ExternalAccessTokenLapseService} record every token that stopped
+ * working (ADR-0035), since expiry is a token's ordinary end. One transaction per token; a failing
+ * one keeps no marker and is picked up by the next run.
  */
 @Component
 @Order(40)

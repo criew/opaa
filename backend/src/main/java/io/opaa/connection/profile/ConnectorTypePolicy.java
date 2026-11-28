@@ -14,14 +14,10 @@ import java.util.Objects;
 import org.hibernate.annotations.DynamicUpdate;
 
 /**
- * What the system administration decided for one connector type (ADR-0041, Entscheidung 1): its
- * lock and its profile requirement. A type without a row is neither locked nor switched to profiles
- * only.
- *
- * <p>Optimistically locked ({@link #version}): a write from a stale read, a saved detached instance
- * included, fails instead of writing back a lock or requirement another transaction changed.
- * Writing only the changed columns ({@code @DynamicUpdate}) keeps what a writer without the version
- * changed meanwhile, such as the predecessor version during a rolling update.
+ * The system administration's lock and profile requirement for one connector type (ADR-0041,
+ * Entscheidung 1); no row means neither. Optimistically locked ({@link #version}); dynamic update
+ * keeps columns a writer without the version changed, such as the predecessor during a rolling
+ * update.
  */
 @DynamicUpdate
 @Entity

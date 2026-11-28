@@ -29,18 +29,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * The channel settings of the external access (ADR-0035). {@link #isEnabled()} is the read the
- * later access paths make on <em>every</em> call, which is why it stays a single row lookup without
- * a cache: a cache here would only buy an invalidation question and could let an emergency stop lag
- * behind.
- *
- * <p>Every change is audited as {@link AuditEventType#EXTERNAL_ACCESS_SETTINGS_CHANGED} with
- * before/after of the changed keys, the instructions text included as hash and length (ADR-0060,
- * Entscheidung 11).
- *
- * <p>The reminder lead of a library's release ends one day before the longest Befristung ({@code
- * opaa.external-access.max-release-days}). A stored lead beyond a since lowered Befristung stays as
- * stored, may be sent back unchanged and reads as that bound; the audit names the stored value.
+ * Channel settings of the external access (ADR-0035). {@link #isEnabled()} is read on every call as
+ * a single uncached row lookup, so an emergency stop never lags. Every change is audited with
+ * before/after, the instructions text as hash and length (ADR-0060, Entscheidung 11). A stored
+ * reminder lead beyond a since lowered {@code max-release-days} stays stored and reads as that
+ * bound.
  */
 @Service
 public class ExternalAccessSettingsService {

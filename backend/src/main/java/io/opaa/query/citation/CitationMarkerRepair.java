@@ -8,21 +8,10 @@ import java.util.regex.Pattern;
 import org.springframework.ai.document.Document;
 
 /**
- * Brings the citation markers of a generated answer into the syntax of {@link
- * CitationMarker#PATTERN} before anything evaluates, stores or shows the answer.
- *
- * <p>Brackets the model put around nothing but markers are dropped first ({@link
- * CitationMarkers#unwrapBracketed}); the markers stay.
- *
- * <p>A marker that names a file instead of a document id ({@code 【source: a.pdf#2 | a.pdf】}) is
- * rewritten when exactly one document among {@code chunks} carries that file name and that
- * document's chunk with that index is among them too. A file name without extension looks like a
- * document id; it is resolved the same way unless it is the id of a document among {@code chunks}.
- * Every other malformed marker is removed: it resolves to nothing, would be shown raw and, left in
- * the conversation window, imitated by the next turn.
- *
- * <p>A well-formed marker that resolves to no file name stays untouched whatever it points at -
- * judging it is {@link CitationValidator}'s job.
+ * Brings an answer's citation markers into {@link CitationMarker#PATTERN} syntax before anything
+ * uses the answer. A marker naming a file instead of a document id is rewritten when exactly one
+ * document among {@code chunks} matches with that chunk index; any other malformed marker is
+ * removed. A well-formed marker stays untouched; judging it is {@link CitationValidator}'s job.
  */
 public final class CitationMarkerRepair {
 

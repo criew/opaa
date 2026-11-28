@@ -4,15 +4,12 @@ import java.util.Objects;
 import java.util.regex.Pattern;
 
 /**
- * A database column that holds ciphertexts of one {@link EncryptionPurpose}, with the column that
- * identifies its rows. The owning module declares it once and uses it both to bind every encrypt
- * and decrypt to the row ({@link #row(Object)}) and to announce it to {@link CiphertextRewrap}
- * through an {@link EncryptedColumns} bean. Names are plain SQL identifiers, because the rewrap
- * puts them into its statements.
+ * A column holding ciphertexts of one {@link EncryptionPurpose}, with its row id column. The owning
+ * module uses it to bind encrypt/decrypt to the row ({@link #row(Object)}) and announces it to
+ * {@link CiphertextRewrap} via {@link EncryptedColumns}. Names must be plain SQL identifiers.
  *
- * @param cleartextRefused whether every reader of the column treats legacy cleartext as no value;
- *     the rewrap then neither encrypts such cleartext, which would make it usable, nor waits for it
- *     before retiring the unbound forms ({@link LegacyCipherRetirement})
+ * @param cleartextRefused whether every reader treats legacy cleartext as no value; the rewrap then
+ *     neither encrypts nor waits for it ({@link LegacyCipherRetirement})
  */
 public record EncryptedColumn(
     EncryptionPurpose purpose,

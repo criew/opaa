@@ -19,12 +19,11 @@ public sealed interface SecretOwner
         SecretOwner.PendingConsent {
 
   /**
-   * The owner of the secret {@code library} is reached with through the profile {@code profileId}
-   * ({@code null} for its own address) signing in by {@code method}: the owner's connected account
-   * for an owner-only (private) library whatever the method - it never gets a profile's token -,
-   * else the profile itself for its own sign-in (client credentials, service account key), the
-   * library's own consent in the store for OAuth, else the library's own secret in the store; on
-   * its own address the library holds it in its column. {@code NONE} names whose secret is absent.
+   * The owner of the secret {@code library} uses through {@code profileId} ({@code null}: own
+   * address) by {@code method}: the owner's connected account for a private library, whatever the
+   * method; else the profile for its own sign-in, the library's consent for OAuth, else the
+   * library's own secret in the store, or its column on its own address. {@code NONE} names whose
+   * secret is absent.
    */
   static SecretOwner of(UUID profileId, ConnectionAuthMethod method, KnowledgeLibrary library) {
     if (profileId == null || method == null) {

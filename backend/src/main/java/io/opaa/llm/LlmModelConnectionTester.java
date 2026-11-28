@@ -27,12 +27,10 @@ import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
 
 /**
- * Probes a managed chat model's OpenAI-compatible endpoint with a bounded one-token chat completion
- * and reports unreachable, not authenticated and unknown model apart, in German.
- *
- * <p>An address other than the model's stored one passes {@link ModelAddressPolicy} before anything
- * is sent. The stored key is only ever sent to the origin of the model's own stored {@code
- * baseUrl}.
+ * Probes a managed chat model's endpoint with a bounded one-token completion and reports
+ * unreachable, not authenticated and unknown model apart, in German. A foreign address passes
+ * {@link ModelAddressPolicy} first; the stored key goes only to the stored {@code baseUrl}'s
+ * origin.
  */
 @DataFlow("model-endpoint")
 @Service
@@ -61,13 +59,12 @@ public class LlmModelConnectionTester {
   }
 
   /**
-   * Tests {@code baseUrl}/{@code modelIdentifier} with {@code apiKey}. A blank {@code apiKey} with
-   * a {@code modelId} uses that model's stored key, but only for a same-origin {@code baseUrl}.
+   * Tests {@code baseUrl}/{@code modelIdentifier}; a blank {@code apiKey} with {@code modelId} uses
+   * the stored key, same-origin only.
    *
    * @throws NotFoundException 404 when {@code modelId} is set but no such model exists
-   * @throws ValidationException 400 when the stored key would have to be sent to an address other
-   *     than the model's own, or when {@code baseUrl} itself carries credentials - the probe URI is
-   *     logged on failure, so such an address must not reach the probe at all
+   * @throws ValidationException 400 for a foreign origin with stored key, or credentials in {@code
+   *     baseUrl}
    */
   public TestOutcome test(
       String baseUrl, String modelIdentifier, String apiKey, UUID modelId, BigDecimal temperature) {

@@ -3,14 +3,11 @@ package io.opaa.chat;
 import java.time.Duration;
 
 /**
- * The deletion of the chats of a local account locked by the administration, as {@link
- * LockedAccountChatCleanupSettings} holds it. The period has a floor no setting undercuts, so an
+ * Deletion of the chats of an administratively locked local account. The period has a floor, so an
  * erroneous lock always has weeks to be noticed.
  *
- * @param enabled whether the nightly run deletes; off keeps every chat and lets every period start
- *     anew once switched on again
- * @param deleteAfterDays days between the lock by the administration and the deletion of the
- *     account's chats, {@value #MIN_DELETE_AFTER_DAYS} to {@value #MAX_DELETE_AFTER_DAYS}
+ * @param enabled off keeps every chat and restarts every period once switched on again
+ * @param deleteAfterDays {@value #MIN_DELETE_AFTER_DAYS} to {@value #MAX_DELETE_AFTER_DAYS}
  */
 public record LockedAccountChatCleanupPolicy(boolean enabled, int deleteAfterDays) {
 

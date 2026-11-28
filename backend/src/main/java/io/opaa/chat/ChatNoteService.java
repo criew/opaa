@@ -9,17 +9,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * The persistent half of the Gesprächsnotiz: reading a chat's points, appending what a condensation
- * produced, removing one point.
- *
- * <p><b>Carries no permission or archive guard of its own.</b> Those live in {@link ChatService},
- * which is the one place a chat's author and its space's state are checked, and which delegates
- * here - this class must not depend on {@code ChatService} in turn, since {@link
- * ChatService#getChat} needs the note for every chat it returns.
- *
- * <p>Which candidates enter and how many old points fall out is decided by {@link ChatNoteList},
- * shared with the multi-turn evaluation harness so the measured note and the built one cannot
- * differ.
+ * The persistent half of the Gesprächsnotiz: read, append, remove. Carries no permission or archive
+ * guard; those live in {@link ChatService}, which this class must not depend on. Acceptance is
+ * decided by {@link ChatNoteList}.
  */
 @Service
 public class ChatNoteService {
@@ -44,14 +36,9 @@ public class ChatNoteService {
   }
 
   /**
-   * Appends the candidates the note accepts and drops as many oldest points as the cap requires,
-   * atomically. Returns the points actually appended, empty when every candidate duplicated a
-   * current point.
-   *
-   * <p>Not idempotent and not retried: a {@code uk_chat_note_items_chat_position} violation from
-   * two condensations racing for the same position propagates to {@link
-   * ChatNoteExtractionService}'s catch-all, where it means what every other condensation failure
-   * means - this turn contributes no points, and there is no second attempt.
+   * Appends the accepted candidates and drops as many oldest points as the cap requires,
+   * atomically. Returns the points actually appended. Not retried: a {@code
+   * uk_chat_note_items_chat_position} violation propagates.
    */
   @Transactional
   public List<ChatNotePoint> append(UUID chatId, List<ChatNoteCandidate> candidates) {

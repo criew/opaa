@@ -9,13 +9,10 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Cleans extracted text before it reaches index and prompt. Removed and counted is only what has no
- * place in ordinary text: the tag block, the zero-width space, a byte order mark inside the text
- * and BiDi embeddings and overrides. BiDi isolates without their partner are counted but kept,
- * since a chunk boundary can split a pair. Joiners, non-joiners, variation selectors and direction
- * marks stay: emoji and several scripts need them. Soft hyphens go without a finding, exotic spaces
- * become plain ones, role tokens are defused, injection phrases only counted. No confusables
- * mapping.
+ * Cleans extracted text before index and prompt. Removed and counted: tag block, zero-width space,
+ * inner BOM, BiDi embeddings/overrides; unpaired BiDi isolates counted, kept. Joiners, variation
+ * selectors and direction marks stay; soft hyphens go silently, exotic spaces become plain, role
+ * tokens are defused, injection phrases only counted. No confusables mapping.
  */
 public final class IngestTextSanitizer {
 

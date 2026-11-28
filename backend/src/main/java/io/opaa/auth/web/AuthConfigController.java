@@ -19,25 +19,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * What the sign-in page needs before there is a session (ADR-0025, Entscheidung 5): the mode and,
- * in the {@code oidc} mode, every enabled OIDC provider in sign-in order. Enabled, not "decoder
- * ready": the browser talks to the provider's discovery and authorization endpoints itself, and a
- * provider whose keys the backend could not fetch at start-up (Keycloak regularly starts after
- * OPAA) is retried on the first token of that very sign-in - listing only ready providers would
- * lock every visitor out until a restart. Readable without authentication and deliberately limited
- * to what every visitor sees on the sign-in page.
- *
- * <p>The {@code LOCAL} row (ADR-0033, Entscheidung 4) is never a provider here; it is {@code
- * localAccounts}: the switch, and the self-service flows only while the switch, the setting and -
- * for anything that hands out a link - the public base URL allow them (Entscheidung 10). That last
- * conjunction is not repeated here: it is read from {@link LocalSelfServiceAvailability}, the same
- * answer the authorization rule and the rate limiter act on, and the switch above it from the same
- * {@link OidcProviderRegistry} that answer rests on - one source for the whole {@code
- * localAccounts} object, so this endpoint can report no state the paths do not hold.
- *
- * <p>{@code features} carries every installation-wide feature flag (ADR-0044) from {@link
- * FeatureFlags}, so the frontend knows them before and after sign-in; {@code installationPending}
- * tells it to show only the setup (ADR-0060, Entscheidung 4).
+ * What the sign-in page needs before a session (ADR-0025, Entscheidung 5): the mode and every
+ * enabled OIDC provider in order (enabled, not "decoder ready", since a failed decoder is retried
+ * on the first token). {@code localAccounts} comes from {@link OidcProviderRegistry} and {@link
+ * LocalSelfServiceAvailability}, the same sources the paths act on (ADR-0033). {@code features}
+ * carries the feature flags (ADR-0044), {@code installationPending} the setup state (ADR-0060).
  */
 @RestController
 @RequestMapping("/api/v1/auth")

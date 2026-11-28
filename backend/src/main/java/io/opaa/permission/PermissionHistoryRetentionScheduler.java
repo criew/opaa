@@ -6,13 +6,9 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 /**
- * Runs the rights history's retention deletion monthly and without operator action - the automatic
- * deletion the retention rules promise (monthly and without operator action). Deliberately carries
- * no enable flag: only the period is configurable, the deletion itself is not switchable off.
- *
- * <p>On the 1st of every month at 04:00 server time, after the protocol's own deletion (03:00) and
- * the diagnostic context protocol's (03:30), so the three passes do not contend for the same
- * connections.
+ * Runs the rights history's retention deletion monthly without operator action; no enable flag. On
+ * the 1st at 04:00 server time, after the protocol deletion (03:00) and the diagnostic context
+ * protocol's (03:30); one instance at a time via {@code @SchedulerLock} (ADR-0053).
  */
 @Component
 public class PermissionHistoryRetentionScheduler {

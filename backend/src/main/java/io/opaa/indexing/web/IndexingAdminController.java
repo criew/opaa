@@ -131,9 +131,8 @@ public class IndexingAdminController {
             "Ingestion-Pipeline " + (pipelineId == null ? "(keine Angabe)" : pipelineId),
             requested,
             () -> {
-              // Validated here rather than left to the service: every user-facing API error is
-              // German (AGENTS.md, Projektsprache), and an unknown pipelineId would otherwise
-              // silently return "done" for a re-index that never had a chance of matching anything.
+              // Validated here for a German error; an unknown pipelineId would otherwise silently
+              // report "done".
               DocumentFormat pipeline =
                   pipelineRegistry.pipelines().stream()
                       .filter(candidate -> candidate.id().equals(pipelineId))
@@ -145,13 +144,9 @@ public class IndexingAdminController {
                 throw new ValidationException(
                     "belowVersion muss mindestens 1 sein, war " + belowVersion);
               }
-              // Above the pipeline's own version there is no version to re-index *to*: the run
-              // would rewrite every chunk at the current version, find it still below the requested
-              // bound, and select the same documents again on every following batch - an unbounded
-              // loop of embedding calls, not a slow run. Note that a chunk selected via the routing
-              // gap (still naming the fallback pipeline for a format pipelineId now claims) is
-              // included regardless of this bound - see
-              // PipelineReindexService#selectStaleDocuments.
+              // Above the pipeline's own version nothing could reach the bound, so every batch
+              // would select the
+              // same documents again: an unbounded loop of embedding calls.
               if (belowVersion > pipeline.version()) {
                 throw new ValidationException(
                     "belowVersion darf höchstens der aktuellen Version der Pipeline "

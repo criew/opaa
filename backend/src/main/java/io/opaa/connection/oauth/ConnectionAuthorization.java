@@ -14,13 +14,11 @@ import java.time.Instant;
 import java.util.UUID;
 
 /**
- * An OAuth consent a person started: the hash of its state, its PKCE verifier as {@code
- * CredentialsEncryptor} ciphertext and the profile version it is bound to, for one completion
- * before {@link #getExpiresAt}. A consent for a library's source records when the caller confirmed
- * a service account and, for a reconnection, the library, who answers for it and whether a changed
- * account is confirmed. Where the profile knows its authorization server's issuer, the consent
- * keeps it as of the start, with whether the response must name it (RFC 9207). {@link #toString}
- * shows neither secret.
+ * An OAuth consent a person started: state hash, PKCE verifier as {@code CredentialsEncryptor}
+ * ciphertext and the bound profile version, for one completion before {@link #getExpiresAt}. A
+ * library consent also records the confirmed service account and, for a reconnection, library,
+ * responsible and account change confirmation. Keeps the issuer known at start and whether the
+ * response must name it (RFC 9207). {@link #toString} shows neither secret.
  */
 @Entity
 @Table(name = "connection_authorizations")

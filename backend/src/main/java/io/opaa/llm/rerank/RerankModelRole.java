@@ -1,11 +1,9 @@
 package io.opaa.llm.rerank;
 
 import io.opaa.instance.ScheduledRunLocks;
-import io.opaa.llm.ActiveChatModelResolver;
 import io.opaa.llm.ModelRoleObservations;
 import io.opaa.llm.ModelRoleObservations.ModelRoleObservation;
 import io.opaa.llm.OptionalModelRole;
-import io.opaa.llm.OptionalRoleStartupCheck;
 import io.opaa.llm.OptionalRoleState;
 import io.opaa.llm.ProcessLocalModelRoleObservations;
 import java.time.Clock;
@@ -24,33 +22,11 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 /**
- * The rerank model role: the single entry point for both questions anyone has about reranking -
- * "may a query use it?" and "what state is it in?" (ADR-0065). Sits on the same level as the chat
- * role's {@link ActiveChatModelResolver} and the embedding role's {@code EmbeddingInfoService}, and
- * like them owns the whole role rather than spreading it over the callers.
- *
- * <p>Switch, address, model and key are the administration's ({@link RerankEndpoints}, ADR-0060,
- * Entscheidung 10) and are read on every call, so a change takes effect without a restart; timeout
- * and probe interval are the operation's ({@link RerankProperties}).
- *
- * <p><b>A contradiction is never resolved silently.</b> Switch on with the role unbound or its
- * endpoint unreachable is reported at startup ({@link OptionalRoleStartupCheck}) and stays readable
- * afterwards through {@link #currentStatus()} - retrieval then runs without reranking, but not
- * unnoticed.
- *
- * <p><b>A call that came back without a ranking is counted, not only remembered</b> ({@link
- * #degradedCallCount()}). The last known state alone cannot answer "did reranking work throughout
- * this measurement?": an endpoint that fails and recovers looks {@link OptionalRoleState#READY}
- * afterwards (ADR-0012).
- *
- * <p><b>Neither {@link #currentStatus()} nor {@link #usable()} ever probes.</b> Both answer from
- * the stored endpoint and the last known endpoint state. The state is kept current by every real
- * {@link #rerank} call and by {@link #refresh()} - once at startup, then whenever the last result
- * is older than {@link RerankProperties#probeInterval()} ({@link #probePeriodically()}).
- *
- * <p><b>The last known state is the installation's</b> ({@link ModelRoleObservations}, ADR-0053,
- * Entscheidung 12): whichever instance probes or calls the endpoint records it, and every instance
- * decides on it. An observation counts only for the endpoint and model it was made for.
+ * The rerank model role (ADR-0065): whether a query may use it and its state. Endpoint from {@link
+ * RerankEndpoints} per call (ADR-0060, Entscheidung 10), timeout and interval from {@link
+ * RerankProperties}. Unusable-but-on is reported at startup and via {@link #currentStatus()}; calls
+ * without ranking are counted ({@link #degradedCallCount()}, ADR-0012). Status calls never probe;
+ * state is installation-wide ({@link ModelRoleObservations}, ADR-0053, Entscheidung 12).
  */
 @Service
 public class RerankModelRole extends OptionalModelRole<RerankEndpoint>
@@ -176,12 +152,8 @@ public class RerankModelRole extends OptionalModelRole<RerankEndpoint>
   }
 
   /**
-   * Scores {@code texts} against {@code query}, best first.
-   *
-   * <p><b>Never throws and never fails a query.</b> A call that does not come back usable yields an
-   * empty list and moves the role to {@link OptionalRoleState#UNREACHABLE}, so the caller falls
-   * back to the ranking it already had and the failure is visible in {@link #currentStatus()}
-   * afterwards.
+   * Scores {@code texts} against {@code query}, best first. Never throws: an unusable call yields
+   * an empty list and moves the role to {@link OptionalRoleState#UNREACHABLE}.
    */
   public List<RerankClient.ScoredCandidate> rerank(String query, List<String> texts) {
     RerankEndpoint endpoint = endpoint();

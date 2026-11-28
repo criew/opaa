@@ -13,14 +13,10 @@ import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.stereotype.Component;
 
 /**
- * The {@link JwtDecoder} of the local issuer (ADR-0033, Entscheidung 8): HS256 under the
- * access-token key with the standard issuer and timestamp validators, then the {@link
- * LocalTokenValidator}. A rejection is thrown as {@link BadJwtException} whose message is the
- * marker - {@code JwtAuthenticationProvider} turns exactly that message into the {@code
- * error_description} of {@code WWW-Authenticate}; the Nimbus validators' own wording would bury it
- * behind a generic prefix, which is why the revocation check is a wrapper and not another
- * validator. The Nimbus decoder is built on first use so a {@code dev} start without a secret is
- * unaffected.
+ * The {@link JwtDecoder} of the local issuer (ADR-0033, Entscheidung 8): HS256 with issuer and
+ * timestamp validators, then {@link LocalTokenValidator}. A rejection is a {@link BadJwtException}
+ * whose message is the marker, which becomes the {@code error_description} of {@code
+ * WWW-Authenticate}. The Nimbus decoder is built on first use.
  */
 @Component
 public class LocalAccessTokenDecoder implements JwtDecoder {

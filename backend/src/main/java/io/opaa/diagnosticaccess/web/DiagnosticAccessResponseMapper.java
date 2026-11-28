@@ -82,26 +82,10 @@ final class DiagnosticAccessResponseMapper {
   }
 
   /**
-   * Withholds the two stable per-person keys of a stored entry, each of which would make "Diagnosen
-   * je Nutzer" a one-step client-side {@code GROUP BY} - the evaluation Leitplanke (g) rules out:
-   *
-   * <ul>
-   *   <li>{@code targetRef} is passed on only for a {@link DiagnosticTargetKind#PERMISSION_PROFILE}
-   *       entry, where it is the profile's label and belongs to nobody. For a {@code USER} entry it
-   *       is a stable per-person pseudonym and is dropped.
-   *   <li>{@code permissionSnapshot} is not passed on at all: it is the rights fingerprint of one
-   *       person and stays byte-identical across every entry about them until their rights change,
-   *       so it is the same grouping key under another name. Hashing it would not help, for the
-   *       same reason. It remains in the stored entry, which is where Leitplanke (f) requires it,
-   *       and {@link #toDetailResponse} shows it for one entry at a time - which is the
-   *       anlassbezogene Auswertung Leitplanke (g) allows, not a grouping key.
-   * </ul>
-   *
-   * <p>This is not a claim that individual rows cannot be correlated: {@code recordedAt}, {@code
-   * actorRef} and {@code hitRefs} remain, and the same test question against the same rights yields
-   * the same {@code hitRefs} twice. Withholding the two keys costs a grouping client one step only
-   * as long as the test questions vary - against a single, standardised test question {@code
-   * hitRefs} groups in one step by itself.
+   * Withholds the two stable per-person keys that would allow grouping by person (Leitplanke (g)):
+   * {@code targetRef} of a {@code USER} entry and {@code permissionSnapshot} (only shown per entry
+   * by {@link #toDetailResponse}). Rows remain correlatable through {@code recordedAt}, {@code
+   * actorRef} and {@code hitRefs}, the latter in one step under a standardised test question.
    */
   static DiagnosticContextEventResponse toResponse(DiagnosticContextLogEntry entry) {
     return new DiagnosticContextEventResponse(

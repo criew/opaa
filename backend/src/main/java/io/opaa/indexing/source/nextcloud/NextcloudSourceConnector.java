@@ -46,12 +46,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * A Nextcloud (ADR-0045, Entscheidung 11): {@code sourceUrl} is the instance address, stored
- * normalised; the credentials are an account's {@code Benutzername:App-Passwort} (Basic Auth) - a
- * technical user's for a library, a person's own for her private library - sent only to that
- * address; the folders are the connector settings. A changed address or changed folders discard the
- * sync state with its folder ETags, so the next run lists everything. Rights at Nextcloud are not
- * taken over; the library decides who reads.
+ * A Nextcloud (ADR-0045, Entscheidung 11): normalised instance address, credentials {@code
+ * Benutzername:App-Passwort} sent only there, folders as settings. A changed address or folders
+ * discard the sync state. Nextcloud rights are not taken over; the library decides who reads.
  */
 public class NextcloudSourceConnector implements SourceConnector, SourceBrowser, OriginalAccess {
 

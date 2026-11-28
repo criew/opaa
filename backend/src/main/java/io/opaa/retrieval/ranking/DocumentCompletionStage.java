@@ -25,15 +25,10 @@ import org.springframework.ai.document.Document;
 import org.springframework.stereotype.Component;
 
 /**
- * The {@link RetrievalStageName#DOCUMENT_COMPLETION} stage: tops a document already represented in
- * the selection up to {@link QueryProperties#maxChunksPerDocument} chunks (a fill target, not a
- * cap), drawn only from {@link RetrievalState#candidatePool()} - the candidates the two search
- * stages returned under the permission filter. It therefore widens neither the scope nor the pool,
- * and runs last because it works on the final ranking rather than one a later stage would resort.
- *
- * <p>The verdicts distinguish the two eviction tiers, because for the diagnosis they are two
- * different answers: a tier-1 eviction takes a chunk from a document that keeps another one, a
- * tier-2 eviction can remove a document from the answer entirely.
+ * The {@link RetrievalStageName#DOCUMENT_COMPLETION} stage, run last: tops represented documents up
+ * to {@link QueryProperties#maxChunksPerDocument} from {@link RetrievalState#candidatePool()} only,
+ * widening neither scope nor pool. Verdicts distinguish tier 1 from tier 2, which can remove a
+ * document from the answer.
  */
 @Component
 public class DocumentCompletionStage implements RetrievalStage {

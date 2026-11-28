@@ -6,12 +6,8 @@ import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 /**
- * Whose working files a store writes under a directory several instances may share (ADR-0053,
- * Entscheidung 8): each instance writes below a subdirectory named after its identity, and a sweep
- * removes only the subdirectories of instances that are dead.
- *
- * @param instance the identity of this instance, asked when a working file is created
- * @param alive whether the instance of a subdirectory is alive
+ * Whose working files a store writes under a shared directory (ADR-0053, Entscheidung 8): each
+ * instance below its own subdirectory; a sweep removes only those of dead instances.
  */
 public record WorkingDirectoryOwner(Supplier<UUID> instance, Predicate<UUID> alive) {
 

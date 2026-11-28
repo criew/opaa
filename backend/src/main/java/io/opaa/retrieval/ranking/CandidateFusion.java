@@ -16,24 +16,11 @@ import java.util.TreeMap;
 import org.springframework.ai.document.Document;
 
 /**
- * Fuses the candidate lists of one retrieval run into one ordered list, uncapped - the budget is
- * {@link RankFusionStage}'s decision.
- *
- * <p>Each list contributes per candidate: {@code 1 / (60 + rank)} under {@link FusionMethod#RRF};
- * under {@link FusionMethod#SCORE} the vector weight times the cosine similarity rescaled from the
- * similarity threshold to 1, or the remaining weight times the {@code ts_rank} relative to the best
- * of its list. A candidate's fused score is the sum over the lists of its group. Pooled, all lists
- * form one group; with the sub-query quota each sub-query is a group, and the order is filled
- * round-robin - every round takes each group's best candidate not yet taken, best fused score
- * first. With one sub-query both are the same.
- *
- * <p>Deduplicated by {@link Document#getId()}; the instance from the <b>earliest</b> list is kept,
- * positionally rather than by score, because a cosine similarity and a {@code ts_rank} of the same
- * chunk are not comparable.
- *
- * <p>A candidate among the first {@link QueryProperties.Fusion#guaranteedPerList()} of any list is
- * marked guaranteed; the mark does not move it in the order, {@link RankFusionStage} reads it when
- * applying the budget.
+ * Fuses a run's candidate lists into one uncapped list: per list {@code 1 / (60 + rank)} ({@link
+ * FusionMethod#RRF}) or weighted rescaled similarity / relative {@code ts_rank} ({@link
+ * FusionMethod#SCORE}), summed per group (all lists pooled, or round-robin per sub-query with the
+ * quota). Deduplicates by id, keeping the earliest list's instance; marks the first {@link
+ * QueryProperties.Fusion#guaranteedPerList()} of each list guaranteed without reordering.
  */
 final class CandidateFusion {
 

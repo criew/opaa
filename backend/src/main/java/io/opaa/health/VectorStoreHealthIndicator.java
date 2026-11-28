@@ -17,13 +17,10 @@ import org.springframework.boot.health.contributor.Status;
 import org.springframework.stereotype.Component;
 
 /**
- * Probes the vector store with one search. While the index is stale the probe is skipped and the
- * store reported up with the vector search {@code SUSPENDED}: a query vector of the new model does
- * not fit the old column, and a planned re-embedding is no outage. Without an installed embedding
- * model there is no vector table: {@code UNKNOWN} with {@code embeddingModel: NOT_CONFIGURED}, a
- * regular state of an installation that has not set its model yet; {@code DOWN} when the table
- * holds chunks without a model row. The result of the search is handed out again for a short time
- * ({@link CachedProbe}), so repeated calls of the group cost one search.
+ * Probes the vector store with one search. While the index is stale the probe is skipped and vector
+ * search reported {@code SUSPENDED}. Without an embedding model {@code UNKNOWN} with {@code
+ * embeddingModel: NOT_CONFIGURED}; {@code DOWN} when chunks exist without a model row. The result
+ * is reused briefly ({@link CachedProbe}).
  */
 @DataFlow("embedding-model")
 @Component

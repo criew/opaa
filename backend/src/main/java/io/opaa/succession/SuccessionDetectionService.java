@@ -19,19 +19,10 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * The named, regular detection run of ADR-0036, Entscheidung 6. It compares what the sources report
- * right now with the open cases and writes the two timestamps that cannot be derived: when a state
- * was first seen, and when it ended.
- *
- * <p><b>The derivation stays the truth.</b> A run that never happened changes no answer - the list
- * derives its entries on every read; it would only lose the age. And because a derived state has no
- * writing trigger, without the run "Alter" would mean "seit dem letzten Hinsehen".
- *
- * <p>One transaction per organization, opened by a {@link TransactionTemplate} rather than by
- * {@code @Transactional}: the loop calls the pass on the same bean, where an annotation would never
- * reach a proxy. An organization whose pass fails is logged and left untouched - the following ones
- * still run. One pass at a time across instances, under the scheduler lock (ADR-0053), so no lock
- * beyond that.
+ * The regular detection run (ADR-0036, Entscheidung 6): writes when a state was first seen and when
+ * it ended; the list stays derived. One {@link TransactionTemplate} transaction per organization (a
+ * self-call would bypass {@code @Transactional}); a failing organization is logged and skipped. One
+ * pass at a time across instances under the scheduler lock (ADR-0053).
  */
 @Service
 public class SuccessionDetectionService {

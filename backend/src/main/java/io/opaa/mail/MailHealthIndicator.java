@@ -7,13 +7,9 @@ import org.springframework.boot.health.contributor.HealthIndicator;
 import org.springframework.stereotype.Component;
 
 /**
- * Whether mail is currently working (ADR-0033 Entscheidung 10): {@code DOWN} when the last attempt
- * failed, {@code UP} when the last one succeeded, {@code UNKNOWN} while SMTP is not configured or
- * nothing has been sent yet.
- *
- * <p>State without details: a monitoring system needs to know that mail is failing, the cause
- * belongs on the settings page behind {@code SYSTEM_ADMIN}. Shown by the {@code mail} group only -
- * see {@link MailHealthConfiguration} for why not by the overall status.
+ * Whether mail works (ADR-0033 Entscheidung 10): {@code DOWN} after a failed last attempt, {@code
+ * UP} after a successful one, {@code UNKNOWN} while unconfigured or unused. State without details;
+ * shown by the {@code mail} group only (see {@link MailHealthConfiguration}).
  */
 @Component(MailHealthConfiguration.CONTRIBUTOR)
 @ConditionalOnProperty(name = "management.health.mail.enabled", matchIfMissing = true)

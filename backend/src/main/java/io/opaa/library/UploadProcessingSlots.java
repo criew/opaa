@@ -10,12 +10,9 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import org.springframework.stereotype.Component;
 
 /**
- * The places of this instance's upload pool ({@code opaa.upload.thread-pool}: threads plus queue),
- * taken by an upload before anything of it is stored and given back when its processing ends. A
- * full pool is answered with {@code 429} and {@code Retry-After} while nothing is written, instead
- * of a document that fails at once. One account holds at most {@code
- * opaa.upload.max-places-per-account} places, so the others still find one. Per instance, like the
- * pool it mirrors (ADR-0053).
+ * Places of this instance's upload pool ({@code opaa.upload.thread-pool}), taken before anything is
+ * stored and returned when processing ends; a full pool is {@code 429} with {@code Retry-After}.
+ * One account holds at most {@code opaa.upload.max-places-per-account}. Per instance (ADR-0053).
  */
 @Component
 public class UploadProcessingSlots {

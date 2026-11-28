@@ -40,19 +40,11 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 /**
- * Lists the models an OpenAI-compatible endpoint offers ({@code GET {baseUrl}/models}), so the
- * model form can offer them for selection. When the address ends in {@code /v1} and the same origin
- * also answers Ollama's own {@code /api/tags}, each model is enriched from {@code /api/tags} and
- * {@code /api/show}: size, family, parameter count, quantization, context length and capabilities.
- * Every detail call is optional - a failing one degrades to the bare list, never to a failed
- * discovery.
- *
- * <p>Same rules as {@link LlmModelConnectionTester}, through {@link ModelEndpointAccess}: no
- * credentials in the address, the address check of models, the stored key only for its model's own
- * origin, no redirects. All Ollama calls are derived from {@code baseUrl} by path alone and
- * therefore stay on its origin. Every body is read with a byte ceiling and a deadline, and the
- * detail calls share one overall budget, so a slow or hostile endpoint cannot hold the admin
- * request for long.
+ * Lists an OpenAI-compatible endpoint's models ({@code GET {baseUrl}/models}); for a {@code /v1}
+ * address with Ollama on the same origin, enriched via {@code /api/tags} and {@code /api/show}
+ * (optional, degrading to the bare list). Same rules as {@link LlmModelConnectionTester} via {@link
+ * ModelEndpointAccess}; all calls stay on the origin, bodies are byte- and deadline-bounded, and
+ * the detail calls share one budget.
  */
 @DataFlow("model-endpoint")
 @Service
@@ -117,11 +109,10 @@ public class LlmModelDiscoverer {
   }
 
   /**
-   * Lists the models at {@code baseUrl}. {@code apiKey} and {@code modelId} follow the rules of
-   * {@link LlmModelConnectionTester#test}.
+   * Lists the models at {@code baseUrl}; key rules as {@link LlmModelConnectionTester#test}.
    *
-   * @throws ValidationException 400 when {@code baseUrl} carries credentials, or when the stored
-   *     key of {@code modelId} would have to leave its model's origin
+   * @throws ValidationException 400 for credentials in {@code baseUrl} or a stored key leaving its
+   *     origin
    * @throws NotFoundException 404 when {@code modelId} is set but no such model exists
    */
   public ModelDiscovery discover(String baseUrl, String apiKey, UUID modelId) {

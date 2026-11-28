@@ -20,22 +20,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Resolves a presented bearer value into a person plus a token id - or a service account plus a
- * token id (Entscheidung 7) - or into a named reason for refusing it (ADR-0035, Entscheidung 2).
- * The whole chain runs on <b>every single call</b>: switch, token row, expiry, revocation and the
- * lifecycle of the account behind it ({@link AccountUsability}). Nothing is cached and nothing is
- * carried over from a previous call, so a Notaus or a revocation takes effect with the next request
- * of an already open connection.
- *
- * <p>An account of an identity provider is accepted only while its last sign-in lies at most {@link
- * ExternalAccessProperties#providerSignInMaxAgeDays} back: a deactivation at the provider and the
- * groups of its claim reach OPAA only with a sign-in, so the bound is how stale they may get.
- *
- * <p>It costs one indexed lookup by HMAC hash - the price ADR-0035 accepts for a Sofortwiderruf
- * that a self-contained token could not give.
- *
- * <p>No method here logs, and no caller may log what it hands in: the value and its prefix stay out
- * of every log line (see the package Javadoc).
+ * Resolves a bearer value into person or service account plus token id, or a named refusal
+ * (ADR-0035, Entscheidung 2, 7). The whole chain (switch, row, expiry, revocation, {@link
+ * AccountUsability}) runs uncached on every call. A provider account counts only while its last
+ * sign-in is within {@link ExternalAccessProperties#providerSignInMaxAgeDays}. Nothing here or in a
+ * caller logs the value or its prefix.
  */
 @Service
 public class ExternalAccessTokenAuthenticator {
@@ -89,14 +78,9 @@ public class ExternalAccessTokenAuthenticator {
   }
 
   /**
-   * The same chain with the installation switch evaluated <b>last</b>: a refusal of {@link
-   * ExternalAccessTokenRejection#CHANNEL_CLOSED} then means "this value would work if the channel
-   * were open".
-   *
-   * <p>Exactly one path may ask this, and it pays for it: it becomes an oracle for which values
-   * exist while the channel is closed. The MCP endpoint owes a closed channel two different answers
-   * - {@code 503} for a usable token, {@code 404} for anything else (ADR-0035) - and cannot tell
-   * them apart without checking the value first.
+   * The same chain with the switch evaluated last, so {@link
+   * ExternalAccessTokenRejection#CHANNEL_CLOSED} means "would work if open". Makes the caller an
+   * oracle for existing values; only the MCP endpoint may use it (ADR-0035).
    */
   @Transactional(readOnly = true)
   public Result authenticateWithSwitchLast(String rawValue) {

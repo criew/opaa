@@ -14,16 +14,11 @@ public interface PushIntakeHandler {
   String UNAUTHORIZED_MESSAGE = "Benachrichtigung nicht autorisiert";
 
   /**
-   * Authenticates and parses one notification; returns what it asks to be looked at - {@link
-   * PushNotification#none()} for a body that names nothing, never {@code null} - once the request
-   * proves knowledge of the library's secret. Queueing is the core's, for {@code library}.
+   * Authenticates and parses one notification for {@code library}; returns what to look at ({@link
+   * PushNotification#none()}, never {@code null}). Queueing is the core's.
    *
-   * @param library the addressed library, already loaded and of this handler's source type
    * @param settings the connector settings stored on {@code library}, {@code null} for none
-   * @param body the raw request body, already bounded by the caller
-   * @param header the request header of the given name, or {@code null}
-   * @throws io.opaa.common.UnauthorizedException (401) for every request that does not - no secret
-   *     or a wrong one alike
+   * @throws io.opaa.common.UnauthorizedException (401) without proof of the library's secret
    */
   PushNotification acceptNotification(
       KnowledgeLibrary library, ConnectorData settings, byte[] body, UnaryOperator<String> header);

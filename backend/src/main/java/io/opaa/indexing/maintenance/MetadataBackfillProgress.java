@@ -1,6 +1,5 @@
 package io.opaa.indexing.maintenance;
 
-import io.opaa.metadata.CoreMetadataExtractor;
 import io.opaa.metadata.CoreMetadataField;
 import io.opaa.metadata.MetadataFieldFill;
 import java.util.EnumMap;
@@ -8,23 +7,13 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * The core-metadata extraction state of one library (ADR-0024), computed at query time over its
- * {@code INDEXED} documents: how many carry the current {@link
- * CoreMetadataExtractor#EXTRACTION_VERSION}, how many are still pending, and the Füllgrad per core
- * field. A pending document is a defined, permitted state - the search keeps running over it with
- * its old fields.
+ * Core-metadata extraction state of one library over its {@code INDEXED} documents (ADR-0024),
+ * including the Füllgrad per core field as {@link MetadataFieldFill}s.
  *
- * <p>The per-field figures are {@link MetadataFieldFill}s, the same record the Pflege-Anker of the
- * library's own settings carries - one definition of "ohne Wert", two rights contexts.
- *
- * @param pendingDocuments every indexed document below the current version - including the ones a
- *     backfill call no longer selects because they wait for their connector run
- * @param awaitingConnectorRunDocuments the subset of {@code pendingDocuments} whose bytes live on a
- *     remote and whose change markers are cleared: only the next connector run can advance them, no
- *     further backfill call will
- * @param lastSkippedDocuments what the most recent backfill call for this library could not
- *     advance, on whichever instance it ran; 0 before the first call
- * @param fillByField the fill of every core field over this library's indexed documents
+ * @param pendingDocuments every document below the current version, awaiting ones included
+ * @param awaitingConnectorRunDocuments pending remote documents only their next connector run
+ *     advances
+ * @param lastSkippedDocuments skipped by the most recent backfill call on any instance; 0 before
  */
 public record MetadataBackfillProgress(
     UUID libraryId,

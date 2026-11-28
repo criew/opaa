@@ -1,18 +1,10 @@
 package io.opaa.instance;
 
 /**
- * The lock periods of the {@code @SchedulerLock} on every {@code @Scheduled} method (ADR-0053,
- * Entscheidung 7), as constants so that the reason for a value stands in one place.
- *
- * <p>{@code lockAtLeastFor} keeps a due time from running twice: every instance fires a cron at the
- * same wall-clock second, give or take its clock skew and a scheduler thread still busy with an
- * earlier run, and a run that ends before the next instance fires must still hold the lock then. It
- * stays below the interval of the run, so that the next due time is free again. A fixed-delay run
- * has a timer of its own on each instance, so its lock covers the interval minus a margin.
- *
- * <p>{@code lockAtMostFor} is only the net for an instance that died while holding the lock: well
- * above the longest expected run, because a run outliving it may start a second time. What must not
- * happen twice even then stands behind a marker committed in the database.
+ * Lock periods of every {@code @SchedulerLock} (ADR-0053, Entscheidung 7). {@code lockAtLeastFor}
+ * covers clock skew between instances firing the same cron and stays below the interval; a
+ * fixed-delay run covers its interval minus a margin. {@code lockAtMostFor} only rescues a lock of
+ * a dead instance and lies well above the longest expected run.
  */
 public final class ScheduledRunLocks {
 

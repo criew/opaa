@@ -4,14 +4,10 @@ import io.opaa.api.types.MailEncryption;
 import org.springframework.util.StringUtils;
 
 /**
- * The SMTP configuration in the form {@link MailSenderProvider} builds a transport from (ADR-0033
- * Entscheidung 10): detached from the persistence context, with the password already decrypted, so
- * no send path opens a transaction or touches the encryption key.
+ * The SMTP configuration {@link MailSenderProvider} builds a transport from (ADR-0033 Entscheidung
+ * 10), detached and with the password decrypted. {@link #toString()} omits the password.
  *
- * <p>{@link #toString()} is overridden to keep the password out of every log line, stack trace and
- * debugger label a record's generated {@code toString} would otherwise put it in.
- *
- * @param password the decrypted SMTP password, {@code null} when the connection is unauthenticated
+ * @param password the decrypted SMTP password, {@code null} when unauthenticated
  */
 public record MailSettingsSnapshot(
     boolean enabled,

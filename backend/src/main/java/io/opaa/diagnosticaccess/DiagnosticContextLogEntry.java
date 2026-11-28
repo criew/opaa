@@ -13,30 +13,11 @@ import java.util.UUID;
 import org.springframework.data.domain.Persistable;
 
 /**
- * One execution of a search diagnosis in a foreign rights context, with exactly the fields
- * Leitplanke (f) requires: acting person, target context, time, test question, number and
- * identifiers of the displayed hits, the rights snapshot used, and the justification whenever a
- * person's context was assumed.
- *
- * <p>Immutable like {@code AuditLogEntry}, and for the same reason and by the same means: no
- * setter, {@link #isNew()} always {@code true} so Spring Data uses {@code persist} rather than
- * {@code merge}, and a database privilege model (ADR-0015) that leaves the application account only
- * {@code INSERT} and {@code SELECT}.
- *
- * <p>{@code actorRef} and - for a {@link DiagnosticTargetKind#USER} target - {@code targetRef} are
- * pseudonym ids from {@code AuditActorPseudonym}, not user ids, sharing the audit trail's
- * separately deletable re-identification table. For a {@link
- * DiagnosticTargetKind#PERMISSION_PROFILE} target, {@code targetRef} is the id of the group the
- * profile is: a profile belongs to nobody and needs no protection, and an id cannot carry a
- * personal reference the way a free-text label could.
- *
- * <p>{@code hitCount} is the number of hits displayed, {@code hitRefs} their identifiers. An
- * oversized identifier list is truncated between identifiers and ends in {@code …(+N)} naming how
- * many were left out, so the two never diverge unnoticed ({@code
- * ForeignDiagnosticContextService#joinHitRefs}).
- *
- * <p>What is deliberately <b>not</b> here: the diagnosis result. Leitplanke (j) forbids storing it;
- * {@code hitRefs} are the identifiers of what was shown, not the titles, snippets or scores.
+ * One execution of a search diagnosis in a foreign rights context, with the fields of Leitplanke
+ * (f) and never its result (j). Immutable like {@code AuditLogEntry} (ADR-0015). {@code actorRef}
+ * and a {@code USER} {@code targetRef} are {@code AuditActorPseudonym} ids, a profile's {@code
+ * targetRef} its group id. Oversized {@code hitRefs} end in {@code …(+N)}, so they match {@code
+ * hitCount}.
  */
 @Entity
 @Table(name = "diagnostic_context_log")

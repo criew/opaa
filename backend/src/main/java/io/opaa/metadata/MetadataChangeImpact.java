@@ -1,11 +1,9 @@
 package io.opaa.metadata;
 
 /**
- * The Folgekosten of one planned schema change (ADR-0026): what it touches and what it costs.
- * Concrete numbers a decision can be made on, never a general warning.
+ * The Folgekosten of one planned schema change (ADR-0026) as concrete numbers.
  *
- * @param affectedChunks 0 unless the change is prefix-effective - a field that only filters or only
- *     appears in the Beleg changes no chunk
+ * @param affectedChunks 0 unless the change is prefix-effective
  * @param embeddingCalls one per chunk, so equal to {@code affectedChunks} or 0
  */
 public record MetadataChangeImpact(

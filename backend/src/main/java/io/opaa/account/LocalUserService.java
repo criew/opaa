@@ -49,22 +49,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * The single write path of local accounts (ADR-0033, Entscheidungen 3, 4, 11 and 13): a {@code
- * local_credentials} row exists exactly for a {@code users} row of the local issuer, and every act
- * of administration - creation, change, lock, unlock, reset, generated password, deletion - is one
- * transaction here, audited under the acting person with the account as a pseudonym and never with
- * an address, a name or the creation reason as a value. Mail is not sent here: the orchestrating
- * {@link LocalUserAdminService} sends after the commit.
- *
- * <p>Every act that could remove the last login-capable system administrator - locking, expiring,
- * withdrawing the role from or deleting a {@code SYSTEM_ADMIN} - runs through {@link
- * LocalAdminAvailabilityGuard} inside the same transaction, so the guard's lock holds until the
- * change commits.
- *
- * <p>Granting or changing a system role demands a recent sign-in ({@link RecentLoginPolicy}), as on
- * the role endpoint itself, and so does every act that could hand an account with a system role to
- * someone else: a new address, a reset link, a generated password. Checked before anything is
- * written.
+ * The single write path of local accounts (ADR-0033, Entscheidungen 3, 4, 11, 13): {@code
+ * local_credentials} exists exactly for local-issuer {@code users} rows; every act is one audited
+ * transaction (account as pseudonym, never address, name or reason). No mail here. Acts that could
+ * remove the last login-capable admin run {@link LocalAdminAvailabilityGuard} in the same
+ * transaction. System-role grants and acts handing over an admin account demand {@link
+ * RecentLoginPolicy} first.
  */
 @Service
 public class LocalUserService {
@@ -360,10 +350,9 @@ public class LocalUserService {
   }
 
   /**
-   * The lock of the daily run (ADR-0033, Entscheidung 9), under the {@code local-auth} system
-   * actor. A {@link ConflictException} means the account is the last login-capable system
-   * administrator and stays untouched. The state is read again under the row lock: an account a run
-   * of another instance locked a moment earlier is left alone.
+   * The lock of the daily run (ADR-0033, Entscheidung 9) under {@code local-auth}. A {@link
+   * ConflictException} means the last login-capable admin, left untouched. Re-read under the row
+   * lock, so an account another instance just locked is left alone.
    *
    * @return whether this call locked the account
    */
@@ -540,15 +529,10 @@ public class LocalUserService {
   // ---- deletion
 
   /**
-   * Deletes an account nothing counted by {@link UserRepository#countDeletionBlockers} references
-   * (ADR-0033, Entscheidung 11) - in practice one that was never used; every other one is locked,
-   * not deleted. What the account holds elsewhere - the diagnostic impersonation grants it issued,
-   * its personal space - is ended by the listeners of {@link LocalAccountDeletionEvent} inside this
-   * transaction; credentials, tokens, memberships, the account's own state intervals and the
-   * pseudonym mapping follow by the schema's cascades, and a grant of the anlassbezogene Klärung
-   * keeps the person as a pseudonym once it is no longer open or usable - before that it refuses
-   * the deletion. The refusal names the blocking tables in the log only - the response says
-   * "referenced", nothing more.
+   * Deletes an account not referenced by {@link UserRepository#countDeletionBlockers} (ADR-0033,
+   * Entscheidung 11); others are locked, not deleted. {@link LocalAccountDeletionEvent} listeners
+   * end holdings elsewhere in this transaction, the rest cascades. An open anlassbezogene Klärung
+   * refuses. Blocking tables are logged only; the response says "referenced".
    */
   @Transactional
   public void delete(CurrentUser actor, UUID userId) {

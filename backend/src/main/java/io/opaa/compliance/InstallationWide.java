@@ -7,13 +7,10 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Marks configuration keys that must hold the same value on every instance of an installation
- * (ADR-0053, Entscheidung 4): they enter the configuration fingerprint, and an instance whose value
- * differs from that of a live instance refuses to start. A key with {@link DataImpact} is
- * installation-wide without this marker.
- *
- * <p>On a component it marks that key; on a type every key the configuration metadata attributes to
- * the type and its nested types, unless a component carries {@link PerInstance}.
+ * Marks configuration keys that must be equal on every instance (ADR-0053, Entscheidung 4): they
+ * enter the configuration fingerprint, and a differing instance refuses to start. Keys with {@link
+ * DataImpact} are installation-wide anyway. On a type it marks every key of the type and its nested
+ * types, unless a component carries {@link PerInstance}.
  */
 @Documented
 @Retention(RetentionPolicy.RUNTIME)

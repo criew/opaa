@@ -1,14 +1,11 @@
 package io.opaa.metadata;
 
+import io.opaa.common.Sha256;
 import io.opaa.format.chunk.ChunkContextTitle;
 import io.opaa.format.chunk.ChunkMetadataKeys;
 import io.opaa.format.chunk.MarkdownHeading;
 import io.opaa.knowledge.SourceDocumentContext;
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
-import java.util.HexFormat;
 import java.util.List;
 import java.util.Locale;
 import java.util.regex.Matcher;
@@ -16,16 +13,11 @@ import java.util.regex.Pattern;
 import org.springframework.ai.document.Document;
 
 /**
- * Builds the Kontextpräfix every chunk of a document carries into embedding and full-text index
- * (ADR-0026): {@code Titel › Fassung 2026 › § 7 Gebühren}. The segments are title, the
- * prefix-effective metadata values in schema order and the chunk's own Strukturkontext; a blank
- * segment is left out entirely, and a prefix without any segment does not exist. The prefix is part
- * of the chunk's presentation, never of its stored text - the quoted excerpt in a Beleg stays the
- * original wording.
- *
- * <p>{@link #applyTo} is the single gate both writing paths go through, so a document re-embedded
- * by the Nachlauf carries the same indexed text as one freshly ingested; {@link #stampOf} is the
- * fingerprint of the document-level half of that decision, and what the Nachlauf selects by.
+ * Builds the Kontextpräfix of every chunk in embedding and full-text index (ADR-0026), e.g. {@code
+ * Titel › Fassung 2026 › § 7 Gebühren}: title, prefix-effective values in schema order, the chunk's
+ * Strukturkontext; blank segments are omitted. Never part of the stored chunk text. {@link
+ * #applyTo} is the single gate of ingest and Nachlauf; {@link #stampOf} fingerprints the
+ * document-level part.
  */
 public final class ChunkContextPrefix {
 
@@ -78,12 +70,8 @@ public final class ChunkContextPrefix {
   /**
    * The prefix of one chunk, or {@code null} when this chunk gets none.
    *
-   * @param eligible the ingest's own decision whether this document type gets a prefix at all - an
-   *     RSS entry without a headline never does, and the Nachlauf must honour it rather than guess
-   * @param documentWasSplit a single-chunk document carries its whole text and gets no title in
-   *     front of it; a prefix-effective value is not in that text, so it earns a prefix regardless
-   * @param location the chunk's Fundort, read for its Strukturkontext by {@link
-   *     #structureContextFrom}
+   * @param eligible the ingest's decision whether this document type gets a prefix at all
+   * @param documentWasSplit a single-chunk document gets no title, only prefix-effective values
    */
   public static String forChunk(
       boolean eligible,
@@ -113,12 +101,9 @@ public final class ChunkContextPrefix {
   }
 
   /**
-   * The title a document's prefix carries, computed the same way wherever it is needed: none at all
-   * when the ingest decided this document type gets no prefix, otherwise the Kernfeld Titel and,
-   * where none was extracted, the title the ingest itself used ({@code documents
-   * .context_prefix_title} - a Confluence hierarchy path, a humanised file name, an RSS headline).
-   * Reading the ingest's own choice back is what lets the Nachlauf reproduce it rather than
-   * re-derive something else from the file name.
+   * The title of a document's prefix: none when not {@code eligible}, otherwise the Kernfeld Titel
+   * or, without one, the title the ingest used ({@code documents.context_prefix_title}), so the
+   * Nachlauf reproduces the ingest's choice.
    */
   public static String titleAtRest(boolean eligible, String coreTitle, String ingestTitle) {
     if (!eligible) {
@@ -138,14 +123,7 @@ public final class ChunkContextPrefix {
     if (values != null) {
       values.forEach(value -> source.append('\0').append(value));
     }
-    try {
-      byte[] digest =
-          MessageDigest.getInstance("SHA-256")
-              .digest(source.toString().getBytes(StandardCharsets.UTF_8));
-      return HexFormat.of().formatHex(digest).substring(0, STAMP_LENGTH);
-    } catch (NoSuchAlgorithmException e) {
-      throw new IllegalStateException("SHA-256 is required by every Java platform", e);
-    }
+    return Sha256.hex(source.toString()).substring(0, STAMP_LENGTH);
   }
 
   /**
@@ -184,12 +162,11 @@ public final class ChunkContextPrefix {
   }
 
   /**
-   * The Strukturkontext segment derived from a chunk's Fundort: the heading path of a section, with
-   * the {@code "Abschn. "} marker and every leading heading equal to {@code title} (ignoring case
-   * and whitespace) stripped. It is {@code null} for a page, slide or row Fundort, which names no
-   * content, when nothing but the title remains, and when the chunk text already opens with the
-   * path or the stripped remainder - as plain text, behind a Markdown heading marker, or as the
-   * last of the Markdown heading lines it opens with.
+   * The Strukturkontext of a section Fundort: its heading path without the {@code "Abschn. "}
+   * marker and leading headings equal to {@code title} (ignoring case and whitespace). {@code null}
+   * for page, slide or row Fundorte, when only the title remains, or when the chunk text already
+   * opens with the path or remainder (plain, behind a Markdown heading marker, or as its last
+   * opening heading line).
    */
   public static String structureContextFrom(String title, Object location, String chunkText) {
     if (!(location instanceof String text) || !text.startsWith(SECTION_LOCATION_MARKER)) {

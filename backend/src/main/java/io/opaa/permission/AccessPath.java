@@ -8,8 +8,7 @@ import java.util.Objects;
 
 /**
  * One way a person reaches one object - the element of the Herleitung (ADR-0036, Entscheidung 9).
- * Exactly one of {@code assetRole}/{@code spaceRole} is set: the two rights axes name their roles
- * differently, and folding them into one string would cost every consumer the enum.
+ * Exactly one of {@code assetRole}/{@code spaceRole} is set.
  *
  * @param since when the way came into being (grant, admission); null where it has none.
  * @param group the group the way runs through; null for every other basis.

@@ -1,12 +1,11 @@
 package io.opaa.security;
 
 /**
- * Whether the unbound forms of a purpose - {@code enc:v1:} and, for {@link CredentialsEncryptor},
- * legacy cleartext - are refused (ADR-0064, Entscheidung 6). {@link CiphertextRewrap} reports each
- * keyed run's count of such values; once two runs a confirmation interval apart found none and none
- * in between found any, the purpose is retired: from then on such a value found in a column is
- * refused instead of read, and new values are always written keyed. A retirement lapses as soon as
- * an instance of another version has run since, which may have written {@code enc:v1:} again.
+ * Whether a purpose's unbound forms ({@code enc:v1:}, and legacy cleartext for {@link
+ * CredentialsEncryptor}) are refused (ADR-0064, Entscheidung 6). Retired once two {@link
+ * CiphertextRewrap} runs a confirmation interval apart, and none between, found none; then such
+ * values are refused and new values written keyed. Lapses when an instance of another version has
+ * run since.
  */
 public interface LegacyCipherRetirement {
 

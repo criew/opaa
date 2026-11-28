@@ -17,23 +17,11 @@ import org.springframework.ai.document.Document;
 import org.springframework.stereotype.Component;
 
 /**
- * Widens the selection the answer prompt is built from by the neighbours of every selected chunk -
- * {@code chunk_index ± radius} of the same document - so a passage cut at a chunk boundary reaches
- * the model whole (docs/handbuch/referenz/wie-die-suche-arbeitet.md). Runs after the pipeline and
- * only for the answer: the selection, its ranking and the search hits stay what the pipeline
- * decided.
- *
- * <p>{@link NeighborChunkProperties#maxAddedCharacters} is spent in three rounds. First every
- * selected chunk in rank order gets one direct neighbour - the following one, else the preceding
- * one - unless a direct neighbour of it is already in the context. Then every table no larger than
- * {@link NeighborChunkProperties#wholeTableMaxCharacters} that a selected chunk belongs to comes
- * whole, in rank order, or not at all, so a row keeps its header and the rows around it. Then the
- * rest goes nearest first and in rank order, each neighbour only next to a chunk already present. A
- * neighbour that no longer fits is skipped. Neighbours and tables are each loaded in one query. The
- * result is ordered as continuous excerpts: every run of adjoining chunks of one document in index
- * order, the runs in the rank order of their best selected chunk. Every chunk - neighbour or not -
- * stays a chunk of its own with its own citation target, so a citation of a neighbour validates
- * like any other.
+ * Widens the answer's selection by neighbours ({@code chunk_index ± radius}) after the pipeline;
+ * ranking and search hits stay unchanged. {@link NeighborChunkProperties#maxAddedCharacters} is
+ * spent in rank order: one direct neighbour per chunk, then whole small tables, then nearest-first
+ * rest; what does not fit is skipped. Output is ordered as continuous excerpts; each chunk keeps
+ * its own citation target.
  */
 @Component
 public class NeighborChunkExpansion {

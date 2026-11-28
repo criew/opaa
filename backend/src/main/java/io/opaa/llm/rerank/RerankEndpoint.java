@@ -4,12 +4,8 @@ import io.opaa.llm.ModelEndpointUri;
 import io.opaa.llm.OptionalRoleEndpoint;
 
 /**
- * The rerank model role as the administration stored it (ADR-0060, Entscheidung 10): the switch
- * states the intent, address and model the how, the optional key is in plain text. {@link
- * #toString()} never names the key or userinfo of the address.
- *
- * <p><b>{@link #enabled} is deliberately separate from the endpoint fields</b>: reranking being off
- * must be a statement, never the indistinguishable consequence of a missing address (ADR-0065,
+ * The stored rerank role (ADR-0060, Entscheidung 10), key in plain text; {@link #toString()} never
+ * names key or address userinfo. {@link #enabled} is separate from the endpoint fields (ADR-0065,
  * Entscheidung 6).
  */
 public record RerankEndpoint(boolean enabled, String baseUrl, String model, String apiKey)

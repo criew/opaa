@@ -44,7 +44,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
@@ -273,13 +272,8 @@ public class SpaceService {
   }
 
   /**
-   * The space with the two derived values a response shows: the caller's effective role and
-   * "Nachfolge offen" (ADR-0036, Entscheidung 6). Kept in this package rather than computed in the
-   * controller, so the mapper stays a pure entity-to-response step (AGENTS.md, API-Konvention).
-   *
-   * <p>The state comes from {@link SpaceSuccessionSource} - the same derivation the operational
-   * list, the object's marking and the reach guard use, so no second definition can drift away from
-   * it (the personal space in particular has no succession).
+   * The space with the caller's effective role and "Nachfolge offen" (ADR-0036, Entscheidung 6)
+   * from {@link SpaceSuccessionSource}, the same derivation the other succession views use.
    */
   public SpaceDetail detailOf(Space space, CurrentUser caller) {
     // the instruction of a personal space is its person's own, hidden even from the administration
@@ -363,14 +357,9 @@ public class SpaceService {
   }
 
   /**
-   * The space context of a Rechteprofil-Lauf (ADR-0036 Entscheidung 7) - the associated libraries
-   * and the size of the group's reach into this space, both read at the moment of the run. The
-   * caller decides what to do with the figure; this method takes no rights decision, which is why
-   * it is readable for the system administration alone through its one caller.
-   *
-   * <p>Reach is counted on <b>every</b> path: an own membership, a membership of any group the
-   * person belongs to, and ownership. Counted against "is in this group" it would be zero for a
-   * group that is itself no space member - structurally, not by configuration.
+   * The space context of a Rechteprofil-Lauf (ADR-0036 Entscheidung 7): associated libraries and
+   * the group's reach into the space at run time; takes no rights decision. Reach counts own
+   * membership, membership of any group of the person and ownership.
    */
   public SpaceGroupContext spaceGroupContext(UUID spaceId, UUID groupId, CurrentUser caller) {
     Space space = loadSpace(spaceId, caller);
@@ -531,19 +520,9 @@ public class SpaceService {
 
   /**
    * Only an effective group becomes a new space member (ADR-0036, Entscheidung 6, Schutzregel 4):
-   * neither dissolved, nor belonging to a switched-off identity provider, nor a token group whose
-   * provider has since switched to the directory run - otherwise the membership would reach nobody
-   * now and, with the provider switched back on, everybody at once without a second decision, or it
-   * would sit on a membership that is frozen for good. Same three reasons {@code
-   * AssetGrantService#requireGrantableGroup} refuses a grant for; "wirksam" is one notion. An
-   * <em>empty</em> effective group is admitted on purpose: otherwise "create the group, admit it,
-   * then fill it" failed at the first step, and a group that only comes into existence with the
-   * first sign-in ({@code TokenGroupSynchronizer#findOrCreate}) could never be the target of a
-   * provider changeover.
-   *
-   * <p>An internal group its stewards have not released answers like an unknown one (ADR-0036,
-   * Entscheidung 9) - on this path as on every other, including the id typed by hand, because in
-   * the selection list alone the rule would be cosmetics.
+   * not dissolved, not of a switched-off provider and not a token group whose provider switched to
+   * the directory run, as in {@code AssetGrantService#requireGrantableGroup}. An empty effective
+   * group is admitted. An unreleased internal group answers like an unknown one (Entscheidung 9).
    */
   private SpaceMembership addGroupMembership(
       Space space, UUID groupId, SpaceRole role, CurrentUser caller) {
@@ -645,14 +624,9 @@ public class SpaceService {
   }
 
   /**
-   * ADR-0036, Entscheidung 6, Schutzregel 1: a space never loses its last capable {@code ADMIN}
-   * member through a management action - removing, downgrading or leaving is refused with 409. A
-   * group counts as {@code ADMIN} while it is capable of acting.
-   *
-   * <p><b>It refuses the loss, not the state</b>: a space that already has no capable {@code ADMIN}
-   * - its succession is open - loses none through this change, and refusing here would freeze even
-   * the removal of an unrelated member, which takes reach away rather than adding it. Its group
-   * half is exercised directly in {@code SpaceAccessPolicyTest}.
+   * ADR-0036, Entscheidung 6, Schutzregel 1: a management action never takes away the last capable
+   * {@code ADMIN} (409). It refuses the loss, not the state: a space already without one may still
+   * change.
    */
   private void requireCapableAdminRemains(Space space, SpaceMembership changed, SpaceRole newRole) {
     if (!accessPolicy.hasCapableAdminAfter(space, changed, newRole)
@@ -664,16 +638,9 @@ public class SpaceService {
   }
 
   /**
-   * Hands the space over to another member (ADR-0036 Entscheidung 6). <b>Every capable {@code
-   * ADMIN} member that is a natural person may do this</b>, besides the owner and a system
-   * administrator - to themselves or to another such member. A group never becomes owner: the space
-   * owner stays a natural person.
-   *
-   * <p><b>The two sides are not symmetric, on purpose.</b> The caller only needs the ADMIN role,
-   * which they may hold through a group. The <em>target</em> needs a membership row of their own:
-   * an owner who appears in the member list only through a group would be a responsible party the
-   * list does not name, and removing that group would silently take the owner's own membership with
-   * it.
+   * Hands the space over to another member (ADR-0036 Entscheidung 6). Allowed for the owner, a
+   * system administrator and every capable {@code ADMIN} natural person (possibly ADMIN through a
+   * group). The target must be a natural person with a membership row of their own.
    */
   @Transactional
   public void transferOwnership(UUID spaceId, UUID newOwnerUserId, CurrentUser caller) {
@@ -890,22 +857,11 @@ public class SpaceService {
   }
 
   /**
-   * Archives a space - the maintainer-decided way out of a space that {@code
-   * fk_chats_space_organization} (ON DELETE RESTRICT) makes permanently undeletable because it
-   * still contains a chat authored by someone other than the space owner, who cannot even see - let
-   * alone delete - that chat themselves. Archiving does not remove that guard or change {@link
-   * #deleteSpace}'s behaviour: a real delete remains possible once every chat is actually gone.
-   * What it does instead is stop the space from accepting new content ({@code
-   * ChatService#createChat}, {@code ChatService#appendTurn}, {@code ChatService#updateChat} and
-   * {@link #addMember} all reject with 409) and hide it from {@link #listSpaces} for members
-   * without a chat of their own in it - but never for the owner or a system admin, since there is
-   * no unarchive endpoint - while every chat, including ones the owner cannot see, stays fully
-   * readable for its author.
-   *
-   * <p>Same permission bar as {@link #deleteSpace}: owner or system admin, and the default space
-   * cannot be archived either, for the same reason it cannot be deleted - it is not this user's to
-   * retire. Idempotent: archiving an already archived space is a no-op that simply returns its
-   * current state, not an error.
+   * Archives a space: it stops accepting new content ({@code ChatService#createChat}, {@code
+   * #appendTurn}, {@code #updateChat} and {@link #addMember} reject with 409) and is hidden from
+   * {@link #listSpaces} for members without an own chat in it, but never for the owner or a system
+   * admin; every chat stays readable for its author. {@link #deleteSpace} is unaffected. Owner or
+   * system admin only; the default space cannot be archived. Idempotent.
    */
   @Transactional
   public Space archiveSpace(UUID spaceId, CurrentUser caller) {
@@ -941,35 +897,11 @@ public class SpaceService {
   }
 
   /**
-   * Creates the automatic default space (and its owner {@code ADMIN} membership) for a user if it
-   * does not exist yet.
-   *
-   * <p>Two concurrent first logins of the same user can both pass the {@code existsBy} check below
-   * before either has inserted a row - the check alone cannot prevent that. The partial unique
-   * index {@code uk_spaces_default_owner} is the actual guard, enforced through {@link
-   * SpaceRepository#insertDefaultSpaceIfAbsent}'s {@code ON CONFLICT ... DO NOTHING}: at most one
-   * of several concurrent calls for the same owner actually inserts a row, the rest are silent
-   * no-ops - never a {@link DataIntegrityViolationException} to catch, and never a second query to
-   * re-read the winner's row, because this method returns {@code void}. A genuinely unrelated
-   * constraint violation (e.g. a dangling {@code ownerId}) still throws normally, because {@code ON
-   * CONFLICT} only ever suppresses the one named partial index, never any other constraint. The
-   * single {@code INSERT ... ON CONFLICT} is one round trip regardless of whether it wins or loses
-   * the race - confirmed by {@code UserServiceCreationRaceIntegrationTest} and {@code
-   * UserServiceConcurrentDistinctUserLoginIntegrationTest} passing repeatedly at the production
-   * default pool size of 10, not a raised test-only pool size (raising the pool was deliberately
-   * rejected as treating the symptom - see those tests' Javadoc).
-   *
-   * <p><b>Caller requirement:</b> because the insert runs on its own connection, {@code userId}
-   * must already be committed and visible to other connections when this method is called - not
-   * merely persisted in a still-open transaction. Calling this from inside the same transaction
-   * that first creates the user row will fail with a {@code fk_spaces_owner_organization}
-   * violation, because the {@code REQUIRES_NEW} connection cannot see the uncommitted row. {@code
-   * PersonalSpaceProvisioner}, the sign-in caller, satisfies this by running as a synchronous
-   * {@code UserProvisionedEvent} listener outside any transaction of the publisher.
-   *
-   * <p><b>{@code Propagation.NOT_SUPPORTED}, overriding the class-level
-   * {@code @Transactional(readOnly = true)}:</b> an ambient transaction would hold a second
-   * connection next to the one {@code requiresNewTransactionTemplate} needs.
+   * Creates the default space and its owner {@code ADMIN} membership if it does not exist yet.
+   * Concurrent calls are safe through {@link SpaceRepository#insertDefaultSpaceIfAbsent}'s {@code
+   * ON CONFLICT} on {@code uk_spaces_default_owner}; other constraint violations still throw. The
+   * insert runs in {@code REQUIRES_NEW}, so {@code userId} must already be committed. {@code
+   * NOT_SUPPORTED} avoids holding a second connection.
    */
   @Transactional(propagation = Propagation.NOT_SUPPORTED)
   public void ensureDefaultSpace(UUID userId, UUID organizationId) {
@@ -987,14 +919,8 @@ public class SpaceService {
   }
 
   /**
-   * Same guarantee as {@link #ensureDefaultSpace(UUID, UUID)}, but for a {@code userId} the caller
-   * already knows to be brand new - {@code PersonalSpaceProvisioner} calls this only for a
-   * subject/issuer pair the sign-in's own insert (not a concurrent winner's) just created. A user
-   * row that did not exist a moment ago cannot already own a personal space, so the {@code
-   * existsBy} check {@link #ensureDefaultSpace(UUID, UUID)} performs first is guaranteed to return
-   * {@code false} here - calling it anyway would spend a whole extra pooled connection confirming a
-   * fact already known. Skipping it halves this method's connection consumption to one {@code
-   * REQUIRES_NEW} insert instead of an exists check plus an insert.
+   * Same guarantee as {@link #ensureDefaultSpace(UUID, UUID)} for a {@code userId} the caller knows
+   * to be brand new: skips the existence check, needing one connection instead of two.
    */
   @Transactional(propagation = Propagation.NOT_SUPPORTED)
   public void ensureDefaultSpaceForNewUser(UUID userId, UUID organizationId) {
@@ -1073,13 +999,9 @@ public class SpaceService {
   }
 
   /**
-   * Resolves a user and enforces the organization boundary for it via {@link
-   * OrganizationScopedLoader}. Used for every foreign userId that a request body can supply (owner,
-   * initial members, added members) - without this, a request could reference a user from another
-   * organization and the resulting membership row would silently violate the organization
-   * invariant. Returns 404 rather than 403 both when the user does not exist and when it belongs to
-   * a different organization, so that a caller cannot distinguish "no such user" from "user in
-   * another organization".
+   * Resolves a user within the organization via {@link OrganizationScopedLoader}, for every user id
+   * a request body can supply. 404 both for an unknown user and one of another organization, so the
+   * two are indistinguishable.
    */
   private User requireUserInOrganization(UUID userId, UUID organizationId) {
     return OrganizationScopedLoader.load(

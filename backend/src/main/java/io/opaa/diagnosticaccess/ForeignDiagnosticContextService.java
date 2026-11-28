@@ -21,24 +21,12 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 /**
- * The one entry point for running a search diagnosis in a foreign rights context. Every rule of
- * Leitplanken (c)-(g) and (j) is enforced here, in this order: befugnis, justification,
- * Diagnosesperre, execution, protocol.
- *
- * <p>The callback shape is the reason this is a service and not a set of check methods: a caller
- * cannot obtain a {@link ForeignDiagnosticContext} without also handing back its {@link
- * ForeignDiagnosticFindings}, and the protocol entry is written from those findings before this
- * method returns - including when the callback throws, so a caller cannot keep what it saw by
- * failing after it saw it, and through {@link DiagnosticContextLogWriter}, so a rollback of the
- * calling transaction cannot take the entry with it. "Ein Protokolleintrag je Ausfuehrung" is
- * therefore structural, not a rule a future call site could forget.
- *
- * <p>A foreign context reads {@link LibraryAccessService#readableLibraryIdsInForeignContext}, never
- * the own formula: an owner-only library never enters it.
- *
- * <p>Not covered here on purpose: a diagnosis in the caller's own rights context. It is not a
- * foreign context, needs no befugnis and produces no protocol entry (Leitplanke (c), last bullet) -
- * a caller running one must not route it through this class.
+ * The one entry point for a diagnosis in a foreign rights context, enforcing Leitplanken (c)-(g),
+ * (j) in order: befugnis, justification, Diagnosesperre, execution, protocol. The entry is written
+ * from the callback's {@link ForeignDiagnosticFindings} via {@link DiagnosticContextLogWriter},
+ * also when it throws. Owner-only libraries never enter ({@link
+ * LibraryAccessService#readableLibraryIdsInForeignContext}). Own-context diagnoses must not go
+ * through here.
  */
 @Service
 public class ForeignDiagnosticContextService {
@@ -77,11 +65,10 @@ public class ForeignDiagnosticContextService {
   /**
    * Runs {@code execution} in the requested foreign context and records the execution.
    *
-   * @throws ValidationException if a person context carries no free-text justification, if the
-   *     caller names themselves as the target, or if the request is otherwise malformed
-   * @throws AccessDeniedException if the caller holds no valid "Sicht als" befugnis covering the
-   *     target person's Organisationseinheit, or if a profile names a library the caller may not
-   *     read themselves
+   * @throws ValidationException if a person context lacks a justification, the caller targets
+   *     themselves, or the request is malformed
+   * @throws AccessDeniedException without a valid befugnis covering the target's
+   *     Organisationseinheit, or if a profile names a library the caller may not read
    */
   // Deliberately not @Transactional: every step reads through its own transactional boundary, and
   // the protocol entry is written with Propagation.NOT_SUPPORTED anyway - an ambient transaction
@@ -135,23 +122,11 @@ public class ForeignDiagnosticContextService {
   }
 
   /**
-   * A profile is exempt from befugnis and Begründung only because Leitplanke (c) assumes it "zeigt
-   * nichts, was die ausführende Person nicht ohnehin sehen darf". For a non-administrative caller
-   * that assumption is enforced here rather than assumed: the library set is checked against the
-   * executing person's own readable libraries, which are organization-scoped, so neither a foreign
-   * nor an organization-foreign library can enter a profile context. A {@code SYSTEM_ADMIN} caller
-   * skips that containment check entirely, mirroring {@link LibraryAccessService#effectiveRole}'s
-   * administrative fail-open - {@link LibraryAccessService#readableLibraryIds} itself never
-   * bypasses (search stays scoped to actually granted libraries), so without this the same
-   * administrator {@code SearchDiagnosisService#diagnose} lets run directly would be refused here
-   * for any profile touching a library they administer but hold no grant on. Today the only
-   * reachable caller is {@code SearchAdminController#runDiagnosis}, which itself requires {@code
-   * SYSTEM_ADMIN} - the containment check below is therefore currently unreachable in production
-   * and stands as defense in depth for a future, less privileged entry point.
-   *
-   * <p>The target is the profile's group id, and its library set is resolved from that same group -
-   * a caller can neither put a person's name into {@code target_ref} nor record one profile while
-   * searching another one's libraries.
+   * A profile needs no befugnis or Begründung (Leitplanke (c)), so for a non-administrative caller
+   * its libraries must lie within the caller's own readable libraries; {@code SYSTEM_ADMIN} skips
+   * that check, like {@link LibraryAccessService#effectiveRole}. The only caller today ({@code
+   * SearchAdminController#runDiagnosis}) requires {@code SYSTEM_ADMIN}, so the check is defense in
+   * depth. Target and library set both come from the profile's group.
    */
   private <T> ForeignDiagnosticOutcome<T> executeForProfile(
       CurrentUser actor,
@@ -269,15 +244,9 @@ public class ForeignDiagnosticContextService {
   }
 
   /**
-   * Truncated rather than rejected: an oversized hit list must not turn a completed, already
-   * displayed diagnosis into a failed one - the entry would then be missing for an execution that
-   * happened.
-   *
-   * <p>Truncation cuts between identifiers, never inside one, and appends {@code …(+N)} naming how
-   * many were left out. {@code hit_count} therefore stays the number of hits actually displayed and
-   * equals the identifiers present plus N - the two fields cannot diverge unnoticed, which a bare
-   * truncation marker did not guarantee. {@link #MAX_HIT_REFS_LENGTH} bounds the identifiers; the
-   * marker is added on top of it.
+   * Truncates rather than rejects, so an executed diagnosis always gets its entry. Cuts between
+   * identifiers and appends {@code …(+N)}, so {@code hit_count} equals the present identifiers plus
+   * N; {@link #MAX_HIT_REFS_LENGTH} bounds the identifiers, the marker comes on top.
    */
   private static String joinHitRefs(List<String> hitRefs) {
     String joined = String.join(",", hitRefs);

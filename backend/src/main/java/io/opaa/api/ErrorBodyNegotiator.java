@@ -10,23 +10,11 @@ import org.springframework.http.InvalidMediaTypeException;
 import org.springframework.http.MediaType;
 
 /**
- * Decides whether an {@link ErrorResponse} body may be attached, given the caller's {@code Accept}
- * header: the same compatibility test {@code AbstractMessageConverterMethodProcessor} runs, against
- * the types the Jackson converter writes for the envelope.
- *
- * <p>Pre-check and writer agree while two conditions hold. No other registered converter writes
- * {@link ErrorResponse} ({@code Jaxb2RootElementHttpMessageConverter} is registered and declines
- * only for want of XML annotations on the generated DTO). And no {@code @ExceptionHandler} of
- * {@link GlobalExceptionHandler} declares a {@code produces=}: {@code
- * ExceptionHandlerExceptionResolver} records one as the producible media types, which the writer
- * then negotiates against instead of the converters', leaving this class to promise a body the
- * writer cannot write - the {@code Accept} an RFC 7807 branch would exclude turns its status into
- * the container's 500. {@code GlobalExceptionHandlerBodyFunnelTest} holds that condition.
- *
- * <p>The {@code produces=} of the matched <em>mapping</em> is a different matter and does not enter
- * into it, the Actuator's included: {@code DispatcherServlet#processHandlerException} removes the
- * producible media types before any exception resolver runs, so the envelope is negotiated against
- * the converters. {@code GlobalExceptionHandlerProducibleTypesTest} holds that.
+ * Decides whether an {@link ErrorResponse} body may be attached for the caller's {@code Accept}, by
+ * the same test as {@code AbstractMessageConverterMethodProcessor}. Holds only while no other
+ * converter writes {@link ErrorResponse} and no {@code @ExceptionHandler} declares {@code
+ * produces=} ({@code GlobalExceptionHandlerBodyFunnelTest}); a mapping's {@code produces=} does not
+ * matter ({@code GlobalExceptionHandlerProducibleTypesTest}).
  */
 class ErrorBodyNegotiator {
 

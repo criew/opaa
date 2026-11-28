@@ -34,21 +34,11 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 /**
- * Talks to an OpenAI-compatible transcription endpoint: {@code POST {baseUrl}/audio/transcriptions}
- * with the multipart fields {@code file}, {@code model}, {@code language}, {@code prompt} (only
- * when a vocabulary list is given) and {@code response_format=json}, and {@code GET
- * {baseUrl}/models} as the probe - free of charge on every provider, unlike a probe with test
- * audio.
- *
- * <p><b>Nothing about the person or the content leaves this class except the audio and the
- * vocabulary prompt.</b> The request carries no user field and no header naming an account or an
- * address. No exception message, and no cause attached to one, contains audio, recognised text or
- * the endpoint's response body; every message is technical English for the role's diagnostic.
- *
- * <p>The whole call - connect, headers and body - runs within {@link
- * TranscriptionProperties#timeout()}; the response is read bounded. Uses the JDK client like {@code
- * RerankClient}, so the installation-wide outbound proxy and the JVM truststore apply; redirects
- * are never followed, so the key cannot be replayed elsewhere.
+ * Calls {@code POST {baseUrl}/audio/transcriptions} (multipart {@code file}, {@code model}, {@code
+ * language}, {@code prompt} with vocabulary, {@code response_format=json}); probe {@code GET
+ * /models}. Only audio and vocabulary prompt leave; no message or cause carries audio, text or
+ * response body. Whole call within {@link TranscriptionProperties#timeout()}, bounded read; JDK
+ * client, proxy and truststore apply, no redirects.
  */
 @DataFlow("transcription-model")
 @Component

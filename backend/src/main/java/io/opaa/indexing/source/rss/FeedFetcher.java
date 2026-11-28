@@ -26,12 +26,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * The RSS feed's own transport concerns, split out of {@link RssFeedIndexingExecutor}: the
- * conditional {@code GET} against the feed URL itself (ETag/{@code If-Modified-Since}, tracked per
- * library and feed URL in {@link RssFeedState} - see that class's own Javadoc for why it is keyed
- * by both), the bounded read of the feed body, and persisting the feed's own conditional-GET state
- * once a run has accounted for every entry it saw. Package-private - an implementation detail of
- * the executor, not a new public API.
+ * Feed transport of {@link RssFeedIndexingExecutor}: the conditional {@code GET} on the feed URL
+ * (state per library and URL in {@link RssFeedState}), the bounded read, and saving that state once
+ * a run accounted for every entry.
  */
 @DataFlow("source-rss")
 class FeedFetcher {
@@ -68,17 +65,11 @@ class FeedFetcher {
       boolean reprocessing) {}
 
   /**
-   * Fetches, reads and parses {@code feedUrl} in one step. An unchanged feed ({@code 304}) returns
-   * {@link Optional#empty()} - the run ends with nothing to do; an HTTP error, an unparseable or an
-   * oversized feed ends the run with a German message ({@link IndexingRunFailedException}). A
-   * {@code 401} to the header sent is retried once when {@code authHeader} was renewed, and
-   * otherwise ends the run as {@link SourceCredentialsRejectedException}. {@code rateLimitListener}
-   * is told about every wait and retry on a {@code 429}.
-   *
-   * <p>A state saved under another {@code extractionFingerprint} ({@link
-   * RssFeedSettings#fingerprint()}) is not sent as conditional {@code GET}: the run reads the feed
-   * in full and reprocesses its entries; so do own settings without any stored state, since no run
-   * under them is known to have been complete.
+   * Fetches and parses {@code feedUrl}; {@code 304} returns empty, HTTP errors and unparseable or
+   * oversized feeds throw {@link IndexingRunFailedException}. A {@code 401} retries once with a
+   * renewed {@code authHeader}, else {@link SourceCredentialsRejectedException}. A state saved
+   * under another {@code extractionFingerprint} (or none under own settings) sends no conditional
+   * {@code GET}.
    */
   Optional<LoadedFeed> fetchAndParse(
       HttpClient httpClient,
@@ -176,12 +167,9 @@ class FeedFetcher {
   }
 
   /**
-   * Fetches {@code feedUrl}, carrying {@code feedState}'s {@code ETag}/{@code Last-Modified} as a
-   * conditional {@code GET}, so a {@code 304} ends the caller's run without a body being read.
-   * Follows redirects that leave the feed's own origin ({@link
-   * RedirectFollowingFetcher.RedirectPolicy#DROP_AUTHORIZATION_OFF_ORIGIN}) but drops {@code
-   * Authorization} at that hop, so a provider's CDN redirect cannot leak the feed's credentials. A
-   * {@code 429} is waited out under the shared {@link SourceRequestPolicy}.
+   * Conditional {@code GET} of {@code feedUrl}; off-origin redirects are followed with {@code
+   * Authorization} dropped ({@link
+   * RedirectFollowingFetcher.RedirectPolicy#DROP_AUTHORIZATION_OFF_ORIGIN}).
    */
   private HttpResponse<InputStream> fetchFeed(
       HttpClient httpClient,
@@ -211,12 +199,9 @@ class FeedFetcher {
   }
 
   /**
-   * Persists {@code feedResponse}'s {@code ETag}/{@code Last-Modified} for the next run's
-   * conditional {@code GET}, together with the {@code extractionFingerprint} the run processed the
-   * entries under - a no-op when there is neither header, no stored state and the factory defaults.
-   * The caller only invokes this once a run has accounted for every entry it saw (see {@link
-   * RssFeedIndexingExecutor#execute}); saving state after a run that deferred or failed an entry
-   * would let a future {@code 304} permanently hide it.
+   * Persists {@code ETag}/{@code Last-Modified} with the {@code extractionFingerprint}. Call only
+   * once the run accounted for every entry, else a later {@code 304} would hide a deferred entry
+   * for good.
    */
   void saveState(
       UUID libraryId,

@@ -23,18 +23,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * The operational list and the state at one object (ADR-0036 Entscheidung 6).
- *
- * <p><b>Derived on every read.</b> The entries come from the {@link SuccessionFindingSource}s, not
- * from the table: an object that has a capable responsible party again disappears from the list at
- * once, without anybody clearing a flag. Only the age comes from {@code succession_cases} - and an
- * entry the detection run has not seen yet is listed nonetheless, with no age: the list is complete
- * from day one (Betrieb 6.1).
- *
- * <p><b>Object-bound in both directions</b> (Personalrat E1, Z7): the entry point is the object,
- * the owner is named per line, and there is no query, no sort and no parameter by previous owner or
- * by acting person. The order is fixed - oldest first - so no sort key can become one by the back
- * door.
+ * The operational list and the state at one object (ADR-0036 Entscheidung 6). Entries are derived
+ * from the {@link SuccessionFindingSource}s on every read; only the age comes from {@code
+ * succession_cases} (none yet for an unseen entry). Object-bound (Personalrat E1, Z7): no query,
+ * sort or parameter by previous owner or acting person; the order is fixed, oldest first.
  */
 @Service
 public class SuccessionService implements SuccessionReachGuard, SuccessionCaseCloser {

@@ -6,20 +6,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The typed configuration of an S3 library (ADR-0027, Entscheidung 1) as {@code
- * knowledge_libraries.source_settings} carries it: the signing region, the addressing style, one to
- * fifty non-overlapping {@link S3Scope}s - or {@code allBuckets} for every bucket the key may list
- * (ADR-0027, Entscheidung 2) - and optional glob patterns on the object key. Validated on
- * construction; the endpoint and the credentials live in the library's existing columns and are
- * never part of this record. Under {@code allBuckets} the stored scopes are empty; a run puts the
- * whole buckets it found there ({@link #resolvedTo}).
+ * Typed configuration of an S3 library (ADR-0027, Entscheidung 1 und 2): region, addressing style,
+ * 1-50 non-overlapping {@link S3Scope}s or {@code allBuckets}, and key globs; validated on
+ * construction. Under {@code allBuckets} stored scopes are empty, a run fills them ({@link
+ * #resolvedTo}).
  *
- * @param region the region every request is signed for; {@code null} means {@link
- *     S3Connection#DEFAULT_REGION}
- * @param pathStyle {@code true} addresses {@code endpoint/bucket/key}, {@code false} {@code
- *     bucket.endpoint/key}
- * @param includePatterns when not empty, only keys matching at least one are indexed
- * @param excludePatterns keys matching any of them are skipped
+ * @param region {@code null} means {@link S3Connection#DEFAULT_REGION}
  */
 public record S3SourceSettings(
     String region,

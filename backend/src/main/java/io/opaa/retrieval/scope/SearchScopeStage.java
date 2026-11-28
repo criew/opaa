@@ -17,15 +17,10 @@ import org.springframework.ai.vectorstore.filter.FilterExpressionBuilder;
 import org.springframework.stereotype.Component;
 
 /**
- * The {@link RetrievalStageName#SEARCH_SCOPE} stage: turns the search scope the caller resolved
- * into the {@code library_id IN (...)} filter every search stage passes straight into {@code
- * VectorChunkSearch#similaritySearch} - never a filter applied to a search result afterwards.
- *
- * <p>Resolves no permissions of its own: which libraries the acting user may read is decided before
- * the pipeline starts; this stage only carries that decision into every search, and is therefore
- * the one stage that cannot be switched off ({@link #switchable()}). An empty scope halts the run -
- * no search, no decomposition call, no embedding lookup - and the remaining stages appear in the
- * protocol as {@link StageStatus#NOT_REACHED} rather than being quietly absent.
+ * The {@link RetrievalStageName#SEARCH_SCOPE} stage: turns the caller-resolved scope into the
+ * {@code library_id IN (...)} filter inside every search query; resolves no permissions and cannot
+ * be switched off. An empty scope halts the run; later stages are reported {@link
+ * StageStatus#NOT_REACHED}.
  */
 @Component
 public class SearchScopeStage implements RetrievalStage {

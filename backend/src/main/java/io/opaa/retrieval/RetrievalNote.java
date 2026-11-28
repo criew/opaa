@@ -3,13 +3,9 @@ package io.opaa.retrieval;
 import java.util.Locale;
 
 /**
- * Every note template a retrieval stage can put into {@link StageExplanation#notes()}, closed over
- * this enum instead of scattered string literals in the stages. Notes stay a free technical field
- * by contract - this enum does not turn them into an API vocabulary, it only makes the set of
- * sentences the backend can produce enumerable, so {@code RetrievalNoteTest} can hold it against
- * the German translation inventory in {@code
- * frontend/src/features/search-admin/utils/retrievalProtocolText.test.ts} and fail loudly when the
- * two drift apart.
+ * Every note template a stage can put into {@link StageExplanation#notes()}; notes stay a free
+ * technical field. {@code RetrievalNoteTest} holds this set against the German translations in
+ * {@code frontend/src/features/search-admin/utils/retrievalProtocolText.test.ts}.
  */
 public enum RetrievalNote {
   SEARCH_SCOPE_EMPTY("empty search scope: nothing readable in scope, retrieval halted"),

@@ -17,14 +17,10 @@ public final class RepeatingHeaderChunk {
   private RepeatingHeaderChunk() {}
 
   /**
-   * @param splitter the cut shared with the document's other chunks
-   * @param location the {@code location} metadata value this leading chunk carries (e.g. "Kopf-/
-   *     Fußzeile", "Masterfolie")
-   * @return the leading chunk - several only beyond {@link
-   *     HeadingSectionSplitter#HARD_CHUNK_CHAR_LIMIT} - or none when {@code text} is blank, or when
-   *     it contains no letter at all after stripping: a document field's cached value (e.g. a page
-   *     number) can still slip past a caller's own field filtering, and a chunk of nothing but
-   *     digits ("1") is noise, not content worth its own embedding
+   * @param location the {@code location} value of this leading chunk (e.g. "Kopf-/Fußzeile")
+   * @return the leading chunk (several only beyond {@link
+   *     HeadingSectionSplitter#HARD_CHUNK_CHAR_LIMIT}), or none when {@code text} is blank or
+   *     contains no letter
    */
   public static List<Document> of(HeadingSectionSplitter splitter, String location, String text) {
     if (text == null || text.isBlank()) {

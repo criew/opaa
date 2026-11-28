@@ -13,21 +13,11 @@ import java.time.Instant;
 import java.util.UUID;
 
 /**
- * One installation-wide {@link Capability} held by one subject - an account, a group, or every
- * account of the organization at once (ADR-0036, Entscheidung 5). Unlike an {@link AssetGrant} this
- * row carries neither a role nor an expiry: a capability is a set element rather than a graded
- * role, and it is unbounded by definition - the bounded, person-bound permission is the Vollmacht,
- * a different mechanism that is never a capability.
- *
- * <p>The subject uses two nullable columns rather than one polymorphic id, so each column keeps a
- * real foreign key to its own target table; {@code ALL_ACCOUNTS} leaves both empty. {@code
- * chk_capability_grants_subject} enforces exactly the column matching {@link #getSubjectType()}.
- *
- * <p>{@link #getScope() scope} is set for {@code CREATE_CONNECTOR_LIBRARY} only ({@code
- * chk_capability_grants_scope}); rights stores it and never interprets it.
- *
- * <p>Rows are inserted and deleted, never updated: capability, scope plus subject are the identity
- * of the row, so a change of any is a different grant.
+ * One installation-wide {@link Capability} held by an account, a group or all accounts (ADR-0036,
+ * Entscheidung 5); no role, no expiry. {@code chk_capability_grants_subject} enforces the subject
+ * column matching {@link #getSubjectType()}; {@link #getScope() scope} is set only for {@code
+ * CREATE_CONNECTOR_LIBRARY} and never interpreted here. Rows are inserted and deleted, never
+ * updated.
  */
 @Entity
 @Table(name = "capability_grants")

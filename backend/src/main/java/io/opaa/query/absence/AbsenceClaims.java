@@ -5,12 +5,9 @@ import java.util.List;
 import java.util.regex.Pattern;
 
 /**
- * Recognises the sentences of an answer that say something is not in the sources - "in den
- * vorliegenden Dokumenten nicht enthalten", "die Quellen enthalten keine Angaben", "liegen mir
- * keine Informationen vor", "not mentioned in the provided documents". A fixed list of German and
- * English phrasings, each bound to the sources or to the answering model itself, matched without a
- * model call: the same text always gets the same verdict. "Der Bescheid muss keine Angaben
- * enthalten" or "Es liegen keine Einwände vor" state a fact of the matter and are no such claim.
+ * Recognises answer sentences that say something is not in the sources, by a fixed list of German
+ * and English phrasings bound to the sources or the model itself, without a model call. "Es liegen
+ * keine Einwände vor" states a fact and is no such claim.
  */
 public final class AbsenceClaims {
 

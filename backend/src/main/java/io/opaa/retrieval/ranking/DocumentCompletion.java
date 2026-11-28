@@ -15,31 +15,22 @@ import java.util.stream.Collectors;
 import org.springframework.ai.document.Document;
 
 /**
- * Completes a fused chunk selection with sibling chunks of documents it already represents
- * (docs/handbuch/referenz/wie-die-suche-arbeitet.md): a represented document is topped up to {@link
- * QueryProperties#maxChunksPerDocument} chunks from the permission-scoped candidate pool the search
- * stages filled, in preference to a chunk of a different document. A fill target, not a cap: a
- * document holding more is never trimmed to it.
- *
- * <p>Tier 1 evicts the weakest chunk of another, not-yet-completed document already holding at
- * least two, so document diversity never drops below what fusion established. Tier 2 runs only if
- * tier 1 finds no source, is capped at {@code max(1, overallBudget / 4)} evictions per call, and
- * may drop a document from the answer. A chunk either tier added is never a later victim, neither
- * is a protected chunk (a guaranteed top candidate of its list), and completion never grows the
- * selection past {@code overallBudget}.
+ * Tops represented documents up to {@link QueryProperties#maxChunksPerDocument} from the candidate
+ * pool (a fill target, never trimming). Tier 1 evicts the weakest chunk of another document holding
+ * two or more; tier 2, only without a tier-1 source and at most {@code max(1, overallBudget / 4)}
+ * times, may drop a document. Added and protected chunks are never victims; the selection never
+ * exceeds {@code overallBudget}.
  */
 final class DocumentCompletion {
 
   private DocumentCompletion() {}
 
   /**
-   * One completion step, recorded for the explanation protocol: the chunk that was added, the
-   * document it completes, and the chunk evicted to make room, if any.
+   * One completion step for the explanation protocol.
    *
-   * @param evicted {@code null} when the selection still had free budget and nothing had to go.
+   * @param evicted {@code null} when the selection still had free budget
    * @param evictionTier {@code 0} when nothing was evicted, otherwise the tier that chose the
-   *     victim - the difference between an eviction that preserved document diversity and one that
-   *     may have dropped a document from the answer.
+   *     victim
    */
   record CompletionEvent(
       Document added, String completedDocumentKey, Document evicted, int evictionTier) {}
@@ -196,12 +187,9 @@ final class DocumentCompletion {
   }
 
   /**
-   * Removes the weakest (highest {@code originalRankByChunkId}) chunk of some document other than
-   * {@code excludeDocumentKey} or any key in {@code protectedDocumentKeys} that currently holds at
-   * least two chunks in {@code result} - the eviction rule that keeps document diversity from ever
-   * shrinking below what fusion/MMR already established (see this class's Javadoc). Returns the
-   * evicted chunk, or {@code null} - leaving {@code result} unchanged - when no such document
-   * exists.
+   * Tier 1: removes the weakest chunk of a document other than {@code excludeDocumentKey} and
+   * {@code protectedDocumentKeys} that holds at least two chunks in {@code result}. Returns it, or
+   * {@code null} with {@code result} unchanged.
    */
   private static Document evictWeakestFromAnOverrepresentedDocument(
       List<Document> result,
@@ -241,12 +229,10 @@ final class DocumentCompletion {
   }
 
   /**
-   * Tier 2: evicts the lowest-ranked chunk of the whole selection, excluding {@code documentKey}'s
-   * own chunks, and only when {@code documentKey}'s best original rank beats it strictly. Only
-   * chunks carrying an {@code originalRankByChunkId} entry are eligible, which structurally
-   * excludes anything a completion added this call. Returns the evicted chunk, or {@code null} -
-   * leaving {@code result} unchanged - when no eligible victim exists. The per-call tier-2 cap is
-   * the caller's; this method has no cap awareness of its own.
+   * Tier 2: evicts the lowest-ranked chunk outside {@code documentKey} if its best rank is strictly
+   * better; only chunks with an {@code originalRankByChunkId} entry qualify, never ones added this
+   * call. Returns it, or {@code null} with {@code result} unchanged. The caller enforces the tier-2
+   * cap.
    */
   private static Document evictLastRankedChunkOfSelection(
       List<Document> result,

@@ -39,21 +39,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Issuance, self view and revocation of personal access tokens (ADR-0035, Entscheidung 2). The raw
- * value leaves this class exactly once, in {@link IssuedExternalAccessToken}; what is stored is its
- * HMAC lookup hash under the fourth purpose of {@link LocalAuthKeyService} and the prefix.
- *
- * <p>Two rules that look like validation but are the point of the feature: a library is selectable
- * only if the person may read it <em>and</em> it is released for external access, and the selection
- * has no edit path at all - a change is a new token, so the audit entry of an issuance stays a
- * correct proof of the Reichweite it granted.
- *
- * <p>The audit entries name the token by its id and never by its name: the free-text field is where
- * Vorgangsnummern and device names end up, and the trail excludes free text in these events. The
- * use of a token is deliberately no event at all.
- *
- * <p>An issuance requires a recent sign-in (the controller's {@code @RequiresRecentLogin}) and is
- * announced to the person by mail, so a briefly taken-over session neither issues a token silently
- * nor with a refreshed access token alone.
+ * value leaves only once, in {@link IssuedExternalAccessToken}; stored are prefix and HMAC hash
+ * ({@link LocalAuthKeyService}). Selectable: readable <em>and</em> released libraries; no edit
+ * path. Audit names tokens by id, never name; use is no event. Issuance needs a recent sign-in and
+ * is mailed.
  */
 @Service
 public class ExternalAccessTokenService {
@@ -110,15 +99,11 @@ public class ExternalAccessTokenService {
   }
 
   /**
-   * Issues a token for {@code ownerId}. Every named library must be readable by that person and
-   * released; the expiry is mandatory, in the future and at most {@link #maxLifetime()} away. The
-   * {@code session} is the bearer token of the issuing web session, never absent; one whose
-   * sessions all ended meanwhile - a password change, a reset, a replay - is refused under the lock
-   * of {@link LocalTokenRevocationService#sessionEndedSince}, so no token outlives that clean-up by
-   * racing it. An account holding {@link ExternalAccessProperties#maxActiveTokensPerAccount} live
-   * tokens is refused; the count runs under a lock per account, so two issuances cannot both pass.
-   *
-   * @return the stored row together with the plain value, which exists nowhere else afterwards
+   * Issues a token for {@code ownerId}: libraries readable and released, expiry within {@link
+   * #maxLifetime()}. Refused when {@code session}'s sessions ended meanwhile (checked under {@link
+   * LocalTokenRevocationService#sessionEndedSince}'s lock) or at {@link
+   * ExternalAccessProperties#maxActiveTokensPerAccount} live tokens (counted under an account
+   * lock). Returns the stored row with the plain value, which exists nowhere else afterwards.
    */
   @Transactional
   public IssuedExternalAccessToken issue(
@@ -202,10 +187,7 @@ public class ExternalAccessTokenService {
 
   /**
    * Exactly the libraries {@link #issue} accepts from {@code ownerId}: readable by that person and
-   * released for external access right now, by name. The offering dialogue and the check are the
-   * same set on purpose - anything shown here is issuable, anything else is refused.
-   *
-   * <p>Empty while the channel is closed, because no issuance would be accepted then either.
+   * released right now, by name. Empty while the channel is closed.
    */
   @Transactional(readOnly = true)
   public List<EligibleLibrary> eligibleLibraries(UUID ownerId, UUID organizationId) {
@@ -283,9 +265,8 @@ public class ExternalAccessTokenService {
   }
 
   /**
-   * Records the day of use, at most once per calendar day. Not an audit event and not a counter -
-   * the single use of a token is deliberately never written to the trail. Writes the day alone and
-   * only while the token is not revoked, so a revocation committed meanwhile stays.
+   * Records the day of use, at most once per calendar day; never an audit event or counter. Writes
+   * only while the token is not revoked, so a concurrent revocation stays.
    */
   public void recordUse(UUID tokenId) {
     tokens.recordUseOn(tokenId, LocalDate.now(clock));

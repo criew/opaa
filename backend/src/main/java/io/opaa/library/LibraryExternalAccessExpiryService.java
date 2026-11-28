@@ -20,24 +20,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Lets an expired Freigabe für Fremdzugänge stop taking effect without anyone acting (ADR-0035):
- * the mandatory Befristung is the one measure that keeps the Bestand of releases from ratcheting
- * upwards, and it only is one if nobody has to remember it.
- *
- * <p>Writes both halves the specification requires, the way {@code
- * KnowledgeLibraryService#deleteLibrary} does rather than through {@link LibraryChanged}: the
- * history interval carries {@link AssetVisibilityHistoryCause#EXTERNAL_ACCESS_EXPIRED} with no
- * actor, and the audit entry is a system-process action - a run has no acting person, and an expiry
- * recorded under the last person to touch the release would name someone who did nothing.
- *
- * <p><b>A Nachtrag, not the condition of the effect:</b> {@link
- * KnowledgeLibrary#isExternalAccessActive(Instant)} already answers {@code false} the moment the
- * Befristung passes, so a run that comes hours late - or, with the instance down, days late - never
- * leaves a release in effect past its own end. What this run adds is the recorded fact.
- *
- * <p>Idempotent: a release already out of effect is not selected, so a second run in the same
- * minute writes nothing - also on another instance at the same moment, because the run selects
- * under a row lock. The Anlass is the Fristablauf.
+ * Records that an expired Fremdzugangsfreigabe stopped taking effect (ADR-0035); {@link
+ * KnowledgeLibrary#isExternalAccessActive(Instant)} already answers {@code false} once it passes.
+ * Writes history ({@link AssetVisibilityHistoryCause#EXTERNAL_ACCESS_EXPIRED}, no actor) and a
+ * system-process audit entry. Idempotent; selects under a row lock, so concurrent runs write once.
  */
 @Service
 public class LibraryExternalAccessExpiryService {

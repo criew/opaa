@@ -7,9 +7,7 @@ import java.util.Locale;
 import java.util.Optional;
 
 /**
- * The address of the outbound proxy: a host and a port, spoken to in plain HTTP ({@code CONNECT}
- * for {@code https} targets). Only its form is checked; the proxy is infrastructure the operator
- * names, not a target.
+ * Address of the outbound proxy, spoken to in plain HTTP; only its form is checked.
  *
  * @param host a host name or an IP literal, IPv6 without brackets, lower-cased
  * @param port 1..65535

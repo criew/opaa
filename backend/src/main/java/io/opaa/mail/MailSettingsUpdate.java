@@ -3,15 +3,11 @@ package io.opaa.mail;
 import io.opaa.api.types.MailEncryption;
 
 /**
- * The administrable SMTP fields as one replacement - the domain parameter object {@code
- * SystemMailSettingsController} hands to {@link MailSettingsService}, so no service method grows a
- * nine-argument signature and no service sees an {@code io.opaa.api.dto} type (AGENTS.md,
- * "Domain-Services kennen keine io.opaa.api.dto-Typen").
+ * The administrable SMTP fields as one replacement, handed from {@code
+ * SystemMailSettingsController} to {@link MailSettingsService}.
  *
- * @param password three-way, and the only field that is: {@code null} or the literal {@link
- *     MailSettingsService#PASSWORD_MASK} leaves the stored password untouched, an empty string
- *     clears it, anything else replaces it. A secret never travels back to the server merely
- *     because a form rendered its mask.
+ * @param password {@code null} or {@link MailSettingsService#PASSWORD_MASK} keeps the stored
+ *     password, an empty string clears it, anything else replaces it
  */
 public record MailSettingsUpdate(
     boolean enabled,

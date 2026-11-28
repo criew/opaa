@@ -3,16 +3,10 @@ package io.opaa.account;
 import io.opaa.ratelimit.SelfServiceEndpointAvailability;
 
 /**
- * Whether the two switchable self-service flows exist right now (ADR-0033, Entscheidung 11) - the
- * same answer {@code GET /api/v1/auth/config} publishes as {@code passwordResetEnabled} and {@code
- * selfRegistrationEnabled}, which stays the only channel through which the state is readable.
- *
- * <p>Two decisions outside the flows themselves need the answer before any handler runs, so that a
- * switched-off flow is answered exactly like an unknown route: the authorization rules of {@code
- * OidcSecurityConfig} (which let the request fall through to {@code /api/**} authenticated) and the
- * path rules of {@code RateLimitConfiguration} (which do not count a path nobody serves). {@link
- * #NONE} applies wherever the implementing bean is absent - the {@code @WebMvcTest} slices that
- * import the chain to assert its public paths - and reports both flows as absent.
+ * Whether the two switchable self-service flows exist right now (ADR-0033, Entscheidung 11), as
+ * published by {@code GET /api/v1/auth/config}. Asked by {@code OidcSecurityConfig} and {@code
+ * RateLimitConfiguration} before any handler, so a switched-off flow answers like an unknown route.
+ * {@link #NONE} applies where the bean is absent and reports both absent.
  */
 public interface LocalSelfServiceAvailability extends SelfServiceEndpointAvailability {
 

@@ -13,13 +13,10 @@ import org.jsoup.nodes.TextNode;
 import org.jsoup.select.NodeFilter;
 
 /**
- * Walks an XHTML DOM (a Jsoup tree, HTML- or XML-parsed) in document order and emits the
- * heading/paragraph events {@link HeadingSectionSplitter} cuts on: h1-h6 become {@link Heading}s,
- * block elements bound paragraphs, a table becomes one line per row ({@link TableText}), a list one
- * line per item with a nesting marker, {@code pre} keeps its line breaks, and inline text is
- * whitespace-normalized ({@link Whitespace}) - {@code <b>Personal</b>ausweis} reads
- * "Personalausweis". A format's own elements (Confluence macros) are handled by its {@link
- * ElementRule}, consulted before the built-in walk. One instance per document; not thread-safe.
+ * Walks an XHTML DOM (Jsoup) in document order emitting {@link HeadingSectionSplitter} events:
+ * h1-h6 headings, blocks as paragraphs, tables one line per row ({@link TableText}), lists one line
+ * per item with marker, {@code pre} keeps line breaks, inline text whitespace-normalized. Format
+ * elements go to its {@link ElementRule} first. One instance per document; not thread-safe.
  */
 public final class XhtmlEventBuilder {
 
@@ -245,14 +242,10 @@ public final class XhtmlEventBuilder {
   }
 
   /**
-   * One line per item, led by its marker: the item's first paragraph carries it, whether the text
-   * is inline or wrapped in a block child ({@code <li><p>Text</p></li>}); further blocks of the
-   * same item and text after a nested list follow unmarked, a nested list (a direct child or inside
-   * any wrapper, reached through {@link #walk}) follows with the next depth's marker.
+   * One line per item, the marker on its first paragraph; further blocks follow unmarked, nested
+   * lists with the next depth's marker.
    *
-   * @param numbering the enclosing ordered list's number prefix ("2." for the second item's nested
-   *     list), so nesting is carried by the marker ("2.1.") - HeadingSectionSplitter strips every
-   *     block, leading spaces would not survive the cut
+   * @param numbering the enclosing number prefix ("2." gives "2.1."); indentation would not survive
    */
   private void list(Element listElement, boolean ordered, int depth, String numbering) {
     flushBlock();

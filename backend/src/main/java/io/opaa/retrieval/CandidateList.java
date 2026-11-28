@@ -4,21 +4,10 @@ import java.util.List;
 import org.springframework.ai.document.Document;
 
 /**
- * One ranked candidate list inside the pipeline, with the label that says where it came from - one
- * per search path and search query, e.g. {@code "vector search · sub-query 1"}.
- *
- * <p>The label exists for the explanation protocol, not for control flow: no stage may branch on
- * it. It is what lets the diagnosis answer which path a candidate came in through when several
- * lists found the same chunk independently. Like every string in the protocol it is technical and
- * English; the operator-facing German wording is the presenting layer's job. What a stage may
- * branch on is {@code searchPath} and {@code subQuery}.
- *
- * @param label origin of this list.
- * @param documents the list's chunks, best first.
- * @param searchPath the search that produced the list; {@code null} for a list a later stage
- *     derived (the fused list and everything after it).
- * @param subQuery the 1-based search query the list belongs to; {@code 0} exactly when {@code
- *     searchPath} is {@code null}.
+ * One ranked candidate list of the pipeline, best first. {@code label} (e.g. {@code "vector search
+ * · sub-query 1"}) is technical English for the explanation protocol only; no stage may branch on
+ * it, only on {@code searchPath} and {@code subQuery}. Both are {@code null}/{@code 0} for a
+ * derived list (the fused list and everything after); {@code subQuery} is 1-based otherwise.
  */
 public record CandidateList(
     String label, List<Document> documents, SearchPath searchPath, int subQuery) {

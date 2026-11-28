@@ -17,13 +17,9 @@ import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Everything one revocation needs, taken from the registration as it stood at the discard
- * (ADR-0053, Entscheidung 10): the endpoints resolved to addresses, the client's credentials and
- * the tokens. A change or deletion of the profile afterwards does not alter the order, so a grant
- * is revoked with the registration it was issued to, by whichever instance carries it out.
- *
- * <p>The text form is JSON and carries secrets; it is only ever stored encrypted. {@link #toString}
- * shows none of them.
+ * Everything one revocation needs, fixed at the discard (ADR-0053, Entscheidung 10): resolved
+ * endpoints, client credentials and tokens, unaffected by later profile changes. The JSON text form
+ * carries secrets and is only stored encrypted; {@link #toString} shows none.
  */
 record RevocationOrder(
     UUID profileId,

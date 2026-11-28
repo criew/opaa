@@ -11,12 +11,9 @@ import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 
 /**
- * The secret of one run as a connector asks for it before every request or sign-in: the core's
- * answer is reused for at most the validity - never past {@link #EXPIRY_MARGIN} before the expiry
- * it carries - so a secret discarded or a source blocked meanwhile ends the run at its next access
- * without decrypting per document. A refusal sticks: every later ask of the run throws the same
- * {@link SourceConnectionBlockedException}. After the source rejected a secret, the core is asked
- * once more ({@link #renewedAfterRejection}). Safe for concurrent downloads of one run.
+ * A run's secret, asked before every request or sign-in; reused at most until {@link
+ * #EXPIRY_MARGIN} before its expiry, so a discarded secret or a block ends the run at its next
+ * access. A refusal sticks for the run. Safe for concurrent downloads of one run.
  */
 public final class RunCredentials {
 
@@ -70,10 +67,8 @@ public final class RunCredentials {
   }
 
   /**
-   * After the source rejected {@code used} (a {@code 401}): asks the core for the secret to retry
-   * with, past any reuse, and holds it - at most once per rejected value in a run, and not when the
-   * run already holds another secret, which a concurrent request renewed; then the held one is
-   * returned without asking.
+   * After the source rejected {@code used}: asks the core once per rejected value for a renewed
+   * secret, unless a concurrent request already renewed it.
    *
    * @throws SourceConnectionBlockedException when the run may not reach its source any more
    */

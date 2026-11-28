@@ -7,12 +7,9 @@ import java.util.UUID;
 /**
  * What a run of the agent uses, besides its name and purpose.
  *
- * @param libraryIds the assigned libraries; empty narrows nothing, the run then searches whatever
- *     the calling person may read. A run never reads beyond the caller's rights (ADR-0070,
- *     Entscheidung 3).
- * @param toolNames the tools the agent may call
- * @param templateIds the document templates the agent fills its result into; empty offers no
- *     template. {@code null} only in a change and keeps the stored assignment.
+ * @param libraryIds empty narrows nothing; a run never reads beyond the caller's rights (ADR-0070)
+ * @param templateIds empty offers no template; {@code null} only in a change, keeping the stored
+ *     ones
  */
 public record AgentConfiguration(
     String instruction,

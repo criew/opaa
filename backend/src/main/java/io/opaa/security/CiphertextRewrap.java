@@ -14,27 +14,14 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * Re-encrypts every value of the {@link EncryptedColumns} that is not yet in the keyed format under
- * the current key (ADR-0064): values under a decrypt-only key after a key rotation, and {@code
- * enc:v1:} values without key id and binding. Blank values stay as they are.
- *
- * <p>Runs every ten minutes on one instance ({@link CiphertextRewrapSchedule}). While {@link
- * CipherFormatGate} holds the keyed format back - an older instance still runs, or the operator
- * keeps the way back open - it keeps each value's format and only moves it to the current key, so a
- * key rotation completes either way and an older version given the current key reads every {@code
- * enc:v1:} value. Each page of rows is claimed with {@code FOR UPDATE SKIP LOCKED} and written back
- * only where the column still holds the value read, so a concurrent write always wins. A run
- * handles at most {@link #RUN_BUDGET} values and leaves the rest to the next one; a value it cannot
- * decrypt is passed over without counting against that budget, counted and logged with table,
- * column and row, never with any part of the value.
- *
- * <p>A run with the keyed format open also encrypts legacy cleartext of the credential columns
- * whose readers use it, never of one that refuses it ({@link EncryptedColumn#cleartextRefused()}):
- * that would make it usable. Before its pass it counts, per purpose, the values still in an unbound
- * form - {@code enc:v1:} or such cleartext, readable or not - and reports the count to {@link
- * LegacyCipherRetirement}, which retires the purpose after enough runs found none. Once retired, a
- * purpose's unbound values are refused by its encryptor, and the run neither selects nor moves
- * them.
+ * Re-encrypts every {@link EncryptedColumns} value not yet keyed under the current key (ADR-0064),
+ * every ten minutes on one instance ({@link CiphertextRewrapSchedule}); while {@link
+ * CipherFormatGate} holds the keyed format back it only moves values to the current key. Rows are
+ * claimed with {@code FOR UPDATE SKIP LOCKED} and written back only if unchanged. At most {@link
+ * #RUN_BUDGET} values per run; an undecryptable value is skipped and logged without any part of the
+ * value. With the keyed format open it also encrypts legacy cleartext (unless {@link
+ * EncryptedColumn#cleartextRefused()}) and reports unbound counts to {@link
+ * LegacyCipherRetirement}; retired values are no longer moved.
  */
 @Component
 public class CiphertextRewrap {

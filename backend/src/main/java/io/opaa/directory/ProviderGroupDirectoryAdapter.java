@@ -28,17 +28,10 @@ import java.util.UUID;
 import org.springframework.stereotype.Component;
 
 /**
- * Answers {@link ProviderGroupDirectory} from the repositories of {@code io.opaa.group} - the one
- * place the provider administration learns anything about groups, so {@link OidcProviderService}
- * holds no {@link Group}.
- *
- * <p>"Effect" is every reason a group must not silently disappear with its provider: a grant it
- * holds, an asset it owns, and a still-conferring diagnostic authorisation whose scope it is - that
- * last one because {@code fk_diagnostic_impersonation_grants_scope_organization} cascades, so the
- * row would go without the revocation event ADR-0016 requires - and a space membership the group
- * holds: {@code space_memberships.group_id} is {@code ON DELETE RESTRICT} as well, so a group that
- * is a space member would take {@link #deleteGroupsOfProvider} into a foreign-key violation instead
- * of into the 409.
+ * Answers {@link ProviderGroupDirectory} from the repositories of {@code io.opaa.group}. An
+ * "effect" is every reason a group must not silently disappear with its provider: a grant, an owned
+ * asset, a still-conferring diagnostic authorisation scoped to it (would cascade without revocation
+ * event, ADR-0016), and a space membership ({@code ON DELETE RESTRICT}).
  */
 @Component
 class ProviderGroupDirectoryAdapter implements ProviderGroupDirectory {

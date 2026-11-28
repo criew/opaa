@@ -22,31 +22,11 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.TransactionException;
 
 /**
- * The mass-retrieval alert of the external-access channel (ADR-0035): counts the retrievals of the
- * <b>whole channel</b> in a sliding window and, when the threshold from the channel settings is
- * exceeded, raises exactly one message to the system administration plus one line in the technical
- * application log.
- *
- * <p>What it deliberately is not. The count is <b>one counter of the whole installation</b> in
- * {@link InstallationCounters} (ADR-0053, Entscheidung 12): one row for the channel, with the
- * events of the current and the previous hour and the cooldown, without any token, person or
- * history - every instance counts into it and sees what the others counted, and the cooldown lets
- * exactly one of them raise the alert. It writes <b>no entry into the Nachweisprotokoll</b> - the
- * alert is a security event and belongs into security monitoring, the same shape a failed sign-in
- * already has; what reaches the audit trail is only the token suspension that may follow. It is
- * <b>not per person</b>: the message names the token id, without which the access could not be
- * switched off at all, and nothing is ever aggregated into a per-person evaluation.
- *
- * <p>A cooldown follows every alert. Without it a sustained event would decay into a series of
- * messages, and a series of messages is a history by another name.
- *
- * <p><b>The message is kept, but only briefly.</b> An alert nobody can read is no alert, so it is a
- * persisted notification - and a notification that stays forever would be exactly the per-token
- * history the specification rules out. {@link ExternalAccessAlertRetention} therefore deletes it
- * after {@link ExternalAccessAlertRetention#RETENTION} regardless of whether it was read. For the
- * same reason the message carries the token id and the time window and <b>not the measured
- * value</b>: the number is what would turn a series of messages into a usage curve, and the
- * technical application log holds it for the incident itself.
+ * Mass-retrieval alert of the external-access channel (ADR-0035): counts the whole channel's
+ * retrievals in a sliding window in one {@link InstallationCounters} row (ADR-0053, Entscheidung
+ * 12), without token, person or history; past the threshold one instance raises one notification
+ * and log line, then a cooldown. No Nachweisprotokoll entry. The message names token id and window,
+ * never the measured value; {@link ExternalAccessAlertRetention} deletes it.
  */
 @Component
 public class ExternalAccessMassRetrievalAlarm implements MassRetrievalAlarm {
@@ -129,9 +109,8 @@ public class ExternalAccessMassRetrievalAlarm implements MassRetrievalAlarm {
         WINDOW.toMinutes(),
         threshold,
         accessTokenId);
-    // Token id and time window, deliberately without the measured value: the number is what would
-    // turn a sequence of kept messages into a usage curve per token. It stands in the application
-    // log, which is where the incident is investigated.
+    // Token id and time window, never the measured value; the number stands only in the application
+    // log.
     String body =
         "Der Zugriff externer KI-Werkzeuge hat die Schwelle für Massenabrufe in der Stunde bis "
             + at

@@ -28,14 +28,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * How the bytes of an already indexed document can be reached again by an operator-triggered run
- * over the bestand: its own file ({@link #withLocalSourceFile}), re-extracted from its root
- * ancestor's file along the attachment chain ({@link #withReextractedAttachment}, ADR-0022), or
- * only by its next connector run ({@link #markRemoteChainForNextRun}). Shared by the pipeline
- * re-index ({@code io.opaa.indexing.maintenance.PipelineReindexService}) and the core-metadata
- * backfill ({@code io.opaa.indexing.maintenance.MetadataBackfillService}), so both apply the same
- * runtime containment discipline (ADR-0018, Entscheidung 6) and the same chain rules. Every
- * unreachable case is a skip, never an error.
+ * How an indexed document's bytes are reached again by a run over the stock: its own file,
+ * re-extracted from its root ancestor (ADR-0022), or only at its next connector run. Shared by
+ * pipeline re-index and metadata backfill so both apply the same containment (ADR-0018,
+ * Entscheidung 6). Every unreachable case is a skip, never an error.
  */
 public class StoredDocumentSourceAccess {
 
@@ -85,16 +81,11 @@ public class StoredDocumentSourceAccess {
   }
 
   /**
-   * Runs {@code action} on the document's own file, or returns {@code false} without running it
-   * when this deployment may not read it again: a {@code FILESYSTEM} library's {@code sourcePath}
-   * must still pass {@link FilesystemPathAllowlist} and the file must resolve underneath it (the
-   * allowlist can be narrowed after indexing, ADR-0018, Entscheidung 6), and an {@code UPLOAD} file
-   * must belong to its library's own storage area. The file is only valid for the duration of the
-   * call - an upload store that is not this machine's disk hands out a copy and removes it
-   * afterwards (ADR-0030, Entscheidung 7).
-   *
-   * <p>{@code runName} names the run in the skip message ("the pipeline re-index", "the metadata
-   * backfill"), so a skipped document stays attributable to its run when two of them overlap.
+   * Runs {@code action} on the document's own file, or returns {@code false} when it may not be
+   * read again: a {@code FILESYSTEM} file must still pass {@link FilesystemPathAllowlist}
+   * (ADR-0018, Entscheidung 6), an {@code UPLOAD} file must lie in its library's storage area. The
+   * file is valid only during the call (ADR-0030, Entscheidung 7); {@code runName} names the run in
+   * skip messages.
    */
   public boolean withLocalSourceFile(Document document, String runName, Predicate<Path> action) {
     Optional<Boolean> outcome = withLocalFile(document, action::test);

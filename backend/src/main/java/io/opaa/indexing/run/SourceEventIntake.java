@@ -26,21 +26,11 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 /**
- * The one intake behind every push path (Confluence webhooks, S3 event notifications). A connector
- * authenticates and parses, the core queues the keys for the library it loaded itself - a connector
- * registers its target, but never names a library; from there on the intake is the same for all of
- * them: keys are collected per library in {@link SourceEventBatches} and, {@code debounce} after
- * the first, one {@link JobTriggerSource#WEBHOOK} run checks exactly those keys through {@link
- * SourceEventTarget#refresh}. A batch past {@code maxPendingKeys} runs the executor's ordinary run
- * in its default mode instead. A notification never deletes and never moves any resumption state -
- * it is a hint to look, the source's answer is the finding. While another run is in progress the
- * batch waits up to {@code maxDeferrals} times, then is dropped: the next run covers the same keys,
- * so a drop costs freshness, never correctness.
- *
- * <p>The batches live in the database (ADR-0053, Entscheidung 10): every instance drains due
- * batches of the source types whose connectors registered here, every {@link #POLL_MILLIS} ms on
- * {@code sourceEventScheduler} (ADR-0053: one drain thread per process); a claim makes exactly one
- * instance take a batch, and no key is lost to a change of instance or a restart.
+ * Intake behind every push path: connectors authenticate and parse, keys are batched per library
+ * ({@link SourceEventBatches}) and {@code debounce} later one {@link JobTriggerSource#WEBHOOK} run
+ * refreshes them; beyond {@code maxPendingKeys} an ordinary run instead. A notification never
+ * deletes or moves resumption state. A batch waits {@code maxDeferrals} times behind a running run,
+ * then is dropped. Drained every {@link #POLL_MILLIS} ms per instance (ADR-0053, Entscheidung 10).
  */
 @Service
 public class SourceEventIntake {

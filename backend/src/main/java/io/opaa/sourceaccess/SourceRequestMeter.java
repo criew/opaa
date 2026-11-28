@@ -5,11 +5,9 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
- * Counts what one run did against its source: requests sent (every wire attempt, retries included),
- * throttled answers ({@code 429}, {@code 503 SlowDown}) and the time spent waiting on them, and the
- * bytes downloaded. Thread-safe, never reset - one instance per run, read for the run's metrics. As
- * a {@link RateLimitListener} it counts every attempt and every wait the {@link
- * RedirectFollowingFetcher} performs; a caller that bounds its run charges through {@link
+ * Counts what one run did against its source: requests sent (retries included), throttled answers
+ * ({@code 429}, {@code 503 SlowDown}) and time waited, and bytes downloaded. Thread-safe, never
+ * reset, one instance per run. A caller bounding its run charges through {@link
  * #recordRequestWithin}.
  */
 public final class SourceRequestMeter implements RateLimitListener {

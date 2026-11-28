@@ -16,24 +16,11 @@ import java.util.UUID;
 import org.hibernate.annotations.DynamicUpdate;
 
 /**
- * One identity provider a deployment accepts sign-ins from (ADR-0025). {@link #getIssuerUri()} is
- * the provider's identity: unique per row ({@code uq_oidc_providers_issuer_uri}), the {@code iss} a
- * token must carry, and the authority the SPA runs the code flow against. Public clients only -
- * there is no secret. {@link #getJwkSetUri()} optionally names the backend-side address of the JWK
- * set when it differs from what discovery under the issuer would yield (the Compose split between
- * {@code keycloak:8180} and {@code localhost:8180}). At most one row is the default provider
- * ({@code ux_oidc_providers_single_default}), the one the sign-in page offers first.
- *
- * <p>Since ADR-0033 the local account management is one row of this table too ({@link
- * #localProvider}, {@link ProviderType#LOCAL}, at most one - {@code
- * ux_oidc_providers_single_local}): its {@link #isEnabled()} is that management's switch, its
- * issuer is fixed to {@link LocalIssuer#URN}, it has no client id, is never the default and has no
- * editable connection details - the schema's CHECKs and this class refuse all of that.
- *
- * <p>Optimistically locked ({@link #version}): a write from a stale read, a saved detached instance
- * included, fails instead of switching a provider back on or restoring a claim mapping. Writing
- * only the changed columns ({@code @DynamicUpdate}) keeps what a writer without the version changed
- * meanwhile, such as the predecessor version during a rolling update.
+ * One identity provider (ADR-0025); {@link #getIssuerUri()} is its identity and the required {@code
+ * iss}; public clients only. {@link #getJwkSetUri()} optionally overrides the JWK set address; at
+ * most one default. The {@link ProviderType#LOCAL} row (ADR-0033) is the local management's switch
+ * with issuer {@link LocalIssuer#URN}. Optimistically locked ({@link #version}) with
+ * {@code @DynamicUpdate}, so a stale write fails and an unversioned writer's columns survive.
  */
 @DynamicUpdate
 @Entity

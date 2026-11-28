@@ -3,14 +3,10 @@ package io.opaa.retrieval;
 import io.opaa.api.types.RetrievalStageName;
 
 /**
- * One named step of the retrieval pipeline (docs/handbuch/referenz/wie-die-suche-arbeitet.md):
- * candidate lists in, candidate lists out, plus an explanation of what happened to them.
- *
- * <p>Three properties are structural rather than a matter of discipline: a stage receives {@link
- * RetrievalContext} read-only and can therefore not change the permission context; it sees no more
- * candidates than the state hands it, because only a search stage extends the pool via {@link
- * RetrievalState#withSearchResults}; and it cannot stay silent, because {@link StageOutcome} has no
- * constructor without a {@link StageExplanation}.
+ * One named step of the retrieval pipeline. Structurally a stage cannot change the permission
+ * context ({@link RetrievalContext} is read-only), cannot see candidates beyond the state (only
+ * search stages extend the pool via {@link RetrievalState#withSearchResults}) and cannot stay
+ * silent ({@link StageOutcome} requires a {@link StageExplanation}).
  */
 public interface RetrievalStage {
 

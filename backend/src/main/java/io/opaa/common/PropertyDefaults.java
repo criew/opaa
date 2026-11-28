@@ -3,12 +3,10 @@ package io.opaa.common;
 import java.time.Duration;
 
 /**
- * Normalization of configuration bounds in the compact constructors of {@code *Properties} records.
- * An absent value binds as {@code null} or {@code 0}, so for {@code positiveOr} and {@code
- * notNegativeOr} {@code 0} means "the default" rather than "none" - which {@code @DefaultValue}
- * cannot express, since it only applies to an absent key. {@code positiveOr} also replaces a
- * negative value, {@code notNegativeOr} refuses it. {@code requireNotNegative} leaves zero to the
- * caller, where it typically means "unbounded".
+ * Normalization of configuration bounds in the compact constructors of {@code *Properties} records,
+ * where an absent value binds as {@code null} or {@code 0}. {@code positiveOr} and {@code
+ * notNegativeOr} treat {@code 0} as "the default"; {@code positiveOr} also replaces a negative
+ * value, {@code notNegativeOr} refuses it. {@code requireNotNegative} leaves zero to the caller.
  */
 public final class PropertyDefaults {
 

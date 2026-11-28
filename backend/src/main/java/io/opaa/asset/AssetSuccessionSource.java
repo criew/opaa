@@ -25,16 +25,10 @@ import java.util.UUID;
 import org.springframework.stereotype.Component;
 
 /**
- * An asset without a capable owner (ADR-0036 Entscheidung 6), for every asset type in one query: a
- * person whose account is no longer active, or a group that is dissolved, switched off or has lost
- * its last active account. Every type of the shell is reported, as {@link
- * SuccessionObjectType#ASSET} with its own asset type - there is no active type this source skips.
- * An owner-only asset has no succession and is never reported.
- *
- * <p>The addressee follows the object, not the finder: an asset of an internal group is the
- * business of that group's stewards, everything else of the system administration. Each finding
- * names the kind of owner, and a group owner by its id - the source a transfer of the asset names;
- * a person is never identified.
+ * Assets without a capable owner (ADR-0036 Entscheidung 6), for every type in one query: a person
+ * whose account is no longer active, or a dissolved, switched-off or inactive group. Owner-only
+ * assets are never reported. Addressee: an internal owning group's stewards, else the system
+ * administration; a group owner is named by id, a person never identified.
  */
 @Component
 public class AssetSuccessionSource implements SuccessionFindingSource {
@@ -88,12 +82,10 @@ public class AssetSuccessionSource implements SuccessionFindingSource {
   }
 
   /**
-   * The state of a whole list of assets, with <b>one</b> account query for all their person owners
-   * - the overview carries the same marking as the detail view (ADR-0036, Entscheidung 6), and one
-   * lookup per row would put it on every page of every reader.
+   * The state of a list of assets with <b>one</b> account query for all person owners (ADR-0036,
+   * Entscheidung 6).
    *
-   * @param withMembershipHints only the operational list shows them; the marking at an object is
-   *     state and addressee alone, so the reader's overview pays nothing for them
+   * @param withMembershipHints only the operational list shows them
    */
   public Map<UUID, SuccessionFinding> findingsAmong(
       Collection<? extends OwnedAsset> candidates, boolean withMembershipHints) {

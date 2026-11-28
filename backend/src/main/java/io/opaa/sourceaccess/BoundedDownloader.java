@@ -75,15 +75,14 @@ public class BoundedDownloader {
   }
 
   /**
-   * Downloads {@code fileUrl} into a temp file <b>the caller must delete</b>, capped at {@code
-   * maxBytes} while streaming, so one entry can never fill the temp partition. Follows an
-   * off-origin redirect under {@link
-   * RedirectFollowingFetcher.RedirectPolicy#DROP_AUTHORIZATION_OFF_ORIGIN}: an admin chose this
-   * URL. {@code rateLimitListener} is told about every wait and retry on a {@code 429}.
+   * Downloads {@code fileUrl} into a temp file the caller must delete, capped at {@code maxBytes}
+   * while streaming. Follows off-origin redirects under {@link
+   * RedirectFollowingFetcher.RedirectPolicy#DROP_AUTHORIZATION_OFF_ORIGIN}. {@code
+   * rateLimitListener} is told about every wait and retry on a {@code 429}.
    *
    * @throws HttpStatusException on any status but {@code 200}
-   * @throws AttachmentTooLargeException if the response body exceeds {@code maxBytes}; the partial
-   *     temp file is deleted before it is thrown
+   * @throws AttachmentTooLargeException if the body exceeds {@code maxBytes}; the partial file is
+   *     deleted first
    */
   public Path download(
       HttpClient httpClient,
@@ -142,12 +141,10 @@ public class BoundedDownloader {
   }
 
   /**
-   * Reads at most {@code maxBytes} of {@code fileUrl}'s body for content detection alone, in
-   * memory, never on disk, so a rejected listing entry normally costs only this bounded read -
-   * except for an unresolved container, which {@code SupportedDocumentFormats#decideForPrefix} then
-   * fetches in full. An accepted entry costs two requests, deliberately preferred over streaming
-   * one connection through both phases. {@code rateLimitListener} is told about every wait and
-   * retry on a {@code 429}.
+   * Reads at most {@code maxBytes} of {@code fileUrl}'s body into memory for content detection; an
+   * accepted entry costs a second request ({@code SupportedDocumentFormats#decideForPrefix} fetches
+   * an unresolved container in full). {@code rateLimitListener} is told about every wait and retry
+   * on a {@code 429}.
    */
   public byte[] downloadPrefix(
       HttpClient httpClient,
@@ -202,22 +199,16 @@ public class BoundedDownloader {
   }
 
   /**
-   * Downloads {@code fileUrl} into a temp file <b>the caller must delete</b>, capped at {@code
-   * maxBytes} while streaming. Used for attachments a feed operator controls, so unlike {@link
-   * #download} it follows a redirect only within {@code fileUrl}'s own origin ({@link
+   * Downloads {@code fileUrl} into a temp file the caller must delete, capped at {@code maxBytes},
+   * following redirects only within its own origin ({@link
    * RedirectFollowingFetcher.RedirectPolicy#REJECT_OFF_ORIGIN}).
    *
-   * @param authHeader the {@code Authorization} header value to send (e.g. {@code Basic ...}), or
-   *     {@code null} to send none
-   * @return the temp file alongside the response's declared {@code Content-Type}, which the
-   *     Government Site Builder attachment profile needs to derive a file extension its URLs do not
-   *     carry
+   * @param authHeader the {@code Authorization} header value, or {@code null} for none
+   * @return the temp file with the response's declared {@code Content-Type}
    * @throws HttpStatusException on any status but {@code 200}
-   * @throws AttachmentTooLargeException if the response body exceeds {@code maxBytes}
-   * @throws RedirectFollowingFetcher.RedirectRejectedException if the request was redirected to a
-   *     different origin than {@code fileUrl}'s own - scheme, host or normalized port. A protocol
-   *     downgrade (https to http) is refused with the same exception even on an otherwise same-host
-   *     redirect.
+   * @throws AttachmentTooLargeException if the body exceeds {@code maxBytes}
+   * @throws RedirectFollowingFetcher.RedirectRejectedException on a redirect to another origin
+   *     (scheme, host or normalized port) or a protocol downgrade
    */
   public DownloadedFile downloadBounded(
       HttpClient httpClient, String fileUrl, String fileName, long maxBytes, String authHeader)
@@ -284,12 +275,11 @@ public class BoundedDownloader {
   }
 
   /**
-   * Streams {@code fileUrl} without ever buffering the full body, for a click-driven path a viewer
-   * can trigger arbitrarily often; redirects are restricted as in {@link #downloadBounded}, a
-   * {@code 429} is not waited out. The returned {@link DownloadedStream#stream()} is the live body,
-   * closed by the caller and wrapped so a read past {@code maxBytes} throws and the body ends
-   * {@code transferTimeout} after the answer's start ({@link BoundedStreams#inputBefore}); an
-   * over-large declared {@code Content-Length} is rejected up front.
+   * Streams {@code fileUrl} without buffering the body; redirects restricted as in {@link
+   * #downloadBounded}, a {@code 429} is not waited out. The caller closes {@link
+   * DownloadedStream#stream()}; reading past {@code maxBytes} throws and the body ends {@code
+   * transferTimeout} after the answer's start; an over-large declared {@code Content-Length} is
+   * rejected up front.
    *
    * @param perRequestTimeout the bound of each hop up to its answer
    * @param transferTimeout the bound of the whole body from the answer's start

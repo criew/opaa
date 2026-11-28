@@ -14,16 +14,11 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Component;
 
 /**
- * The library-shaped surface of the asset rights: every library endpoint asks here, and this class
- * answers from the asset shell - {@link AssetAccessService} for the formula (grants and the
- * organization-wide release), {@link AssetAuthorization} for administration, where a system
- * administrator counts as {@link AssetRole#OWNER}. Reading a library's content ({@link
- * #requireContentRead}) needs the formula, not the administration - the shell's rule for every
- * type.
- *
- * <p>Two access paths, deliberately not unified: {@link #effectiveRole} is cached per library for
- * the CRUD hot path, {@link #readableLibraryIds} backs the search filter and is never cached - see
- * {@link AssetAccessService}.
+ * The library-shaped surface of the asset rights: {@link AssetAccessService} for the formula,
+ * {@link AssetAuthorization} for administration (a system administrator counts as {@link
+ * AssetRole#OWNER}). Reading content ({@link #requireContentRead}) needs the formula. {@link
+ * #effectiveRole} is cached per library; {@link #readableLibraryIds} backs the search filter and is
+ * never cached.
  */
 @Component
 public class LibraryAccessService {
@@ -111,14 +106,9 @@ public class LibraryAccessService {
 
   /**
    * Whether {@code userId} holds {@link AssetRole#OWNER} on {@code library} on a basis they did not
-   * create for themselves - see {@link AssetAccessService#holdsIndependentOwnerRole}. Used by
-   * {@code LibraryDiagnosticsLockService} for the one rule that must hold against the
-   * administration itself.
-   *
-   * <p><b>The named-owner exception is only half closed, and the open half is administratively
-   * reachable:</b> membership in an owning {@code AD_HOC} group is editable by a system
-   * administrator. That path stays open by decision; closing it would be a change to group
-   * administration.
+   * create themselves ({@link AssetAccessService#holdsIndependentOwnerRole}), for {@code
+   * LibraryDiagnosticsLockService}. Known open half by decision: membership in an owning {@code
+   * AD_HOC} group is editable by a system administrator.
    */
   public boolean holdsIndependentOwnerRole(KnowledgeLibrary library, UUID userId) {
     Set<UUID> groupIds = assetAccessService.groupIdsForUser(userId);
@@ -146,15 +136,9 @@ public class LibraryAccessService {
   }
 
   /**
-   * The effective {@link AssetRole} for every one of {@code libraries}, for {@code userId} - the
-   * list counterpart of {@link #effectiveRole}, reading every grant in one query (see {@link
-   * AssetAccessService#effectiveRoles}). Floored at {@link AssetRole#VIEWER}: every library passed
-   * here is already in the caller's {@link #readableLibraryIds}, and {@code myRole} is required by
-   * the specification.
-   *
-   * <p><b>Never bypasses to {@link AssetRole#OWNER} for a system admin</b>: the list itself never
-   * does, so a bypassed role would mislabel an administratively reached library as one the admin
-   * owns.
+   * The effective {@link AssetRole} of {@code userId} for every one of {@code libraries}, in one
+   * query, floored at {@link AssetRole#VIEWER} (callers pass readable libraries only). Never
+   * bypasses to {@link AssetRole#OWNER} for a system admin.
    */
   public Map<UUID, AssetRole> effectiveRolesForReadableLibraries(
       List<KnowledgeLibrary> libraries, UUID userId) {

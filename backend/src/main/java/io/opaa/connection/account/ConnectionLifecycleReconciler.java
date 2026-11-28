@@ -34,12 +34,10 @@ import org.springframework.transaction.event.TransactionalEventListener;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * Aligns persons' connections with whether their account is usable (ADR-0041, Entscheidung 4): a
- * deactivated account ends every connection and deletes its secrets at once and records since when;
- * a resting one only records since when; a usable one clears both. Only {@code DEACTIVATED} ends
- * anything - a handover or a changed group does not. Runs daily, after the commit of an event that
- * may have changed usability, and at start, so a restored backup is aligned too. Each person is
- * reconciled in a transaction of their own; its log names numbers, never a person.
+ * Aligns persons' connections with account usability (ADR-0041, Entscheidung 4): only {@code
+ * DEACTIVATED} ends every connection and deletes its secrets; resting records since when; usable
+ * clears both. Runs daily, after the commit of an event that may change usability, and at start.
+ * One transaction per person; logs only numbers.
  */
 @Component
 public class ConnectionLifecycleReconciler {

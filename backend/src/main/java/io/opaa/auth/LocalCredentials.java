@@ -15,12 +15,10 @@ import java.util.Objects;
 import java.util.UUID;
 
 /**
- * The local half of a local account (ADR-0033, Entscheidung 3): password hash, forced-change and
- * lock state, expiry, address confirmation and the mandatory creation reason, keyed by {@code
- * users.id}. A row exists exactly when the user's issuer is {@link io.opaa.auth.LocalIssuer#URN} -
- * an invariant of the single write path of the local account service, not of the schema. The
- * account state is derived by {@link #state}, never stored; the failed-login counter is never
- * exposed and returns to zero on every successful sign-in, reset and unlock.
+ * The local half of a local account (ADR-0033, Entscheidung 3), keyed by {@code users.id}; exists
+ * exactly for users of {@link io.opaa.auth.LocalIssuer#URN} (kept by the single write path, not the
+ * schema). The state is derived by {@link #state}, never stored; the failed-login counter is never
+ * exposed and resets on every successful sign-in, reset and unlock.
  */
 @Entity
 @Table(name = "local_credentials")

@@ -4,13 +4,11 @@ import java.time.Duration;
 import java.time.Instant;
 
 /**
- * The installation-wide periods of the automatic chat cleanup a space can switch on, as {@link
- * ChatAutoCleanupSettings} holds them. Every value lies within its floor and ceiling, so no setting
- * can turn the cleanup into a short-notice deletion.
+ * The installation-wide periods of the automatic chat cleanup, each within its floor and ceiling.
  *
- * @param archiveAfterDays days without chat activity after which a chat that is not pinned is
- *     archived, {@value #MIN_ARCHIVE_AFTER_DAYS} to {@value #MAX_DAYS}
- * @param deleteAfterDays days in the chat archive after which a chat is deleted, {@value
+ * @param archiveAfterDays days without activity after which an unpinned chat is archived, {@value
+ *     #MIN_ARCHIVE_AFTER_DAYS} to {@value #MAX_DAYS}
+ * @param deleteAfterDays days in the archive after which a chat is deleted, {@value
  *     #MIN_DELETE_AFTER_DAYS} to {@value #MAX_DAYS}
  */
 public record ChatAutoCleanupPeriods(int archiveAfterDays, int deleteAfterDays) {

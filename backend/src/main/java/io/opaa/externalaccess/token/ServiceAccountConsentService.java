@@ -29,16 +29,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * The library administration's consent to a named service account (ADR-0035, Entscheidung 7) -
- * "Fachverfahren mit Zugriff". The bar is the one of the Fremdzugangsfreigabe ({@code
- * LibraryExternalAccessService}): {@link AssetRole#MANAGER} on the library or the system
- * administration, never for a private library, frozen against widening while the succession is
- * open. The Freigabe itself does not count here: a release for colleagues' tools does not say "may
- * feed a Fachverfahren".
- *
- * <p>Every change is historised: the open row is closed and the next one starts, nothing is
- * deleted. The consent takes effect per call ({@link ExternalAccessTokenScopeService}), so a
- * withdrawn or run-out consent leaves every token of the account with the next request.
+ * The library administration's consent to a service account (ADR-0035, Entscheidung 7): {@link
+ * AssetRole#MANAGER} or system administration, never for a private library, frozen while the
+ * succession is open; the Freigabe does not count. Historised, nothing deleted; effective per call,
+ * so a withdrawn or expired consent leaves every token with the next request.
  */
 @Service
 public class ServiceAccountConsentService {

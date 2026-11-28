@@ -6,14 +6,8 @@ import java.util.Objects;
 import java.util.UUID;
 
 /**
- * A permission entry references a user or a group, never both. This is the shared abstraction that
- * a future grant (asset permissions) will point at; this issue introduces the abstraction and its
- * group-membership resolution ({@link GroupMembershipResolver}) ahead of the first grant, because
- * retrofitting a subject type later would touch every grant, query and cache.
- *
- * <p>Carries {@code organizationId} so that {@link GroupMembershipResolver#resolveUserIds} can
- * enforce the organization boundary itself, at the one place every caller goes through, instead of
- * leaving each caller to rebuild that check independently.
+ * A permission entry references a user or a group, never both. Carries {@code organizationId} so
+ * {@link GroupMembershipResolver#resolveUserIds} enforces the organization boundary itself.
  */
 public record PermissionSubject(PermissionSubjectType type, UUID id, UUID organizationId) {
 

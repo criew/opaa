@@ -7,17 +7,10 @@ import io.opaa.auth.AccountUsability.State;
 import java.time.Instant;
 
 /**
- * The one formulation of who may use the local sign-in right now (ADR-0033, Entscheidungen 3 and
- * 4), shared by the login, the refresh rotation, the token validator and {@link AccountUsability}:
- * the account must be {@code ACTIVE} by {@link LocalCredentials#isLoginCapable} - never by {@code
- * locked_at} alone, which outlives an expired lockout - and while the management is switched off
- * only a local {@code SYSTEM_ADMIN} passes.
- *
- * <p>Every rule here is about a <em>local</em> account; the caller must already have established
- * that much. Login and rotation do so through the {@code local_credentials} row they require
- * beforehand, the token validator through an issuer check of its own - a handed-over account
- * (Entscheidung 12) carries the provider's issuer and is not governed by the switch of the local
- * management.
+ * Who may use the local sign-in right now (ADR-0033, Entscheidungen 3 and 4), shared by login,
+ * refresh, token validator and {@link AccountUsability}: {@code ACTIVE} by {@link
+ * LocalCredentials#isLoginCapable} (never by {@code locked_at}), and with management off only a
+ * local {@code SYSTEM_ADMIN}. The caller must already have established that the account is local.
  */
 public final class LocalAccountAccess {
 
@@ -28,17 +21,10 @@ public final class LocalAccountAccess {
   }
 
   /**
-   * Whether a single-use link of the account may still be redeemed (ADR-0033, Entscheidungen 9 and
-   * 11): not after a lock by the administration or for inactivity and not after the expiry date - a
-   * failed-login lockout is the one state a redeemed reset link lifts, and an open invitation is
-   * what a set-password link exists for.
-   *
-   * <p>The expiry is read on its own, before the derived state: {@link LocalCredentials#state} lets
-   * a lock outrank it, so an expired account in a failed-login lockout reports {@code LOCKED} with
-   * {@code FAILED_LOGINS} - the one state the rule below lets pass - and {@code EXPIRED} would
-   * never be seen. Five wrong passwords would have reopened every link of an expired account for a
-   * quarter of an hour, the handover included, and a redeemed handover deletes the expiry date with
-   * the row that carries it.
+   * Whether a single-use link of the account may still be redeemed (ADR-0033, Entscheidungen 9,
+   * 11): not after an admin or inactivity lock nor after expiry; a failed-login lockout does not
+   * block. The expiry is checked before the derived state, which lets a lockout outrank {@code
+   * EXPIRED}.
    */
   public static boolean mayRedeemLink(LocalCredentials credentials, Instant now) {
     Instant expiresAt = credentials.getExpiresAt();

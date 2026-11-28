@@ -10,14 +10,9 @@ import java.util.Set;
 import org.jsoup.nodes.Element;
 
 /**
- * Describes which links on an RSS entry's detail page count as attachments - an explicit code
- * construct rather than an {@code if} chain, so a second CMS with a different pattern becomes a
- * third constant. Selected per feed library in its connector settings, never by guessing the CMS
- * from the feed's address.
- *
- * <p>Both profiles search only inside the content area the article text is extracted from, so a
- * navigation or footer link is never an attachment, and neither ever considers a link to a
- * different host than the detail page's own.
+ * Which links on an RSS detail page count as attachments, selected per feed library, never guessed
+ * from the feed address. Both profiles search only the extracted content area and never consider a
+ * link to another host than the detail page's.
  */
 public enum AttachmentProfile {
 

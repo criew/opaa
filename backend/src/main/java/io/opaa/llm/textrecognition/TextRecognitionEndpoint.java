@@ -1,11 +1,9 @@
 package io.opaa.llm.textrecognition;
 
 import io.opaa.api.types.TextRecognitionConnectionType;
+import io.opaa.common.Sha256;
 import io.opaa.llm.ModelEndpointUri;
 import io.opaa.llm.OptionalRoleEndpoint;
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
 
 /**
@@ -55,16 +53,8 @@ public record TextRecognitionEndpoint(
    * or model would read the pages. Indexing records it as the recipient of recognised text.
    */
   public String configurationId() {
-    try {
-      byte[] digest =
-          MessageDigest.getInstance("SHA-256")
-              .digest(
-                  (connectionType.name() + "\n" + baseUrl + "\n" + model)
-                      .getBytes(StandardCharsets.UTF_8));
-      return HexFormat.of().formatHex(digest, 0, 8);
-    } catch (NoSuchAlgorithmException e) {
-      throw new IllegalStateException("SHA-256 is part of every JRE", e);
-    }
+    byte[] digest = Sha256.bytes(connectionType.name() + "\n" + baseUrl + "\n" + model);
+    return HexFormat.of().formatHex(digest, 0, 8);
   }
 
   /** The model as the shared role observation keys it: connection type and model together. */

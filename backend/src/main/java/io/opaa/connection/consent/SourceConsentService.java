@@ -202,11 +202,10 @@ public class SourceConsentService implements SourceConsentRejections, SourceCons
   }
 
   /**
-   * Stores {@code grant}, which {@code caller} obtained as {@code accountLabel}, as the consent of
-   * {@code library} on {@code profile} - in the caller's transaction, which holds the profile row.
-   * {@code responsible} replaces the one named so far, else the caller answers for a first consent.
-   * A consent given as another account than before needs {@code acceptsAccountChange}, and then
-   * discards the library's run state.
+   * Stores {@code grant}, obtained by {@code caller} as {@code accountLabel}, as the consent of
+   * {@code library} on {@code profile}, in the caller's transaction holding the profile row. {@code
+   * responsible} replaces the previous one, else the caller answers for a first consent. Another
+   * account than before needs {@code acceptsAccountChange} and discards the library's run state.
    *
    * @throws ConflictException 409 {@value #ACCOUNT_CHANGED} for another account unconfirmed, 409
    *     when the library left the profile meanwhile

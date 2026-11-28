@@ -14,12 +14,9 @@ import org.springframework.context.annotation.Profile;
 
 /**
  * Refuses to start the {@code oidc} profile without a strong {@code OPAA_AUTH_JWT_SECRET}
- * (ADR-0033, Entscheidung 6) - the same fail-fast shape as {@link io.opaa.auth.AuthProfileGuard}.
- * Every key of the local issuer is derived from this secret; a missing or placeholder value would
- * leave every local session forgeable. The {@code dev} profile has no local sign-in and is not
- * guarded. The check is the {@link io.opaa.security.ValidSecret} constraint on {@link
- * LocalAuthProperties#jwtSecret()}, evaluated here rather than at binding time so that only this
- * profile pays for it.
+ * (ADR-0033, Entscheidung 6): every local issuer key derives from it. Checks the {@link
+ * io.opaa.security.ValidSecret} constraint of {@link LocalAuthProperties#jwtSecret()} here so only
+ * this profile pays for it.
  */
 @Configuration
 @Profile("oidc")

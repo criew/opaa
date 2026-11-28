@@ -14,13 +14,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * The stored endpoint of one optional model role (ADR-0060, Entscheidung 10), the factory default
- * while its row is missing. Read on every query and availability check, so it is cached; the
- * trigger on the role's table drops the cache on every instance through the {@link InvalidationBus}
- * (ADR-0053, Entscheidung 5).
- *
- * <p>A stored key that cannot be decrypted is passed on as no key and logged: the endpoint then
- * refuses the call, which the role reports as its state.
+ * The stored endpoint of one optional role (ADR-0060, Entscheidung 10), factory default without a
+ * row; cached, dropped on every instance via the {@link InvalidationBus} (ADR-0053, Entscheidung
+ * 5). An undecryptable key is passed on as no key and logged.
  */
 public abstract class OptionalRoleEndpoints<E extends OptionalRoleEndpoint>
     implements InvalidationSubscriber, MeteredCaches {

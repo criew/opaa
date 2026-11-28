@@ -164,11 +164,9 @@ final class S3FullSync implements AutoCloseable, FileSyncWording {
   }
 
   /**
-   * The folder chain of {@code key} below the scope's prefix, joined with {@link
-   * SourceDocumentContext#HIERARCHY_SEPARATOR}; {@code null} for a key directly under the prefix.
-   * Deliberately not the mirrored folder chain ({@link S3FolderPath}): the hierarchy path is
-   * prefix-relative and complete, whatever the number of scopes, the folder limit or a segment no
-   * folder row can carry.
+   * Folder chain of {@code key} below the scope prefix, joined with {@link
+   * SourceDocumentContext#HIERARCHY_SEPARATOR}; {@code null} directly under the prefix. Unlike
+   * {@link S3FolderPath} always prefix-relative and complete.
    */
   static String hierarchyPath(S3Scope scope, String key) {
     String relative = key.startsWith(scope.prefix()) ? key.substring(scope.prefix().length()) : key;

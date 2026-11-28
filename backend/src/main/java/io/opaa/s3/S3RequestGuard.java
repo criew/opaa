@@ -17,12 +17,10 @@ import software.amazon.awssdk.core.interceptor.ExecutionInterceptor;
 import software.amazon.awssdk.http.SdkHttpRequest;
 
 /**
- * Sees every wire attempt of an {@link S3SdkClient}: validates the target the signed request goes
- * to, and - when a {@link SourceRequestMeter} is attached - counts the attempt, charges the request
- * budget and measures the wait after a throttled answer. The target check belongs to every client
- * (ADR-0027, Entscheidung 8; ADR-0030, Entscheidung 8); meter and budget only to a connector run,
- * so a client without a meter is never counted and never budgeted. A budget of {@code 0} is
- * unbounded. Refusals are {@link NonRetryableException}s the SDK does not retry.
+ * Sees every wire attempt of an {@link S3SdkClient}: always validates the target (ADR-0027,
+ * Entscheidung 8; ADR-0030, Entscheidung 8); with a {@link SourceRequestMeter} it also counts the
+ * attempt, charges the budget ({@code 0} = unbounded) and measures throttle waits. Refusals are
+ * {@link NonRetryableException}s.
  */
 public final class S3RequestGuard implements ExecutionInterceptor {
 

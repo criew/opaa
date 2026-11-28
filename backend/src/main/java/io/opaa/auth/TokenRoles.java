@@ -4,13 +4,10 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * What a token says about its bearer's system role - and whether it says anything at all. A
- * provider's roles claim is authoritative: the values it carries decide {@code SYSTEM_ADMIN},
- * {@code AUDITOR} or {@code USER}, and a claim that names none of the configured role values is
- * therefore a withdrawal. A token that carries no usable claim says nothing, and no role may be
- * derived from it. The two are different values here so that no caller can fold them back into one
- * empty list - an empty list would read as {@code USER} and silently demote every administrator and
- * auditor of a provider whose role mapper is gone.
+ * What a token says about its bearer's system role, and whether it says anything. A roles claim is
+ * authoritative; one naming no configured value is a withdrawal. A token without usable claim says
+ * nothing. Kept as distinct values so nobody folds them into an empty list, which would silently
+ * demote every administrator and auditor of a provider whose role mapper is gone.
  */
 public sealed interface TokenRoles {
 

@@ -22,21 +22,11 @@ import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 
 /**
- * Reads stored chunks straight out of the pgvector table - text and metadata only, the embedding
- * column is never selected. Two callers: the administration page, which lists a whole document at
- * once, and the reading path {@link PassageFetchService}, which reads a bounded window or one page
- * at a time and never materializes a whole document.
- *
- * <p>The organization boundary is checked against the {@code documents} table, never against the
- * chunk's own {@code organization_id} metadatum: older chunks may lack it, and a chunk whose
- * document no longer exists is treated as absent. Schema/table name come from the same {@code
- * spring.ai.vectorstore.pgvector.*} properties {@code PgVectorStore} binds, as in {@code
- * ChunkEmbeddingLookup}.
- *
- * <p>Organization membership is not a reading permission. The two administration entries ({@link
- * #inspectChunk}, {@link #inspectDocumentChunks}) therefore also require the caller to be able to
- * read the document's library, with no system-administration floor - a chunk carries the document's
- * text. The reading path passes its own scope in and keeps deciding for itself.
+ * Reads stored chunks from the pgvector table, text and metadata only, never the embedding. The
+ * organization boundary is checked against {@code documents}, never the chunk's metadatum; a chunk
+ * without document is absent. {@link #inspectChunk} and {@link #inspectDocumentChunks} also require
+ * read access to the library, without admin floor; {@link PassageFetchService} passes its own
+ * scope.
  */
 @Service
 public class ChunkInspectionService {
