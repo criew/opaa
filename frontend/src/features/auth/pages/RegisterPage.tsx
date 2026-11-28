@@ -92,8 +92,7 @@ export default function RegisterPage() {
         })
       }
       busy={busy}
-      submitLabel="Registrieren"
-      busyLabel="Wird registriert …"
+      submitLabel={busy ? 'Wird registriert …' : 'Registrieren'}
       footer={
         <>
           {/* The installation's own privacy notice is not a page of this product yet - naming

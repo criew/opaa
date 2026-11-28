@@ -125,8 +125,7 @@ export default function SetPasswordPage() {
         )
       }
       busy={busy}
-      submitLabel="Passwort festlegen"
-      busyLabel="Wird gespeichert …"
+      submitLabel={busy ? 'Wird gespeichert …' : 'Passwort festlegen'}
     >
       <NewPasswordField
         id="set-password-new"

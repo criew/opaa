@@ -23,8 +23,8 @@ interface AuthFormProps {
   intro: ReactNode
   onSubmit: (event: FormEvent) => void
   busy: boolean
+  /** The button's label, the in-flight wording while `busy`. */
   submitLabel: string
-  busyLabel: string
   /** The fields, above the submit button; the caller disables them while `busy`. */
   children: ReactNode
   /** What follows the form; the way back to the sign-in unless given. */
@@ -46,7 +46,6 @@ export default function AuthForm({
   onSubmit,
   busy,
   submitLabel,
-  busyLabel,
   children,
   footer = <SignInLink sx={{ mt: 3 }} />,
 }: AuthFormProps) {
@@ -74,7 +73,7 @@ export default function AuthForm({
             disabled={busy}
             sx={{ alignSelf: 'flex-start', borderRadius: `${radius.md}px`, minWidth: 140 }}
           >
-            {busy ? busyLabel : submitLabel}
+            {submitLabel}
           </Button>
         </Stack>
       </Box>

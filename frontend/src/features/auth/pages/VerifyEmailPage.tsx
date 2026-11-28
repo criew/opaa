@@ -67,7 +67,7 @@ export default function VerifyEmailPage() {
     },
   )
 
-  async function confirm() {
+  async function confirmAddress() {
     await confirmRegistration(token, displayName.trim(), password)
     // The backend ended every session of the account; a local one still held by this tab would
     // otherwise follow "Zur Anmeldung" into the application with a dead token.
@@ -122,13 +122,12 @@ export default function VerifyEmailPage() {
       onSubmit={(event) =>
         submit(
           event,
-          confirm,
+          confirmAddress,
           password !== repeated ? { repeatedPassword: MISMATCH_MESSAGE } : undefined,
         )
       }
       busy={busy}
-      submitLabel="Adresse bestätigen"
-      busyLabel="Wird gespeichert …"
+      submitLabel={busy ? 'Wird gespeichert …' : 'Adresse bestätigen'}
     >
       <FormField
         id="verify-email-display-name"

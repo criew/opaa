@@ -134,8 +134,7 @@ export default function ChangePasswordPage() {
       intro={passwordPolicyText(minLength)}
       onSubmit={submit}
       busy={busy}
-      submitLabel="Speichern"
-      busyLabel="Wird gespeichert …"
+      submitLabel={busy ? 'Wird gespeichert …' : 'Speichern'}
       footer={
         // A forced change locks every other route; without this the only way out would be closing
         // the browser.

@@ -77,8 +77,7 @@ export default function ForgotPasswordPage() {
         })
       }
       busy={busy}
-      submitLabel="Link anfordern"
-      busyLabel="Wird gesendet …"
+      submitLabel={busy ? 'Wird gesendet …' : 'Link anfordern'}
     >
       <FormField
         id="forgot-password-email"
