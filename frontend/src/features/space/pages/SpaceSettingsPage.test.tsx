@@ -1,3 +1,4 @@
+import { AxiosError } from 'axios'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useLocation } from 'react-router'
@@ -634,7 +635,9 @@ describe('SpaceSettingsPage', () => {
     const user = userEvent.setup()
     await screen.findByText('Owner')
     vi.mocked(getSpace).mockRejectedValueOnce(
-      new Error('HTTP 403', { cause: { response: { status: 403 } } }),
+      new Error('HTTP 403', {
+        cause: new AxiosError('failed', undefined, undefined, undefined, { status: 403 } as never),
+      }),
     )
 
     const menu = await openMemberMenu(user, 'Owner')

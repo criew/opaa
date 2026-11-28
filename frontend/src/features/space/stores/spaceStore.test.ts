@@ -1,3 +1,4 @@
+import { AxiosError } from 'axios'
 import { describe, expect, it, vi, beforeEach } from 'vitest'
 import { ASSOCIATIONS_NOT_REFRESHED, MEMBERS_NOT_REFRESHED, useSpaceStore } from './spaceStore'
 import { resetAllStores } from '@/shared/session/resettableStores'
@@ -436,7 +437,9 @@ describe('spaceStore', () => {
       createdAt: '2026-03-01T10:00:00Z',
     })
     const httpError = (status: number) =>
-      new Error(`HTTP ${status}`, { cause: { response: { status } } })
+      new Error(`HTTP ${status}`, {
+        cause: new AxiosError('failed', undefined, undefined, undefined, { status } as never),
+      })
 
     beforeEach(async () => {
       await useSpaceStore.getState().selectSpace('space-project')
