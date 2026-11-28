@@ -40,6 +40,7 @@ import PromptTextHighlight from '../components/PromptTextHighlight'
 import EmptyState from '@/shared/ui/states/EmptyState'
 import LoadError from '@/shared/ui/states/LoadError'
 import LoadingState from '@/shared/ui/states/LoadingState'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 const ROLE_ORDER: AssetRole[] = ['VIEWER', 'EDITOR', 'MANAGER', 'OWNER']
 
@@ -97,7 +98,7 @@ function PromptsArea({
     try {
       await removePrompt(library.id, prompt.id)
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : 'Löschen fehlgeschlagen')
+      setActionError(errorMessage(err, 'Löschen fehlgeschlagen'))
     }
   }
 
@@ -326,7 +327,7 @@ export default function PromptLibraryDetailPage() {
       await deleteLibrary(libraryId)
       navigate(CATALOG_ROUTE)
     } catch (err) {
-      setDeleteError(err instanceof Error ? err.message : 'Löschen fehlgeschlagen')
+      setDeleteError(errorMessage(err, 'Löschen fehlgeschlagen'))
     }
   }
 

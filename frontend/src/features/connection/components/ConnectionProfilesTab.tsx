@@ -34,6 +34,7 @@ import { accessOf, attentionOf, profileAccessEntry, signsInItself, summaryOf } f
 import EmptyState from '@/shared/ui/states/EmptyState'
 import LoadError from '@/shared/ui/states/LoadError'
 import LoadingState from '@/shared/ui/states/LoadingState'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 function connectionCount(count: number) {
   return count === 1 ? '1 Verbindung' : `${count} Verbindungen`
@@ -96,9 +97,7 @@ export default function ConnectionProfilesTab() {
           setOverviewError(null)
         })
         .catch((err: unknown) =>
-          setOverviewError(
-            err instanceof Error ? err.message : 'Die Freigaben konnten nicht geladen werden.',
-          ),
+          setOverviewError(errorMessage(err, 'Die Freigaben konnten nicht geladen werden.')),
         ),
     [],
   )
@@ -113,7 +112,7 @@ export default function ConnectionProfilesTab() {
       })
       .catch((err) => {
         if (!cancelled) {
-          setError(err instanceof Error ? err.message : 'Zugänge konnten nicht geladen werden.')
+          setError(errorMessage(err, 'Zugänge konnten nicht geladen werden.'))
         }
       })
       .finally(() => {
@@ -127,9 +126,7 @@ export default function ConnectionProfilesTab() {
       })
       .catch((err) => {
         if (!cancelled) {
-          setTypeError(
-            err instanceof Error ? err.message : 'Quellarten konnten nicht geladen werden.',
-          )
+          setTypeError(errorMessage(err, 'Quellarten konnten nicht geladen werden.'))
         }
       })
     void loadOverview()
@@ -167,7 +164,7 @@ export default function ConnectionProfilesTab() {
       notify(`${connectionCount(result.connections)} getrennt.`, 'success')
       reload()
     } catch (err) {
-      notify(err instanceof Error ? err.message : 'Trennen fehlgeschlagen.', 'error')
+      notify(errorMessage(err, 'Trennen fehlgeschlagen.'), 'error')
     }
   }
 
@@ -188,7 +185,7 @@ export default function ConnectionProfilesTab() {
       )
       reload()
     } catch (err) {
-      notify(err instanceof Error ? err.message : 'Die Sperre ließ sich nicht ändern.', 'error')
+      notify(errorMessage(err, 'Die Sperre ließ sich nicht ändern.'), 'error')
     }
   }
 
@@ -198,7 +195,7 @@ export default function ConnectionProfilesTab() {
       notify(result.message, result.success ? 'success' : 'error')
       reload()
     } catch (err) {
-      notify(err instanceof Error ? err.message : 'Der Anmeldetest ist fehlgeschlagen.', 'error')
+      notify(errorMessage(err, 'Der Anmeldetest ist fehlgeschlagen.'), 'error')
     }
   }
 
@@ -217,7 +214,7 @@ export default function ConnectionProfilesTab() {
       reload()
       return true
     } catch (err) {
-      notify(err instanceof Error ? err.message : 'Löschen fehlgeschlagen.', 'error')
+      notify(errorMessage(err, 'Löschen fehlgeschlagen.'), 'error')
       return false
     }
   }

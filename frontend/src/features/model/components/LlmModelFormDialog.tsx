@@ -24,6 +24,7 @@ import SetupField from '@/shared/ui/setup/SetupField'
 import { isBlank, urlError, type SetupErrors } from '@/shared/ui/setup/setupNames'
 import { fontSize } from '@/shared/theme/tokens'
 import FormDialog from '@/shared/ui/dialog/FormDialog'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 interface LlmModelFormDialogProps {
   open: boolean
@@ -187,7 +188,7 @@ export default function LlmModelFormDialog({
     } catch (err) {
       result = {
         success: false,
-        message: err instanceof Error ? err.message : 'Verbindungstest fehlgeschlagen',
+        message: errorMessage(err, 'Verbindungstest fehlgeschlagen'),
       }
     }
     if (ticket !== latestTest.current) return

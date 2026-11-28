@@ -36,6 +36,7 @@ import {
 import { fontSize } from '@/shared/theme/tokens'
 import FormDialog from '@/shared/ui/dialog/FormDialog'
 import LoadingState from '@/shared/ui/states/LoadingState'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 interface CreateExternalAccessTokenDialogProps {
   /** The installation's maximum lifetime; it is also the default of the expiry date. */
@@ -167,9 +168,7 @@ export default function CreateExternalAccessTokenDialog({
       .catch((err: unknown) => {
         if (!active) return
         setLibraries([])
-        setError(
-          err instanceof Error ? err.message : 'Die Bibliotheken konnten nicht geladen werden.',
-        )
+        setError(errorMessage(err, 'Die Bibliotheken konnten nicht geladen werden.'))
       })
     return () => {
       active = false
@@ -194,7 +193,7 @@ export default function CreateExternalAccessTokenDialog({
           ) ?? current,
       )
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Der Favorit konnte nicht gespeichert werden')
+      setError(errorMessage(err, 'Der Favorit konnte nicht gespeichert werden'))
     }
   }
 
@@ -244,7 +243,7 @@ export default function CreateExternalAccessTokenDialog({
       } else if (isRecentLoginRequired(err)) {
         setError(recentLoginRefusalMessage(afterProviderSignIn && !afterConfirmation))
       } else {
-        setError(err instanceof Error ? err.message : 'Das Token konnte nicht erzeugt werden.')
+        setError(errorMessage(err, 'Das Token konnte nicht erzeugt werden.'))
       }
     } finally {
       setIsSaving(false)

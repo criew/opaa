@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { getUserSummaries } from '../api/userApi'
 import type { UserSummary } from '@/shared/api/types'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 const SEARCH_DEBOUNCE_MS = 300
 // Mirrors UserService#searchInOrganization's own minimum (backend/src/main/java/io/opaa/auth/
@@ -81,7 +82,7 @@ export function useUserSearch(): UseUserSearchResult {
           if (requestIdRef.current !== requestId) return
           setUsers([])
           setIsLoading(false)
-          setError(err instanceof Error ? err.message : 'Die Nutzersuche ist fehlgeschlagen.')
+          setError(errorMessage(err, 'Die Nutzersuche ist fehlgeschlagen.'))
         })
     }, SEARCH_DEBOUNCE_MS)
   }

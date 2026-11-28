@@ -50,6 +50,7 @@ import { formatDate } from '@/shared/utils/formatDate'
 import EmptyState from '@/shared/ui/states/EmptyState'
 import LoadError from '@/shared/ui/states/LoadError'
 import LoadingState from '@/shared/ui/states/LoadingState'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 const grantableRoles: AssetRole[] = ['VIEWER', 'EDITOR', 'MANAGER', 'OWNER']
 
@@ -207,7 +208,7 @@ export default function AssetGrantsSection({ assetType, assetId }: AssetGrantsSe
     try {
       await revokeExistingGrant(assetType, assetId, grant.id)
     } catch (err) {
-      setRowError(err instanceof Error ? err.message : 'Freigabe konnte nicht entzogen werden')
+      setRowError(errorMessage(err, 'Freigabe konnte nicht entzogen werden'))
     }
   }
 
@@ -266,7 +267,7 @@ export default function AssetGrantsSection({ assetType, assetId }: AssetGrantsSe
         resolved = await resolveSelectableGroup(subjectId)
       } catch (err) {
         setSubmitting(false)
-        setFormError(err instanceof Error ? err.message : 'Gruppe nicht gefunden')
+        setFormError(errorMessage(err, 'Gruppe nicht gefunden'))
         return
       }
       setSubmitting(false)

@@ -9,6 +9,7 @@ import { updateLibraryMetadataField } from '../../api/libraryMetadataApi'
 import type { LibraryMetadataFieldResponse } from '@/shared/api/types'
 import ChangeImpactNotice from './ChangeImpactNotice'
 import FormDialog from '@/shared/ui/dialog/FormDialog'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 /**
  * Label and Wirkstellen of an existing field. Type, key and value list stay -
@@ -50,7 +51,7 @@ export default function EditFieldDialog({
       })
       onSaved()
     } catch (err) {
-      onError(err instanceof Error ? err.message : 'Das Feld konnte nicht geändert werden')
+      onError(errorMessage(err, 'Das Feld konnte nicht geändert werden'))
     }
   }
 

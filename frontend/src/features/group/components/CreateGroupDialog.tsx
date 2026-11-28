@@ -7,6 +7,7 @@ import { useGroupStore } from '../stores/groupStore'
 import GroupFormFields, { type GroupFormValues } from './GroupFormFields'
 import InitialStewardsSection from './InitialStewardsSection'
 import FormDialog from '@/shared/ui/dialog/FormDialog'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 interface CreateGroupDialogProps {
   open: boolean
@@ -67,7 +68,7 @@ function CreateGroupDialogContent({ onClose, onCreated }: Omit<CreateGroupDialog
       })
       onCreated()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Gruppe konnte nicht angelegt werden')
+      setError(errorMessage(err, 'Gruppe konnte nicht angelegt werden'))
     } finally {
       setSubmitting(false)
     }

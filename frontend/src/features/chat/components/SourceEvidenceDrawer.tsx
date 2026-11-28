@@ -35,6 +35,7 @@ import { notify } from '@/shared/stores/notificationStore'
 import { downloadChatAttachment } from '../api/chatAttachmentApi'
 import { focusRingWidthPx, fontFamily, fontSize, iconSize } from '@/shared/theme/tokens'
 import { formatDate, formatDateTime } from '@/shared/utils/formatDate'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 interface SourceEvidenceDrawerProps {
   open: boolean
@@ -201,10 +202,7 @@ export default function SourceEvidenceDrawer({
       }
       await downloadDocumentContent(doc.documentId, doc.fileName)
     } catch (err) {
-      notify(
-        err instanceof Error ? err.message : 'Das Original konnte nicht geladen werden.',
-        'error',
-      )
+      notify(errorMessage(err, 'Das Original konnte nicht geladen werden.'), 'error')
     } finally {
       setDownloading(null)
     }

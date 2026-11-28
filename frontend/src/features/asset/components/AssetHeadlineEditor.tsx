@@ -7,6 +7,7 @@ import PageHeading from '@/shared/ui/a11y/PageHeading'
 import FormField from '@/shared/ui/form/FormField'
 import { fontSize } from '@/shared/theme/tokens'
 import FormDialog from '@/shared/ui/dialog/FormDialog'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 export interface AssetHeadlineProps {
   /** Prefix of the field ids, unique per page. */
@@ -132,7 +133,7 @@ export function EditHeadlineDialog({
       await onSave(draft.name, draft.description)
       onClose()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Speichern fehlgeschlagen')
+      setError(errorMessage(err, 'Speichern fehlgeschlagen'))
     } finally {
       setSaving(false)
     }

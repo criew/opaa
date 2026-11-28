@@ -19,6 +19,7 @@ import {
 } from '../api/auditorRoleRequestApi'
 import AuditorSetupLinkDialog, { type AuditorSetupLink } from '../components/AuditorSetupLinkDialog'
 import { formatDate, formatDateTime } from '@/shared/utils/formatDate'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 function personOf(request: AuditorRoleRequestResponse): string {
   return request.displayName ?? request.email ?? 'Unbenanntes Konto'
@@ -58,7 +59,7 @@ export default function AuditorRoleRequestsPage() {
         }
       })
       .catch((err: unknown) => {
-        if (!cancelled) setLoadError(err instanceof Error ? err.message : '')
+        if (!cancelled) setLoadError(errorMessage(err, ''))
       })
     return () => {
       cancelled = true
@@ -88,7 +89,7 @@ export default function AuditorRoleRequestsPage() {
         ? gate.refusal(err, () => void decide(request, true, true), afterConfirmation)
         : null
       if (refused === null) {
-        setError(err instanceof Error ? err.message : 'Der Antrag konnte nicht entschieden werden.')
+        setError(errorMessage(err, 'Der Antrag konnte nicht entschieden werden.'))
       } else if (refused) {
         setError(refused)
       }

@@ -7,6 +7,7 @@ import type { TextRecognitionBlockListResponse, TextRecognitionBlock } from '@/s
 import { getTextRecognitionBlocks, releaseTextRecognitionBlock } from '../api/indexingApi'
 import { fontSize } from '@/shared/theme/tokens'
 import { formatDateTime } from '@/shared/utils/formatDate'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 interface TextRecognitionNoticeProps {
   libraryId: string
@@ -53,7 +54,7 @@ export default function TextRecognitionNotice({
       await releaseTextRecognitionBlock(libraryId, block.documentId)
       setReload((value) => value + 1)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Die Sperre konnte nicht aufgehoben werden')
+      setError(errorMessage(err, 'Die Sperre konnte nicht aufgehoben werden'))
     }
   }
 

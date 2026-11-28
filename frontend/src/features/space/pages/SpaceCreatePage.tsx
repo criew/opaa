@@ -42,6 +42,7 @@ import { useMyCapabilities } from '@/shared/session/useMyCapabilities'
 import { getChatAutoCleanupPeriods } from '../api/spaceApi'
 import { capabilityMissingMessage, spaceRoleLabel } from '@/shared/utils/labels'
 import type { ChatAutoCleanupPeriods, PermissionSubjectType, SpaceRole } from '@/shared/api/types'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 const STEPS = [STEP_MASTER_DATA, 'Mitglieder', 'Inhalte', STEP_REVIEW] as const
 const STEP_MEMBERS = 1
@@ -224,7 +225,7 @@ export default function SpaceCreatePage() {
       navigate(`/spaces/${spaceId}`)
     } catch (err) {
       // Space, members and assets are created together or not at all - nothing to clean up here.
-      const reason = err instanceof Error ? err.message : null
+      const reason = errorMessage(err, null)
       setError(
         `Der Space wurde nicht angelegt${reason ? `: ${reason}` : '.'} Prüfen Sie Mitglieder und Inhalte und versuchen Sie es erneut.`,
       )

@@ -19,6 +19,7 @@ import {
 import type { GroupCreationOptions } from '../api/groupApi'
 import { currentSessionEpoch, isStaleSessionEpoch } from '@/shared/session/sessionEpoch'
 import { registerSessionStore } from '@/shared/session/resettableStores'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 /**
  * Where the list comes from: all groups of the organization, the own responsibilities
@@ -99,7 +100,7 @@ export const useGroupStore = create<GroupState>((set, get) => ({
       set({ groups: sortGroups(loaded), isLoading: false })
     } catch (err) {
       if (isStaleSessionEpoch(sessionEpoch)) return
-      const message = err instanceof Error ? err.message : 'Gruppen konnten nicht geladen werden'
+      const message = errorMessage(err, 'Gruppen konnten nicht geladen werden')
       set({ error: message, isLoading: false })
     }
   },
@@ -112,8 +113,7 @@ export const useGroupStore = create<GroupState>((set, get) => ({
       set({ groupDetails: { ...get().groupDetails, [groupId]: group } })
     } catch (err) {
       if (isStaleSessionEpoch(sessionEpoch)) return
-      const message =
-        err instanceof Error ? err.message : 'Gruppendetails konnten nicht geladen werden'
+      const message = errorMessage(err, 'Gruppendetails konnten nicht geladen werden')
       set({ error: message })
     }
   },

@@ -7,6 +7,7 @@ import {
   updateBranding,
   uploadBrandingImage,
 } from './brandingApi'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 /**
  * What an operator may upload, in the order the branding form shows it. `maxBytes`
@@ -88,8 +89,7 @@ export const useBrandingStore = create<BrandingState>((set) => ({
     try {
       set({ branding: await updateBranding(request), isSaving: false })
     } catch (err) {
-      const message =
-        err instanceof Error ? err.message : 'Branding konnte nicht gespeichert werden'
+      const message = errorMessage(err, 'Branding konnte nicht gespeichert werden')
       set({ error: message, isSaving: false })
       throw err
     }
@@ -101,8 +101,7 @@ export const useBrandingStore = create<BrandingState>((set) => ({
     try {
       set({ branding: await uploadBrandingImage(slot, file), isSaving: false })
     } catch (err) {
-      const message =
-        err instanceof Error ? err.message : `${label} konnte nicht gespeichert werden`
+      const message = errorMessage(err, `${label} konnte nicht gespeichert werden`)
       set({ error: message, isSaving: false })
       throw err
     }
@@ -114,7 +113,7 @@ export const useBrandingStore = create<BrandingState>((set) => ({
     try {
       set({ branding: await deleteBrandingImage(slot), isSaving: false })
     } catch (err) {
-      const message = err instanceof Error ? err.message : `${label} konnte nicht entfernt werden`
+      const message = errorMessage(err, `${label} konnte nicht entfernt werden`)
       set({ error: message, isSaving: false })
       throw err
     }

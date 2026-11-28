@@ -12,6 +12,7 @@ import { fontSize, readingWidth } from '@/shared/theme/tokens'
 import EmptyState from '@/shared/ui/states/EmptyState'
 import LoadError from '@/shared/ui/states/LoadError'
 import LoadingState from '@/shared/ui/states/LoadingState'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 const PAGE_SIZE = 50
 
@@ -35,7 +36,7 @@ export default function SuccessionList({ text }: { text: SuccessionTabText }) {
           setError(null)
         })
         .catch((err: unknown) =>
-          setError(err instanceof Error ? err.message : 'Die Liste konnte nicht geladen werden.'),
+          setError(errorMessage(err, 'Die Liste konnte nicht geladen werden.')),
         )
         .finally(() => setIsLoading(false)),
     [text.kind, page],

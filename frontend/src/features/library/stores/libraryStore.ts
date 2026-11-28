@@ -18,6 +18,7 @@ import type { LibraryDeletionOutcome } from '../api/libraryApi'
 import { updateLibraryDiagnosticsLock } from '../api/diagnosticAccessApi'
 import { currentSessionEpoch, isStaleSessionEpoch } from '@/shared/session/sessionEpoch'
 import { registerSessionStore } from '@/shared/session/resettableStores'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 interface LibraryState {
   libraries: LibraryListResponse[]
@@ -64,8 +65,7 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
       set({ libraries, isLoading: false })
     } catch (err) {
       if (isStaleSessionEpoch(sessionEpoch)) return
-      const message =
-        err instanceof Error ? err.message : 'Bibliotheken konnten nicht geladen werden'
+      const message = errorMessage(err, 'Bibliotheken konnten nicht geladen werden')
       set({ error: message, isLoading: false })
     }
   },
@@ -78,8 +78,7 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
       set({ libraryDetails: { ...get().libraryDetails, [libraryId]: library } })
     } catch (err) {
       if (isStaleSessionEpoch(sessionEpoch)) return
-      const message =
-        err instanceof Error ? err.message : 'Bibliotheksdetails konnten nicht geladen werden'
+      const message = errorMessage(err, 'Bibliotheksdetails konnten nicht geladen werden')
       set({ error: message })
     }
   },

@@ -23,6 +23,7 @@ import PromptTextHighlight from './PromptTextHighlight'
 import PromptVariablesTable from './PromptVariablesTable'
 import PromptPreview from './PromptPreview'
 import FormDialog from '@/shared/ui/dialog/FormDialog'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 interface PromptEditorDialogProps {
   open: boolean
@@ -86,8 +87,7 @@ export default function PromptEditorDialog({
       })
       onClose()
     } catch (err) {
-      const message =
-        err instanceof Error ? err.message : 'Der Prompt konnte nicht gespeichert werden'
+      const message = errorMessage(err, 'Der Prompt konnte nicht gespeichert werden')
       const fieldErrors = apiFieldErrors(err).map((fieldError) =>
         fieldError.field
           ? `${promptFieldLabel(fieldError.field, variables)}: ${fieldError.message}`

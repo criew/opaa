@@ -10,6 +10,7 @@ import type { LibraryMetadataFieldType } from '@/shared/api/types'
 import ChangeImpactNotice from './ChangeImpactNotice'
 import { TYPE_LABELS } from './metadataFieldText'
 import FormDialog from '@/shared/ui/dialog/FormDialog'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 /** „Feld anlegen": key, name, type, value list or pattern and Wirkstellen. */
 export default function CreateFieldDialog({
@@ -60,7 +61,7 @@ export default function CreateFieldDialog({
       })
       onCreated()
     } catch (err) {
-      onError(err instanceof Error ? err.message : 'Das Feld konnte nicht angelegt werden')
+      onError(errorMessage(err, 'Das Feld konnte nicht angelegt werden'))
     }
   }
 

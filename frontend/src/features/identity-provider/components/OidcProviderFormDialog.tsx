@@ -13,6 +13,7 @@ import { useRecentLoginGate } from '@/shared/session/useRecentLoginGate'
 import { fontSize } from '@/shared/theme/tokens'
 import FormDialog from '@/shared/ui/dialog/FormDialog'
 import ConnectionTestButton from '@/shared/ui/settings/ConnectionTestButton'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 export const ISSUER_HELP_TEXT =
   'Die Issuer-URI, wie der Anbieter sie in seinen Tokens prägt (bei Keycloak die Realm-Adresse). ' +
@@ -169,7 +170,7 @@ export default function OidcProviderFormDialog({
     } catch (err) {
       setTestResult({
         success: false,
-        message: err instanceof Error ? err.message : 'Verbindungstest fehlgeschlagen',
+        message: errorMessage(err, 'Verbindungstest fehlgeschlagen'),
       })
     } finally {
       setTesting(false)
@@ -189,7 +190,7 @@ export default function OidcProviderFormDialog({
     } catch (err) {
       const refused = gate.refusal(err, () => void save(true), afterConfirmation)
       if (refused === null) {
-        setError(err instanceof Error ? err.message : 'Anbieter konnte nicht gespeichert werden')
+        setError(errorMessage(err, 'Anbieter konnte nicht gespeichert werden'))
       } else if (refused) {
         setError(refused)
       }

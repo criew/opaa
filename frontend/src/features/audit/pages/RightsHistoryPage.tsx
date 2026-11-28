@@ -20,6 +20,7 @@ import type {
 } from '@/shared/api/types'
 import { contentWidth } from '@/shared/theme/tokens'
 import { formatProtocolTime, MISSING_VALUE } from '@/shared/utils/formatDate'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 const BASIS_LABELS: Record<AccessBasis, string> = {
   DIRECT_GRANT: 'Direkte Freigabe',
@@ -92,7 +93,7 @@ export default function RightsHistoryPage() {
       setError(null)
     } catch (err: unknown) {
       setResult(null)
-      setError(err instanceof Error ? err.message : 'Die Auskunft konnte nicht erstellt werden')
+      setError(errorMessage(err, 'Die Auskunft konnte nicht erstellt werden'))
     } finally {
       setIsLoading(false)
     }

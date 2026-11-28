@@ -11,6 +11,7 @@ import GroupFormFields, { type GroupFormValues } from './GroupFormFields'
 import { groupStateReason } from './groupListLabels'
 import { fontSize } from '@/shared/theme/tokens'
 import FormDialog from '@/shared/ui/dialog/FormDialog'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 const SOURCE_NOTICE: Record<string, string> = {
   ORG_UNIT:
@@ -91,9 +92,7 @@ function GroupEditDialogContent({
       notify(`„${isInternal ? name.trim() : group.name}“ wurde gespeichert.`, 'success')
       onClose()
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : 'Die Änderungen konnten nicht gespeichert werden.',
-      )
+      setError(errorMessage(err, 'Die Änderungen konnten nicht gespeichert werden.'))
     } finally {
       setSaving(false)
     }

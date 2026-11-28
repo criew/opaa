@@ -20,6 +20,7 @@ import { contentWidth, fontSize } from '@/shared/theme/tokens'
 import EmptyState from '@/shared/ui/states/EmptyState'
 import LoadError from '@/shared/ui/states/LoadError'
 import LoadingState from '@/shared/ui/states/LoadingState'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 /**
  * The worklist per provider (ADR-0036 Entscheidung 2): the `409` when deleting a
@@ -47,9 +48,7 @@ export default function ProviderGroupWorklistPage() {
           setError(null)
         })
         .catch((err: unknown) =>
-          setError(
-            err instanceof Error ? err.message : 'Die Arbeitsliste konnte nicht geladen werden.',
-          ),
+          setError(errorMessage(err, 'Die Arbeitsliste konnte nicht geladen werden.')),
         )
         .finally(() => setIsLoading(false)),
     [providerId],

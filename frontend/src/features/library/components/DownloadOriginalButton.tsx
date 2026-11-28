@@ -3,6 +3,7 @@ import IconButton from '@mui/material/IconButton'
 import Tooltip from '@mui/material/Tooltip'
 import DownloadIcon from '@mui/icons-material/Download'
 import { notify } from '@/shared/stores/notificationStore'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 interface DownloadOriginalButtonProps {
   /** Saves the original; a rejection is shown as a notification. */
@@ -25,10 +26,7 @@ export default function DownloadOriginalButton({
     try {
       await onDownload()
     } catch (err) {
-      notify(
-        err instanceof Error ? err.message : 'Das Original konnte nicht geladen werden.',
-        'error',
-      )
+      notify(errorMessage(err, 'Das Original konnte nicht geladen werden.'), 'error')
     } finally {
       setBusy(false)
     }

@@ -20,6 +20,7 @@ import {
 } from '../../api/libraryMetadataApi'
 import { fontSize } from '@/shared/theme/tokens'
 import { formatNumber } from '@/shared/utils/formatDate'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 interface MetadataExtractionSettingsSectionProps {
   libraryId: string
@@ -46,9 +47,7 @@ export default function MetadataExtractionSettingsSection({
     getLibraryMetadataQuality(libraryId)
       .then(setQuality)
       .catch((err: unknown) =>
-        setError(
-          err instanceof Error ? err.message : 'Extraktionsgüte konnte nicht geladen werden',
-        ),
+        setError(errorMessage(err, 'Extraktionsgüte konnte nicht geladen werden')),
       )
   }, [libraryId])
 
@@ -57,9 +56,7 @@ export default function MetadataExtractionSettingsSection({
       getLibraryMetadataExtractionSettings(libraryId)
         .then(setSettings)
         .catch((err: unknown) =>
-          setError(
-            err instanceof Error ? err.message : 'Einstellungen konnten nicht geladen werden',
-          ),
+          setError(errorMessage(err, 'Einstellungen konnten nicht geladen werden')),
         )
     }
     loadQuality()
@@ -80,7 +77,7 @@ export default function MetadataExtractionSettingsSection({
       )
       loadQuality()
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Einstellung konnte nicht gespeichert werden')
+      setError(errorMessage(err, 'Einstellung konnte nicht gespeichert werden'))
     } finally {
       setSaving(false)
     }

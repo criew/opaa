@@ -21,6 +21,7 @@ import { formatDate } from '@/shared/utils/formatDate'
 import EmptyState from '@/shared/ui/states/EmptyState'
 import LoadError from '@/shared/ui/states/LoadError'
 import LoadingState from '@/shared/ui/states/LoadingState'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 /** From this many spaces the list gets a search. */
 const SEARCH_FROM = 8
@@ -78,7 +79,7 @@ export default function AssetSpacesList({
         setError(null)
       })
       .catch((err) => {
-        if (!cancelled) setError(err instanceof Error ? err.message : 'Laden fehlgeschlagen')
+        if (!cancelled) setError(errorMessage(err, 'Laden fehlgeschlagen'))
       })
     return () => {
       cancelled = true
@@ -125,7 +126,7 @@ export default function AssetSpacesList({
       )
       onChanged?.()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Entfernen fehlgeschlagen')
+      setError(errorMessage(err, 'Entfernen fehlgeschlagen'))
     }
   }
 

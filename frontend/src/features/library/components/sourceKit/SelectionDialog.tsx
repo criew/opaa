@@ -29,6 +29,7 @@ import FormDialog from '@/shared/ui/dialog/FormDialog'
 import EmptyState from '@/shared/ui/states/EmptyState'
 import LoadError from '@/shared/ui/states/LoadError'
 import LoadingState from '@/shared/ui/states/LoadingState'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 /** A level shows its search field from this many entries on (Prüfliste #35). */
 const SEARCH_FROM = 7
@@ -140,7 +141,7 @@ function SelectionDialogBody({
           alive &&
           setListing({
             token,
-            error: err instanceof Error ? err.message : 'Die Liste konnte nicht geladen werden.',
+            error: errorMessage(err, 'Die Liste konnte nicht geladen werden.'),
           }),
       )
       .finally(() => {

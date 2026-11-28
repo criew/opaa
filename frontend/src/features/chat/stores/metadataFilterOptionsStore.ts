@@ -4,6 +4,7 @@ import { getMetadataFilterOptions } from '../api/searchApi'
 import { isFeatureEnabled } from '@/shared/session/authStore'
 import { currentSessionEpoch, isStaleSessionEpoch } from '@/shared/session/sessionEpoch'
 import { registerSessionStore } from '@/shared/session/resettableStores'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 export interface MetadataFilterScope {
   chatId: string | null
@@ -60,8 +61,7 @@ export const useMetadataFilterOptionsStore = create<MetadataFilterOptionsState>(
       set({ options, optionsScopeKey: metadataFilterScopeKey(scope), isLoading: false })
     } catch (err) {
       if (isStaleSessionEpoch(sessionEpoch) || requestId !== loadSequence) return
-      const message =
-        err instanceof Error ? err.message : 'Filteroptionen konnten nicht geladen werden'
+      const message = errorMessage(err, 'Filteroptionen konnten nicht geladen werden')
       set({ error: message, isLoading: false })
     }
   },

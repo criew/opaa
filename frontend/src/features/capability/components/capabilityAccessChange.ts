@@ -3,6 +3,7 @@ import { grantCapability, revokeCapability } from '../api/capabilityAdminApi'
 import { confirmAction } from '@/shared/stores/confirmStore'
 import { confirmGroupSubject } from '@/features/principal'
 import { planAccessChange, resultSentence, type Access } from './capabilityAccess'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 /**
  * The questions before a change is sent: the confirmation before all accounts lose the right and
@@ -51,8 +52,7 @@ export async function applyAccess(
       done += 1
     }
   } catch (err) {
-    const reason =
-      err instanceof Error ? err.message : 'Die Änderung konnte nicht gespeichert werden.'
+    const reason = errorMessage(err, 'Die Änderung konnte nicht gespeichert werden.')
     throw new Error(
       done === 0
         ? reason

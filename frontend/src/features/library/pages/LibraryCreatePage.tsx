@@ -82,6 +82,7 @@ import CreateSharingStep from '../components/CreateSharingStep'
 import LoadError from '@/shared/ui/states/LoadError'
 import LoadingState from '@/shared/ui/states/LoadingState'
 import { iconSize } from '@/shared/theme/tokens'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 /**
  * The creation wizard for knowledge libraries. Every step
@@ -474,7 +475,7 @@ export default function LibraryCreatePage() {
         setActiveStep(steps.indexOf(STEP_SOURCE_SETUP))
         setError(PENDING_CONNECTION_UNUSABLE)
       } else {
-        setError(err instanceof Error ? err.message : 'Bibliothek konnte nicht erstellt werden')
+        setError(errorMessage(err, 'Bibliothek konnte nicht erstellt werden'))
       }
       setSubmitting(false)
     }

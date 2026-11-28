@@ -3,6 +3,7 @@ import { updateChat } from '../api/chatApi'
 import { isEmptyMetadataFilter } from '../api/queryApi'
 import { currentSessionEpoch, isStaleSessionEpoch } from '@/shared/session/sessionEpoch'
 import type { ChatState } from './chatStore'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 // Monotonically increasing token guarding applyScopeChange's PATCH failure handler: a
 // settings PATCH for chat A that is still in flight when the user navigates to chat B must not
@@ -223,8 +224,7 @@ export function applySettingsChange(
         // requested change may still roll back on failure, so the last action wins rather than
         // the last response.
         if (requestId !== settingsUpdateSequence) return
-        const message =
-          err instanceof Error ? err.message : 'Änderung konnte nicht gespeichert werden'
+        const message = errorMessage(err, 'Änderung konnte nicht gespeichert werden')
         // Rolls back to the last state the server actually confirmed for this chat, not to
         // whatever was locally applied right before this call - if an earlier queued change for
         // the same chat also failed, that snapshot would itself already be stale.

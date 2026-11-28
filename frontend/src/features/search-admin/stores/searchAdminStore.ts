@@ -16,6 +16,7 @@ import {
 } from '../api/searchAdminApi'
 import { currentSessionEpoch, isStaleSessionEpoch } from '@/shared/session/sessionEpoch'
 import { registerSessionStore } from '@/shared/session/resettableStores'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 /**
  * Sequence of the latest loadDocumentChunks call: an answer to an earlier call is dropped, so two
@@ -191,7 +192,7 @@ export const useSearchAdminStore = create<SearchAdminState>((set, get) => {
         if (isStaleSessionEpoch(sessionEpoch)) return
         updateRun(key, libraryId, {
           running: false,
-          error: err instanceof Error ? err.message : failureMessage,
+          error: errorMessage(err, failureMessage),
         })
         return
       }
@@ -218,7 +219,7 @@ export const useSearchAdminStore = create<SearchAdminState>((set, get) => {
       } catch (err) {
         if (isStaleSessionEpoch(sessionEpoch)) return
         set({
-          statusError: err instanceof Error ? err.message : 'Status konnte nicht geladen werden',
+          statusError: errorMessage(err, 'Status konnte nicht geladen werden'),
         })
       }
     },
@@ -237,8 +238,7 @@ export const useSearchAdminStore = create<SearchAdminState>((set, get) => {
       } catch (err) {
         if (isStaleSessionEpoch(sessionEpoch)) return
         set({
-          contextError:
-            err instanceof Error ? err.message : 'Der Diagnosekontext konnte nicht geladen werden',
+          contextError: errorMessage(err, 'Der Diagnosekontext konnte nicht geladen werden'),
         })
       }
     },
@@ -253,7 +253,7 @@ export const useSearchAdminStore = create<SearchAdminState>((set, get) => {
       } catch (err) {
         if (isStaleSessionEpoch(sessionEpoch)) return
         set({
-          diagnosisError: err instanceof Error ? err.message : 'Diagnose fehlgeschlagen',
+          diagnosisError: errorMessage(err, 'Diagnose fehlgeschlagen'),
           isRunningDiagnosis: false,
         })
       }
@@ -272,8 +272,7 @@ export const useSearchAdminStore = create<SearchAdminState>((set, get) => {
       } catch (err) {
         if (isSuperseded()) return
         set({
-          documentChunksError:
-            err instanceof Error ? err.message : 'Chunks konnten nicht geladen werden',
+          documentChunksError: errorMessage(err, 'Chunks konnten nicht geladen werden'),
           isLoadingDocumentChunks: false,
         })
       }

@@ -3,6 +3,7 @@ import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import FormField from '@/shared/ui/form/FormField'
 import FormDialog from '@/shared/ui/dialog/FormDialog'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 interface NewFolderDialogProps {
   open: boolean
@@ -30,7 +31,7 @@ export default function NewFolderDialog({ open, onClose, onCreate }: NewFolderDi
     } catch (err) {
       // Surfaces a 409 name conflict directly in the dialog, where the name is still there
       // to correct, rather than as a page-level alert.
-      setError(err instanceof Error ? err.message : 'Ordner konnte nicht angelegt werden')
+      setError(errorMessage(err, 'Ordner konnte nicht angelegt werden'))
     } finally {
       setSaving(false)
     }

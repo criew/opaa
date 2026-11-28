@@ -25,6 +25,7 @@ import { GroupPicker } from '@/features/principal'
 import { confirmGroupSubject, PROTECTED_GROUP_SEARCH_HINT } from '@/features/principal'
 import { fontSize } from '@/shared/theme/tokens'
 import FormDialog from '@/shared/ui/dialog/FormDialog'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 const scopeLabels: Record<PermissionTransferScope, string> = {
   ASSET_GRANTS: 'Berechtigungen an Objekten',
@@ -133,7 +134,7 @@ export default function PermissionTransferDialog({
       )
     } catch (err) {
       setPreview(null)
-      setError(err instanceof Error ? err.message : 'Die Vorschau konnte nicht erstellt werden.')
+      setError(errorMessage(err, 'Die Vorschau konnte nicht erstellt werden.'))
     } finally {
       setBusy(false)
     }

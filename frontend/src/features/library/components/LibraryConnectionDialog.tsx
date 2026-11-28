@@ -28,6 +28,7 @@ import {
 } from './sourceCore/sourceConnection'
 import { fontFamily } from '@/shared/theme/tokens'
 import FormDialog from '@/shared/ui/dialog/FormDialog'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 /** What the dialog reads of the stored library. */
 export interface ConnectableLibrary {
@@ -136,7 +137,7 @@ export default function LibraryConnectionDialog({
     } catch (err) {
       outcome = {
         token,
-        error: err instanceof Error ? err.message : 'Die Verbindung ließ sich nicht prüfen.',
+        error: errorMessage(err, 'Die Verbindung ließ sich nicht prüfen.'),
       }
     } finally {
       setTesting(false)
@@ -164,7 +165,7 @@ export default function LibraryConnectionDialog({
       }
       onClose()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Der Zugang ließ sich nicht zuordnen.')
+      setError(errorMessage(err, 'Der Zugang ließ sich nicht zuordnen.'))
     } finally {
       setSubmitting(false)
     }

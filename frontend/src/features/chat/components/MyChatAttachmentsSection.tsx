@@ -22,6 +22,7 @@ import {
 import { fontSize, iconSize } from '@/shared/theme/tokens'
 import { formatDate } from '@/shared/utils/formatDate'
 import FormDialog from '@/shared/ui/dialog/FormDialog'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 const UPLOAD_ROLES = new Set(['EDITOR', 'MANAGER', 'OWNER'])
 
@@ -91,7 +92,7 @@ function CopyToLibraryDialog({
       notify(`„${attachment.fileName}“ in ${name} übernommen`, 'success')
       close()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Übernehmen fehlgeschlagen')
+      setError(errorMessage(err, 'Übernehmen fehlgeschlagen'))
     } finally {
       setBusy(false)
     }
@@ -162,8 +163,7 @@ export default function MyChatAttachmentsSection() {
         if (active) setAttachments(loaded)
       },
       (err: unknown) => {
-        if (active)
-          setError(err instanceof Error ? err.message : 'Die Anhänge konnten nicht geladen werden.')
+        if (active) setError(errorMessage(err, 'Die Anhänge konnten nicht geladen werden.'))
       },
     )
     return () => {
@@ -185,13 +185,13 @@ export default function MyChatAttachmentsSection() {
       await deleteChatAttachment(attachment.id)
       setAttachments((current) => current?.filter((entry) => entry.id !== attachment.id) ?? null)
     } catch (err) {
-      notify(err instanceof Error ? err.message : 'Löschen fehlgeschlagen', 'error')
+      notify(errorMessage(err, 'Löschen fehlgeschlagen'), 'error')
     }
   }
 
   const download = (attachment: ChatAttachment) =>
     void downloadChatAttachment(attachment).catch((err: unknown) =>
-      notify(err instanceof Error ? err.message : 'Herunterladen fehlgeschlagen', 'error'),
+      notify(errorMessage(err, 'Herunterladen fehlgeschlagen'), 'error'),
     )
 
   return (

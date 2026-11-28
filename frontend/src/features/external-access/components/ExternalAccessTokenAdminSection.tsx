@@ -31,6 +31,7 @@ import {
 import EmptyState from '@/shared/ui/states/EmptyState'
 import LoadError from '@/shared/ui/states/LoadError'
 import LoadingState from '@/shared/ui/states/LoadingState'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 const STATUS_TONE: Record<ExternalAccessTokenStatus, StatusTone> = {
   ACTIVE: 'success',
@@ -124,9 +125,7 @@ export default function ExternalAccessTokenAdminSection({
           setError(null)
         })
         .catch((err: unknown) => {
-          setError(
-            err instanceof Error ? err.message : 'Die Tokenliste konnte nicht geladen werden.',
-          )
+          setError(errorMessage(err, 'Die Tokenliste konnte nicht geladen werden.'))
         }),
     [status, expiringSoon],
   )
@@ -149,10 +148,7 @@ export default function ExternalAccessTokenAdminSection({
       await load()
       onChanged?.()
     } catch (err: unknown) {
-      notify(
-        err instanceof Error ? err.message : 'Das Token konnte nicht gesperrt werden.',
-        'error',
-      )
+      notify(errorMessage(err, 'Das Token konnte nicht gesperrt werden.'), 'error')
     }
   }
 
@@ -175,10 +171,7 @@ export default function ExternalAccessTokenAdminSection({
       await load()
       onChanged?.()
     } catch (err: unknown) {
-      notify(
-        err instanceof Error ? err.message : 'Die Tokens konnten nicht gesperrt werden.',
-        'error',
-      )
+      notify(errorMessage(err, 'Die Tokens konnten nicht gesperrt werden.'), 'error')
     }
   }
 

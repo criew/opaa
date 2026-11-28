@@ -29,6 +29,7 @@ import { apiFieldErrors } from '@/shared/api/apiErrorDetails'
 import type { AssetOwnerType, GroupListResponse } from '@/shared/api/types'
 import { createDocumentTemplate } from '../api/documentTemplateApi'
 import TemplateFilePicker from '../components/TemplateFilePicker'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 const STEPS = [STEP_MASTER_DATA, 'Freigaben', STEP_REVIEW] as const
 const STEP_SHARING = 1
@@ -128,7 +129,7 @@ export default function DocumentTemplateCreatePage() {
         setReturnToReview(true)
         responsibleCheck.fail(refusedUnit.message)
       } else {
-        setError(err instanceof Error ? err.message : 'Die Vorlage konnte nicht angelegt werden')
+        setError(errorMessage(err, 'Die Vorlage konnte nicht angelegt werden'))
       }
       setSubmitting(false)
     }

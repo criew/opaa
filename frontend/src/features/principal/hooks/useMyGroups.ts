@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { getMyGroups } from '../api/groupLookupApi'
 import type { GroupListResponse } from '@/shared/api/types'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 export interface MyGroupsState {
   groups: GroupListResponse[]
@@ -26,7 +27,7 @@ export function useMyGroups(): MyGroupsState {
         if (cancelled) return
         setState({
           groups: [],
-          error: err instanceof Error ? err.message : 'Gruppen konnten nicht geladen werden',
+          error: errorMessage(err, 'Gruppen konnten nicht geladen werden'),
           loaded: true,
         })
       })

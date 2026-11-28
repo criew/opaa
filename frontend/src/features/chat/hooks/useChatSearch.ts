@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import axios from 'axios'
 import { ChatSearchRateLimitedError, searchSpaceChats } from '../api/chatApi'
 import type { ChatSearchHit } from '@/shared/api/types'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 /** The backend's bounds for a term, counted in characters (code points) after trimming. */
 export const CHAT_SEARCH_MIN_LENGTH = 3
@@ -39,7 +40,7 @@ function messageOf(err: unknown): string {
       wait === null ? 'gleich' : wait === 1 ? 'in 1 Sekunde' : `in ${wait} Sekunden`
     } erneut versuchen.`
   }
-  return err instanceof Error ? err.message : 'Die Chatsuche ist fehlgeschlagen.'
+  return errorMessage(err, 'Die Chatsuche ist fehlgeschlagen.')
 }
 
 export interface ChatSearch {

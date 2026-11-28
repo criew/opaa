@@ -11,6 +11,7 @@ import { useLibraryStore } from '../stores/libraryStore'
 import { fontFamily, fontSize } from '@/shared/theme/tokens'
 import SecretDialog from '@/shared/ui/dialog/SecretDialog'
 import { copyOnce } from '@/shared/utils/copyOnce'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 interface S3EventSectionProps {
   libraryId: string
@@ -40,9 +41,7 @@ export default function S3EventSection({ libraryId, tokenSet, scopes }: S3EventS
       setRevealed({ token: response.secret, url: `${window.location.origin}${response.path}` })
       await loadLibraryDetails(libraryId)
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : 'Das Ereignis-Token konnte nicht erzeugt werden',
-      )
+      setError(errorMessage(err, 'Das Ereignis-Token konnte nicht erzeugt werden'))
     } finally {
       setBusy(false)
     }
@@ -55,9 +54,7 @@ export default function S3EventSection({ libraryId, tokenSet, scopes }: S3EventS
       await removePushSecret(libraryId)
       await loadLibraryDetails(libraryId)
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : 'Das Ereignis-Token konnte nicht entfernt werden',
-      )
+      setError(errorMessage(err, 'Das Ereignis-Token konnte nicht entfernt werden'))
     } finally {
       setBusy(false)
     }

@@ -6,6 +6,7 @@ import { TextAction } from '@/shared/ui/DetailSection'
 import { fontSize } from '@/shared/theme/tokens'
 import LoadError from '@/shared/ui/states/LoadError'
 import LoadingState from '@/shared/ui/states/LoadingState'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 /** How many names a page brings — the same default as in the service. */
 const PAGE_SIZE = 50
@@ -59,7 +60,7 @@ export default function GroupMembersDisclosure({
         current && offset > 0 ? { ...next, members: [...current.members, ...next.members] } : next,
       )
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Die Mitglieder konnten nicht geladen werden.')
+      setError(errorMessage(err, 'Die Mitglieder konnten nicht geladen werden.'))
     } finally {
       setLoading(false)
     }

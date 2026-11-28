@@ -14,6 +14,7 @@ import ChatAutoCleanupField from './ChatAutoCleanupField'
 import ModelInstructionField from './ModelInstructionField'
 import SectionHead from '@/shared/ui/SectionHead'
 import SettingsForm from '@/shared/ui/settings/SettingsForm'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 interface SpaceGeneralSectionProps {
   spaceId: string
@@ -100,7 +101,7 @@ export default function SpaceGeneralSection({
       setDraft({ ...current, spaceId: null })
       notify('Die Stammdaten des Space wurden gespeichert.', 'success')
     } catch (err) {
-      setSaveError(err instanceof Error ? err.message : 'Aktualisierung fehlgeschlagen')
+      setSaveError(errorMessage(err, 'Aktualisierung fehlgeschlagen'))
     } finally {
       setSaving(false)
     }
@@ -113,7 +114,7 @@ export default function SpaceGeneralSection({
       await archiveSelectedSpace(spaceId)
       notify('Space archiviert', 'success')
     } catch (err) {
-      setLocalError(err instanceof Error ? err.message : 'Archivieren fehlgeschlagen')
+      setLocalError(errorMessage(err, 'Archivieren fehlgeschlagen'))
     }
   }
 
@@ -279,7 +280,7 @@ export default function SpaceGeneralSection({
                     await deleteSelectedSpace(spaceId)
                     navigate('/spaces')
                   } catch (err) {
-                    const message = err instanceof Error ? err.message : 'Löschen fehlgeschlagen'
+                    const message = errorMessage(err, 'Löschen fehlgeschlagen')
                     setLocalError(message)
                     // deleteSpace's own 409 message names archiving as the way out - offer
                     // it directly instead of leaving the user to figure out the next step.

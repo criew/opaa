@@ -7,6 +7,7 @@ import {
   uploadChatAttachment,
 } from '../api/chatAttachmentApi'
 import { responseStatus } from '../stores/chatRefusals'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 export type DraftAttachmentPhase = 'uploading' | 'processing' | 'ready' | 'failed'
 
@@ -113,8 +114,7 @@ export function useChatAttachmentDraft(spaceId: string | null) {
             (err: unknown) =>
               update(item.key, {
                 phase: 'failed',
-                error:
-                  err instanceof Error ? err.message : 'Die Datei konnte nicht hochgeladen werden.',
+                error: errorMessage(err, 'Die Datei konnte nicht hochgeladen werden.'),
               }),
           )
           .finally(() => {

@@ -36,6 +36,7 @@ import {
   persistedUserTurnsByChatId,
   recordPersistedTurns,
 } from './chatTurnTracking'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 export type { ChatState, RefusedQuestion } from './chatState'
 export { QUESTION_MAX_LENGTH } from './chatRefusals'
@@ -157,7 +158,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
         reloadChatTurns(get, set, chatId)
     } catch (err) {
       if (requestId !== currentChatLoadSequence()) return
-      const message = err instanceof Error ? err.message : 'Chat konnte nicht geladen werden'
+      const message = errorMessage(err, 'Chat konnte nicht geladen werden')
       // Also drop the stale chat/space out of state: leaving the
       // previous chat active after a failed load would silently send the next message to a chat
       // the user is no longer looking at.

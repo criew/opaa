@@ -37,6 +37,7 @@ import {
 import EmptyState from '@/shared/ui/states/EmptyState'
 import LoadError from '@/shared/ui/states/LoadError'
 import LoadingState from '@/shared/ui/states/LoadingState'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 /**
  * A suspended selection is shown, not omitted: the person should see what a new
@@ -103,9 +104,7 @@ export default function OwnExternalAccessTokensSection() {
           setError(null)
         })
         .catch((err: unknown) => {
-          setError(
-            err instanceof Error ? err.message : 'Die Zugangstokens konnten nicht geladen werden.',
-          )
+          setError(errorMessage(err, 'Die Zugangstokens konnten nicht geladen werden.'))
         }),
     [],
   )
@@ -137,10 +136,7 @@ export default function OwnExternalAccessTokensSection() {
       notify(`Das Token „${token.name}“ wurde widerrufen.`, 'success')
       await load()
     } catch (err: unknown) {
-      notify(
-        err instanceof Error ? err.message : 'Das Token konnte nicht widerrufen werden.',
-        'error',
-      )
+      notify(errorMessage(err, 'Das Token konnte nicht widerrufen werden.'), 'error')
     }
   }
 

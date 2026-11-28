@@ -29,6 +29,7 @@ import {
   type OverviewFilter,
 } from '../components/directorySyncState'
 import { contentWidth, fontSize } from '@/shared/theme/tokens'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 /** From this many providers on, the overview offers a filter and a search. */
 const FILTER_FROM = 6
@@ -87,9 +88,7 @@ export default function DirectorySyncPage() {
           setError(null)
         })
         .catch((err: unknown) =>
-          setError(
-            err instanceof Error ? err.message : 'Der Abgleichstand konnte nicht geladen werden.',
-          ),
+          setError(errorMessage(err, 'Der Abgleichstand konnte nicht geladen werden.')),
         )
         .finally(() => setIsLoading(false)),
     [loadProviders],

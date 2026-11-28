@@ -14,6 +14,7 @@ import ScopePicker from '../ScopePicker'
 import SetupTextField from '../SetupTextField'
 import type { SetupFieldsProps } from '../../sourceCore/setupTypes'
 import { ALL_SCOPE_HINT, addressIssue, credentialsKept } from '../../sourceCore/common'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 /**
  * Address and credentials of a Confluence instance. The edition is detected from the address
@@ -45,7 +46,7 @@ export function ConfluenceConnectionFields({
         })
         .catch((err: unknown) => {
           if (cancelled) return
-          setDetection({ url, text: err instanceof Error ? err.message : 'Edition nicht erkannt.' })
+          setDetection({ url, text: errorMessage(err, 'Edition nicht erkannt.') })
         })
     }, 500)
     return () => {

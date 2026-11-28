@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { MailTemplatePreviewResponse } from '@/shared/api/types'
 import { previewMailTemplate } from '../api/mailApi'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 /** Long enough that typing a sentence is one request, short enough to feel live. */
 export const MAIL_PREVIEW_DEBOUNCE_MS = 500
@@ -44,7 +45,7 @@ export function useMailTemplatePreview(
           if (requestId !== latestRequest.current) return
           setState({
             preview: null,
-            error: err instanceof Error ? err.message : 'Die Vorschau ist fehlgeschlagen.',
+            error: errorMessage(err, 'Die Vorschau ist fehlgeschlagen.'),
             isLoading: false,
           })
         })

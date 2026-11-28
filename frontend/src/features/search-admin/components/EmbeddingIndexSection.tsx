@@ -19,6 +19,7 @@ import type {
   EmbeddingReindexStatusResponse,
 } from '@/shared/api/types'
 import { formatDateTime, formatNumber } from '@/shared/utils/formatDate'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 /** How often the section asks for the progress while a run is working. */
 export const POLL_INTERVAL_MS = 5000
@@ -59,9 +60,7 @@ export default function EmbeddingIndexSection() {
           setError(null)
         })
         .catch((err: unknown) => {
-          setError(
-            err instanceof Error ? err.message : 'Der Zustand des Vektorindex ist nicht abrufbar.',
-          )
+          setError(errorMessage(err, 'Der Zustand des Vektorindex ist nicht abrufbar.'))
         }),
     [],
   )
@@ -83,7 +82,7 @@ export default function EmbeddingIndexSection() {
       setStatus(await action())
       setError(null)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Die Aktion ist fehlgeschlagen.')
+      setError(errorMessage(err, 'Die Aktion ist fehlgeschlagen.'))
     } finally {
       setBusy(false)
     }

@@ -3,6 +3,7 @@ import type { AssetGrantRequest, AssetGrantResponse, AssetType } from '@/shared/
 import { getAssetGrants, revokeAssetGrant, upsertAssetGrant } from '../api/assetApi'
 import { currentSessionEpoch, isStaleSessionEpoch } from '@/shared/session/sessionEpoch'
 import { registerSessionStore } from '@/shared/session/resettableStores'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 /** The key of one asset's grant list: an asset id alone is not unique across asset types. */
 export function assetKey(assetType: AssetType, assetId: string): string {
@@ -61,8 +62,7 @@ export const useGrantStore = create<GrantState>((set, get) => ({
       })
     } catch (err) {
       if (isStaleSessionEpoch(sessionEpoch)) return
-      const message =
-        err instanceof Error ? err.message : 'Berechtigungen konnten nicht geladen werden'
+      const message = errorMessage(err, 'Berechtigungen konnten nicht geladen werden')
       set({ error: message, isLoading: false })
     }
   },

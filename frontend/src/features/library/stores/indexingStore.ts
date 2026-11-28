@@ -11,6 +11,7 @@ import { currentSessionEpoch, isStaleSessionEpoch } from '@/shared/session/sessi
 import { sourceRegistration } from '../components/sources/registry'
 import { registerSessionStore } from '@/shared/session/resettableStores'
 import { notify } from '@/shared/stores/notificationStore'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 const POLL_INTERVAL_MS = 2000
 
@@ -211,8 +212,7 @@ export const useIndexingStore = create<IndexingState>((set, get) => ({
     } catch (err) {
       // A failure arriving after a logout must not write into the now-emptied store either.
       if (isStaleSessionEpoch(sessionEpoch)) return
-      const message =
-        err instanceof Error ? err.message : 'Indizierung konnte nicht gestartet werden'
+      const message = errorMessage(err, 'Indizierung konnte nicht gestartet werden')
       // An UPLOAD library never had a run to fail - overwriting status to FAILED would misleadingly
       // suggest one started and broke, so only the notice reports it, and status is left as-is.
       const isUploadLibrary = message === UPLOAD_LIBRARY_INDEXING_ERROR

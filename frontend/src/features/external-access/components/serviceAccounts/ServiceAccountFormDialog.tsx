@@ -11,6 +11,7 @@ import { createServiceAccount, updateServiceAccount } from '../../api/serviceAcc
 import { useErrorTitle } from './serviceAccountHooks'
 import FormDialog from '@/shared/ui/dialog/FormDialog'
 import { fieldWidth, fontSize } from '@/shared/theme/tokens'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 type Field = 'name' | 'responsibleUserId' | 'rateLimitPerHour'
 
@@ -121,7 +122,7 @@ function AccountForm({
         setFormError(unshown.length > 0 ? unshown.join(' ') : null)
         focusFirst(mapped)
       } else {
-        setFormError(err instanceof Error ? err.message : 'Das Speichern ist fehlgeschlagen.')
+        setFormError(errorMessage(err, 'Das Speichern ist fehlgeschlagen.'))
       }
     } finally {
       setSaving(false)

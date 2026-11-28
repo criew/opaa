@@ -27,6 +27,7 @@ import {
 } from '../../utils/dropboxSource'
 import type { ConnectionFields } from '../sourceCore/sourceConnection'
 import type { BrowseResult, Crumb, SelectionItem, SelectionSource } from './selection'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 type Probe = Pick<ConnectionFields, 'probeRequest'>
 
@@ -423,7 +424,7 @@ export function sharePointSelectionSource(probe: Probe): SelectionSource {
           if (!site) return response.message ?? 'Unter dieser Adresse liegt keine Site.'
           return { ...sharePointSiteOf(site), trail: [] }
         } catch (err) {
-          return err instanceof Error ? err.message : 'Die Site ließ sich nicht öffnen.'
+          return errorMessage(err, 'Die Site ließ sich nicht öffnen.')
         }
       },
     },
@@ -482,7 +483,7 @@ export function sharePointSiteSelectionSource(probe: Probe): SelectionSource {
           if (!site) return response.message ?? 'Unter dieser Adresse liegt keine Site.'
           return { ...sharePointSiteOf(site), trail: [] }
         } catch (err) {
-          return err instanceof Error ? err.message : 'Die Site ließ sich nicht öffnen.'
+          return errorMessage(err, 'Die Site ließ sich nicht öffnen.')
         }
       },
     },

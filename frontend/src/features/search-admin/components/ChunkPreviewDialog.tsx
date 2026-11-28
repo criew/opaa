@@ -17,6 +17,7 @@ import { fontSize } from '@/shared/theme/tokens'
 import ViewDialog from '@/shared/ui/dialog/ViewDialog'
 import AdminList, { ListText } from '@/shared/ui/list/AdminList'
 import LoadingState from '@/shared/ui/states/LoadingState'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 const CHUNK_DIALOG_TITLE_ID = 'chunk-preview-title'
 
@@ -50,7 +51,7 @@ export default function ChunkPreviewDialog({
         if (!cancelled) {
           setLoaded({
             chunkId,
-            error: err instanceof Error ? err.message : 'Chunk konnte nicht geladen werden',
+            error: errorMessage(err, 'Chunk konnte nicht geladen werden'),
           })
         }
       })

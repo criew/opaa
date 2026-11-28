@@ -14,12 +14,13 @@ import ConnectorTypeOverview from './ConnectorTypeOverview'
 import ConnectorTypePanel from './ConnectorTypePanel'
 import LoadError from '@/shared/ui/states/LoadError'
 import LoadingState from '@/shared/ui/states/LoadingState'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 /** The query parameter that opens the panel of one source type. */
 export const SOURCE_TYPE_PARAM = 'sourceType'
 
 function message(err: unknown, fallback: string): string {
-  return err instanceof Error ? err.message : fallback
+  return errorMessage(err, fallback)
 }
 
 /**

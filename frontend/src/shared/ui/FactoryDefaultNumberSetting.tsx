@@ -8,6 +8,7 @@ import { apiFieldErrors } from '../api/apiErrorDetails'
 import { confirmAction } from '../stores/confirmStore'
 import { notify } from '../stores/notificationStore'
 import SettingValueRow from './settings/SettingValueRow'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 export interface FactoryDefaultNumberSettingProps {
   /** The field's visible label and accessible name. */
@@ -82,8 +83,7 @@ export default function FactoryDefaultNumberSetting({
       return true
     } catch (err: unknown) {
       const own = apiFieldErrors(err).find((error) => error.field.endsWith(field))
-      const message =
-        own?.message ?? (err instanceof Error ? err.message : 'Speichern fehlgeschlagen.')
+      const message = own?.message ?? errorMessage(err, 'Speichern fehlgeschlagen.')
       setSaveError(message)
       notify(`${failedMessage}: ${message}`, 'error')
       return false

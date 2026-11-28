@@ -3,6 +3,7 @@ import { getGroupDeactivationPreview } from '../api/groupApi'
 import { confirmAction } from '@/shared/stores/confirmStore'
 import { notify } from '@/shared/stores/notificationStore'
 import { countLabel } from '@/features/principal'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 /** What depends on the group, as an enumeration — empty when it carries nothing. */
 function effectParts(preview: GroupDeactivationPreviewResponse): string[] {
@@ -73,10 +74,7 @@ export async function confirmGroupDeactivation(
   try {
     preview = await getGroupDeactivationPreview(group.id)
   } catch (err) {
-    notify(
-      err instanceof Error ? err.message : 'Die Folgen konnten nicht ermittelt werden.',
-      'error',
-    )
+    notify(errorMessage(err, 'Die Folgen konnten nicht ermittelt werden.'), 'error')
     return false
   }
   if (deactivate && preview.blockedReason) {

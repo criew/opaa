@@ -17,6 +17,7 @@ import { useSpaceListLoader } from './spaceListContext'
 import { fontSize } from '@/shared/theme/tokens'
 import LoadError from '@/shared/ui/states/LoadError'
 import LoadingState from '@/shared/ui/states/LoadingState'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 interface UseInSpaceInlineProps {
   assetType: AssetType
@@ -78,7 +79,7 @@ export function UseInSpaceInline({
       })
       .catch((err) => {
         if (cancelled) return
-        setLoadError(err instanceof Error ? err.message : 'Spaces konnten nicht geladen werden.')
+        setLoadError(errorMessage(err, 'Spaces konnten nicht geladen werden.'))
       })
     return () => {
       cancelled = true

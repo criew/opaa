@@ -3,6 +3,8 @@ import type { AgentDirectoryResponse } from '@/shared/api/types'
 import { getAgentDirectory } from '../api/agentApi'
 import { currentSessionEpoch, isStaleSessionEpoch } from '@/shared/session/sessionEpoch'
 import { registerSessionStore } from '@/shared/session/resettableStores'
+import { errorMessage } from '@/shared/utils/errorMessage'
+import { apiErrorStatus } from '@/shared/api/apiErrorDetails'
 
 /** Why the directory is not shown: no right, switched off, or a failure to load. */
 export type AgentDirectoryProblem = 'FORBIDDEN' | 'UNAVAILABLE' | 'FAILED'
@@ -15,11 +17,6 @@ interface AgentDirectoryState {
   reset: () => void
   /** Reads the directory; every read is an entry in the audit log, so a page asks once. */
   load: () => Promise<void>
-}
-
-function statusOf(err: unknown): number | undefined {
-  const cause = err instanceof Error ? (err.cause as { response?: { status?: number } }) : undefined
-  return cause?.response?.status
 }
 
 /**
@@ -43,11 +40,11 @@ export const useAgentDirectoryStore = create<AgentDirectoryState>((set) => ({
       set({ directory, problem: null, error: null, loading: false })
     } catch (err) {
       if (isStaleSessionEpoch(sessionEpoch)) return
-      const status = statusOf(err)
+      const status = apiErrorStatus(err)
       set({
         directory: null,
         problem: status === 403 ? 'FORBIDDEN' : status === 404 ? 'UNAVAILABLE' : 'FAILED',
-        error: err instanceof Error ? err.message : null,
+        error: errorMessage(err, null),
         loading: false,
       })
     }

@@ -27,6 +27,7 @@ import BusyButton from '@/shared/ui/a11y/BusyButton'
 import SettingsForm from '@/shared/ui/settings/SettingsForm'
 import LoadError from '@/shared/ui/states/LoadError'
 import LoadingState from '@/shared/ui/states/LoadingState'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 /** Mirrors `MailSettingsService.PASSWORD_MASK`: sending it back means „unverändert". */
 const PASSWORD_MASK = '***'
@@ -180,10 +181,7 @@ export default function MailServerSection() {
       const result = await sendTestMail()
       setTestResult(result)
     } catch (err) {
-      notify(
-        err instanceof Error ? err.message : 'Der Testversand konnte nicht angestoßen werden.',
-        'error',
-      )
+      notify(errorMessage(err, 'Der Testversand konnte nicht angestoßen werden.'), 'error')
     } finally {
       setIsTesting(false)
     }

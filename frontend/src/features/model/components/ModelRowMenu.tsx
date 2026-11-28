@@ -8,6 +8,7 @@ import { useRuntimeSwitchStore } from '@/shared/session/runtimeSwitches'
 import { useLlmModelStore } from '../stores/llmModelStore'
 import ToolCapabilityDialog from './ToolCapabilityDialog'
 import ToolCheckDialog from './ToolCheckDialog'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 export const ACTIVE_DELETE_HINT =
   'Das aktive Modell kann nicht gelöscht werden – zuerst ein anderes Modell aktivieren.'
@@ -41,7 +42,7 @@ export default function ModelRowMenu({ model, onEdit }: ModelRowMenuProps) {
     try {
       notify(await action(), 'success')
     } catch (err) {
-      notify(err instanceof Error ? err.message : fallback, 'error')
+      notify(errorMessage(err, fallback), 'error')
     } finally {
       setBusy(false)
     }
@@ -59,7 +60,7 @@ export default function ModelRowMenu({ model, onEdit }: ModelRowMenuProps) {
       })
       notify(result.message, result.success ? 'success' : 'error')
     } catch (err) {
-      notify(err instanceof Error ? err.message : 'Verbindungstest fehlgeschlagen', 'error')
+      notify(errorMessage(err, 'Verbindungstest fehlgeschlagen'), 'error')
     } finally {
       setBusy(false)
     }

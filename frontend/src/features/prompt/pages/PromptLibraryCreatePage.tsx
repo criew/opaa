@@ -21,6 +21,7 @@ import { useMyGroups } from '@/features/principal'
 import { capabilityMissingMessage } from '@/shared/utils/labels'
 import { CATALOG_ROUTE, promptLibraryRoute } from '@/shared/routes'
 import type { AssetOwnerType, GroupListResponse } from '@/shared/api/types'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 const STEPS = [STEP_MASTER_DATA, 'Freigaben', STEP_REVIEW] as const
 const STEP_SHARING = 1
@@ -99,9 +100,7 @@ export default function PromptLibraryCreatePage() {
       notify(`„${name.trim()}“ wurde angelegt.`, 'success')
       navigate(promptLibraryRoute(id))
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : 'Die Prompt-Bibliothek konnte nicht angelegt werden',
-      )
+      setError(errorMessage(err, 'Die Prompt-Bibliothek konnte nicht angelegt werden'))
       setSubmitting(false)
     }
   }

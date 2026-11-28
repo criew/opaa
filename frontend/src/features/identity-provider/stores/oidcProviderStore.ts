@@ -12,6 +12,7 @@ import {
 } from '../api/identityProviderApi'
 import { currentSessionEpoch, isStaleSessionEpoch } from '@/shared/session/sessionEpoch'
 import { registerSessionStore } from '@/shared/session/resettableStores'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 interface OidcProviderState {
   providers: OidcProviderResponse[]
@@ -66,8 +67,7 @@ export const useOidcProviderStore = create<OidcProviderState>((set, get) => ({
       set({ providers, isLoading: false })
     } catch (err) {
       if (isStaleSessionEpoch(sessionEpoch)) return
-      const message =
-        err instanceof Error ? err.message : 'Identitätsanbieter konnten nicht geladen werden'
+      const message = errorMessage(err, 'Identitätsanbieter konnten nicht geladen werden')
       set({ error: message, isLoading: false })
     }
   },

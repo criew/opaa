@@ -6,6 +6,7 @@ import { notify } from '@/shared/stores/notificationStore'
 import { CATALOG_ROUTE } from '@/shared/routes'
 import { useLibraryStore } from '../stores/libraryStore'
 import { PRIVATE_LIBRARY_ERASURE_CONSEQUENCE } from './privateLibrary'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 interface LibraryDeletionOptions {
   libraryId: string | undefined
@@ -73,7 +74,7 @@ export function useLibraryDeletion({
       navigate(CATALOG_ROUTE)
     } catch (err) {
       focusErasureNoticeRef.current = false
-      setLocalError(err instanceof Error ? err.message : 'Löschen fehlgeschlagen')
+      setLocalError(errorMessage(err, 'Löschen fehlgeschlagen'))
     } finally {
       setEraseBusy(false)
     }
@@ -100,7 +101,7 @@ export function useLibraryDeletion({
       await deleteExistingLibrary(libraryId)
       navigate(CATALOG_ROUTE)
     } catch (err) {
-      setLocalError(err instanceof Error ? err.message : 'Löschen fehlgeschlagen')
+      setLocalError(errorMessage(err, 'Löschen fehlgeschlagen'))
     }
   }
 

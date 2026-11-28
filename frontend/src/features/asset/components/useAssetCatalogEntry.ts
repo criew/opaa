@@ -3,6 +3,7 @@ import type { AssetType, CatalogEntryResponse } from '@/shared/api/types'
 import { getCatalog } from '../api/catalogApi'
 import { markAssetFavorite, unmarkAssetFavorite } from '../api/assetApi'
 import { notify } from '@/shared/stores/notificationStore'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 export interface AssetCatalogEntry {
   /** `undefined` while loading, `null` when the catalog does not hold the asset for the caller. */
@@ -58,10 +59,7 @@ export function useAssetCatalogEntry(assetType: AssetType, assetId: string): Ass
             : current,
         )
       } catch (err) {
-        notify(
-          err instanceof Error ? err.message : 'Der Favorit konnte nicht gespeichert werden',
-          'error',
-        )
+        notify(errorMessage(err, 'Der Favorit konnte nicht gespeichert werden'), 'error')
       }
     },
     [assetType, assetId],

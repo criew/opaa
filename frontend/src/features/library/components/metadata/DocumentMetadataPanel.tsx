@@ -16,6 +16,7 @@ import { metadataOriginLabel } from './metadataLabels'
 import EditMetadataValueDialog from './EditMetadataValueDialog'
 import { formatDateTime } from '@/shared/utils/formatDate'
 import LoadingState from '@/shared/ui/states/LoadingState'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 interface DocumentMetadataPanelProps {
   libraryId: string
@@ -92,7 +93,7 @@ export default function DocumentMetadataPanel({
           )
           return
         }
-        setError(err instanceof Error ? err.message : 'Metadaten konnten nicht geladen werden')
+        setError(errorMessage(err, 'Metadaten konnten nicht geladen werden'))
       })
     return () => {
       cancelled = true
@@ -121,7 +122,7 @@ export default function DocumentMetadataPanel({
       await deleteDocumentMetadataValue(libraryId, documentId, field.fieldKey)
       replaceField({ fieldKey: field.fieldKey, label: field.label, state: 'EMPTY' })
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Wert konnte nicht gelöscht werden')
+      setError(errorMessage(err, 'Wert konnte nicht gelöscht werden'))
     }
   }
 

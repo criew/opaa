@@ -7,6 +7,7 @@ import { confirmAction } from '@/shared/stores/confirmStore'
 import { useGroupStore } from '../stores/groupStore'
 import { notify } from '@/shared/stores/notificationStore'
 import { GROUP_DELETE_CONSEQUENCE, PROVIDER_GROUP_DELETE_REASON } from './groupListLabels'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 interface GroupRowMenuProps {
   group: GroupListResponse
@@ -67,10 +68,7 @@ export default function GroupRowMenu({
       notify(`„${group.name}“ wurde gelöscht.`, 'success')
       onDeleted()
     } catch (err) {
-      notify(
-        err instanceof Error ? err.message : 'Die Gruppe konnte nicht gelöscht werden.',
-        'error',
-      )
+      notify(errorMessage(err, 'Die Gruppe konnte nicht gelöscht werden.'), 'error')
     } finally {
       setBusy(false)
     }

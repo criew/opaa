@@ -24,6 +24,7 @@ import { fontSize } from '@/shared/theme/tokens'
 import EmptyState from '@/shared/ui/states/EmptyState'
 import LoadError from '@/shared/ui/states/LoadError'
 import LoadingState from '@/shared/ui/states/LoadingState'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 /** Up to this many flat entries stand as checkboxes in the row; more go through the dialog. */
 const INLINE_MAX = 7
@@ -113,7 +114,7 @@ export default function ScopePicker({
           alive &&
           setListing({
             key: token,
-            error: err instanceof Error ? err.message : `${plural} ließen sich nicht laden.`,
+            error: errorMessage(err, `${plural} ließen sich nicht laden.`),
           }),
       )
       .finally(() => {

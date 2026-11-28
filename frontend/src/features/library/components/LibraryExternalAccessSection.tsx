@@ -14,6 +14,7 @@ import { updateLibraryExternalAccess } from '@/features/external-access'
 import { formatDate } from '@/shared/utils/formatDate'
 import FormDialog from '@/shared/ui/dialog/FormDialog'
 import { fieldWidth } from '@/shared/theme/tokens'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 interface LibraryExternalAccessSectionProps {
   libraryId: string
@@ -93,7 +94,7 @@ export default function LibraryExternalAccessSection({
         setError(null)
       })
       .catch((err: unknown) =>
-        setError(err instanceof Error ? err.message : 'Die Freigabe konnte nicht geladen werden'),
+        setError(errorMessage(err, 'Die Freigabe konnte nicht geladen werden')),
       )
   }, [libraryId])
 

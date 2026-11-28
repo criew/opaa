@@ -20,6 +20,7 @@ import { currentSessionEpoch, isStaleSessionEpoch } from '@/shared/session/sessi
 import { apiErrorStatus } from '@/shared/api/apiErrorDetails'
 import { retryAfterSecondsOf } from '@/shared/session/authApi'
 import { registerSessionStore } from '@/shared/session/resettableStores'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 // normalizeError (shared/api/api.ts) attaches the original AxiosError as
 // `cause` - apiErrorStatus reaches into that to tell a real 404 (unknown/foreign folderId, ADR-0020) apart
@@ -395,8 +396,7 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
       set({ isUploading: false })
     } catch (err) {
       if (isStaleSessionEpoch(sessionEpoch)) throw err
-      const rawMessage =
-        err instanceof Error ? err.message : 'Datei konnte nicht hochgeladen werden'
+      const rawMessage = errorMessage(err, 'Datei konnte nicht hochgeladen werden')
       // Names the concerned file alongside the backend's German reason (format, size, dedup) - the
       // backend message alone does not repeat which of possibly several dropped files it refers
       // to. Includes folderPath (if any) rather than the bare file name -
@@ -433,7 +433,7 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
       await createLibraryFolder(libraryId, { name, parentFolderId: parent })
     } catch (err) {
       if (isStaleSessionEpoch(sessionEpoch)) throw err
-      const message = err instanceof Error ? err.message : 'Ordner konnte nicht angelegt werden'
+      const message = errorMessage(err, 'Ordner konnte nicht angelegt werden')
       set({ folderError: message })
       throw err
     }
@@ -448,7 +448,7 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
       await renameLibraryFolder(libraryId, folderId, { name })
     } catch (err) {
       if (isStaleSessionEpoch(sessionEpoch)) throw err
-      const message = err instanceof Error ? err.message : 'Ordner konnte nicht umbenannt werden'
+      const message = errorMessage(err, 'Ordner konnte nicht umbenannt werden')
       set({ folderError: message })
       throw err
     }
@@ -463,7 +463,7 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
       await deleteLibraryFolder(libraryId, folderId)
     } catch (err) {
       if (isStaleSessionEpoch(sessionEpoch)) throw err
-      const message = err instanceof Error ? err.message : 'Ordner konnte nicht gelöscht werden'
+      const message = errorMessage(err, 'Ordner konnte nicht gelöscht werden')
       set({ folderError: message })
       throw err
     }
@@ -482,7 +482,7 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
       await deleteLibraryDocument(libraryId, documentId)
     } catch (err) {
       if (isStaleSessionEpoch(sessionEpoch)) throw err
-      const message = err instanceof Error ? err.message : 'Dokument konnte nicht gelöscht werden'
+      const message = errorMessage(err, 'Dokument konnte nicht gelöscht werden')
       set({ deleteError: message })
       throw err
     }
@@ -508,7 +508,7 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
       result = await bulkDeleteLibraryDocuments(libraryId, documentIds)
     } catch (err) {
       if (isStaleSessionEpoch(sessionEpoch)) throw err
-      const message = err instanceof Error ? err.message : 'Dokumente konnten nicht gelöscht werden'
+      const message = errorMessage(err, 'Dokumente konnten nicht gelöscht werden')
       set({ deleteError: message })
       throw err
     }
@@ -657,7 +657,7 @@ async function runLoadDocuments(
       })
       return
     }
-    const message = err instanceof Error ? err.message : 'Dokumente konnten nicht geladen werden'
+    const message = errorMessage(err, 'Dokumente konnten nicht geladen werden')
     set({ error: message, isLoading: false })
   }
 }

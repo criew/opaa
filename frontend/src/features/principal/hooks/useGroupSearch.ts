@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { searchSelectableGroups } from '../api/groupLookupApi'
 import type { SelectableGroupResponse } from '@/shared/api/types'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 const SEARCH_DEBOUNCE_MS = 300
 // Mirrors the lower bound of GroupService#searchSelectableGroups: a shorter input does not
@@ -67,7 +68,7 @@ export function useGroupSearch(): UseGroupSearchResult {
           if (!mountedRef.current || requestIdRef.current !== requestId) return
           setGroups([])
           setIsLoading(false)
-          setError(err instanceof Error ? err.message : 'Die Gruppensuche ist fehlgeschlagen.')
+          setError(errorMessage(err, 'Die Gruppensuche ist fehlgeschlagen.'))
         })
     }, SEARCH_DEBOUNCE_MS)
   }

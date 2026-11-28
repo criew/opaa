@@ -33,6 +33,7 @@ import {
 } from './chatTurnTracking'
 import type { InFlightSend } from './chatTurnTracking'
 import type { ChatGet, ChatSet, RefusedQuestion } from './chatState'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 export const ANSWER_CANCELLED_NOTE = 'Antwort abgebrochen. Die Frage steht wieder im Eingabefeld.'
 
@@ -114,8 +115,7 @@ export async function sendChatMessage(
     const status = responseStatus(failure)
     if (status === null || ((status < 400 || status >= 500) && !isShutdownNotice(failure)))
       return null
-    const message =
-      failure instanceof Error ? failure.message : 'Ein unerwarteter Fehler ist aufgetreten'
+    const message = errorMessage(failure, 'Ein unerwarteter Fehler ist aufgetreten')
     const promptNotUsable = usedPrompt !== undefined && isPromptNotUsable(failure)
     const agentRefused = agent !== undefined && isAgentNotAvailable(failure)
     return {
@@ -321,7 +321,7 @@ export async function sendChatMessage(
       return
     }
     // TODO: Add retry UX (e.g. "Retry" button on failed messages)
-    const message = err instanceof Error ? err.message : 'Ein unerwarteter Fehler ist aufgetreten'
+    const message = errorMessage(err, 'Ein unerwarteter Fehler ist aufgetreten')
     // A question the server rejected (4xx) was not persisted: it leaves the history and goes
     // back to the input. The error only promises that once the input confirms it.
     const refusal = classifyRefusal(err)

@@ -4,6 +4,7 @@ import Box from '@mui/material/Box'
 import type { LibraryFolderListItem } from '@/shared/api/types'
 import FormField from '@/shared/ui/form/FormField'
 import FormDialog from '@/shared/ui/dialog/FormDialog'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 interface RenameFolderDialogProps {
   open: boolean
@@ -35,7 +36,7 @@ export default function RenameFolderDialog({
       await onRename(name.trim())
       onClose()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Ordner konnte nicht umbenannt werden')
+      setError(errorMessage(err, 'Ordner konnte nicht umbenannt werden'))
     } finally {
       setSaving(false)
     }

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { listSourceTypes } from './sourceTypeApi'
 import type { SourceTypeDescriptor } from '@/shared/api/types'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 export interface SourceTypesState {
   sourceTypes: SourceTypeDescriptor[]
@@ -33,7 +34,7 @@ export function useSourceTypes(): SourceTypesState {
         if (cancelled) return
         setState({
           sourceTypes: [],
-          error: err instanceof Error ? err.message : 'Quellarten konnten nicht geladen werden',
+          error: errorMessage(err, 'Quellarten konnten nicht geladen werden'),
           loaded: true,
         })
       })

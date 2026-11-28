@@ -19,6 +19,7 @@ import {
 } from '../api/promptLibraryApi'
 import { currentSessionEpoch, isStaleSessionEpoch } from '@/shared/session/sessionEpoch'
 import { registerSessionStore } from '@/shared/session/resettableStores'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 interface PromptLibraryState {
   libraries: PromptLibraryResponse[]
@@ -86,8 +87,7 @@ export const usePromptLibraryStore = create<PromptLibraryState>((set, get) => ({
     } catch (err) {
       if (isStaleSessionEpoch(sessionEpoch)) return
       set({
-        error:
-          err instanceof Error ? err.message : 'Prompt-Bibliotheken konnten nicht geladen werden',
+        error: errorMessage(err, 'Prompt-Bibliotheken konnten nicht geladen werden'),
         isLoading: false,
       })
     }
@@ -102,7 +102,7 @@ export const usePromptLibraryStore = create<PromptLibraryState>((set, get) => ({
     } catch (err) {
       if (isStaleSessionEpoch(sessionEpoch)) return
       set({
-        error: err instanceof Error ? err.message : 'Prompt-Bibliothek konnte nicht geladen werden',
+        error: errorMessage(err, 'Prompt-Bibliothek konnte nicht geladen werden'),
       })
     }
   },
@@ -152,8 +152,7 @@ export const usePromptLibraryStore = create<PromptLibraryState>((set, get) => ({
       set({
         promptsErrorByLibrary: {
           ...get().promptsErrorByLibrary,
-          [promptLibraryId]:
-            err instanceof Error ? err.message : 'Prompts konnten nicht geladen werden',
+          [promptLibraryId]: errorMessage(err, 'Prompts konnten nicht geladen werden'),
         },
       })
     }

@@ -34,6 +34,7 @@ import { countLabel } from '../components/agentTexts'
 import LoadError from '@/shared/ui/states/LoadError'
 import LoadingState from '@/shared/ui/states/LoadingState'
 import { contentWidth } from '@/shared/theme/tokens'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 const tabs: Array<{ value: AgentTab; label: string }> = [
   { value: 'auftrag', label: 'Auftrag' },
@@ -137,7 +138,7 @@ export default function AgentDetailPage() {
       await remove(id)
       navigate(CATALOG_ROUTE)
     } catch (err) {
-      setDeleteError(err instanceof Error ? err.message : 'Löschen fehlgeschlagen')
+      setDeleteError(errorMessage(err, 'Löschen fehlgeschlagen'))
     }
   }
 

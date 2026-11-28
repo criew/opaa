@@ -30,6 +30,7 @@ import ReleasedLibrariesSection from './ReleasedLibrariesSection'
 import { channelStateOf } from './externalToolsState'
 import LoadError from '@/shared/ui/states/LoadError'
 import LoadingState from '@/shared/ui/states/LoadingState'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 /** The query parameter that opens the settings dialog, e.g. from a bookmark of the former page. */
 export const PANEL_PARAM = 'panel'
@@ -124,9 +125,7 @@ export default function ExternalToolsTab() {
           setSettingsError(null)
         })
         .catch((err: unknown) =>
-          setSettingsError(
-            err instanceof Error ? err.message : 'Die Einstellungen konnten nicht geladen werden.',
-          ),
+          setSettingsError(errorMessage(err, 'Die Einstellungen konnten nicht geladen werden.')),
         ),
     [],
   )
@@ -139,9 +138,7 @@ export default function ExternalToolsTab() {
           setLibrariesError(null)
         })
         .catch((err: unknown) =>
-          setLibrariesError(
-            err instanceof Error ? err.message : 'Die Liste konnte nicht geladen werden.',
-          ),
+          setLibrariesError(errorMessage(err, 'Die Liste konnte nicht geladen werden.')),
         ),
     [],
   )
@@ -208,7 +205,7 @@ export default function ExternalToolsTab() {
         'success',
       )
     } catch (err: unknown) {
-      notify(err instanceof Error ? err.message : 'Das Ausschalten ist fehlgeschlagen.', 'error')
+      notify(errorMessage(err, 'Das Ausschalten ist fehlgeschlagen.'), 'error')
     } finally {
       setSwitchingOff(false)
     }

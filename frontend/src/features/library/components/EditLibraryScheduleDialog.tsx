@@ -10,6 +10,7 @@ import {
   validateScheduleValues,
 } from '../utils/librarySchedule'
 import FormDialog from '@/shared/ui/dialog/FormDialog'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 interface EditLibraryScheduleDialogProps {
   open: boolean
@@ -67,7 +68,7 @@ export default function EditLibraryScheduleDialog({
       })
       onClose()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Zeitplan konnte nicht gespeichert werden')
+      setError(errorMessage(err, 'Zeitplan konnte nicht gespeichert werden'))
     } finally {
       setSubmitting(false)
     }

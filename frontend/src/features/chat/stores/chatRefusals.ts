@@ -1,3 +1,4 @@
+import { apiErrorCode, apiErrorStatus } from '@/shared/api/apiErrorDetails'
 import type { ChatState, RefusedQuestion } from './chatState'
 
 /** The longest question the server accepts (`QueryRequest.question`, `maxLength`). */
@@ -25,34 +26,24 @@ export interface ParkedRefusal {
 }
 
 /** The HTTP status of a failed request, or `null` when no response arrived. */
-export function responseStatus(err: unknown): number | null {
-  const cause = err instanceof Error ? err.cause : undefined
-  const status = (cause as { response?: { status?: unknown } } | undefined)?.response?.status
-  return typeof status === 'number' ? status : null
-}
+export const responseStatus = apiErrorStatus
 
 /**
  * The server refused the question because the person may not use the chosen agent, or because the
  * system administration locked it; the server's message says which.
  */
 export function isAgentNotAvailable(err: unknown): boolean {
-  const cause = err instanceof Error ? err.cause : undefined
-  const data = (cause as { response?: { data?: { code?: unknown } } } | undefined)?.response?.data
-  return data?.code === 'AGENT_NOT_AVAILABLE' || data?.code === 'AGENT_LOCKED'
+  return ['AGENT_NOT_AVAILABLE', 'AGENT_LOCKED'].includes(apiErrorCode(err) ?? '')
 }
 
 /** The instance stopped while it answered (POST /api/v1/query/stream, code SHUTTING_DOWN). */
 export function isShutdownNotice(err: unknown): boolean {
-  const cause = err instanceof Error ? err.cause : undefined
-  const data = (cause as { response?: { data?: { code?: unknown } } } | undefined)?.response?.data
-  return data?.code === 'SHUTTING_DOWN'
+  return apiErrorCode(err) === 'SHUTTING_DOWN'
 }
 
 /** The server refused the question because the person may no longer use its prompt. */
 export function isPromptNotUsable(err: unknown): boolean {
-  const cause = err instanceof Error ? err.cause : undefined
-  const data = (cause as { response?: { data?: { code?: unknown } } } | undefined)?.response?.data
-  return data?.code === 'PROMPT_NOT_USABLE'
+  return apiErrorCode(err) === 'PROMPT_NOT_USABLE'
 }
 
 // Questions the server refused while another chat was shown; handed back when the person returns.

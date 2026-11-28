@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { listConnectionProfileOptions } from '../api/connectionProfileApi'
 import { apiErrorStatus } from '@/shared/api/apiErrorDetails'
 import type { ConnectionProfileOption, SourceTypeKey } from '@/shared/api/types'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 export interface ConnectionProfileOptionsState {
   options: ConnectionProfileOption[]
@@ -57,7 +58,7 @@ export function useConnectionProfileOptions(
         setAnswer({
           asked,
           options: [],
-          error: err instanceof Error ? err.message : 'Die Zugänge konnten nicht geladen werden.',
+          error: errorMessage(err, 'Die Zugänge konnten nicht geladen werden.'),
           forbidden: apiErrorStatus(err) === 403,
           loaded: true,
         })

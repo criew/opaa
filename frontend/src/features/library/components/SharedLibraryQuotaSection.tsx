@@ -15,6 +15,7 @@ import { formatNumber } from '@/shared/utils/formatDate'
 import LoadError from '@/shared/ui/states/LoadError'
 import LoadingState from '@/shared/ui/states/LoadingState'
 import SettingValueRow from '@/shared/ui/settings/SettingValueRow'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 /** The limit in force in words; 0 is none. */
 function currentText(quota: SharedLibraryQuotaResponse): string {
@@ -86,9 +87,7 @@ function QuotaForm({
       )
       return true
     } catch (err: unknown) {
-      setSaveError(
-        err instanceof Error ? err.message : 'Die Grenze konnte nicht gespeichert werden.',
-      )
+      setSaveError(errorMessage(err, 'Die Grenze konnte nicht gespeichert werden.'))
       return false
     } finally {
       setBusy(false)

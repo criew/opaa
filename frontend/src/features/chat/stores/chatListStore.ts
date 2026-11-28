@@ -15,6 +15,7 @@ import {
 import { dropChatSettingsCache, markChatManuallyRenamed, useChatStore } from './chatStore'
 import { currentSessionEpoch, isStaleSessionEpoch } from '@/shared/session/sessionEpoch'
 import { registerSessionStore } from '@/shared/session/resettableStores'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 /** How many recent chats the list shows at once, and how many each "… weitere" adds. */
 export const RECENT_PAGE_SIZE = 15
@@ -187,7 +188,7 @@ export const useChatListStore = create<ChatListState>((set, get) => ({
       }))
     } catch (err) {
       if (isStaleSessionEpoch(sessionEpoch)) return
-      const message = err instanceof Error ? err.message : 'Chats konnten nicht geladen werden'
+      const message = errorMessage(err, 'Chats konnten nicht geladen werden')
       set({ loadError: message, isLoading: false })
     }
   },
@@ -207,7 +208,7 @@ export const useChatListStore = create<ChatListState>((set, get) => ({
       return summary
     } catch (err) {
       if (isStaleSessionEpoch(sessionEpoch)) return null
-      const message = err instanceof Error ? err.message : 'Chat konnte nicht erstellt werden'
+      const message = errorMessage(err, 'Chat konnte nicht erstellt werden')
       set({ error: message })
       return null
     }
@@ -235,7 +236,7 @@ export const useChatListStore = create<ChatListState>((set, get) => ({
       return true
     } catch (err) {
       if (isStaleSessionEpoch(sessionEpoch)) return false
-      const message = err instanceof Error ? err.message : 'Chat konnte nicht umbenannt werden'
+      const message = errorMessage(err, 'Chat konnte nicht umbenannt werden')
       set({ error: message })
       return false
     }
@@ -264,7 +265,7 @@ export const useChatListStore = create<ChatListState>((set, get) => ({
       return true
     } catch (err) {
       if (isStaleSessionEpoch(sessionEpoch)) return false
-      const message = err instanceof Error ? err.message : 'Chat konnte nicht gelöscht werden'
+      const message = errorMessage(err, 'Chat konnte nicht gelöscht werden')
       set({ error: message })
       return false
     }
@@ -315,7 +316,7 @@ export const useChatListStore = create<ChatListState>((set, get) => ({
         ? 'Chat konnte nicht angeheftet werden'
         : 'Chat konnte nicht gelöst werden'
       set((state) => ({
-        error: err instanceof Error ? err.message : fallback,
+        error: errorMessage(err, fallback),
         chatsBySpaceId: {
           ...state.chatsBySpaceId,
           [spaceId]: withPinnedAt(
@@ -355,8 +356,7 @@ export const useChatListStore = create<ChatListState>((set, get) => ({
       }))
     } catch (err) {
       if (isStaleSessionEpoch(sessionEpoch)) return
-      const message =
-        err instanceof Error ? err.message : 'Das Chat-Archiv konnte nicht geladen werden'
+      const message = errorMessage(err, 'Das Chat-Archiv konnte nicht geladen werden')
       set({ loadError: message, isLoadingArchive: false })
     }
   },
@@ -387,7 +387,7 @@ export const useChatListStore = create<ChatListState>((set, get) => ({
       const fallback = archived
         ? 'Chat konnte nicht archiviert werden'
         : 'Chat konnte nicht aus dem Archiv zurückgeholt werden'
-      set({ error: err instanceof Error ? err.message : fallback })
+      set({ error: errorMessage(err, fallback) })
       return false
     }
   },
@@ -408,7 +408,7 @@ export const useChatListStore = create<ChatListState>((set, get) => ({
     } catch (err) {
       if (isStaleSessionEpoch(sessionEpoch)) return null
       const fallback = 'Die Aktion konnte nicht ausgeführt werden'
-      set({ error: err instanceof Error ? err.message : fallback })
+      set({ error: errorMessage(err, fallback) })
       return null
     }
   },

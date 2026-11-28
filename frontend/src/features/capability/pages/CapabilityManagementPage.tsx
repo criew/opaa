@@ -13,6 +13,7 @@ import CapabilityAccessPanel from '../components/CapabilityAccessPanel'
 import { contentWidth, fontSize } from '@/shared/theme/tokens'
 import LoadingState from '@/shared/ui/states/LoadingState'
 import LoadError from '@/shared/ui/states/LoadError'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 /** The rights that read rather than create; they stand in a section of their own. */
 const READING_RIGHTS: Capability[] = ['VIEW_AGENT_DIRECTORY']
@@ -47,9 +48,7 @@ export default function CapabilityManagementPage() {
           setError(null)
         })
         .catch((err: unknown) =>
-          setError(
-            err instanceof Error ? err.message : 'Die Anlegerechte konnten nicht geladen werden.',
-          ),
+          setError(errorMessage(err, 'Die Anlegerechte konnten nicht geladen werden.')),
         )
         .finally(() => setIsLoading(false)),
     [],

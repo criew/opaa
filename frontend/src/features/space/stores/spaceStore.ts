@@ -26,6 +26,8 @@ import {
 import { associateSpaceAsset, detachSpaceAsset, getSpaceAssetAssociations } from '@/features/asset'
 import { currentSessionEpoch, isStaleSessionEpoch } from '@/shared/session/sessionEpoch'
 import { registerSessionStore } from '@/shared/session/resettableStores'
+import { apiErrorStatus } from '@/shared/api/apiErrorDetails'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 // module-level, mirroring chatStore's chatLoadSequence - guards loadAssetAssociations
 // against a *newer* call for a different space, not just against a session reset. Without it, a
@@ -121,12 +123,6 @@ export type MembershipRefresh = 'refreshed' | 'accessLost' | 'notRefreshed'
 /** Per space, the latest re-read; an older answer arriving later is dropped. */
 const membershipRefreshSeq = new Map<string, number>()
 
-function responseStatus(err: unknown): number | null {
-  const cause = err instanceof Error ? err.cause : undefined
-  const status = (cause as { response?: { status?: unknown } } | undefined)?.response?.status
-  return typeof status === 'number' ? status : null
-}
-
 /**
  * Re-reads the selected space and its members after the caller's own membership change, in place:
  * no loading state and no emptied list in between, so an open members tab keeps its rows and the
@@ -146,7 +142,7 @@ async function refreshMembership(spaceId: string): Promise<MembershipRefresh> {
     if (isCurrent()) useSpaceStore.setState({ selectedSpace: space, members, error: null })
     return 'refreshed'
   } catch (err) {
-    const status = responseStatus(err)
+    const status = apiErrorStatus(err)
     if (status === 403 || status === 404) {
       // The list reload running alongside may already have moved the selection off this space;
       // the space's details are dropped wherever they are still shown.
@@ -225,7 +221,7 @@ export const useSpaceStore = create<SpaceState>((set, get) => ({
       })
     } catch (err) {
       if (isStaleSessionEpoch(sessionEpoch)) return
-      const message = err instanceof Error ? err.message : 'Spaces konnten nicht geladen werden'
+      const message = errorMessage(err, 'Spaces konnten nicht geladen werden')
       set({ error: message, isLoadingList: false })
     }
   },
@@ -256,8 +252,7 @@ export const useSpaceStore = create<SpaceState>((set, get) => ({
       })
     } catch (err) {
       if (isStaleSessionEpoch(sessionEpoch)) return
-      const message =
-        err instanceof Error ? err.message : 'Space-Details konnten nicht geladen werden'
+      const message = errorMessage(err, 'Space-Details konnten nicht geladen werden')
       set({
         error: message,
         selectedSpace: null,
@@ -280,8 +275,7 @@ export const useSpaceStore = create<SpaceState>((set, get) => ({
       set({ members, isLoadingMembers: false })
     } catch (err) {
       if (isStaleSessionEpoch(sessionEpoch)) return
-      const message =
-        err instanceof Error ? err.message : 'Mitgliederliste konnte nicht geladen werden'
+      const message = errorMessage(err, 'Mitgliederliste konnte nicht geladen werden')
       set({ error: message, members: [], isLoadingMembers: false })
     }
   },
@@ -387,8 +381,7 @@ export const useSpaceStore = create<SpaceState>((set, get) => ({
         set({ error: ASSOCIATIONS_NOT_REFRESHED })
         return
       }
-      const message =
-        err instanceof Error ? err.message : 'Zugeordnete Bibliotheken konnten nicht geladen werden'
+      const message = errorMessage(err, 'Zugeordnete Bibliotheken konnten nicht geladen werden')
       set({
         error: message,
         assetAssociations: [],

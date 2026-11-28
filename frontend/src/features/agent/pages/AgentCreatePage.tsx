@@ -30,6 +30,7 @@ import type { AssetOwnerType, GroupListResponse } from '@/shared/api/types'
 import { useAgentStore } from '../stores/agentStore'
 import { fieldMessages } from '../components/fieldMessages'
 import { NAME_MAX, NAME_PLACEHOLDER, PURPOSE_HELP, PURPOSE_MAX } from '../components/agentTexts'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 const ID = 'agent-create'
 const STEPS = [STEP_MASTER_DATA, 'Freigaben', STEP_REVIEW] as const
@@ -127,7 +128,7 @@ export default function AgentCreatePage() {
         setActiveStep(STEP_SHARING)
         responsibleCheck.fail(fromServer.responsible)
       } else {
-        setError(err instanceof Error ? err.message : 'Der Agent konnte nicht angelegt werden.')
+        setError(errorMessage(err, 'Der Agent konnte nicht angelegt werden.'))
       }
       setReturnToReview(true)
       setSubmitting(false)

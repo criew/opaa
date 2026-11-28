@@ -50,6 +50,7 @@ import LibrarySharingTab from '../components/LibrarySharingTab'
 import { formatNumber } from '@/shared/utils/formatDate'
 import LoadError from '@/shared/ui/states/LoadError'
 import LoadingState from '@/shared/ui/states/LoadingState'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 export default function LibraryDetailPage() {
   const { libraryId } = useParams()
@@ -270,9 +271,7 @@ export default function LibraryDetailPage() {
     try {
       await setLibraryDiagnosticsLock(libraryId, !details.diagnosticsLocked)
     } catch (err) {
-      setDiagnosticsLockError(
-        err instanceof Error ? err.message : 'Diagnosesperre konnte nicht geändert werden',
-      )
+      setDiagnosticsLockError(errorMessage(err, 'Diagnosesperre konnte nicht geändert werden'))
     } finally {
       setDiagnosticsLockSaving(false)
     }

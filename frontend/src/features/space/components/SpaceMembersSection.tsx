@@ -27,6 +27,7 @@ import SpaceMemberList from './SpaceMemberList'
 import { memberLabelOf, memberNoticeLabelOf } from './memberLabel'
 import { fontSize } from '@/shared/theme/tokens'
 import LoadingState from '@/shared/ui/states/LoadingState'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 const editableRoles: SpaceRole[] = ['MEMBER', 'CURATOR', 'ADMIN']
 
@@ -157,7 +158,7 @@ export default function SpaceMembersSection({
                 await updateMemberRole(spaceId, member.id, role)
                 notify(`Rolle von ${memberLabelOf(member)}: ${spaceRoleLabel(role)}`, 'success')
               } catch (err) {
-                setLocalError(err instanceof Error ? err.message : 'Rollenänderung fehlgeschlagen')
+                setLocalError(errorMessage(err, 'Rollenänderung fehlgeschlagen'))
               }
             }}
             onRemove={async (member) => {
@@ -175,9 +176,7 @@ export default function SpaceMembersSection({
                 }
                 notify(`${memberNoticeLabelOf(member)} entfernt`, 'success')
               } catch (err) {
-                setLocalError(
-                  err instanceof Error ? err.message : 'Entfernen des Mitglieds fehlgeschlagen',
-                )
+                setLocalError(errorMessage(err, 'Entfernen des Mitglieds fehlgeschlagen'))
               }
             }}
             onMakeOwner={async (member) => {

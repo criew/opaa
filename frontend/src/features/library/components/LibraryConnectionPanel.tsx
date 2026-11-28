@@ -8,6 +8,7 @@ import { confirmAction } from '@/shared/stores/confirmStore'
 import { useLibraryStore } from '../stores/libraryStore'
 import { notify } from '@/shared/stores/notificationStore'
 import LibraryConnectionDialog, { type ConnectableLibrary } from './LibraryConnectionDialog'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 interface LibraryConnectionPanelProps {
   libraryId: string
@@ -64,10 +65,7 @@ export default function LibraryConnectionPanel({
       await releaseLibraryFromProfile(libraryId)
       notify(`Die Zuordnung zu „${current.name}“ ist entfernt.`, 'success')
     } catch (err) {
-      notify(
-        err instanceof Error ? err.message : 'Die Zuordnung ließ sich nicht entfernen.',
-        'error',
-      )
+      notify(errorMessage(err, 'Die Zuordnung ließ sich nicht entfernen.'), 'error')
     } finally {
       setReleasing(false)
     }

@@ -11,6 +11,7 @@ import {
 } from '../api/agentApi'
 import { currentSessionEpoch, isStaleSessionEpoch } from '@/shared/session/sessionEpoch'
 import { registerSessionStore } from '@/shared/session/resettableStores'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 interface AgentState {
   agents: AgentResponse[]
@@ -42,7 +43,7 @@ export const useAgentStore = create<AgentState>((set, get) => ({
       set({ agents })
     } catch (err) {
       if (isStaleSessionEpoch(sessionEpoch)) return
-      set({ error: err instanceof Error ? err.message : 'Agenten konnten nicht geladen werden' })
+      set({ error: errorMessage(err, 'Agenten konnten nicht geladen werden') })
     }
   },
 
@@ -54,7 +55,7 @@ export const useAgentStore = create<AgentState>((set, get) => ({
       set({ details: { ...get().details, [agentId]: agent }, error: null })
     } catch (err) {
       if (isStaleSessionEpoch(sessionEpoch)) return
-      set({ error: err instanceof Error ? err.message : 'Agent konnte nicht geladen werden' })
+      set({ error: errorMessage(err, 'Agent konnte nicht geladen werden') })
     }
   },
 

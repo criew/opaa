@@ -16,6 +16,7 @@ import { fontSize } from '@/shared/theme/tokens'
 import { formatDate } from '@/shared/utils/formatDate'
 import LoadError from '@/shared/ui/states/LoadError'
 import LoadingState from '@/shared/ui/states/LoadingState'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 type AssetTarget = { kind: 'asset'; assetType: AssetType; assetId: string }
 type SpaceTarget = { kind: 'space'; spaceId: string; userId?: string }
@@ -181,7 +182,7 @@ export default function AccessDerivation(props: AccessDerivationProps) {
           paths: [],
           role: null,
           withheld: false,
-          error: err instanceof Error ? err.message : 'Die Herleitung konnte nicht geladen werden.',
+          error: errorMessage(err, 'Die Herleitung konnte nicht geladen werden.'),
         })
       })
     return () => {

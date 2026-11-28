@@ -16,6 +16,7 @@ import { resetAllStores } from './resettableStores'
 import { readStorage, writeStorage } from '../utils/storage'
 import { FLOW_PROVIDER_STORAGE_KEY, LAST_PROVIDER_STORAGE_KEY } from './authState'
 import type { AuthState, AuthStoreContext, SignInState } from './authState'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 export function createOidcSignInActions(
   ctx: AuthStoreContext,
@@ -169,7 +170,7 @@ export function createOidcSignInActions(
           return { kind: 'silent-refused', returnTo: safeRedirectPath(refusedReturnTo) }
         }
         set({
-          error: err instanceof Error ? err.message : 'OIDC-Rückmeldung fehlgeschlagen',
+          error: errorMessage(err, 'OIDC-Rückmeldung fehlgeschlagen'),
           isLoading: false,
         })
         return { kind: 'failed' }

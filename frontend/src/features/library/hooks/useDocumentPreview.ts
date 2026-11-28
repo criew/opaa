@@ -11,6 +11,7 @@ import { safeExternalHref } from '@/shared/utils/safeExternalHref'
 import type { SourceTypeKey } from '@/shared/api/types'
 import { sourceRegistration } from '../components/sources/registry'
 import { withTextFragment } from '../utils/textFragment'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 /**
  * Everything "Original öffnen"/"Dokument öffnen" needs to decide HOW to open a document -
@@ -99,10 +100,7 @@ export function useDocumentPreview() {
         )
       }
     } catch (err) {
-      notify(
-        err instanceof Error ? err.message : 'Das Original konnte nicht geöffnet werden.',
-        'error',
-      )
+      notify(errorMessage(err, 'Das Original konnte nicht geöffnet werden.'), 'error')
     }
   }
 

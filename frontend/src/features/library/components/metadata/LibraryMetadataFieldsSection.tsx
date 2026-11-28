@@ -35,6 +35,7 @@ import EditFieldDialog from './EditFieldDialog'
 import RemapValueDialog from './RemapValueDialog'
 import DeleteFieldDialog from './DeleteFieldDialog'
 import { fontSize } from '@/shared/theme/tokens'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 interface Props {
   libraryId: string
@@ -89,9 +90,7 @@ export default function LibraryMetadataFieldsSection({
       setPendingChanges(response.pendingSchemaChanges)
       setError(null)
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : 'Die Metadatenfelder konnten nicht geladen werden',
-      )
+      setError(errorMessage(err, 'Die Metadatenfelder konnten nicht geladen werden'))
     }
   }, [libraryId])
 
@@ -115,9 +114,7 @@ export default function LibraryMetadataFieldsSection({
       })
       .catch((err: unknown) => {
         if (cancelled) return
-        setError(
-          err instanceof Error ? err.message : 'Die Metadatenfelder konnten nicht geladen werden',
-        )
+        setError(errorMessage(err, 'Die Metadatenfelder konnten nicht geladen werden'))
       })
     return () => {
       cancelled = true
@@ -131,7 +128,7 @@ export default function LibraryMetadataFieldsSection({
       onFieldsChanged?.()
       notify('Das Kontextpräfix wurde geändert.', 'success')
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Die Wirkstelle konnte nicht geändert werden')
+      setError(errorMessage(err, 'Die Wirkstelle konnte nicht geändert werden'))
     }
   }
 
@@ -145,9 +142,7 @@ export default function LibraryMetadataFieldsSection({
       const usage = await getLibraryMetadataFieldValueUsage(libraryId, field.fieldKey, code)
       setRemapUsage(usage.documentCount)
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : 'Die Folgekosten konnten nicht ermittelt werden',
-      )
+      setError(errorMessage(err, 'Die Folgekosten konnten nicht ermittelt werden'))
     }
   }
 
@@ -166,7 +161,7 @@ export default function LibraryMetadataFieldsSection({
       onFieldsChanged?.()
       if (!result.complete) void runPendingChanges()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Die Abbildung ist fehlgeschlagen')
+      setError(errorMessage(err, 'Die Abbildung ist fehlgeschlagen'))
     }
   }
 
@@ -189,7 +184,7 @@ export default function LibraryMetadataFieldsSection({
       }
     } catch (err) {
       if (unmounted.current) return
-      setError(err instanceof Error ? err.message : 'Der Nachlauf ist fehlgeschlagen')
+      setError(errorMessage(err, 'Der Nachlauf ist fehlgeschlagen'))
     } finally {
       if (!unmounted.current) {
         setRunning(false)
@@ -208,7 +203,7 @@ export default function LibraryMetadataFieldsSection({
       await reload()
       onFieldsChanged?.()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Die Bezeichnung konnte nicht geändert werden')
+      setError(errorMessage(err, 'Die Bezeichnung konnte nicht geändert werden'))
     }
   }
 
@@ -219,9 +214,7 @@ export default function LibraryMetadataFieldsSection({
       const usage = await getLibraryMetadataFieldUsage(libraryId, field.fieldKey)
       setDeleteUsage(usage.documentCount)
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : 'Die Folgekosten konnten nicht ermittelt werden',
-      )
+      setError(errorMessage(err, 'Die Folgekosten konnten nicht ermittelt werden'))
     }
   }
 
@@ -234,7 +227,7 @@ export default function LibraryMetadataFieldsSection({
       onFieldsChanged?.()
       if (pending) void runPendingChanges()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Das Feld konnte nicht gelöscht werden')
+      setError(errorMessage(err, 'Das Feld konnte nicht gelöscht werden'))
     }
   }
 

@@ -14,6 +14,7 @@ import {
   updateMyTranscriptionVocabulary,
 } from '../api/transcriptionApi'
 import { fontSize } from '@/shared/theme/tokens'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 /**
  * The person's own vocabulary list for dictation, in „Ihre Einstellungen“. Shown whenever the
@@ -42,7 +43,7 @@ function VocabularyForm() {
         setValue(vocabulary)
       })
       .catch((err: unknown) => {
-        if (current) setLoadError(err instanceof Error ? err.message : 'Laden fehlgeschlagen')
+        if (current) setLoadError(errorMessage(err, 'Laden fehlgeschlagen'))
       })
     return () => {
       current = false
@@ -61,7 +62,7 @@ function VocabularyForm() {
       notify('Ihre Begriffsliste wurde gespeichert.', 'success')
     } catch (err) {
       const message = apiFieldErrors(err)[0]?.message
-      setFieldError(message ?? (err instanceof Error ? err.message : 'Speichern fehlgeschlagen'))
+      setFieldError(message ?? errorMessage(err, 'Speichern fehlgeschlagen'))
     } finally {
       setSaving(false)
     }

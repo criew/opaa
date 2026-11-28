@@ -24,6 +24,7 @@ import ViewDialog from '@/shared/ui/dialog/ViewDialog'
 import LoadError from '@/shared/ui/states/LoadError'
 import LoadingState from '@/shared/ui/states/LoadingState'
 import EmptyState from '@/shared/ui/states/EmptyState'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 /** Passages per request - the server's own upper bound. */
 const WINDOW = 40
@@ -109,8 +110,7 @@ export default function DocumentTextVersionDialog({
         if (cancelled) return
         setFailure({
           of: preview,
-          message:
-            err instanceof Error ? err.message : 'Die Textfassung konnte nicht geladen werden.',
+          message: errorMessage(err, 'Die Textfassung konnte nicht geladen werden.'),
         })
       })
     return () => {
@@ -175,10 +175,7 @@ export default function DocumentTextVersionDialog({
         }
       })
     } catch (err) {
-      notify(
-        err instanceof Error ? err.message : 'Die Textfassung konnte nicht geladen werden.',
-        'error',
-      )
+      notify(errorMessage(err, 'Die Textfassung konnte nicht geladen werden.'), 'error')
     } finally {
       setLoadingMore(null)
     }

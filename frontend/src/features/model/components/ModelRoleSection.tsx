@@ -46,6 +46,7 @@ import ConnectionTestButton from '@/shared/ui/settings/ConnectionTestButton'
 import SettingsForm from '@/shared/ui/settings/SettingsForm'
 import LoadError from '@/shared/ui/states/LoadError'
 import LoadingState from '@/shared/ui/states/LoadingState'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 export type { ModelRoleKind }
 
@@ -197,7 +198,7 @@ export default function ModelRoleSection({ kind }: { kind: ModelRoleKind }) {
     load(kind)
       .then((stored) => current && apply(stored))
       .catch((err: unknown) => {
-        if (current) setLoadError(err instanceof Error ? err.message : 'Laden fehlgeschlagen')
+        if (current) setLoadError(errorMessage(err, 'Laden fehlgeschlagen'))
       })
     return () => {
       current = false
@@ -261,7 +262,7 @@ export default function ModelRoleSection({ kind }: { kind: ModelRoleKind }) {
       notify('Das Modell wurde gespeichert.', 'success')
     } catch (err) {
       setErrors(fieldErrorsOf(err))
-      setError(err instanceof Error ? err.message : 'Speichern fehlgeschlagen')
+      setError(errorMessage(err, 'Speichern fehlgeschlagen'))
     } finally {
       setSaving(false)
     }
@@ -290,7 +291,7 @@ export default function ModelRoleSection({ kind }: { kind: ModelRoleKind }) {
     } catch (err) {
       setTestResult({
         success: false,
-        message: err instanceof Error ? err.message : 'Verbindungstest fehlgeschlagen',
+        message: errorMessage(err, 'Verbindungstest fehlgeschlagen'),
       })
     } finally {
       setTesting(false)
@@ -325,7 +326,7 @@ export default function ModelRoleSection({ kind }: { kind: ModelRoleKind }) {
     } catch (err) {
       setLiveTestResult({
         success: false,
-        message: err instanceof Error ? err.message : 'Verbindungstest fehlgeschlagen',
+        message: errorMessage(err, 'Verbindungstest fehlgeschlagen'),
       })
     } finally {
       setLiveTesting(false)

@@ -16,6 +16,7 @@ import SettingsForm from '@/shared/ui/settings/SettingsForm'
 import { contentWidth, fontSize, readingWidth } from '@/shared/theme/tokens'
 import { getAgentSettings, updateAgentSettings } from '../api/agentApi'
 import { AGENT_TOOLS } from '../components/agentTexts'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 const muted = { color: 'text.secondary' } as const
 
@@ -71,7 +72,7 @@ export default function AgentSettingsPage() {
       adopt(saved.enabled)
       notify('Einstellungen der Agenten gespeichert.', 'success')
     } catch (err) {
-      setSaveError(err instanceof Error ? err.message : 'Speichern fehlgeschlagen.')
+      setSaveError(errorMessage(err, 'Speichern fehlgeschlagen.'))
     } finally {
       setSaving(false)
     }

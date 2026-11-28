@@ -20,6 +20,7 @@ import MailTemplatePreviewPane from './MailTemplatePreviewPane'
 import { mailSendResultMessage, mailSendResultSeverity } from './mailStatus'
 import { MAIL_CONFIRM_PURPOSE } from './mailRecentLogin'
 import { useRecentLoginGate } from '@/shared/session/useRecentLoginGate'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 /** What a placeholder inserts into the finished message — wording as in the backend's sample. */
 const placeholderDescriptions: Record<string, string> = {
@@ -143,10 +144,7 @@ export default function MailTemplateEditor({ template }: MailTemplateEditorProps
     try {
       setTestResult(await sendTemplateTestMail(template.key))
     } catch (err) {
-      notify(
-        err instanceof Error ? err.message : 'Der Testversand konnte nicht angestoßen werden.',
-        'error',
-      )
+      notify(errorMessage(err, 'Der Testversand konnte nicht angestoßen werden.'), 'error')
     } finally {
       setIsTesting(false)
     }

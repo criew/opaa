@@ -10,6 +10,7 @@ import { useLibraryStore } from '../stores/libraryStore'
 import { fontFamily } from '@/shared/theme/tokens'
 import SecretDialog from '@/shared/ui/dialog/SecretDialog'
 import { copyOnce } from '@/shared/utils/copyOnce'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 interface ConfluenceWebhookSectionProps {
   libraryId: string
@@ -39,9 +40,7 @@ export default function ConfluenceWebhookSection({
       setRevealed({ secret: response.secret, url: `${window.location.origin}${response.path}` })
       await loadLibraryDetails(libraryId)
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : 'Das Webhook-Geheimnis konnte nicht erzeugt werden',
-      )
+      setError(errorMessage(err, 'Das Webhook-Geheimnis konnte nicht erzeugt werden'))
     } finally {
       setBusy(false)
     }
@@ -54,9 +53,7 @@ export default function ConfluenceWebhookSection({
       await removePushSecret(libraryId)
       await loadLibraryDetails(libraryId)
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : 'Das Webhook-Geheimnis konnte nicht entfernt werden',
-      )
+      setError(errorMessage(err, 'Das Webhook-Geheimnis konnte nicht entfernt werden'))
     } finally {
       setBusy(false)
     }

@@ -17,6 +17,7 @@ import { fontSize } from '@/shared/theme/tokens'
 import EmptyState, { type Sentence } from '@/shared/ui/states/EmptyState'
 import LoadError from '@/shared/ui/states/LoadError'
 import LoadingState from '@/shared/ui/states/LoadingState'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 /** The loaded tiles for one filter; a different key means the shown result is outdated. */
 interface Loaded {
@@ -170,7 +171,7 @@ export default function AssetTilePicker({
         page,
         totalPages: 0,
         totalElements: 0,
-        error: err instanceof Error ? err.message : LOAD_ERROR,
+        error: errorMessage(err, LOAD_ERROR),
       }
     }
   }
@@ -206,7 +207,7 @@ export default function AssetTilePicker({
         }
         return { entries, error: null }
       } catch (err) {
-        return { entries, error: err instanceof Error ? err.message : LOAD_ERROR }
+        return { entries, error: errorMessage(err, LOAD_ERROR) }
       }
     }
     const ids = detailsKey ? detailsKey.split(',') : []
@@ -347,9 +348,7 @@ export default function AssetTilePicker({
       reorderedSinceLoad.current = true
       setFavorites((current) => new Map(current).set(assetPickKey(tile), favorite))
     } catch (err) {
-      setFavoriteError(
-        err instanceof Error ? err.message : 'Der Favorit konnte nicht gespeichert werden',
-      )
+      setFavoriteError(errorMessage(err, 'Der Favorit konnte nicht gespeichert werden'))
     }
   }
 

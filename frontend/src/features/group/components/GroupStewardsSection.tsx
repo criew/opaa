@@ -16,6 +16,7 @@ import { confirmAction } from '@/shared/stores/confirmStore'
 import { useAuthStore } from '@/shared/session/authStore'
 import { useGroupStore } from '../stores/groupStore'
 import { fontSize } from '@/shared/theme/tokens'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 interface GroupStewardsSectionProps {
   groupId: string
@@ -59,7 +60,7 @@ export default function GroupStewardsSection({
       await appointSteward(groupId, selected.id)
       setSelected(null)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Die Person konnte nicht benannt werden')
+      setError(errorMessage(err, 'Die Person konnte nicht benannt werden'))
     }
   }
 
@@ -82,7 +83,7 @@ export default function GroupStewardsSection({
     try {
       await dismissSteward(groupId, steward.userId)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Die Person konnte nicht entlassen werden')
+      setError(errorMessage(err, 'Die Person konnte nicht entlassen werden'))
     }
   }
 

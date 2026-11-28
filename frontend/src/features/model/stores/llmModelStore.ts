@@ -16,6 +16,7 @@ import {
 } from '../api/modelApi'
 import { currentSessionEpoch, isStaleSessionEpoch } from '@/shared/session/sessionEpoch'
 import { registerSessionStore } from '@/shared/session/resettableStores'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 interface LlmModelState {
   models: LlmModelResponse[]
@@ -64,7 +65,7 @@ export const useLlmModelStore = create<LlmModelState>((set, get) => ({
       set({ models, isLoading: false })
     } catch (err) {
       if (isStaleSessionEpoch(sessionEpoch)) return
-      const message = err instanceof Error ? err.message : 'Modelle konnten nicht geladen werden'
+      const message = errorMessage(err, 'Modelle konnten nicht geladen werden')
       set({ error: message, isLoading: false })
     }
   },
@@ -77,8 +78,7 @@ export const useLlmModelStore = create<LlmModelState>((set, get) => ({
       set({ embeddingInfo })
     } catch (err) {
       if (isStaleSessionEpoch(sessionEpoch)) return
-      const message =
-        err instanceof Error ? err.message : 'Einbettungskonfiguration konnte nicht geladen werden'
+      const message = errorMessage(err, 'Einbettungskonfiguration konnte nicht geladen werden')
       set({ error: message })
     }
   },

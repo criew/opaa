@@ -17,6 +17,7 @@ import { fontSize } from '@/shared/theme/tokens'
 import ViewDialog from '@/shared/ui/dialog/ViewDialog'
 import LoadError from '@/shared/ui/states/LoadError'
 import LoadingState from '@/shared/ui/states/LoadingState'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 const AUDIT_NOTICE =
   'Ruft die Systemverwaltung die Mitgliederliste ab, wird das im Nachweisprotokoll festgehalten.'
@@ -65,9 +66,7 @@ function GroupMembersDialogContent({
 
   useEffect(() => {
     loadGroupMembers(group.id).catch((err: unknown) =>
-      setLoadError(
-        err instanceof Error ? err.message : 'Die Mitgliederliste konnte nicht geladen werden.',
-      ),
+      setLoadError(errorMessage(err, 'Die Mitgliederliste konnte nicht geladen werden.')),
     )
   }, [group.id, loadGroupMembers, attempt])
 
@@ -78,7 +77,7 @@ function GroupMembersDialogContent({
     try {
       await action()
     } catch (err) {
-      setError(err instanceof Error ? err.message : fallback)
+      setError(errorMessage(err, fallback))
     }
   }
 

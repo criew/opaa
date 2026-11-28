@@ -28,6 +28,7 @@ import { contentWidth, fontSize, formWidth } from '@/shared/theme/tokens'
 import { formatNumber } from '@/shared/utils/formatDate'
 import LoadError from '@/shared/ui/states/LoadError'
 import LoadingState from '@/shared/ui/states/LoadingState'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 /** A size in words; 0 is unlimited. */
 function sizeOrUnlimited(bytes: number): string {
@@ -102,9 +103,7 @@ function QuotaForm({
       )
       return true
     } catch (err: unknown) {
-      setSaveError(
-        err instanceof Error ? err.message : 'Die Grenze konnte nicht gespeichert werden.',
-      )
+      setSaveError(errorMessage(err, 'Die Grenze konnte nicht gespeichert werden.'))
       return false
     } finally {
       setBusy(false)

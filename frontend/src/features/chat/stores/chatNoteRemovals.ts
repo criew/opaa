@@ -2,6 +2,7 @@ import type { ChatNoteItem } from '@/shared/api/types'
 import { deleteChatNoteItem } from '../api/chatApi'
 import { currentSessionEpoch, isStaleSessionEpoch } from '@/shared/session/sessionEpoch'
 import type { ChatGet, ChatSet } from './chatState'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 // Per chat, the ids of Gesprächsnotiz points the person removed locally whose removal GET chat has
 // not yet confirmed. Every note state the server delivers for a chat is filtered through
@@ -76,7 +77,7 @@ export async function removeNoteItem(get: ChatGet, set: ChatSet, itemId: string)
     // A failure arriving after the user switched chats must not push this point into the chat
     // they are looking at now - the note is per chat.
     if (get().chatId !== chatId) return
-    const message = err instanceof Error ? err.message : 'Notizpunkt konnte nicht entfernt werden'
+    const message = errorMessage(err, 'Notizpunkt konnte nicht entfernt werden')
     const current = get().noteItems
     // A note state that arrived in the meantime may already carry the point again now that the
     // filter is gone; only put it back when it is actually missing, at the position it had.

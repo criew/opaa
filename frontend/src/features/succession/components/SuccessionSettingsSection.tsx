@@ -5,6 +5,7 @@ import FactoryDefaultNumberSetting from '@/shared/ui/FactoryDefaultNumberSetting
 import PageSection from '@/shared/ui/PageSection'
 import LoadError from '@/shared/ui/states/LoadError'
 import LoadingState from '@/shared/ui/states/LoadingState'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 /** Days in words: „1 Tag“, „30 Tage“. */
 function daysLabel(days: number): string {
@@ -50,9 +51,7 @@ export default function SuccessionSettingsSection({ onSaved }: SuccessionSetting
           setLoadError(null)
         })
         .catch((err: unknown) =>
-          setLoadError(
-            err instanceof Error ? err.message : 'Die Schwelle konnte nicht geladen werden.',
-          ),
+          setLoadError(errorMessage(err, 'Die Schwelle konnte nicht geladen werden.')),
         ),
     [],
   )

@@ -26,6 +26,7 @@ import {
 } from '../components/connectionLogLabels'
 import { contentWidth } from '@/shared/theme/tokens'
 import { formatProtocolTime } from '@/shared/utils/formatDate'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 const ALL = ''
 
@@ -88,9 +89,7 @@ export default function ConnectionLogPage() {
       setError(null)
     } catch (err: unknown) {
       setResult(null)
-      setError(
-        err instanceof Error ? err.message : 'Das Verbindungsprotokoll konnte nicht gelesen werden',
-      )
+      setError(errorMessage(err, 'Das Verbindungsprotokoll konnte nicht gelesen werden'))
     } finally {
       setIsLoading(false)
     }

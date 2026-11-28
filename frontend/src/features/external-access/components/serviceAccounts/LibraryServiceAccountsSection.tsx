@@ -37,6 +37,7 @@ import FormDialog from '@/shared/ui/dialog/FormDialog'
 import ViewDialog from '@/shared/ui/dialog/ViewDialog'
 import LoadError from '@/shared/ui/states/LoadError'
 import LoadingState from '@/shared/ui/states/LoadingState'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 /** Up to this many choices stand as a radio list without search (guidelines 5.11). */
 const DIRECT_CHOICES = 7
@@ -70,9 +71,7 @@ function useConsents(libraryId: string) {
           setError(null)
         })
         .catch((err: unknown) =>
-          setError(
-            err instanceof Error ? err.message : 'Die Dienstkonten konnten nicht geladen werden.',
-          ),
+          setError(errorMessage(err, 'Die Dienstkonten konnten nicht geladen werden.')),
         ),
     [libraryId],
   )
@@ -94,7 +93,7 @@ function useChoices(libraryId: string, listed: readonly string[]) {
           setError(null)
         })
         .catch((err: unknown) =>
-          setError(err instanceof Error ? err.message : 'Die Auswahl konnte nicht geladen werden.'),
+          setError(errorMessage(err, 'Die Auswahl konnte nicht geladen werden.')),
         ),
     [libraryId],
   )
@@ -140,7 +139,7 @@ async function confirmRemove(
     notify(`„${consent.serviceAccountName}“ hat keinen Zugriff mehr.`, 'success')
     onDone()
   } catch (err) {
-    notify(err instanceof Error ? err.message : 'Das Entfernen ist fehlgeschlagen.', 'error')
+    notify(errorMessage(err, 'Das Entfernen ist fehlgeschlagen.'), 'error')
   }
 }
 
@@ -276,7 +275,7 @@ function ChangeDateForm({
       await setLibraryServiceAccountConsent(libraryId, consent.serviceAccountId, toExpiresAt(date))
       onSaved()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Das Speichern ist fehlgeschlagen.')
+      setError(errorMessage(err, 'Das Speichern ist fehlgeschlagen.'))
     } finally {
       setSaving(false)
     }
@@ -357,7 +356,7 @@ function AddConsentForm({
       await setLibraryServiceAccountConsent(libraryId, id, toExpiresAt(date))
       onSaved((choices ?? []).find((choice) => choice.id === id)?.name ?? '')
     } catch (err) {
-      setFormError(err instanceof Error ? err.message : 'Das Aufnehmen ist fehlgeschlagen.')
+      setFormError(errorMessage(err, 'Das Aufnehmen ist fehlgeschlagen.'))
     } finally {
       setSaving(false)
     }

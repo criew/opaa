@@ -34,6 +34,7 @@ import SourceTypeSelect from './SourceTypeSelect'
 import { reachesLibraries as changeReachesLibraries } from './profileChange'
 import FormDialog from '@/shared/ui/dialog/FormDialog'
 import LoadingState from '@/shared/ui/states/LoadingState'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 const WITH_REGISTRATION: ConnectionAuthMethod[] = [
   'OAUTH',
@@ -392,11 +393,11 @@ export default function ConnectionProfileFormDialog({
     } catch (err) {
       if (changeRejected(err)) {
         setError(
-          `Nichts wurde gespeichert: ${err instanceof Error ? err.message : 'Der Konnektor lehnt die Änderung ab.'} Die Gründe je Bibliothek stehen in der Vorschau.`,
+          `Nichts wurde gespeichert: ${errorMessage(err, 'Der Konnektor lehnt die Änderung ab.')} Die Gründe je Bibliothek stehen in der Vorschau.`,
         )
         await loadPreview().catch(() => null)
       } else {
-        setError(err instanceof Error ? err.message : 'Der Zugang konnte nicht gespeichert werden.')
+        setError(errorMessage(err, 'Der Zugang konnte nicht gespeichert werden.'))
       }
     } finally {
       setSubmitting(false)

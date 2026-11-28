@@ -36,6 +36,7 @@ import EmptyState from '@/shared/ui/states/EmptyState'
 import LoadError from '@/shared/ui/states/LoadError'
 import LoadingState from '@/shared/ui/states/LoadingState'
 import { fontSize, readingWidth } from '@/shared/theme/tokens'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 function StewardedGroupCard({ group }: { group: GroupListResponse }) {
   const currentUserId = useAuthStore((s) => s.user?.id)
@@ -76,7 +77,7 @@ function StewardedGroupCard({ group }: { group: GroupListResponse }) {
     try {
       await action()
     } catch (err) {
-      setError(err instanceof Error ? err.message : fallback)
+      setError(errorMessage(err, fallback))
     }
   }
 

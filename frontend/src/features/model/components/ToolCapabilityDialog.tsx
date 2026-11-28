@@ -22,6 +22,7 @@ import {
   toolCapabilityBasisLine,
 } from './toolCapability'
 import FormDialog from '@/shared/ui/dialog/FormDialog'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 interface ToolCapabilityDialogProps {
   model: LlmModelResponse
@@ -106,7 +107,7 @@ export default function ToolCapabilityDialog({
       onSaved(`Werkzeugfähigkeit von „${model.displayName}“: ${TOOL_CAPABILITY_LABELS[value]}.`)
       onClose()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Speichern fehlgeschlagen')
+      setError(errorMessage(err, 'Speichern fehlgeschlagen'))
     } finally {
       setSaving(false)
     }

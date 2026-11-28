@@ -26,6 +26,7 @@ import {
 } from './metadataValues'
 import FormDialog from '@/shared/ui/dialog/FormDialog'
 import ViewDialog from '@/shared/ui/dialog/ViewDialog'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 interface BulkMetadataDialogProps {
   open: boolean
@@ -73,9 +74,7 @@ export default function BulkMetadataDialog({
       })
       .catch((err: unknown) => {
         if (!cancelled) {
-          setError(
-            err instanceof Error ? err.message : 'Dokumentarten konnten nicht geladen werden',
-          )
+          setError(errorMessage(err, 'Dokumentarten konnten nicht geladen werden'))
         }
       })
     // The library's own fields are offered after the core fields; one being deleted takes no
@@ -112,7 +111,7 @@ export default function BulkMetadataDialog({
       setStep('result')
       onDone(response)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Sammelzuweisung fehlgeschlagen')
+      setError(errorMessage(err, 'Sammelzuweisung fehlgeschlagen'))
       setStep('form')
     } finally {
       setSubmitting(false)
