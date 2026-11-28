@@ -22,14 +22,11 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * The administration of MCP server profiles (ADR-0041, Entscheidung 5) - system administration
- * only, enforced by the caller. A profile without a connector: an address of a Streamable HTTP
- * endpoint, OAuth with the endpoints discovered on every save, persons as owners, a responsible
- * group. Discovery runs outside any transaction. A new address or registration - client id, scopes,
- * issuer or an endpoint - discards every token under the profile before the change and ends the
- * persons' connections, always confirmed first; a new client secret alone discards nothing. A
- * stored client secret never follows a new address, issuer or token endpoint. Deletion, shutdown
- * and lock are those of every profile.
+ * Administration of MCP server profiles (ADR-0041, Entscheidung 5), system administration only,
+ * enforced by the caller. Discovery runs outside any transaction on every save. A new address or
+ * registration (client id, scopes, issuer, endpoint) discards every token under the profile and
+ * ends persons' connections, always confirmed first; a new client secret alone discards nothing and
+ * a stored one never follows a new address, issuer or token endpoint.
  */
 @Service
 public class McpServerProfileService {

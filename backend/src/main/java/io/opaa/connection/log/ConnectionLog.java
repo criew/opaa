@@ -30,9 +30,8 @@ public class ConnectionLog {
   }
 
   /**
-   * Appends one entry. {@code owner} is whose connection it is, {@code profileName} the profile's
-   * name now; {@code cause} is null exactly for {@code CONNECTED} and {@code RECONNECTED}, every
-   * other event ends a connection and names why.
+   * Appends one entry. {@code owner} is whose connection it is, {@code profileName} the current
+   * name; {@code cause} is null exactly for {@code CONNECTED} and {@code RECONNECTED}.
    *
    * @throws IllegalArgumentException if the cause does not fit the event or a library's account
    *     label exceeds the column

@@ -11,20 +11,11 @@ import java.time.Instant;
 import java.util.UUID;
 
 /**
- * The single, system-wide SMTP configuration (ADR-0033 Entscheidung 10) - a singleton for the same
- * reason {@link io.opaa.branding.BrandingSettings} is one: OPAA is deployed once per Behörde, and
- * "der Mailversand" is what that one deployment does.
- *
- * <p><b>The password is only ever held here as ciphertext</b> ({@code enc:v1:…}, written by {@code
- * io.opaa.security.SettingsEncryptor}); no code path stores or returns the clear value, and the API
- * answers with the mask {@code ***}.
- *
- * <p>The three status fields are the durable record of whether mail actually works. They are
- * written by {@link MailService} after every attempt and shown on the settings page - a {@code
- * Failed} that only reaches the log of a container nobody reads is not visible at all. Only {@link
- * MailSettingsRepository#recordSuccess} and {@link MailSettingsRepository#recordFailure} write
- * them; a save of this entity leaves them alone, and the outcome of a send leaves the settings
- * alone, so neither write takes back the other.
+ * The single, system-wide SMTP configuration (ADR-0033 Entscheidung 10). The password is held only
+ * as ciphertext ({@code enc:v1:…}, {@code io.opaa.security.SettingsEncryptor}). The status fields
+ * are written only by {@link MailSettingsRepository#recordSuccess} and {@link
+ * MailSettingsRepository#recordFailure}; a save of this entity leaves them alone, so neither write
+ * takes back the other.
  */
 @Entity
 @Table(name = "mail_settings")
@@ -141,12 +132,8 @@ public class MailSettings {
   }
 
   /**
-   * Replaces every administrable field at once - {@code PUT}'s own semantics. One method rather
-   * than nine setters: there is no code path that legitimately changes the host without deciding
-   * about the port and the encryption, and separate setters would invite one.
-   *
-   * <p>{@code passwordCiphertext} is passed already encrypted; this class never sees a clear
-   * password.
+   * Replaces every administrable field at once ({@code PUT} semantics). {@code passwordCiphertext}
+   * is already encrypted.
    */
   void replaceSettings(
       boolean enabled,

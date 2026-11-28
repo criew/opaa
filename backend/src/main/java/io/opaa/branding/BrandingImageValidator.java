@@ -18,30 +18,11 @@ import org.apache.tika.Tika;
 import org.springframework.stereotype.Component;
 
 /**
- * Everything that has to be true of an uploaded branding image before it is stored ("Validierung an
- * der Systemgrenze ... Logo-MIME-Typ und -Größe" and "das hochgeladene Logo darf kein Skript
- * ausführen können"). The same rules cover the sign-in page's own logo and its background image;
- * only the ceilings differ, and they come from {@link BrandingImageKind}.
- *
- * <p><b>SVG is rejected, not sanitised:</b> rejecting is the choice that cannot be wrong on a bad
- * day. An SVG is a document, not an image file - it can carry {@code <script>}, event handlers,
- * external references and {@code <foreignObject>} - and a sanitiser that misses one construct hands
- * script execution to every user's browser under the deployment's own origin. A format restriction
- * is inconvenient once, when the operator converts their logo; a sanitiser bug is a cross-site
- * scripting hole in a page every user of the deployment loads. The sign-in page, the one surface an
- * unauthenticated visitor reaches, gets no SVG either.
- *
- * <p><b>PNG and JPEG, and nothing else</b> - narrower than the "images generally" one might expect,
- * and deliberately so: every accepted format is validated the same, complete way, and both of these
- * have an {@link ImageIO} reader in the JRE, so {@link #requireSaneDimensions} can actually run.
- * WebP has no reader on this classpath, so accepting it would mean accepting a format whose pixel
- * dimensions this class cannot check - a silently weaker rule for one format, which is worse than
- * not offering it.
- *
- * <p><b>The declared content type is never trusted.</b> The bytes are what decides: Tika's
- * magic-byte detection runs over the uploaded content, and the detected type - not the {@code
- * Content-Type} header the uploader chose - is what gets stored and later served (the same rule
- * {@code LibraryDocumentService#requireContentMatchesExtension} applies to document uploads).
+ * Validates an uploaded branding image before it is stored; ceilings come from {@link
+ * BrandingImageKind}. Only PNG and JPEG are accepted, both with an {@link ImageIO} reader so {@link
+ * #requireSaneDimensions} can run; SVG is rejected, never sanitised, as it can carry script. The
+ * type is detected from the bytes (Tika), never taken from the declared {@code Content-Type}, and
+ * the detected type is what is stored and served.
  */
 @Component
 public class BrandingImageValidator {
@@ -81,13 +62,8 @@ public class BrandingImageValidator {
   }
 
   /**
-   * The size rule on its own, so a caller can apply it to a declared size before reading anything
-   * into memory. {@code spring.servlet.multipart.max-file-size} is bound to the document-upload
-   * limit of 50 MiB (application.yml), which is orders of magnitude past what a branding image may
-   * be - without this, {@code MultipartFile#getBytes} would pull a 50 MiB "logo" fully into the
-   * heap only for {@link #validate} to reject it a line later. {@link #validate} still applies the
-   * same rule to the bytes it actually got, so this stays an optimisation rather than the
-   * guarantee.
+   * The size rule alone, for a declared size before reading anything into memory (the multipart
+   * limit is 50 MiB). {@link #validate} applies it again to the actual bytes.
    */
   public void requireAcceptableSize(BrandingImageKind kind, long sizeBytes) {
     if (sizeBytes > kind.maxSizeBytes()) {

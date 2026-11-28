@@ -4,19 +4,11 @@ import java.nio.file.Path;
 import java.util.List;
 
 /**
- * Enforces the {@code FILESYSTEM} quellentyp's path allowlist (ADR-0018 Entscheidung 6): every
- * anlage-berechtigte caller may still choose {@code FILESYSTEM} as a quellentyp - no new role gates
- * that choice - but the {@code sourcePath} it configures must resolve underneath one of the
- * operator-configured base directories in {@link FilesystemAllowlistSettings#allowlist()}. An empty
- * allowlist disables the FILESYSTEM quellentyp entirely - the safe default - rather than falling
- * back to "everything allowed".
- *
- * <p>Checked twice, deliberately: {@code KnowledgeLibraryService} enforces this at creation and
- * update time (a fast 400 for an operator who has not opened the directory), and the FILESYSTEM
- * connector enforces it again at run time - the allowlist itself can be narrowed after a library
- * was created, so a run against a path that has since fallen outside the allowlist must not
- * silently succeed just because it once passed validation. The indexing core applies the same
- * boundary when it re-reads a stored document, which is why the class lives here.
+ * Enforces the {@code FILESYSTEM} source type's path allowlist (ADR-0018 Entscheidung 6): {@code
+ * sourcePath} must resolve beneath a base directory in {@link
+ * FilesystemAllowlistSettings#allowlist()}; an empty allowlist disables the type. Checked at
+ * library creation/update, at run time and when the indexing core re-reads a stored document, since
+ * the allowlist can narrow later.
  */
 public class FilesystemPathAllowlist {
 

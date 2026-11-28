@@ -33,12 +33,11 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * The one way to an authorization server for OAuth (RFC 6749, 7636, 7009): the authorization
- * request, the code exchange, the renewal and the revocation. Every request goes through {@link
- * SourceFormPost} - target check first, no redirect, bounded answer - always with the certificate
- * check. Where the registration names a resource (RFC 8707, an MCP server), the authorization
- * request, the code exchange and every renewal name it, so the tokens are issued for that server
- * alone. Client secret, code, verifier and tokens reach no log and no message.
+ * The one way to an OAuth authorization server (RFC 6749, 7636, 7009): authorization request, code
+ * exchange, renewal, revocation. Every request goes through {@link SourceFormPost} (target check,
+ * no redirect, bounded answer, certificate check). A registration's resource (RFC 8707, MCP) is
+ * named on authorization, exchange and renewal. Client secret, code, verifier and tokens reach no
+ * log and no message.
  */
 @DataFlow("connection-oauth")
 public final class OAuthClient {
@@ -142,8 +141,7 @@ public final class OAuthClient {
    *
    * @throws SignInRejectedException when the server no longer takes the refresh token ({@code
    *     invalid_grant})
-   * @throws SourceCredentialsException with a German cause for every other failure, such as an
-   *     unreachable endpoint or a refused client registration
+   * @throws SourceCredentialsException with a German cause for every other failure
    */
   public Grant refresh(
       ClientRegistration registration, OAuthAuth auth, String refreshToken, Instant now) {

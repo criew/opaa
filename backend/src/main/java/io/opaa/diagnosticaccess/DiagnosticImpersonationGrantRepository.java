@@ -32,12 +32,9 @@ public interface DiagnosticImpersonationGrantRepository
       @Param("at") Instant at);
 
   /**
-   * The grants {@code issuerUserId} handed out that still confer something at {@code at} and are
-   * held by somebody else - what a deletion of that account has to revoke before the schema's
-   * cascade takes the rows with it (ADR-0016, Entscheidung 4). Three exclusions, each for its own
-   * reason: a revoked grant already carries its revocation event, a grant whose window has run out
-   * confers nothing any more, and a grant the deleted account holds itself loses its Gegenstand
-   * with the account - the cascade is the decided outcome for those.
+   * The grants {@code issuerUserId} issued that still confer something at {@code at} and are held
+   * by somebody else: what deleting that account must revoke before the cascade (ADR-0016,
+   * Entscheidung 4). Revoked, expired and self-held grants are left to the cascade.
    */
   @Query(
       "SELECT g FROM DiagnosticImpersonationGrant g WHERE g.organizationId = :organizationId"

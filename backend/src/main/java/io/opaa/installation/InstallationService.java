@@ -51,12 +51,10 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * The installation of a fresh instance (ADR-0060). Every write takes the row lock of {@code
- * installation_state}, then the start-up lock {@code 211}, in that order everywhere, so steps,
- * checks, completion and the emergency reset of all instances run one after another. The completion
- * succeeds once; every later call answers {@link NotFoundException}. Checks of the model steps
- * ({@link ModelCheckBudget}), of the mail step and its test messages have budgets per instance
- * (ADR-0053), for all clients together; the answer file read at start-up is not counted.
+ * The installation of a fresh instance (ADR-0060). Every write takes the {@code installation_state}
+ * row lock, then start-up lock {@code 211}, in that order, so all instances serialise. Completion
+ * succeeds once; later calls get {@link NotFoundException}. Model, mail and test-message checks
+ * have per-instance budgets (ADR-0053); the start-up answer file is not counted.
  */
 @Service
 public class InstallationService {
@@ -218,10 +216,9 @@ public class InstallationService {
   }
 
   /**
-   * Runs the check of a saved step and stores its outcome. The check talks to the network, so it
-   * runs outside every transaction and lock; only its outcome is stored under them, and only for
-   * the values it checked. A non-blank {@code testRecipient}, for {@link InstallationStep#MAIL}
-   * only, also receives the test message; it is neither stored nor audited.
+   * Runs the check of a saved step outside every transaction and lock, then stores its outcome for
+   * the values checked. A non-blank {@code testRecipient} ({@link InstallationStep#MAIL} only)
+   * receives a test message; it is neither stored nor audited.
    *
    * @throws ConflictException when the step is not saved, or was saved anew during the check
    * @throws ValidationException for a test recipient of another step or one that is no address
@@ -283,10 +280,8 @@ public class InstallationService {
   }
 
   /**
-   * Completes the installation from its checked steps; a skipped optional step leaves its model
-   * out, a skipped rerank step leaves reranking off, a skipped transcription step speech input, a
-   * skipped text recognition step text recognition. A step saved while its limit of the operation
-   * was on and offered no longer is left out as well.
+   * Completes the installation from its checked steps; a skipped optional step leaves its model or
+   * function out, as does a step no longer offered.
    *
    * @throws ConflictException when a mandatory step is not saved or not successfully checked, or an
    *     optional step is saved but not successfully checked
@@ -298,14 +293,12 @@ public class InstallationService {
   }
 
   /**
-   * Saves, checks and completes every step of an answer file, all or nothing. Validation and checks
-   * run before any lock is taken; saving and completing run in one transaction. Every model step of
-   * the answers counts against the budget of model checks up front, also when the answers are then
-   * refused as invalid or stop at a failed check.
+   * Saves, checks and completes every step of an answer file, all or nothing: validation and checks
+   * before any lock, saving and completion in one transaction. Every model step counts against the
+   * model check budget up front.
    *
    * @throws ConflictException naming the step whose check failed; nothing is saved then
-   * @throws TooManyRequestsException past the budget of model, mail or malware scan checks; the
-   *     model checks are not counted then
+   * @throws TooManyRequestsException past the budget of model, mail or malware scan checks
    */
   public InstallationOverview applyAnswers(List<StepInput> answers, CompletionSource source) {
     List<StepInput> inputs = offeredAnswers(answers);

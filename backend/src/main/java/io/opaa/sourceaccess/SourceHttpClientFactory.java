@@ -20,23 +20,11 @@ public final class SourceHttpClientFactory {
   private SourceHttpClientFactory() {}
 
   /**
-   * Builds the {@link HttpClient} shared by every indexing/connection-test caller of this package.
-   * {@code Redirect.NEVER}: the JDK's built-in redirect handling resends every request header -
-   * {@code Authorization} included - to whatever host a {@code 3xx} response names, regardless of
-   * the source configuration's own credentials ever having been meant for that host. Callers that
-   * need to follow a redirect at all use {@link RedirectFollowingFetcher#sendFollowingRedirects},
-   * which re-validates the target host/scheme on every hop and drops or refuses {@code
-   * Authorization} the moment it stops matching, depending on the caller's {@link
-   * RedirectFollowingFetcher.RedirectPolicy}.
-   *
-   * <p>The client asks the JVM's default {@code ProxySelector}, which is the outbound proxy ({@code
-   * io.opaa.outbound.OutboundProxySelector}). The server certificate is always checked against the
-   * JVM's truststore; there is no way to skip it (see {@link UntrustedCertificate}).
-   *
-   * <p>Every request counts in {@code opaa.outbound.requests} with target {@code connector} and
-   * {@code kind}, the connector type's key in lower case ({@code confluence}, {@code sharepoint}),
-   * or for a helper call that belongs to no single connector {@code oauth}, {@code service_account}
-   * or {@code mcp} (ADR-0071, Entscheidung 8).
+   * Builds the {@link HttpClient} of this package's callers with {@code Redirect.NEVER}, since JDK
+   * redirects resend {@code Authorization} to any host; use {@link
+   * RedirectFollowingFetcher#sendFollowingRedirects}. Uses the outbound proxy via the default
+   * {@code ProxySelector} and always checks the certificate ({@link UntrustedCertificate}).
+   * Requests count in {@code opaa.outbound.requests} by {@code kind} (ADR-0071, Entscheidung 8).
    */
   public static HttpClient buildHttpClient(String kind) {
     return MeteredHttpClient.of(

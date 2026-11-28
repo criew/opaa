@@ -10,12 +10,11 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 /**
- * The one thread on which the self-service's account work runs <em>after</em> the request that
- * caused it has answered (ADR-0033, Entscheidung 11): the response time must not betray whether an
- * account exists. The work is database-only - the link mail goes to the outbox in its transaction
- * (ADR-0053, Entscheidung 11) - so the queue drains in milliseconds; a task that finds the queue
- * full is dropped with a WARN line (no address, no template). Shut down with the context; queued
- * tasks get a few seconds to finish (ADR-0053: the queue is this process's).
+ * The one thread on which the self-service's account work runs after its request answered, so
+ * response time does not betray whether an account exists (ADR-0033, Entscheidung 11). The work is
+ * database-only (mail goes to the outbox); a task finding the queue full is dropped with a WARN
+ * line (no address, no template). Shut down with the context, queued tasks get a few seconds
+ * (ADR-0053: the queue is per process).
  */
 @Component
 public class MailDispatchExecutor implements Executor {

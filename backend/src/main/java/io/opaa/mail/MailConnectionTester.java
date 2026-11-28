@@ -16,15 +16,11 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
 /**
- * Checks SMTP settings that are not stored yet (ADR-0033 Entscheidung 10), for the installation: a
- * connection to the server, signed in when a user name is set, without sending anything, and on
- * request the test message to a given address through the same transport. Every wait is bounded by
- * the {@link SmtpProperties} timeouts; nothing is written to the stored settings or their send
- * status. A success says whether a test message went out, never to which address, as the
- * installation stores the sentence. A failure answers with one of a few fixed German sentences
- * ({@link Failure}), so the answer tells a probe nothing about the far end; the cause goes to the
- * log only, without address and without the password. A failed check is a result, never an
- * exception.
+ * Checks unsaved SMTP settings (ADR-0033 Entscheidung 10): connects and signs in when a user name
+ * is set, sends nothing unless a test message is requested, bounded by the {@link SmtpProperties}
+ * timeouts; writes neither settings nor send status. A success never names the address; a failure
+ * is one of a few fixed German sentences ({@link Failure}) with the cause logged without address or
+ * password. A failed check is a result, never an exception.
  */
 @DataFlow("mail")
 @Component

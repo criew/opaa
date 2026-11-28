@@ -6,15 +6,10 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 /**
- * Persistence for the singleton {@link BrandingSettings} row.
- *
- * <p><b>No read path loads a {@code bytea} column it does not serve.</b> The three image columns
- * together are up to three megabytes, and both read paths are reachable without a session and
- * without a rate limit (see {@code BrandingController}), so a request must never pull bytes it
- * throws away: {@link #findSettingsWithoutImages()} - on the render path of every page - selects
- * the metadata columns alone, and each of the three {@code find*Image} projections loads exactly
- * the one image its endpoint is about to write out. {@link #findSingleton()} loads everything and
- * is reserved for the {@code SYSTEM_ADMIN} write paths, which have to read the row anyway.
+ * Persistence for the singleton {@link BrandingSettings} row. No read path loads a {@code bytea}
+ * column it does not serve, since both are reachable without session or rate limit: {@link
+ * #findSettingsWithoutImages()} selects metadata only, each {@code find*Image} projection one
+ * image. {@link #findSingleton()} loads everything, for the {@code SYSTEM_ADMIN} write paths only.
  */
 @Repository
 public interface BrandingSettingsRepository extends JpaRepository<BrandingSettings, Integer> {

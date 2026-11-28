@@ -5,15 +5,9 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Writes one protocol entry, deliberately outside whatever transaction the caller holds.
- *
- * <p>{@code Propagation.NOT_SUPPORTED} suspends the ambient transaction for the duration of the
- * call, so the repository's own transaction commits the entry immediately and independently - the
- * same construction {@code AuditEventRecorder#recordAuditLogAccess} uses, and for the same reason:
- * Leitplanke (f) requires an entry for every execution in a foreign rights context, and an entry a
- * later rollback of the calling transaction removes would not be one. Both failure directions are
- * intended: a failing execution keeps its entry, and a failing entry write surfaces at the call
- * that made it.
+ * Writes one protocol entry outside the caller's transaction ({@code Propagation.NOT_SUPPORTED}, as
+ * {@code AuditEventRecorder#recordAuditLogAccess}): the entry commits at once and survives a
+ * rollback of the caller (Leitplanke (f)); a failing write surfaces at the call.
  */
 @Service
 class DiagnosticContextLogWriter {

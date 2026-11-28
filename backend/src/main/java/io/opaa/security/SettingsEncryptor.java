@@ -11,17 +11,11 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
 /**
- * Encrypts/decrypts secrets carried by managed system settings at rest - model API keys, the SMTP
- * password, waiting mails - in the formats of {@link EncryptionKeyring} (ADR-0064). The keys come
- * from {@link SettingsEncryptionProperties} ({@code OPAA_SETTINGS_ENCRYPTION_KEY}, decrypt-only
- * {@code OPAA_SETTINGS_ENCRYPTION_PREVIOUS_KEYS}, Base64) and are deliberately separate from {@link
- * CredentialsEncryptor}'s: the two protect different kinds of secret with no reason to share a
- * rotation schedule. Every call names the {@link CipherBinding} of the row the value belongs to.
- * Every stored value was written by this class, so there is no legacy-cleartext fallback. Once
- * {@link LegacyCipherRetirement} retires the unbound form, an {@code enc:v1:} value is refused.
- *
- * <p>The key is validated lazily, on first use, not at startup: most deployments never store a
- * model API key, and a startup check would refuse to start them for a variable they never need.
+ * Encrypts/decrypts secrets of managed system settings (model API keys, SMTP password, waiting
+ * mails) in the formats of {@link EncryptionKeyring} (ADR-0064), with keys from {@link
+ * SettingsEncryptionProperties} separate from {@link CredentialsEncryptor}'s. Every call names the
+ * row's {@link CipherBinding}; there is no cleartext fallback, and a retired {@code enc:v1:} value
+ * is refused. The key is validated lazily on first use, not at startup.
  */
 @Component
 public class SettingsEncryptor {

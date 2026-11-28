@@ -45,18 +45,10 @@ public class AuditRetentionSettingsService {
   }
 
   /**
-   * Changes the configured retention period. Rejects anything outside {@link
-   * #MIN_RETENTION_MONTHS}..{@link #MAX_RETENTION_MONTHS} with a German-language message before
-   * ever writing - the database's own check constraint is the backstop, not the primary defense
-   * ("Eine Konfiguration unterhalb eines Jahres oder oberhalb von zehn Jahren wird abgewiesen").
-   *
-   * <p>Records the change itself via {@link AuditEventRecorder} with {@link
-   * AuditEventType#AUDIT_LOG_CONFIGURATION_CHANGED} ("Eine Friständerung erzeugt selbst einen
-   * Protokolleintrag").
-   *
-   * <p>Changes the configured target value and nothing else: deletion happens exclusively in {@code
-   * opaa_audit_delete_expired_partitions()}, the only writer of {@code last_cutoff}. A shortening
-   * therefore takes effect with the next monthly pass, not with this call.
+   * Changes the configured retention period and records {@link
+   * AuditEventType#AUDIT_LOG_CONFIGURATION_CHANGED}. Rejects values outside {@link
+   * #MIN_RETENTION_MONTHS}..{@link #MAX_RETENTION_MONTHS} before writing. Deletes nothing: a
+   * shortening takes effect with the next monthly pass.
    */
   @Transactional
   public AuditRetentionUpdateResult updateRetention(

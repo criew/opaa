@@ -1,12 +1,10 @@
 package io.opaa.common;
 
 /**
- * Which {@link Error}s a caller must not book as the failure of a single unit of work (one
- * document, one request) and pass on instead: a {@link VirtualMachineError} other than {@link
- * StackOverflowError} ({@link OutOfMemoryError} above all), after which the process itself is no
- * longer trustworthy, and a {@link LinkageError}, which means a broken deployment and would fail
- * every unit alike. A {@link StackOverflowError} unwinds cleanly and is caused by the one input, as
- * is the {@link #isMissingOptionalCodec missing class of an optional codec}.
+ * Which {@link Error}s must be passed on rather than booked as the failure of one unit of work: any
+ * {@link VirtualMachineError} except {@link StackOverflowError}, and {@link LinkageError}. A {@link
+ * StackOverflowError} and the {@link #isMissingOptionalCodec missing class of an optional codec}
+ * belong to the one input.
  */
 public final class FatalErrors {
 

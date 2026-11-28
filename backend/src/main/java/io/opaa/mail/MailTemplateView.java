@@ -5,13 +5,10 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * One template's effective content plus the delivered default alongside it, for the administration
- * API. A domain record, not the JPA entity: the effective content is often not a stored row at all,
- * and the delivered default has no row by definition.
+ * One template's effective content plus its delivered default, for the administration API.
  *
- * @param source where the effective content came from - a stored override or the delivered default
- * @param defaultBodyHtml the delivered fragment already inside the branded frame, placeholders
- *     intact, so "zurück zum Standard" can be shown before it is applied
+ * @param source whether the effective content is a stored override or the delivered default
+ * @param defaultBodyHtml the delivered fragment inside the branded frame, placeholders intact
  */
 public record MailTemplateView(
     MailTemplateKey key,

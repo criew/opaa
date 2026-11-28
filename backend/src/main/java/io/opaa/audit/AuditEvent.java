@@ -9,14 +9,9 @@ import java.util.Objects;
 import java.util.UUID;
 
 /**
- * Parameter object for {@link AuditEventRecorder}'s three {@code recordXxx} methods, replacing
- * their previous 10-13 positional parameters with named builder calls: a swapped before/after or
- * objectId/subjectId becomes a visible, reorderable line in the diff instead of two adjacent
- * positional arguments that compile either way round. Carries every field any of the three methods
- * can use; each method validates only the subset it actually needs and rejects the fields it does
- * not own being set (see their Javadoc). {@code before}/{@code after} are defensively copied in the
- * constructor, so the instance stays immutable even if the caller mutates the map it passed in
- * afterwards.
+ * Parameter object for {@link AuditEventRecorder}'s {@code recordXxx} methods. Carries every field
+ * any of them can use; each method validates the subset it needs and rejects fields it does not
+ * own. {@code before}/{@code after} are defensively copied, so the instance is immutable.
  */
 public final class AuditEvent {
 

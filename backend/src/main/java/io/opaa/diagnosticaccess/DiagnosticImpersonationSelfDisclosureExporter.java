@@ -20,12 +20,11 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.PlatformTransactionManager;
 
 /**
- * The category {@code diagnostic-impersonation} of the self-disclosure: every "Sicht als" authority
- * the person holds, granted or revoked, with scope, validity and revocation. Holder, granting and
- * revoking person appear only as {@link SelfDisclosureLabels#YOU} or {@link
- * SelfDisclosureLabels#OTHER_PERSON}. The scope group of an authority she holds in force keeps its
- * name; any other appears without it once she may no longer see the group ({@link
- * ReadableAssetNames}). Read in pages, each in a short read-only transaction.
+ * The self-disclosure category {@code diagnostic-impersonation}: every "Sicht als" authority the
+ * person holds, granted or revoked, with scope, validity and revocation; persons only as {@link
+ * SelfDisclosureLabels#YOU} or {@link SelfDisclosureLabels#OTHER_PERSON}. A scope group is named
+ * while her authority is in force or she may still see it ({@link ReadableAssetNames}). Read in
+ * pages, each in a short read-only transaction.
  */
 @Component
 public class DiagnosticImpersonationSelfDisclosureExporter implements SelfDisclosureExporter {

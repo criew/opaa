@@ -19,21 +19,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Sends a GET request and manually follows up to {@link #MAX_REDIRECTS} redirects - the single
- * redirect implementation every source-access caller uses, since every client this package builds
- * uses {@code Redirect.NEVER}. A protocol downgrade is never followed; an origin change is governed
- * by {@link RedirectPolicy}. {@code targetAddressValidator} runs against the current URI at the top
- * of every iteration, before a single further byte is requested, right after the listener's {@link
- * RateLimitListener#connecting} may still refuse the hop. A {@code 429} is waited out and retried
- * under the caller's {@link RateLimitHandling}; once its retries are spent, the last {@code 429} is
- * returned as-is. {@link #sendWithBody} sends a request with a body under the same rules but
- * follows no redirect.
- *
- * <p>Only under {@link RedirectPolicy#REJECT_OFF_ORIGIN} is the response actually received also
- * checked against the original URL, closing the gap a caller-supplied auto-following {@link
- * HttpClient} would leave; {@link RedirectPolicy#DROP_AUTHORIZATION_OFF_ORIGIN} carries no such
- * check, and neither does {@link RedirectPolicy#DROP_AUTHORIZATION_HTTPS_ONLY_OFF_ORIGIN}, which is
- * safe only because no production client here auto-follows.
+ * Sends a GET and follows up to {@link #MAX_REDIRECTS} redirects manually; the package's only
+ * redirect implementation. A protocol downgrade is never followed, origin changes follow {@link
+ * RedirectPolicy}, and {@code targetAddressValidator} checks every hop first. A {@code 429} is
+ * retried under {@link RateLimitHandling}. Only {@link RedirectPolicy#REJECT_OFF_ORIGIN} also
+ * checks the received response's origin.
  */
 @DataFlowCarrier
 public final class RedirectFollowingFetcher {
@@ -97,23 +87,18 @@ public final class RedirectFollowingFetcher {
   }
 
   /**
-   * Sends a GET request to {@code url} and manually follows up to {@link #MAX_REDIRECTS} redirects.
-   * {@code headers} - most importantly {@code Authorization} - is sent again on every hop, subject
-   * to {@code policy} once a hop leaves the original origin. An over-long chain, or a redirect
-   * without a {@code Location}, ends the loop and returns that response as-is. A {@code 429} is
-   * waited out ({@link RateLimitPolicy#waitFor}) and the whole fetch retried from {@code url}, up
-   * to {@link RateLimitPolicy#maxRetries()} times; {@code rateLimit}'s listener is told before
-   * every attempt and before every wait.
+   * Sends a GET to {@code url} and follows up to {@link #MAX_REDIRECTS} redirects, resending {@code
+   * headers} on every hop subject to {@code policy} off-origin. An over-long chain or a redirect
+   * without {@code Location} is returned as-is. A {@code 429} is waited out ({@link
+   * RateLimitPolicy#waitFor}) and the fetch retried from {@code url} up to {@link
+   * RateLimitPolicy#maxRetries()} times.
    *
    * @throws RedirectRejectedException (an {@link IOException}) under {@link
-   *     RedirectPolicy#REJECT_OFF_ORIGIN}, when a redirect would leave the original URL's origin or
-   *     downgrade the protocol from {@code https} to {@code http}; under {@link
-   *     RedirectPolicy#DROP_AUTHORIZATION_HTTPS_ONLY_OFF_ORIGIN}, when it would downgrade the
-   *     protocol or leave the origin for a target without {@code https}.
-   * @throws IOException under {@link RedirectPolicy#DROP_AUTHORIZATION_OFF_ORIGIN}, when a redirect
-   *     would downgrade the protocol from {@code https} to {@code http} - refused unconditionally
-   *     regardless of policy, only the exception shape differs; or whatever {@link
-   *     RateLimitListener#sending()} threw to abort an attempt.
+   *     RedirectPolicy#REJECT_OFF_ORIGIN} on leaving the origin or an https-to-http downgrade; under
+   *     {@link RedirectPolicy#DROP_AUTHORIZATION_HTTPS_ONLY_OFF_ORIGIN} on a downgrade or leaving the
+   *     origin for a non-https target
+   * @throws IOException under {@link RedirectPolicy#DROP_AUTHORIZATION_OFF_ORIGIN} on an
+   *     https-to-http downgrade, or whatever {@link RateLimitListener#sending()} threw
    */
   public static HttpResponse<InputStream> sendFollowingRedirects(
       HttpClient httpClient,
@@ -133,11 +118,9 @@ public final class RedirectFollowingFetcher {
 
   /**
    * {@link #sendFollowingRedirects(HttpClient, String, Duration, Map, TargetAddressValidator,
-   * RedirectPolicy, RateLimitHandling)} with a narrower credential scope: {@code Authorization} is
-   * dropped for the rest of the chain as soon as a redirect target is off-origin <em>or</em> {@code
-   * authorizationScope} rejects it, whichever comes first - for a caller whose credentials belong
-   * to a path subtree, not the whole origin. Under {@link RedirectPolicy#REJECT_OFF_ORIGIN} the
-   * scope only drops the header; only an off-origin hop is refused.
+   * RedirectPolicy, RateLimitHandling)} that also drops {@code Authorization} for the rest of the
+   * chain once {@code authorizationScope} rejects a target. Under {@link
+   * RedirectPolicy#REJECT_OFF_ORIGIN} the scope only drops the header.
    */
   public static HttpResponse<InputStream> sendFollowingRedirects(
       HttpClient httpClient,
@@ -164,12 +147,10 @@ public final class RedirectFollowingFetcher {
   }
 
   /**
-   * The one way to send a request with a body to a source (a WebDAV {@code PROPFIND}, a form {@code
-   * POST}): {@code method} carrying {@code body} as {@code contentType}, with {@code headers} -
-   * {@code User-Agent} and {@code Authorization} from {@link SourceRequestPolicy#headers} - under
-   * the target validation before every attempt and {@code rateLimit} for {@code 429}/{@code
-   * Retry-After} ({@link RateLimitHandling#NONE} for none). A redirect is returned as it is, never
-   * followed; the body is the caller's to bound.
+   * The one way to send a request with a body to a source: {@code method} with {@code body} as
+   * {@code contentType} and {@code headers} (from {@link SourceRequestPolicy#headers}), target
+   * validation before every attempt, {@code rateLimit} for {@code 429}/{@code Retry-After}. A
+   * redirect is returned, never followed; the caller bounds the body.
    *
    * @throws RedirectRejectedException when the answer comes from another origin than {@code url}
    */
@@ -457,13 +438,10 @@ public final class RedirectFollowingFetcher {
   }
 
   /**
-   * Thrown by {@link #sendFollowingRedirects} under {@link RedirectPolicy#REJECT_OFF_ORIGIN} when a
-   * redirect would leave the original URL's origin or downgrade the protocol, and under {@link
-   * RedirectPolicy#DROP_AUTHORIZATION_HTTPS_ONLY_OFF_ORIGIN} when it would downgrade the protocol
-   * or leave the origin for a target without {@code https}. {@link #userMessage()} is a German,
-   * cause-specific, sanitized run-log text ({@link #redirectRejectionMessage}), distinct from this
-   * exception's own {@link #getMessage()}, which stays the unsanitized, developer-facing detail for
-   * the log only.
+   * Thrown by {@link #sendFollowingRedirects} when a redirect is refused by its {@link
+   * RedirectPolicy}. {@link #userMessage()} is a German, sanitized run-log text ({@link
+   * #redirectRejectionMessage}); {@link #getMessage()} is the unsanitized developer detail for the
+   * log only.
    */
   public static final class RedirectRejectedException extends IOException {
     private final RedirectRejectionReason reason;

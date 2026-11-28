@@ -92,12 +92,11 @@ public final class BrandingSettingsRules {
   }
 
   /**
-   * One text field. Rejected wherever they stand: bidirectional controls, unassigned code points,
-   * noncharacters, lone surrogates and tag characters outside a subdivision flag (hidden text).
-   * Blanks, control and format characters are cut from both ends, combining blanks from the start;
-   * what remains without a visible character counts as empty ("back to the default"). A combining
-   * mark at the start, more than {@value #MAX_MARKS_PER_BASE} on one base, a control character or a
-   * line break inside are rejected.
+   * One text field. Rejects bidirectional controls, unassigned code points, noncharacters, lone
+   * surrogates and tag characters outside a subdivision flag anywhere. Trims blanks, control and
+   * format characters at both ends and combining blanks at the start; without a visible character
+   * it is empty (default). Rejects a leading combining mark, more than {@value #MAX_MARKS_PER_BASE}
+   * on one base, and inner control characters or line breaks.
    */
   private static String text(
       List<FieldError> errors, String field, String value, int maxLength, String fieldLabel) {

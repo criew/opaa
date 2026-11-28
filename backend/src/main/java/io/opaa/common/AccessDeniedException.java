@@ -2,14 +2,10 @@ package io.opaa.common;
 
 /**
  * The caller is authenticated but lacks the role, membership or capability a domain operation
- * requires. {@code GlobalExceptionHandler} maps it to {@code 403} with {@link #getMessage()} as the
- * user-facing text and, when given, {@link #getCode()} as the stable, machine-readable {@code code}
- * of the response (e.g. {@code CAPABILITY_REQUIRED}) - for the cases a client has to act on rather
- * than display, and, when given, {@link #getReason()} as its {@code reason} qualifier. Distinct
- * from {@code org.springframework.security.access.AccessDeniedException}, which Spring Security
- * itself raises - either URL-based, from the filter chain, or from a
- * {@code @PreAuthorize}/{@code @Secured} method interceptor - never a domain service throwing it
- * deliberately.
+ * requires. {@code GlobalExceptionHandler} maps it to {@code 403} with {@link #getMessage()} as
+ * user-facing text and, when given, {@link #getCode()} as machine-readable {@code code} (e.g.
+ * {@code CAPABILITY_REQUIRED}) and {@link #getReason()} as {@code reason}. Not to be confused with
+ * Spring Security's own {@code org.springframework.security.access.AccessDeniedException}.
  */
 public class AccessDeniedException extends RuntimeException {
 

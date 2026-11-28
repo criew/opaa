@@ -7,15 +7,15 @@ import java.util.Objects;
 import java.util.UUID;
 
 /**
- * A source configuration before it is saved, as creation, connection test and listing hand it in.
+ * A source configuration before it is saved.
  *
- * @param profileId the profile the draft runs through; {@code null} means the current one of {@code
- *     libraryId}, and without a library its own address
+ * @param profileId the draft's profile; {@code null} means {@code libraryId}'s current one, or
+ *     without a library its own address
  * @param libraryId the stored library the draft changes, {@code null} before one exists
- * @param requested the fields as sent, the connector settings read by the connector
+ * @param requested the fields as sent
  * @param owner whose secret the draft will hold
- * @param pending the consent its person gave on an OAuth profile before the library exists, {@code
- *     null} for none
+ * @param pending the consent given on an OAuth profile before the library exists, {@code null} for
+ *     none
  */
 public record SourceDraft(
     SourceType type,

@@ -13,16 +13,10 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
 /**
- * The table {@code mail_outbox} (ADR-0053, Entscheidung 11): rendered mail waiting for delivery,
- * recipient and content encrypted with the settings key because a link in it is a one-time secret.
- *
- * <p>Every time comparison runs on the database clock ({@code now()} in the statement), so workers
- * on several instances agree on what is due and whose claim has lapsed. A claim moves {@code
- * next_attempt_at} past the lease: until then no other worker picks the row up, after it any worker
- * may - a worker that died mid-delivery leaves the row to the next one.
- *
- * <p>Writes join the caller's transaction when there is one; a rollback discards the mail with the
- * act it announced.
+ * The table {@code mail_outbox} (ADR-0053, Entscheidung 11): rendered mail awaiting delivery,
+ * recipient and content encrypted with the settings key. Time comparisons use the database clock; a
+ * claim moves {@code next_attempt_at} past the lease, after which any worker may take the row.
+ * Writes join the caller's transaction, so a rollback discards the mail.
  */
 @Component
 class MailOutbox {

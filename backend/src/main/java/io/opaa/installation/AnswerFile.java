@@ -19,16 +19,10 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * The answer file read at start-up from {@code OPAA_INSTALLATION_ANSWER_FILE} (ADR-0060,
- * Entscheidung 7). Its secrets are never plain text: the passwords and the model keys are files,
- * typically mounted from a secret, read when the file is applied. {@code chatModel}, {@code
- * embeddingModel}, {@code rerankModel}, {@code transcriptionModel}, {@code textRecognitionModel},
- * {@code malwareScan}, {@code mail} and {@code branding} are optional: a file without one skips its
- * step, without {@code malwareScan} the malware scan stays off, without {@code rerankModel}
- * reranking stays off, without {@code transcriptionModel} speech input stays off, without {@code
- * textRecognitionModel} text recognition stays off, without {@code mail} sending stays off, without
- * {@code branding} the OPAA default stays. Parts of later steps are ignored, and so are {@code
- * transcriptionModel} while speech input is switched off and {@code textRecognitionModel} while the
- * operation has not released text recognition ({@link OfferedSteps}).
+ * Entscheidung 7). Passwords and model keys are files, read when applied, never plain text. Every
+ * part but the identity and chat/embedding steps is optional; a missing one skips its step and
+ * leaves its function off, or the OPAA default for {@code branding}. Parts of later steps, and
+ * steps not offered ({@link OfferedSteps}), are ignored.
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 record AnswerFile(

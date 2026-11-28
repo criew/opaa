@@ -7,14 +7,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * The single call site of {@code opaa_diagnostic_context_delete_expired_partitions()}. Issues no
- * {@code DROP}/{@code DELETE}/{@code TRUNCATE} of its own and takes no argument that could restrict
- * or extend a run - the configured period alone decides what a call removes, and the application
- * account could not remove a single row even if this class tried.
- *
- * <p>A shortening of the period takes effect with the next pass, in full; a lengthening takes
- * effect at once and takes nothing back, since {@code last_cutoff} is a high-water mark that never
- * moves backwards.
+ * The single call site of {@code opaa_diagnostic_context_delete_expired_partitions()}; issues no
+ * {@code DROP}/{@code DELETE}/{@code TRUNCATE} itself and takes no argument, the configured period
+ * alone decides. A shortened period takes effect with the next pass, a lengthened one at once:
+ * {@code last_cutoff} never moves backwards.
  */
 @Service
 public class DiagnosticContextRetentionDeletionService {

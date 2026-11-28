@@ -15,31 +15,14 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Rejects a fetch target whose scheme is not {@code http}/{@code https}, or whose resolved
- * address(es) fall into a loopback, link-local ({@code 169.254.169.254} included), private or
- * otherwise non-routable range - IPv4 and IPv6 alike, CGNAT, reserved, benchmarking, unique local
- * and NAT64 included. Checked before the first request and again on every redirect hop. {@code
- * enabled} is the operator's off switch, {@code allowlist} the exception: an entry {@code host}
- * admits every port of the host, an entry {@code host:port} (IPv6 as {@code [addr]:port}) only that
- * port - of a URI, or of a bare host whose caller names the port it connects to.
- *
- * <p>A name that passes is pinned ({@link ResolutionPins}): a client of this JVM resolving it gets
- * the vetted addresses for a short while, so a name server cannot answer the check and the
- * connection differently. A {@link Scope#STORED_TARGET} check also guards the name until restart;
- * only an allowlist entry of this validator without a port ends that guard. Through the outbound
- * proxy nothing is pinned. A name outside ASCII is refused (ADR-0063).
- *
- * <p>A blocked range and a name that does not resolve are refused with the same German sentence
- * ({@link #refusal}), so whoever configures a target cannot probe which internal names exist; the
- * cause goes to the log only. The exception types still tell the two apart. The log names the host
- * and its address as {@link #namingHostsAs} decides - in the clear unless a caller says otherwise.
- *
- * <p>The target is checked, never the outbound proxy. A name that does not resolve locally passes
- * only when its connection goes through the outbound proxy, because the proxy resolves it: for
- * {@link #validate} when {@link OutboundProxySelector#proxyFor} routes the URI there, for {@link
- * #validateHost(String, boolean, Scope)} when the caller says so. {@link #validateHost(String,
- * Scope)} - SMB and the upload storage - stays strict. IP literals and resolvable names are checked
- * unchanged.
+ * Rejects a fetch target with a scheme other than {@code http}/{@code https}, a non-ASCII name, or
+ * resolving into a loopback, link-local, private or otherwise non-routable range, before the first
+ * request and on every redirect hop (ADR-0063). {@code enabled} switches it off; {@code allowlist}
+ * entries {@code host} or {@code host:port} are exceptions. Passing names are pinned ({@link
+ * ResolutionPins}) unless proxied. Blocked and unresolvable targets get the same German sentence
+ * ({@link #refusal}), the cause only in the log ({@link #namingHostsAs}). An unresolvable name
+ * passes only when the outbound proxy resolves it; {@link #validateHost(String, Scope)} stays
+ * strict.
  */
 public class TargetAddressValidator {
 
@@ -92,16 +75,9 @@ public class TargetAddressValidator {
   }
 
   /**
-   * What a check protects (ADR-0063). Every caller names it; there is no default.
-   *
-   * <ul>
-   *   <li>{@link #PER_CONNECTION}: a check right before the connection it vets - a redirect hop, a
-   *       request, a crawl or feed fetch. Pinned for the connection only; every further connection
-   *       is checked again.
-   *   <li>{@link #STORED_TARGET}: a check of stored configuration a client later connects to
-   *       without a check of its own - model endpoints, identity providers, the mail server. Also
-   *       guarded until restart.
-   * </ul>
+   * What a check protects (ADR-0063); no default. {@link #PER_CONNECTION} vets the next connection
+   * only; {@link #STORED_TARGET} vets stored configuration a client later uses without its own
+   * check, and also guards the name until restart.
    */
   public enum Scope {
     /**
@@ -116,13 +92,11 @@ public class TargetAddressValidator {
   }
 
   /**
-   * Validates {@code uri} as a fetch target: scheme must be {@code http}/{@code https}, and - when
-   * enabled and the host is not on the allowlist - every address the host resolves to must lie
-   * outside every blocked range. A no-op when disabled via configuration.
+   * Validates {@code uri} as a fetch target: {@code http}/{@code https}, and, when enabled and not
+   * allowlisted, every resolved address outside the blocked ranges.
    *
    * @throws TargetAddressBlockedException (an {@link IOException}) with a German, user-facing
-   *     message when the target is rejected - propagates through every caller's existing {@code
-   *     throws IOException} the same way any other connection failure already does.
+   *     message when rejected
    */
   public void validate(URI uri, Scope scope) throws IOException {
     Objects.requireNonNull(scope, "scope");
@@ -154,12 +128,11 @@ public class TargetAddressValidator {
   }
 
   /**
-   * Validates a bare hostname with no scheme - an SMB server, a bucket host, the originals store -
-   * with the same address-range check as {@link #validate}, strictly: a name that does not resolve
-   * locally is rejected. A {@code null} host is a no-op.
+   * Validates a bare hostname (SMB server, bucket host, originals store) like {@link #validate},
+   * strictly: an unresolvable name is rejected. A {@code null} host is a no-op.
    *
    * @throws TargetAddressBlockedException (an {@link IOException}) with a German, user-facing
-   *     message when the host is rejected.
+   *     message when rejected
    */
   public void validateHost(String host, Scope scope) throws IOException {
     validateHost(host, false, scope);

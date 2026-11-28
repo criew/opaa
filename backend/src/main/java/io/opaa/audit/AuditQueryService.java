@@ -18,30 +18,10 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 /**
- * The single funnel every audit-log read goes through - the four access paths ADR-0068 allows, plus
- * the one personenbezogene exception ({@link #byIncidentScope}) and the verification of the
- * checksum chain ({@link #verifyChain}), which returns no entry. The person's own entries for her
- * self-disclosure are read by {@link AuditLogSelfDisclosureExporter}, not here.
- *
- * <p><b>Self-logging.</b> Every method is wrapped by {@link #loggedAccess}, which runs {@link
- * AuditAccessGate}: role, Anlass and bounds are enforced there rather than by {@code @PreAuthorize}
- * on the controller - a role-based 403 thrown by a security interceptor would run before this class
- * and so be invisible to the self-log ("auch der abgewiesene Versuch erzeugt einen Eintrag").
- * {@code AuditController} therefore declares no {@code @PreAuthorize} on these endpoints. Exactly
- * one entry is written per call, whatever the outcome.
- *
- * <p><b>Transaction behaviour.</b> No method here opens or joins an ambient transaction; {@link
- * AuditEventRecorder#recordAuditLogAccess} carries its own {@code Propagation.NOT_SUPPORTED} so the
- * self-log entry survives regardless of whether a caller wraps this class in a transaction that
- * later rolls back.
- *
- * <p>Every method requires a non-null, non-inverted {@code from}/{@code to} no wider than {@link
- * #MAX_TIME_RANGE_DAYS} ("eine Abfrage ohne Zeitgrenze ist ein Vollabzug"); builds its own {@link
- * Pageable} with a fixed sort on {@code recordedAt}, a page size capped at {@link #MAX_PAGE_SIZE},
- * and rejects (rather than clamps) a page index beyond {@link #MAX_PAGE_INDEX}, so the total rows a
- * query can return across every page stays bounded. No method accepts a parameter that filters or
- * sorts by the acting person; {@code callerId} (every method's second parameter) never reaches a
- * {@code WHERE} clause, it only identifies who to attribute the self-log entry to.
+ * The single funnel for audit-log reads (ADR-0068). Every method runs through {@link #loggedAccess}
+ * and {@link AuditAccessGate} and writes exactly one self-log entry in its own transaction,
+ * whatever the outcome; hence no {@code @PreAuthorize} on the controller. Time range, page size and
+ * index are bounded (rejected, not clamped); {@code callerId} never filters.
  */
 @Service
 public class AuditQueryService {
@@ -93,13 +73,9 @@ public class AuditQueryService {
   }
 
   /**
-   * Access path "nach Objekt". Rejects {@link AuditObjectType#USER_ACCOUNT} outright: a {@code
-   * USER_ACCOUNT} object's {@code object_id} is that person's pseudonym, the same pseudonym {@code
-   * actorRef} carries on every one of that person's own actions elsewhere in the log. Without this
-   * rejection, a caller could read off a pseudonym via {@link #byTimeRange} and then query by it
-   * here, reconstructing exactly the excluded view "alle Ereignisse, bei denen Person X betroffen
-   * war". That legitimate need is served instead by the freigegebene anlassbezogene Klärung ({@link
-   * #byIncidentScope}) or the Rechtehistorie.
+   * Access path "nach Objekt". Rejects {@link AuditObjectType#USER_ACCOUNT}: its {@code object_id}
+   * is the person's pseudonym, so querying by it would reconstruct the excluded per-person view;
+   * that need is served by {@link #byIncidentScope} or the Rechtehistorie.
    */
   public Page<AuditLogEntry> byObject(
       UUID organizationId,
@@ -217,17 +193,10 @@ public class AuditQueryService {
   }
 
   /**
-   * The one personenbezogene exception: every event whose actor is the approved grant's named
-   * person, further bounded to a caller-requested time range that must lie entirely within the
-   * grant's own scope - a request reaching outside it is rejected, not clamped (see {@link
-   * AuditIncidentScopeGrant#covers}).
-   *
-   * <p>Looks the subject's pseudonym up, never mints one: unlike {@link
-   * AuditActorPseudonymService#pseudonymFor}, a read must never have the side effect of creating a
-   * re-identification row for a person who never triggered one themselves. If none exists, the
-   * person has no entries in the log at all, so an empty page is correct. The same holds once the
-   * person's account is deleted: the mapping is gone with it, and the grant's own pseudonym is not
-   * used as a filter.
+   * Every event whose actor is the approved grant's named person, within a requested time range
+   * that must lie inside the grant's scope (rejected otherwise, see {@link
+   * AuditIncidentScopeGrant#covers}). Looks the pseudonym up and never mints one; without one (also
+   * after account deletion) the page is empty.
    */
   public Page<AuditLogEntry> byIncidentScope(
       UUID organizationId,
@@ -271,12 +240,9 @@ public class AuditQueryService {
   }
 
   /**
-   * Access path "Kettenprüfung" (ADR-0059, Entscheidung 5): recomputes the checksum chain of one
-   * month and compares it with its checkpoints and seal. Returns no entry of the log, only the
-   * result; it is nevertheless an access to the log and is logged like every other one. The chain
-   * spans the log of every organization, so only an auditor of the default organization may ask;
-   * {@code month} is taken as text so that a malformed value is rejected - and that rejection
-   * logged - here rather than by the argument binding.
+   * Access path "Kettenprüfung" (ADR-0059, Entscheidung 5): recomputes one month's checksum chain
+   * and returns only the result, logged like every access. Only an auditor of the default
+   * organization may ask; {@code month} is text so a malformed value is rejected and logged here.
    */
   public AuditChainReport verifyChain(
       UUID organizationId, UUID callerId, String reason, String month) {

@@ -16,17 +16,11 @@ import java.util.function.Function;
 import org.springframework.stereotype.Component;
 
 /**
- * The check of each saved step (ADR-0060, Entscheidung 6): the same connection tests the
- * administration runs for an identity provider and a chat model, a probe embedding for the
- * embedding model, which also yields its vector size (Entscheidung 10), the probes of the model
- * administration for the rerank and the transcription model (Entscheidung 16 for transcription),
- * the staged test of the model administration for text recognition (Entscheidung 18), the version
- * request of the scanner administration for the malware scan (Entscheidung 19), a connection to the
- * mail server that sends nothing unless a test recipient is named, and the rules of the branding
- * administration once more for the branding, without any connection. A model address and a mail
- * server are checked against the address check of the installation again right before the
- * connection. The outcome is German and user-facing; a failed check is a result, never an
- * exception.
+ * The check of each saved step (ADR-0060, Entscheidung 6, 10, 16, 18, 19), reusing the
+ * administration's tests and probes; a probe embedding also yields the vector size, the mail check
+ * sends only to a named test recipient, branding uses its rules without connection. Addresses pass
+ * the address check again before connecting. Outcomes are German; a failed check is a result, never
+ * an exception.
  */
 @Component
 class StepChecks {

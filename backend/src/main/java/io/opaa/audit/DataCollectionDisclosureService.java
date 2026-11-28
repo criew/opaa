@@ -17,16 +17,11 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 
 /**
- * Hands out the disclosure of the data collection with the configuration export of this instance
- * ("Auskunft über die Datenerhebung", ADR-0052) to the system administration only.
- *
- * <p><b>Every call is an audit event</b> ({@link
- * AuditEventType#DATA_COLLECTION_DISCLOSURE_EXPORTED}), a refused one included - the role is
- * therefore checked here and not by {@code @PreAuthorize}, whose refusal would never reach this
- * class. A granted export is logged after it was assembled and before it is handed out; when the
- * event cannot be written, nothing is handed out, and an export that fails to assemble is logged as
- * {@code FAILURE}. The event names format and reporting period, never the content. A period that
- * cannot be read is refused before the role check and not logged, like a malformed date.
+ * Hands out the data collection disclosure with the configuration export (ADR-0052) to the system
+ * administration only. Every call, a refused one included, records {@link
+ * AuditEventType#DATA_COLLECTION_DISCLOSURE_EXPORTED} (format and period, never content); a granted
+ * export is logged before it is handed out and withheld if logging fails, a failed assembly is
+ * logged as {@code FAILURE}. An unreadable period is refused before the role check, unlogged.
  */
 @Service
 public class DataCollectionDisclosureService {
@@ -66,9 +61,8 @@ public class DataCollectionDisclosureService {
   }
 
   /**
-   * The disclosure for {@code callerId} of {@code organizationId}, with the anlassbezogenen
-   * Klärungen from {@code from} to {@code to}; either bound may be {@code null}, see {@link
-   * IncidentScopeReportingPeriods#of}.
+   * The disclosure for {@code callerId}, with the incident scopes from {@code from} to {@code to};
+   * either bound may be {@code null}, see {@link IncidentScopeReportingPeriods#of}.
    *
    * @throws ValidationException when the period is not made of whole months or starts after it ends
    * @throws AccessDeniedException when {@code callerRole} is not {@link SystemRole#SYSTEM_ADMIN},

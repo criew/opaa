@@ -172,14 +172,11 @@ public class ConnectedAccountService implements PersonConnections, GrantRejectio
   }
 
   /**
-   * Stores {@code secret} as the caller's connected account on {@code profile}, after {@link
-   * #requireConnectable}: a new account is connected, an existing one reconnected. {@code label} is
-   * the caller's account name at the provider, {@code null} for none; only the caller sees it. It
-   * trusts that the secret signed in already, so only this package and the OAuth flow call it
-   * ({@code aConnectionIsEstablishedOnlyAfterItsSignIn}). Its caller already holds the profile row
-   * at the version {@code profile} was read in, before the token and account rows taken here.
-   * Returns the connection as the overview shows it, {@code null} for an MCP server, which it does
-   * not show.
+   * Stores {@code secret} as the caller's connected account on {@code profile} after {@link
+   * #requireConnectable} (connect or reconnect); {@code label} is the caller's provider account
+   * name, visible only to them. Trusts that the secret already signed in, so only this package and
+   * the OAuth flow call it. The caller must already hold the profile row at {@code profile}'s
+   * version. Returns the overview entry, {@code null} for an MCP server.
    */
   @Transactional
   public AccountOverview.Account established(

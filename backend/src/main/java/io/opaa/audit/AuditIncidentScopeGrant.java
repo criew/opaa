@@ -15,20 +15,10 @@ import java.time.Instant;
 import java.util.UUID;
 
 /**
- * The one exception ADR-0068 (decision 2) names: the anlassbezogene Klärung of a security incident.
- * A grant names person ({@link #subjectUserId}), time range ({@link #scopeStart}/{@link #scopeEnd})
- * and purpose <em>in advance</em>, and only these three - not an open filter - become the technical
- * bound {@link AuditQueryService#byIncidentScope} enforces.
- *
- * <p>Vier-Augen-Prinzip: a grant is created {@code PENDING} by one AUDITOR ({@link
- * #requestedByUserId}) and stays unusable for querying until a <em>different</em> AUDITOR calls
- * {@link #approve}, which rejects a matching id (Selbstfreigabe) with a {@link
- * ValidationException}. There is no reject/revoke state on purpose - see {@link
- * AuditIncidentScopeStatus}'s Javadoc.
- *
- * <p>While {@code PENDING} or usable, a grant holds the accounts it names (counted by {@code
- * UserRepository#countDeletionBlockers}); afterwards deleting one leaves the person in the grant as
- * a pseudonym. Approved or not, the grant itself goes by {@link AuditIncidentScopeRetention}.
+ * The anlassbezogene Klärung of a security incident (ADR-0068, decision 2): person, time range and
+ * purpose, fixed in advance, are the only bound {@link AuditQueryService#byIncidentScope} enforces.
+ * Created {@code PENDING}, usable only after a different AUDITOR calls {@link #approve}; no
+ * reject/revoke state. While pending or usable it blocks deletion of the accounts it names.
  */
 @Entity
 @Table(name = "audit_incident_scope_grants")
@@ -138,13 +128,11 @@ public class AuditIncidentScopeGrant {
   }
 
   /**
-   * Approves this grant at {@code now}, making it usable for {@link
-   * AuditQueryService#byIncidentScope} until {@code now} plus {@link #USABLE_WINDOW}.
+   * Approves this grant, making it usable for {@link AuditQueryService#byIncidentScope} until
+   * {@code now} plus {@link #USABLE_WINDOW}.
    *
-   * @throws ValidationException if {@code approvedByUserId} equals {@link #requestedByUserId}
-   *     (Selbstfreigabe), the grant is not {@code PENDING}, or the account of the named or of the
-   *     requesting person is deleted - a Klärung about nobody, or one whose Vier-Augen-Prinzip can
-   *     no longer be checked, is not approvable
+   * @throws ValidationException on Selbstfreigabe, if the grant is not {@code PENDING}, or if the
+   *     named or the requesting person's account is deleted
    */
   public void approve(UUID approvedByUserId, Instant now) {
     if (status != AuditIncidentScopeStatus.PENDING) {

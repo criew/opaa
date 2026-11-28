@@ -1,16 +1,8 @@
 /**
- * The revision's own reading paths into the Rechtehistorie - today the Stichtagsauskunft "who
- * reached this object" (ADR-0036 Entscheidung 8).
- *
- * <p><b>Why it is not in {@code io.opaa.audit}.</b> The answer composes three fachpakete - {@code
- * io.opaa.permission} (grants and group memberships), {@code io.opaa.library} (the
- * organization-wide release) and {@code io.opaa.space} (space memberships) - and all three already
- * depend on {@code io.opaa.audit} to write their events. Putting the composition there would make
- * every one of those edges a cycle. This package sits above them all, which {@code
- * io.opaa.architecture.ModularArchitectureTest} holds; today only {@code io.opaa.api} uses it.
- *
- * <p>The bar of every revision access - the AUDITOR role, the mandatory Anlass, the bounded window
- * and the bounded paging - stays in {@code io.opaa.audit.AuditAccessGate}, shared with the audit
- * log funnel, so both holdings are opened under one rule.
+ * The revision's reading paths into the Rechtehistorie, today the Stichtagsauskunft (ADR-0036
+ * Entscheidung 8). It composes {@code io.opaa.permission}, {@code io.opaa.library} and {@code
+ * io.opaa.space}, which all depend on {@code io.opaa.audit}, so it sits above them ({@code
+ * io.opaa.architecture.ModularArchitectureTest}). The access bar stays in {@code
+ * io.opaa.audit.AuditAccessGate}, shared with the audit log funnel.
  */
 package io.opaa.revision;

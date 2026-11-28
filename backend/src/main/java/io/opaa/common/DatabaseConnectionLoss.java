@@ -11,17 +11,11 @@ import org.hibernate.TransactionException;
 import org.springframework.transaction.TransactionSystemException;
 
 /**
- * Whether a failure says that the database connection it ran on is gone, not that its statement was
- * wrong: SQLState class {@code 08} (connection exception, also the driver's I/O error and a
- * connection the pool already closed), {@code 57P01} to {@code 57P03} (the server shut the session
- * down or does not accept connections yet), a pool that could hand out no connection in time, or a
- * rollback or commit that failed with an SQLException without SQLState - the connection pool
- * already closed the connection after its statement failed, and PostgreSQL never refuses a rollback
- * on a live one. Spring and Hibernate wrap such a failure ({@code JpaSystemException}, {@code
- * TransactionSystemException}, {@code CannotCreateTransactionException}, {@code
- * DataAccessResourceFailureException}), so the whole cause chain is read, with suppressed failures,
- * chained {@link SQLException#getNextException() next exceptions} and the application exception a
- * failed rollback hides. A constraint, a parser, a model or a validation failure never qualifies.
+ * Whether a failure means the database connection is gone, not that the statement was wrong:
+ * SQLState class {@code 08}, {@code 57P01} to {@code 57P03}, a pool timeout, or a failed
+ * rollback/commit without SQLState. Reads the whole cause chain, including suppressed, {@link
+ * SQLException#getNextException() next} exceptions and what a failed rollback hides, through Spring
+ * and Hibernate wrappers. Constraint, parser, model or validation failures never qualify.
  */
 public final class DatabaseConnectionLoss {
 

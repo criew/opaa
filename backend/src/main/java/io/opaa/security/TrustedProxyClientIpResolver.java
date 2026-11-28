@@ -11,20 +11,12 @@ import java.util.List;
 import org.springframework.security.web.util.matcher.IpAddressMatcher;
 
 /**
- * {@link ClientIpResolver} with trusted-proxy resolution (ADR-0033, Entscheidung 9). {@code
- * X-Forwarded-For} counts only when the connection itself comes from one of the configured proxy
- * networks; the client is then the first entry from the right that is not a trusted proxy - the
- * entry the nearest trusted hop appended, which no client can forge - and, when every entry is
- * trusted, the leftmost one. With no trusted proxy configured (the default) the header is ignored
- * entirely. The result is always a numeric address: an entry that is no IPv4/IPv6 literal falls
- * back to the connection's address, so header text never reaches a DNS lookup, a bucket key or the
- * administrator network check.
- *
- * <p>Connection address and header are read from the request beneath every wrapper: with {@code
- * server.forward-headers-strategy: framework} Spring's {@code ForwardedHeaderFilter} already
- * rewrites {@code getRemoteAddr()} from the <em>leftmost</em> {@code X-Forwarded-For} entry - the
- * one a client writes itself - and hides the header, so the wrapped request would let any client
- * choose its address.
+ * {@link ClientIpResolver} with trusted-proxy resolution (ADR-0033, Entscheidung 9): {@code
+ * X-Forwarded-For} counts only from a configured proxy network; the client is the rightmost
+ * untrusted entry, or the leftmost if all are trusted. Without trusted proxies the header is
+ * ignored. A non-literal entry falls back to the connection address. Reads the request beneath
+ * every wrapper, since {@code ForwardedHeaderFilter} rewrites {@code getRemoteAddr()} from the
+ * client-writable leftmost entry.
  */
 public class TrustedProxyClientIpResolver implements ClientIpResolver {
 

@@ -22,17 +22,10 @@ public interface AuditRetentionSettingsRepository
   }
 
   /**
-   * The only way this codebase changes {@code retention_months} - a native, explicitly narrow
-   * {@code UPDATE} touching exactly {@code retention_months}/{@code updated_at}, matching the
-   * application account's actual database grant. Deliberately not {@code JpaRepository#save} on the
-   * read-only {@link AuditRetentionSettings} entity: Hibernate's default dirty-checked {@code
-   * UPDATE} writes every mapped column regardless of which one logically changed, which would
-   * include {@code last_cutoff}/{@code last_run_month} - columns the application account cannot
-   * write - and fail with "permission denied for table" against the real, restricted grant.
-   *
-   * <p>{@code clearAutomatically} is what lets a re-read after this call see the written row: a
-   * native update never reaches the settings entity a caller read for the Vorher-Wert, so without
-   * clearing the persistence context that stale instance is what the re-read returns.
+   * The only writer of {@code retention_months}: a native {@code UPDATE} of exactly {@code
+   * retention_months}/{@code updated_at}, matching the application account's grant. {@code
+   * clearAutomatically} lets a re-read see the written row instead of the stale instance read for
+   * the Vorher-Wert.
    */
   @Modifying(clearAutomatically = true, flushAutomatically = true)
   @Query(
@@ -43,12 +36,9 @@ public interface AuditRetentionSettingsRepository
   int updateRetentionMonths(@Param("retentionMonths") int retentionMonths);
 
   /**
-   * Invokes the parameterless deletion function and returns the names of the monthly partitions it
-   * dropped in this call (possibly empty - nothing expired yet). Runs under whatever transaction
-   * the caller ({@link AuditRetentionDeletionService}) has open; the function itself is {@code
-   * SECURITY DEFINER}, so the actual {@code DROP TABLE} statements execute as {@code
-   * opaa_audit_owner} regardless of this call happening over the application account's own
-   * connection ("läuft nicht über das Anwendungskonto").
+   * Invokes the deletion function and returns the names of the monthly partitions dropped (possibly
+   * none). Runs in the caller's transaction; the function is {@code SECURITY DEFINER}, so the drops
+   * execute as {@code opaa_audit_owner}.
    */
   @Query(value = "SELECT * FROM opaa_audit_delete_expired_partitions()", nativeQuery = true)
   List<String> deleteExpiredPartitions();

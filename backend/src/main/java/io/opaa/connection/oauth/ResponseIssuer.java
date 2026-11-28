@@ -4,8 +4,8 @@ import io.opaa.indexing.spi.OAuthAuth;
 
 /**
  * The issuer an authorization response must come from (RFC 9207, 2.4): {@code iss} equals {@code
- * expected} character for character, without normalization, and is required where the server
- * announced it. Without a known issuer every response is accepted.
+ * expected} exactly, without normalization; required where announced. Without a known issuer every
+ * response is accepted.
  *
  * @param expected the issuer, {@code null} where none is known
  * @param required whether the response must name it

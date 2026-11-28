@@ -12,18 +12,11 @@ import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 
 /**
- * The keys of one {@link EncryptionPurpose}: the current key, which encrypts, and the decrypt-only
- * keys of earlier rotations. Two stored formats:
- *
- * <ul>
- *   <li>{@code enc:v2:<kid>:<payload>} - the keyed format: {@code kid} names the key, the {@link
- *       CipherBinding} of the row is the associated data.
- *   <li>{@code enc:v1:<payload>} - without key id and associated data; read with every key of the
- *       ring in turn, written only while {@link CipherFormatGate} keeps the keyed format closed.
- * </ul>
- *
- * <p>A key id is the first 8 bytes of HMAC-SHA256 under the key itself, in hex: the same key always
- * has the same id on every instance, and the id reveals nothing about the key.
+ * The keys of one {@link EncryptionPurpose}: the current, encrypting key and decrypt-only keys of
+ * earlier rotations. Formats: {@code enc:v2:<kid>:<payload>} with the row's {@link CipherBinding}
+ * as associated data, and {@code enc:v1:<payload>}, read with every key in turn, written only while
+ * {@link CipherFormatGate} keeps the keyed format closed. A key id is the first 8 bytes of
+ * HMAC-SHA256 under the key itself, in hex.
  */
 final class EncryptionKeyring {
 

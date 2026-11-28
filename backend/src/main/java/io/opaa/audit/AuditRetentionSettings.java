@@ -8,24 +8,11 @@ import java.time.Instant;
 import java.time.LocalDate;
 
 /**
- * The single, system-wide retention configuration row - a singleton, not one row per organization.
- * {@code retentionMonths} is bounded 12..120 (1..10 years) by the database check constraint {@code
- * chk_audit_retention_settings_months}; {@link AuditRetentionSettingsService#updateRetention}
- * validates the same bound before ever writing, but the database is the binding guarantee.
- *
- * <p>{@code lastCutoff}/{@code lastRunMonth} are written exclusively by the {@code
- * opaa_audit_delete_expired_partitions()} database function - the application account's database
- * grant deliberately excludes both columns.
- *
- * <p><b>This entity is read-only end to end:</b> every field is {@code insertable = false,
- * updatable = false}, and there is no setter. Writing {@code retentionMonths} goes exclusively
- * through {@link AuditRetentionSettingsRepository#updateRetentionMonths}, a native
- * {@code @Modifying} query that touches only {@code retention_months}/{@code updated_at} - the two
- * columns the application account actually has {@code UPDATE} on. A plain {@code
- * repository.save(entity)} would not be safe here: Hibernate's default dirty-checked {@code UPDATE}
- * writes every mapped column, including {@code last_cutoff}/{@code last_run_month} - which the
- * application account cannot write - and would fail with "permission denied for table" against the
- * real, restricted grant.
+ * The single, system-wide retention row. {@code retentionMonths} is bounded 12..120 by {@code
+ * chk_audit_retention_settings_months}; {@code lastCutoff}/{@code lastRunMonth} are written only by
+ * {@code opaa_audit_delete_expired_partitions()}. Read-only entity: writes go through {@link
+ * AuditRetentionSettingsRepository#updateRetentionMonths}, since a dirty-checked {@code UPDATE} of
+ * all columns would fail against the restricted grant.
  */
 @Entity
 @Table(name = "audit_retention_settings")

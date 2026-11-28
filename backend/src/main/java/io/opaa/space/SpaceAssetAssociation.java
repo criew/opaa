@@ -9,13 +9,9 @@ import java.time.Instant;
 import java.util.UUID;
 
 /**
- * A pure-curation association between a {@link Space} and an asset of any type. It names the asset
- * by its id on the asset shell ({@code fk_space_asset_associations_asset_organization}); the type
- * is the asset's own and stands in {@code assets} alone.
- *
- * <p><b>The association grants nothing.</b> It only records that an asset is curated into a space,
- * by whom and when - see {@code AssetAccessService#readableAssetIds}, which never consults this
- * table.
+ * A pure-curation association between a {@link Space} and an asset of any type, named by its id on
+ * the asset shell. It grants nothing: {@code AssetAccessService#readableAssetIds} never consults
+ * this table.
  */
 @Entity
 @Table(name = "space_asset_associations")

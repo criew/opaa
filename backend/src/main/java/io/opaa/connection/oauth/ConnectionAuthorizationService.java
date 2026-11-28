@@ -51,12 +51,10 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * The OAuth consent without a server session (ADR-0048, Entscheidung 2): {@link #start} keeps state
- * and PKCE verifier, bound to the caller and the profile version, and returns the authorization
- * request; {@link #complete} takes what the provider sent back through the application, uses the
- * state up before it asks the provider, exchanges the code and stores the grant. Where the caller
- * returns to follows from the purpose alone. A consent for a library's source is bound to the
- * library or, for a new one, to a pending consent of the caller; whoever may connect it is checked
- * at the start and again at the completion.
+ * and PKCE verifier bound to caller and profile version; {@link #complete} uses the state up before
+ * asking the provider, exchanges the code and stores the grant. The return target follows from the
+ * purpose alone. A library consent is bound to the library or a pending consent; who may connect is
+ * checked at start and completion.
  */
 @Service
 public class ConnectionAuthorizationService {
@@ -231,16 +229,12 @@ public class ConnectionAuthorizationService {
   }
 
   /**
-   * Completes the caller's consent named by {@code state} with the provider's {@code code}, or ends
-   * it with the provider's {@code error}, as the provider's {@code iss} names it ({@code null}
-   * where absent). The state is used up first, whatever follows: {@code 404} for one unknown,
-   * another person's, used up or expired; {@code 400} {@value #ISSUER_MISMATCH} when {@code iss} is
-   * not exactly the issuer the consent started with, or missing where that issuer announced it (RFC
-   * 9207), before anything reaches the provider; {@code 409} when the profile changed since the
-   * start, also while the code was exchanged, and for another account than a library's source was
-   * connected as ({@value SourceConsentService#ACCOUNT_CHANGED}); {@code 400} when the provider
-   * refused or the exchange failed. Whoever may connect is checked as at the start. A grant that
-   * cannot be stored is revoked with the registration it came from.
+   * Completes or (with {@code error}) ends the caller's consent named by {@code state}, using the
+   * state up first. {@code 404} for an unknown, foreign, used or expired state; {@code 400} {@value
+   * #ISSUER_MISMATCH} for a wrong or missing required {@code iss} (RFC 9207) before contacting the
+   * provider; {@code 409} for a changed profile or another account ({@value
+   * SourceConsentService#ACCOUNT_CHANGED}); {@code 400} for a refusal or failed exchange. A grant
+   * that cannot be stored is revoked.
    */
   public Completed complete(
       CurrentUser caller, String state, String code, String error, String iss) {
@@ -335,12 +329,11 @@ public class ConnectionAuthorizationService {
   }
 
   /**
-   * The account the provider names for {@code grant}, asked through the connector with its access
-   * token outside any transaction; {@code null} where it names none or cannot be asked, and for an
-   * MCP server, which has no connector to ask.
+   * The account the provider names for {@code grant}, asked via the connector outside any
+   * transaction; {@code null} where none is named or it cannot be asked, and for an MCP server.
    *
-   * @throws ValidationException (German 400) for any other failure of the lookup; the caller
-   *     revokes the grant
+   * @throws ValidationException (German 400) for any other lookup failure; the caller revokes the
+   *     grant
    */
   private String connectedAccount(
       ConnectionProfile profile, KnowledgeLibrary library, OAuthClient.Grant grant) {

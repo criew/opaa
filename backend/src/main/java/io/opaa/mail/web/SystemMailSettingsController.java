@@ -20,16 +20,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * The SMTP configuration of the installation (ADR-0033 Entscheidung 10), {@code SYSTEM_ADMIN} only
- * - under {@code /api/v1/system/} like branding, because it is an administrative act rather than
- * something every signed-in user reads.
- *
- * <p><b>The password is write-only in both directions.</b> Responses carry the mask {@code ***},
- * and the same mask sent back means "unverändert" - a secret never travels to the browser and back
- * simply because a form was rendered.
- *
- * <p>The test send goes to the calling administrator's own address, never to one named in the
- * request; see {@link MailTestService}.
+ * The SMTP configuration of the installation (ADR-0033 Entscheidung 10), {@code SYSTEM_ADMIN} only.
+ * The password is write-only: responses carry the mask {@code ***}, and the mask sent back means
+ * unchanged. The test send goes to the caller's own address ({@link MailTestService}).
  */
 @RestController
 @RequestMapping("/api/v1/system/mail-settings")

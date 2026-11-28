@@ -43,13 +43,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Manages {@link SpaceAssetAssociation}s - the pure-curation link between a {@link Space} and an
- * asset of any type. Every mutating method reads {@link Space#getMemberships()} through {@link
- * SpaceRepository#findByIdWithMemberships}, mirroring {@code SpaceService}'s own loading pattern.
- *
- * <p><b>The association changes no one's effective permissions</b> - this class never writes an
- * {@code AssetGrant}; it only reads the rights formula ({@link AssetAccessService}, {@link
- * AssetAuthorization}) to check whether a caller or a space member already has access.
+ * Manages {@link SpaceAssetAssociation}s. Mutating methods load memberships through {@link
+ * SpaceRepository#findByIdWithMemberships}. Never writes an {@code AssetGrant}; it only reads the
+ * rights formula ({@link AssetAccessService}, {@link AssetAuthorization}).
  */
 @Service
 @Transactional(readOnly = true)
@@ -98,12 +94,9 @@ public class SpaceAssetAssociationService {
   }
 
   /**
-   * Number of assets each of the given spaces shows the caller - the overview card's "Quellen"
-   * figure. Mirrors {@link #listForSpace}: only what the caller may read counts, in every role, so
-   * the figure never gives away how many associations are withheld (ADR-0039, Entscheidung 2). One
-   * query for all associations, one for their types and one readable-set lookup per type, never a
-   * query per space. Expects all spaces to belong to one organization, as {@code
-   * SpaceService#listSpaces} guarantees.
+   * Number of assets each space shows the caller (the overview's "Quellen"): only readable ones
+   * count, in every role (ADR-0039, Entscheidung 2). Fixed number of queries, never one per space;
+   * all spaces must belong to one organization, as {@code SpaceService#listSpaces} guarantees.
    */
   public Map<UUID, Long> countVisibleBySpace(List<Space> spaces, CurrentUser caller) {
     if (spaces.isEmpty()) {
@@ -123,14 +116,9 @@ public class SpaceAssetAssociationService {
   }
 
   /**
-   * The space's associated assets the caller may read - in every role, a CURATOR, ADMIN, owner or
-   * system admin included: an association the caller cannot read is never named, identified or
-   * counted (ADR-0039, Entscheidung 2). Two members with different grants see different lists.
-   *
-   * <p>The flags are computed over every association, independently of the filtered items: "no
-   * association at all", "not everything readable" ({@link
-   * SpaceAssetLinks#hasUnreadableAssociations()}), "no knowledge associated" and "associated, but
-   * no knowledge the caller may read" need their own messages, without a count.
+   * The space's associated assets the caller may read, in every role: an unreadable association is
+   * never named, identified or counted (ADR-0039, Entscheidung 2). The count-free flags of {@link
+   * SpaceAssetLinks} are computed over every association, independently of the filtered items.
    */
   public SpaceAssetLinks listForSpace(UUID spaceId, CurrentUser caller) {
     Space space = loadSpace(spaceId, caller);
@@ -323,14 +311,9 @@ public class SpaceAssetAssociationService {
   }
 
   /**
-   * The spaces the asset is associated with - the "Zuordnungen" view, requiring VIEWER or above on
-   * the asset. For a caller who may manage the asset it is never filtered by their own space
-   * membership: they see every association, including in spaces they do not belong to.
-   *
-   * <p>Below MANAGER the answer carries the space and nothing else - neither the reader circle nor
-   * the creator is resolved - and an association in a space the caller is no member of is not named
-   * at all, only counted in {@link AssetSpaceLinks#hiddenCount}: only the members of a space know
-   * it exists.
+   * The spaces the asset is associated with; requires VIEWER or above on the asset. A manager sees
+   * every association. Below MANAGER only space name and id are returned, and associations in
+   * spaces the caller is no member of are only counted in {@link AssetSpaceLinks#hiddenCount}.
    */
   public AssetSpaceLinks listForAsset(AssetType assetType, UUID assetId, CurrentUser caller) {
     Asset asset = assetAuthorization.load(assetType, assetId, caller.organizationId());

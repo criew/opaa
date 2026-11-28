@@ -4,15 +4,14 @@ import java.time.Instant;
 import java.util.UUID;
 
 /**
- * What the SIEM export carries of one audit log entry (ADR-0055, Entscheidung 2): kind, time,
- * affected object and outcome - never a pseudonym of an acting or affected person, a reason or a
- * payload. The one exception is the month seal of the checksum chain, whose month, entry count and
- * head hash go out with the {@code AUDIT_LOG_MONTH_SEALED} entry, read from the seal table.
+ * What the SIEM export carries of one audit entry (ADR-0055, Entscheidung 2): kind, time, affected
+ * object and outcome, never a pseudonym, reason or payload. Exception: the month seal's month,
+ * entry count and head hash go out with the {@code AUDIT_LOG_MONTH_SEALED} entry.
  *
  * @param objectId {@code null} where the object itself would name a person
  * @param objectLabel {@code null} where the object itself would name a person
- * @param schemaVersion the version of the event contract the entry was written under ({@link
- *     AuditEventCatalog#SCHEMA_VERSION}), {@code null} for an entry from before it
+ * @param schemaVersion the event contract version ({@link AuditEventCatalog#SCHEMA_VERSION}),
+ *     {@code null} for an older entry
  * @param seal the month seal this entry carries, {@code null} for every other entry
  */
 record AuditExportEntry(

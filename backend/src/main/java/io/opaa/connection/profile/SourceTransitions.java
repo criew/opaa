@@ -236,15 +236,14 @@ public class SourceTransitions {
   }
 
   /**
-   * One library's planned move: the effective configuration before and after, the secret in {@code
+   * One library's planned move: effective configuration before and after, the secret in {@code
    * after} only where it goes along.
    *
    * @param discardsSecret whether its own secret is to be discarded
    * @param takesSecret whether the frame after signs in with the library's own secret
-   * @param keptDefaults the defaults of the frame before that the frame after no longer sets, which
-   *     the library keeps as its own; {@code null} for none
-   * @param unchecked whether no connector is asked: a private library whose owner's secret the
-   *     store refuses
+   * @param keptDefaults former frame defaults the library keeps as its own; {@code null} for none
+   * @param unchecked whether no connector is asked: a private library whose owner's secret is
+   *     refused
    */
   public record Move(
       KnowledgeLibrary library,
