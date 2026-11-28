@@ -20,7 +20,6 @@ import io.opaa.indexing.source.profileprobe.ClientCredentialsProbeSourceConnecto
 import io.opaa.indexing.spi.ClientAuthentication;
 import io.opaa.indexing.spi.Endpoint;
 import io.opaa.knowledge.KnowledgeLibrary;
-import io.opaa.permission.CapabilityService;
 import io.opaa.security.CredentialsEncryptor;
 import io.opaa.security.TargetAddressValidator;
 import io.opaa.test.FakeAuthorizationServer;
@@ -114,22 +113,8 @@ class EndpointChangeClientSecretTest {
     LibraryConnectionRepository connections = mock(LibraryConnectionRepository.class);
     var libraries = LibraryRows.over(new HashMap<UUID, KnowledgeLibrary>());
     TransitionWiring wiring = new TransitionWiring(registry, connections, profiles, libraries);
-    return new ConnectionProfileService(
-        profiles,
-        connections,
-        libraries,
-        registry,
-        wiring.secrets,
-        TestPersonCounts.NO_PERSONS,
-        TestPersonCounts.NO_CONSENTS,
-        TestPersonCounts.numbers(),
-        wiring.transitions,
-        encryptor,
-        wiring.audit,
-        mock(CapabilityService.class),
-        mock(PrivateLibraryRelease.class),
-        mock(ProfileFullSync.class),
-        clock);
+    return wiring.profileService(
+        wiring.secrets, encryptor, mock(PrivateLibraryRelease.class), clock);
   }
 
   private ProfileSignIn signIn(SourceConnectorRegistry registry) {

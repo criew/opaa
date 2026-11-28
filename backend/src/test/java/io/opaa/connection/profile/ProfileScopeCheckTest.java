@@ -30,7 +30,6 @@ import io.opaa.indexing.spi.SignIn;
 import io.opaa.indexing.spi.SourceConnectorDescriptor;
 import io.opaa.knowledge.KnowledgeLibrary;
 import io.opaa.knowledge.KnowledgeLibraryRepository;
-import io.opaa.permission.CapabilityService;
 import io.opaa.security.CredentialsEncryptor;
 import java.net.URI;
 import java.time.Clock;
@@ -106,21 +105,10 @@ class ProfileScopeCheckTest {
   private final TransitionWiring wiring =
       new TransitionWiring(registry, connections, profiles, libraries);
   private final ConnectionProfileService service =
-      new ConnectionProfileService(
-          profiles,
-          connections,
-          libraries,
-          registry,
+      wiring.profileService(
           wiring.secrets,
-          TestPersonCounts.NO_PERSONS,
-          TestPersonCounts.NO_CONSENTS,
-          TestPersonCounts.numbers(),
-          wiring.transitions,
           mock(CredentialsEncryptor.class),
-          wiring.audit,
-          mock(CapabilityService.class),
           mock(PrivateLibraryRelease.class),
-          mock(ProfileFullSync.class),
           Clock.fixed(NOW, ZoneOffset.UTC));
 
   @Test
