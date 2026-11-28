@@ -3,14 +3,9 @@ package io.opaa.query.answer;
 import io.opaa.common.PromptText;
 
 /**
- * The block of the answer prompt that carries the instruction of the chat's space
- * (docs/decisions/0043-anweisung-je-space.md). It stands after the fixed rules and before the
- * Gesprächsnotiz; its header gives it its rank: an instruction of the space, no source, unable to
- * lift the citation rules, allowed to set the answer language, and second to a wish of the asking
- * person. The text sits between two marker lines so it cannot pass for a rule of the prompt itself;
- * {@link PromptText#between} keeps the markers and invisible characters out of it.
- *
- * <p>Without a text there is no block at all, not an empty one.
+ * The prompt block carrying the space's instruction (ADR-0043), between the fixed rules and the
+ * Gesprächsnotiz. Its header ranks it below the citation rules and a wish of the asking person;
+ * marker lines keep it from passing for a prompt rule. Without a text there is no block at all.
  */
 public final class SpaceInstructionBlock {
 

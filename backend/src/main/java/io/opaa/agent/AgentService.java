@@ -48,21 +48,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Create, read, change and delete agents. Every rights question goes to the asset shell, as for
- * prompt libraries: the list is the formula's ({@link AssetAccessService#readableAssetIds}), a
- * single agent the administration's ({@link AssetAuthorization#requireRole}) - {@code VIEWER} to
- * read, {@code MANAGER} to change, {@code OWNER} to delete.
- *
- * <p>While agents are switched off ({@link AgentSwitch}), every path answers like an unknown
- * address. A library is assigned only if the editor may read it; an assigned library the editor may
- * not read stays assigned and is shown only as a count, never by name. Assigning grants nothing: a
- * run reads only what the calling person may read (ADR-0070, Entscheidung 3). Document templates
- * follow the same rule; a run fills only those the asker may read as well. While the switch
- * "Vorlagen" is off, a change keeps the stored templates and no view names or counts one.
- *
- * <p>Every agent names a responsible unit ({@link AssetResponsibilityService}); the system
- * administration may lock a single agent. A locked agent stays manageable, is left out of the list
- * to choose from and refused for every run ({@link #requireUsableForRun}).
+ * CRUD of agents; rights via the asset shell ({@code VIEWER} read, {@code MANAGER} change, {@code
+ * OWNER} delete). Switched off ({@link AgentSwitch}), every path answers like an unknown address.
+ * Only readable libraries and templates can be assigned, unreadable assigned ones show as counts;
+ * assigning grants nothing (ADR-0070). A locked agent stays manageable but is refused for every run
+ * ({@link #requireUsableForRun}).
  */
 @Service
 @Transactional(readOnly = true)

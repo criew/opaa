@@ -29,16 +29,10 @@ import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * The files of a share as the {@link FileStore} of a full sync: a container is a configured folder,
- * walked depth first in name order, a page at most {@code pageSize} entries or folder openings. A
- * file's identity is its path below the share; the change feature is its modification time and
- * size. SMB has no folder feature that changes with everything below it, so no folder is reported
- * unchanged. A page's checkpoint is its place in the walk, the folders met so far and the folders
- * that could not be read; a later run resumes there ({@link AbsenceProof#LOCATION_IDENTITY}).
- *
- * <p>A link is listed but neither fetched nor followed, and a folder met before under another name
- * counts as one. A folder below the container that cannot be read is named and the rest is listed;
- * the container then counts as incompletely listed, so nothing in it is removed.
+ * A share as full-sync {@link FileStore}: containers are configured folders, walked depth first by
+ * name; identity is the path, change feature modification time and size; no folder is reported
+ * unchanged. Checkpoint is the walk position ({@link AbsenceProof#LOCATION_IDENTITY}). Links are
+ * neither fetched nor followed; an unreadable subfolder makes the container incompletely listed.
  */
 final class SmbFileStore implements FileStore {
 
@@ -556,7 +550,7 @@ final class SmbFileStore implements FileStore {
     if (item.offline()) {
       exclusion =
           new Exclusion.Unavailable(
-              "„" + item.name() + "“ ist ausgelagert (offline); OPAA holt die Datei nicht zurück.");
+              "„" + item.name() + "“ ist ausgelagert (offline); opaa holt die Datei nicht zurück.");
     }
     return new FileEntry(
         container,

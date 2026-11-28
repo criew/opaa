@@ -13,21 +13,11 @@ import java.time.Instant;
 import java.util.UUID;
 
 /**
- * A half-open interval {@code [validFrom, validTo)} recording one period a subject - a person or a
- * group - held a role in a space (ADR-0036 Entscheidung 8). {@code validTo == null} means the
- * interval is open, i.e. the membership exists right now. Written and closed exclusively by {@link
- * SpaceMembershipHistoryService}.
- *
- * <p>Lives in this package for the same reason {@code io.opaa.asset.AssetVisibilityHistory} lives
- * in the asset shell: a space membership is space state. It shares the interval contract and the
- * {@code PermissionHistoryClock} of {@code io.opaa.permission.PermissionHistoryService}, so the
- * guarantee "successive intervals of the same object have strictly increasing boundaries" holds
- * across all history tables.
- *
- * <p>Zero-length marker rows ({@code validFrom == validTo}) record a removal as an event of its
- * own, carrying its actor - see {@link #terminal} and {@code
- * io.opaa.permission.GroupMembershipHistory#terminal} for why the closed interval alone does not
- * do: its own cause must stay whatever it originally was.
+ * A half-open interval {@code [validFrom, validTo)} in which a person or group held a role in a
+ * space (ADR-0036 Entscheidung 8); {@code validTo == null} means open. Written only by {@link
+ * SpaceMembershipHistoryService}, sharing the {@code PermissionHistoryClock}, so successive
+ * intervals have strictly increasing boundaries across history tables. Zero-length marker rows
+ * record a removal with its own actor, see {@link #terminal}.
  */
 @Entity
 @Table(name = "space_membership_history")

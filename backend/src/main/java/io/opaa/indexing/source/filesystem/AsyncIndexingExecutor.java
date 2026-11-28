@@ -33,18 +33,11 @@ import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Async;
 
 /**
- * Executes indexing runs for {@link FilesystemSourceConnector#TYPE} (ADR-0017) over the library's
- * own {@link KnowledgeLibrary#getSourcePath()} (ADR-0018). Every discovered file's directory is
- * mirrored into {@code library_folders} (ADR-0020) before the file is processed. What {@link
- * FilesystemExclusions} excludes is not part of the source: not listed, so already indexed
- * documents there are removed like vanished ones.
- *
- * <p>Every physically found file - indexable or not - is present, so the run frame's reconciliation
- * removes what was not rediscovered, and only then are the folders pruned, so a folder emptied by
- * that cleanup is pruned in the same run. An entry below {@code sourcePath} the walk cannot read
- * keeps the known documents in and below it ({@link ListingOutcome.CompleteExcept}). A missing,
- * unlistable or non-directory {@code sourcePath} fails the run instead of reporting an empty,
- * "successful" bestand.
+ * Runs for {@link FilesystemSourceConnector#TYPE} (ADR-0017) over {@link
+ * KnowledgeLibrary#getSourcePath()} (ADR-0018), mirroring folders (ADR-0020). Excluded paths are
+ * not part of the source. Every found file is present; folders are pruned after reconciliation. An
+ * unreadable entry keeps its documents ({@link ListingOutcome.CompleteExcept}); a missing or
+ * unlistable {@code sourcePath} fails the run.
  */
 public class AsyncIndexingExecutor implements SourceIndexingExecutor {
 
@@ -208,20 +201,12 @@ public class AsyncIndexingExecutor implements SourceIndexingExecutor {
   }
 
   /**
-   * Resolves the {@code io.opaa.knowledge.LibraryFolder} {@code file}'s own directory maps to under
-   * {@code documentDir}, materializing it through {@link SourceFolderMirror} - which caches per
-   * distinct directory, so a directory holding thousands of files still costs one materialization.
+   * Materialises the folder of {@code file}'s directory under {@code documentDir} via {@link
+   * SourceFolderMirror} (cached per directory). Both paths are absolute and normalised and the walk
+   * never follows links, so a {@link Path#startsWith} guard suffices.
    *
-   * <p>{@code documentDir} and {@code file} are both already absolute and {@link Path#normalize()
-   * normalize}d - {@code file} because {@link DocumentService#discoverFiles} only ever returns
-   * entries {@link java.nio.file.Files#walkFileTree} found physically under {@code documentDir}
-   * (walked without {@code FOLLOW_LINKS} - a symlink is a leaf, never traversed into), so a
-   * defensive {@link Path#startsWith} guard is enough to catch an unexpected escape rather than
-   * needing to resolve symlinks up front.
-   *
-   * @return {@code null} for a file directly in {@code documentDir} (the library's root), when
-   *     {@code file} unexpectedly does not sit under {@code documentDir} at all, or when a
-   *     directory name cannot be a folder row ({@link SourceFolderPath#rejects})
+   * @return {@code null} for the root, a file outside {@code documentDir}, or a rejected directory
+   *     name
    */
   private UUID materializeFolder(
       Path documentDir, Path file, SourceFolderMirror folderMirror, LoggedName names) {

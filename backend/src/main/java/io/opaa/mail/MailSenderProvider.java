@@ -12,15 +12,9 @@ import org.springframework.stereotype.Component;
 
 /**
  * Builds the {@link JavaMailSender} the current {@code mail_settings} describe (ADR-0033
- * Entscheidung 10) and caches it <b>together with the snapshot it was built from</b>: a corrected
- * SMTP host takes effect on the next message, without a restart and without a second {@code
- * AFTER_COMMIT} listener whose order relative to the snapshot rebuild would be undefined.
- *
- * <p>{@link #current()} returns {@code null} while mail is not configured - not an error: a
- * deployment without a mail server is supported and {@link MailService} reports {@code Skipped}.
- *
- * <p>Every connection is bounded by the {@link SmtpProperties} timeouts; the send path is
- * synchronous, so the thread a stalled peer would hold is the caller's.
+ * Entscheidung 10) and caches it together with the snapshot it was built from, so a change takes
+ * effect on the next message. {@link #current()} returns {@code null} while mail is not configured.
+ * Connections are bounded by the {@link SmtpProperties} timeouts on the caller's thread.
  */
 @DataFlow("mail")
 @Component

@@ -1,13 +1,12 @@
 package io.opaa.security;
 
+import io.opaa.common.Sha256;
 import java.net.Inet4Address;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.net.spi.InetAddressResolver;
 import java.net.spi.InetAddressResolver.LookupPolicy;
 import java.nio.ByteBuffer;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
 import java.util.Arrays;
 import java.util.Collection;
@@ -26,13 +25,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * The names the target address check admitted (ADR-0063). Every resolution in this JVM passes
- * {@link #lookup} through {@link PinnedAddressResolverProvider}. For {@link #PIN_LIFETIME} after a
- * check a name answers exactly the addresses it vetted: a check before a connection pins it in a
- * bounded table that drops its oldest expired entry, a check of stored configuration also guards it
- * until restart, so afterwards every fresh answer loses its blocked addresses. Only an allowlist
- * entry of the guarding policy ends a guard; a full guard table refuses new names instead of
- * dropping one. Other names pass unchanged. Held per instance (ADR-0053).
+ * The names the target address check admitted (ADR-0063); every resolution in this JVM passes
+ * {@link #lookup}. For {@link #PIN_LIFETIME} after a check a name answers exactly its vetted
+ * addresses (bounded table, oldest expired entry dropped); a stored-target check also guards it
+ * until restart, stripping blocked addresses from fresh answers. Only an allowlist entry ends a
+ * guard; a full guard table refuses new names. Held per instance (ADR-0053).
  */
 final class ResolutionPins {
 
@@ -408,11 +405,7 @@ final class ResolutionPins {
       }
       ascii[i] = (byte) (c >= 'A' && c <= 'Z' ? c + ('a' - 'A') : c);
     }
-    try {
-      ByteBuffer digest = ByteBuffer.wrap(MessageDigest.getInstance("SHA-256").digest(ascii));
-      return new NameKey(digest.getLong(), digest.getLong());
-    } catch (NoSuchAlgorithmException e) {
-      throw new IllegalStateException("SHA-256 is part of every Java platform", e);
-    }
+    ByteBuffer digest = ByteBuffer.wrap(Sha256.bytes(ascii));
+    return new NameKey(digest.getLong(), digest.getLong());
   }
 }

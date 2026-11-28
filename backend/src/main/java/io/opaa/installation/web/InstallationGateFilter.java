@@ -18,18 +18,16 @@ import org.springframework.web.util.UrlPathHelper;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * The installation mode at the door (ADR-0060, Entscheidungen 4 and 6), ahead of every other
- * filter: while the installation is pending only the installation API, the public configuration of
- * the interface (sign-in configuration, branding) and the health endpoints are served, everything
- * else answers {@code 503} with the code {@value #PENDING_CODE}. Once it is completed, every path
- * of the installation API answers {@code 404} on every instance. Matched on the decoded path within
- * the application, the same path the handler mapping sees.
+ * The installation mode at the door (ADR-0060, Entscheidungen 4 and 6): while pending, only the
+ * installation API, public interface configuration and health endpoints are served, everything else
+ * answers {@code 503} with {@value #PENDING_CODE}. Once completed, the installation API answers
+ * {@code 404} on every instance. Matches the decoded in-application path.
  */
 public class InstallationGateFilter extends OncePerRequestFilter {
 
   static final String PENDING_CODE = "INSTALLATION_PENDING";
   static final String PENDING_MESSAGE =
-      "OPAA ist noch nicht eingerichtet. Bitte die Installation abschließen.";
+      "opaa ist noch nicht eingerichtet. Bitte die Installation abschließen.";
   static final String NOT_FOUND_MESSAGE = "Die angeforderte Ressource wurde nicht gefunden";
   static final String INSTALLATION_PATH = "/api/v1/installation";
 

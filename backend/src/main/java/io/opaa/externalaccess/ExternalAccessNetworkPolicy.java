@@ -7,21 +7,10 @@ import org.springframework.security.web.util.matcher.IpAddressMatcher;
 import org.springframework.stereotype.Component;
 
 /**
- * The network restriction of the whole external access channel (ADR-0035, Entscheidung 2;
- * ADR-0035). Fails closed: an empty list, a missing address and anything DNS could resolve are
- * refused. This component is the one place that decides it, for {@code /mcp} as for every other
- * path.
- *
- * <p>The address comes from {@link ClientIpResolver} and from nowhere else - that is why the
- * callable entry point takes the request, not a string. {@code HttpServletRequest#getRemoteAddr()}
- * is no permitted source: behind a reverse proxy it is either the proxy's own address, which lies
- * inside the house network and would let every address in the world pass, or, with {@code
- * server.forward-headers-strategy: framework}, the leftmost {@code X-Forwarded-For} entry, which
- * the client writes itself.
- *
- * <p>The matchers are rebuilt whenever the stored list differs from the one they were built from -
- * the settings row is read per call, so a changed network range takes effect with the next request
- * and no invalidation is needed.
+ * The network restriction of the whole external-access channel (ADR-0035, Entscheidung 2), the one
+ * place that decides it, {@code /mcp} included. Fails closed: an empty list, a missing address and
+ * anything DNS could resolve are refused. The address comes only from {@link ClientIpResolver},
+ * never {@code getRemoteAddr()}. Matchers are rebuilt when the per-call read list changes.
  */
 @Component
 public class ExternalAccessNetworkPolicy {

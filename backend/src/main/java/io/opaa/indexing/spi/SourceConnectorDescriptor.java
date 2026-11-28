@@ -5,28 +5,14 @@ import java.time.Duration;
 import java.util.Objects;
 
 /**
- * What a {@link SourceConnector} is, as the administration asks it instead of branching on the
- * source type (ADR-0038). {@code GET /source-types} lists it.
+ * What a {@link SourceConnector} is, so the administration need not branch on the source type
+ * (ADR-0038); listed by {@code GET /source-types}.
  *
- * @param displayName the German name of the source type, e.g. "Confluence"
- * @param indexingRun whether a run fills the library - only a library with a run can be scheduled
- *     and triggered
- * @param remote whether a document's {@code filePath} names a remote the connector run alone can
- *     read again, rather than a file this machine reads
- * @param deepLink whether a document's {@code filePath} is an address a reader can open
- * @param uploads whether the library is curated document by document through uploads - created
- *     under the upload capability, blocked from deletion while it holds documents; every other
- *     library is a connector library. Only {@link SourceType#UPLOAD} may accept uploads: the upload
- *     store, its folders and originals are keyed to that type
- * @param pushIntake the push intake the connector offers, {@code null} for none
- * @param fullSyncInterval the factory default of the installation-wide rhythm of the connector's
- *     full reconciliation, which a library may lengthen where its connector offers that; {@code
- *     null} for a connector whose every run reconciles in full
- * @param profileDeclaration how the connector stands to connection profiles ("Profilangabe"),
- *     including the service account key the core signs with for a library's own key
- * @param dataFlow the id of the {@code dataFlows} entry of the compliance manifest the connector
- *     reads its source through, for the disclosure; {@code null} for a connector that sends nothing
- *     out. Only a remote source opens one
+ * @param remote whether {@code filePath} names a remote only the connector run can read again
+ * @param uploads whether the library is curated by uploads; only {@link SourceType#UPLOAD} may
+ * @param fullSyncInterval factory default of the full-reconciliation rhythm; {@code null} when
+ *     every run reconciles in full
+ * @param dataFlow id of the compliance manifest's {@code dataFlows} entry; {@code null} for none
  */
 public record SourceConnectorDescriptor(
     SourceType type,

@@ -16,22 +16,10 @@ import org.springframework.core.NestedExceptionUtils;
 import org.springframework.dao.DataAccessException;
 
 /**
- * The productive {@link DirectoryClient}: it looks up the directory access stored for the provider
- * a run is bound to and hands the read to that access's connector - today {@link
- * KeycloakDirectoryConnector}, tomorrow LDAP and Microsoft Graph as further cases of {@link
- * io.opaa.api.types.DirectoryConnectorType} (ADR-0036, Entscheidung 3).
- *
- * <p><b>Every failure of this method is a {@link DirectoryUnavailableException}</b>, the declared
- * one, never an unchecked one: no stored access, an issuer that is no Keycloak realm address, an
- * address the policy no longer allows, a secret this deployment's key cannot decrypt, and any
- * failure of the database read itself. That is load-bearing in both directions: {@code
- * DirectorySyncService} catches only the declared exception, so anything else would skip the {@code
- * UNREACHABLE} outcome, the audit entry and the status line, and leave the scheduled run due again
- * one minute later, forever.
- *
- * <p><b>The address policy is applied at use time, not only at save time</b>, exactly as {@code
- * OidcProviderRegistry} does for the issuer: a narrowed allowlist or a row edited directly in the
- * database must not reach the network.
+ * The productive {@link DirectoryClient}: hands the read to the connector of the access stored for
+ * the provider ({@link KeycloakDirectoryConnector}, ADR-0036, Entscheidung 3). Every failure is a
+ * {@link DirectoryUnavailableException}, never an unchecked one, so {@code DirectorySyncService}
+ * records {@code UNREACHABLE}. The address policy is re-applied at use time.
  */
 public class ProviderDirectoryClient implements DirectoryClient {
 

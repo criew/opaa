@@ -1,21 +1,17 @@
 package io.opaa.query.toolcheck;
 
+import io.opaa.common.Sha256;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 /**
- * The frozen tool-calling case base, shipped as resources next to this class because the model
- * administration runs it too ({@code eval/corpus/tool-calling/SOURCE.md} describes it). {@link
- * #load()} refuses files that do not match {@code MANIFEST.sha256}, so a measurement never runs on
- * an edited case base under the old version number.
+ * The frozen tool-calling case base ({@code eval/corpus/tool-calling/SOURCE.md}). {@link #load()}
+ * refuses files that do not match {@code MANIFEST.sha256}.
  *
  * @param manifestSha256 SHA-256 of the manifest file, the fingerprint a report names
  */
@@ -78,10 +74,6 @@ public record ToolCallingCaseBase(
   }
 
   static String sha256(byte[] content) {
-    try {
-      return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(content));
-    } catch (NoSuchAlgorithmException e) {
-      throw new IllegalStateException(e);
-    }
+    return Sha256.hex(content);
   }
 }

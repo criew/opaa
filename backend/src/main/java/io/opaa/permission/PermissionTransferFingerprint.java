@@ -1,21 +1,13 @@
 package io.opaa.permission;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
+import io.opaa.common.Sha256;
 import java.util.ArrayList;
-import java.util.HexFormat;
 import java.util.List;
 
 /**
- * The print of a transfer as it was previewed - what "confirmed against the state that was shown"
- * compares (ADR-0036 Entscheidung 10; the same idea {@code DirectorySyncPlanFingerprint} serves for
- * a synchronisation plan).
- *
- * <p>It covers exactly the rows the operation would move, each in a canonical, order-independent
- * form: every grant with the role and the expiry it carries, every space membership with its role,
- * every capability, every owned asset and every stewarded group. A grant whose role changed between
- * preview and confirmation therefore yields a different print, which counting alone would miss.
+ * The print of a previewed transfer (ADR-0036 Entscheidung 10): every row the operation would move
+ * in canonical, order-independent form, including roles and expiries, so any change between preview
+ * and confirmation yields a different print.
  */
 final class PermissionTransferFingerprint {
 
@@ -64,12 +56,6 @@ final class PermissionTransferFingerprint {
   }
 
   private static String sha256(String value) {
-    try {
-      byte[] digest =
-          MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.UTF_8));
-      return HexFormat.of().formatHex(digest);
-    } catch (NoSuchAlgorithmException e) {
-      throw new IllegalStateException("SHA-256 is required by every JVM", e);
-    }
+    return Sha256.hex(value);
   }
 }

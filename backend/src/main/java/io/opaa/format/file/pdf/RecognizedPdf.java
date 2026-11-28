@@ -11,17 +11,9 @@ import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 
 /**
- * The stored result of text recognition (OCR) of one scanned PDF, the input of {@link
- * PdfOcrDocumentFormat}: either the DoclingDocument docling-serve made of the whole file, or the
- * Markdown a vision model read from each page. Text and coordinates only - {@link #docling} drops
- * every embedded image - so it can be stored with the document and cut again without the service.
- *
- * @param connectionType how the recognising service was connected, {@code DOCLING_SERVE} or {@code
- *     OPENAI_VISION}
- * @param configurationId the recipient: names connection type, address and model of the role that
- *     delivered the text, never its key
- * @param document the DoclingDocument, {@code null} for a vision model
- * @param pages the Markdown per page in page order, {@code null} for docling-serve
+ * Stored OCR result of one scanned PDF, input of {@link PdfOcrDocumentFormat}: the DoclingDocument
+ * ({@code document}, images dropped) or per-page vision Markdown ({@code pages}), the other {@code
+ * null}. {@code configurationId} names connection type, address and model, never the key.
  */
 public record RecognizedPdf(
     String connectionType, String configurationId, JsonNode document, List<String> pages) {

@@ -18,14 +18,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.ai.document.Document;
 
 /**
- * The universal fallback pipeline (the format chapter of the Handbuch): Tika reader plus the token
- * splitter with the globally configured {@code opaa.indexing.chunk-size}/{@code -overlap}. It
- * claims no format ({@link #handledFormats()} is empty) and handles everything no specialized
- * pipeline claimed.
- *
- * <p>Its chunk size is <b>gesetzt, nicht gemessen</b> (the format chapter of the Handbuch): the
- * 1000/100-token default {@code ChunkingService} applies globally, not a value measured against a
- * verwaltungs-corpus.
+ * The universal fallback pipeline: Tika reader plus token splitter with {@code
+ * opaa.indexing.chunk-size}/{@code -overlap} (1000/100 by default, set, not measured). Claims no
+ * format and handles everything no specialized pipeline claimed.
  */
 public class TikaFallbackFormat implements DocumentFormat {
 
@@ -63,16 +58,9 @@ public class TikaFallbackFormat implements DocumentFormat {
   }
 
   /**
-   * The formats this system accepts without a specialized pipeline for them - a named decision
-   * rather than a leftover, and the only reason {@code .txt} and {@code .doc} are admitted at all.
-   * A future format taking one of them over takes it out of this declaration; two formats admitting
-   * the same extension fail at context startup.
-   *
-   * <p>{@code .txt} is text-tolerant (plain text is what it is); {@code .doc} is matched strictly
-   * against {@code application/msword} and deliberately not against {@code
-   * application/x-tika-msoffice}, the generic OLE2 container type Tika falls back to when POI's
-   * sniffing inside the container fails - any unidentifiable OLE2 file would otherwise pass as a
-   * "matching" DOC.
+   * {@code .txt} (text-tolerant) and {@code .doc}, admitted without a pipeline of their own. {@code
+   * .doc} matches only {@code application/msword}, not the generic OLE2 {@code
+   * application/x-tika-msoffice}.
    */
   @Override
   public Set<FormatAdmission> admittedFormats() {

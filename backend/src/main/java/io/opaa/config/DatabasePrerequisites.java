@@ -4,12 +4,8 @@ import java.util.Optional;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
- * The prerequisite of the schema migration whose absence the migration cannot report: the pgvector
- * extension installed on the PostgreSQL server. {@code CREATE EXTENSION vector} then fails with
- * SQLState 0A000, on which the connection pool closes the connection; the migration reports only
- * "Connection is closed" and the cause is lost. Missing rights (SQLState 42501) arrive readable and
- * are left to the migration, so that managed services with their own administrator role are not
- * refused.
+ * Checks for the pgvector extension before migration, whose failure (SQLState 0A000) the migration
+ * would only report as "Connection is closed". Missing rights (42501) are left to the migration.
  */
 final class DatabasePrerequisites {
 
@@ -34,9 +30,9 @@ final class DatabasePrerequisites {
     return Optional.of(
         new DatabasePrerequisiteException(
             "The PostgreSQL server has the pgvector extension not installed; the schema migration"
-                + " of OPAA needs it (CREATE EXTENSION vector).",
+                + " of opaa needs it (CREATE EXTENSION vector).",
             "Install pgvector 0.8.0 or later on the database server - e.g. the image"
-                + " pgvector/pgvector or the package postgresql-<version>-pgvector - and start OPAA"
+                + " pgvector/pgvector or the package postgresql-<version>-pgvector - and start opaa"
                 + " again. "
                 + HANDBOOK));
   }

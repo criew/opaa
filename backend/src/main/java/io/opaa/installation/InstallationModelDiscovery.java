@@ -64,8 +64,8 @@ public class InstallationModelDiscovery {
   }
 
   /**
-   * Lists the models at {@code baseUrl}. {@code apiKey} {@code null} uses the key saved with the
-   * step for the same endpoint, an empty one sends none.
+   * Lists the models at {@code baseUrl}. {@code apiKey} {@code null} uses the key saved for the
+   * same endpoint, an empty one sends none.
    *
    * @throws ValidationException 400 for a step without model or not offered, an address with
    *     credentials, or a saved key that would have to leave its endpoint

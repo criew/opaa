@@ -9,13 +9,9 @@ import java.util.Map;
 import org.springframework.web.servlet.function.ServerRequest;
 
 /**
- * What one MCP request carries from the HTTP layer into the tools: the caller the channel's filter
- * chain authenticated, and the protocol version the client named per request.
- *
- * <p>The caller travels in the transport context, the mechanism the library provides for exactly
- * this, and carries its access token with it ({@link CurrentUser#accessTokenId()}). Nothing a tool
- * needs is read from the request's thread, so the effective view and the quota hold on whichever
- * thread the tool runs.
+ * What one MCP request carries from the HTTP layer into the tools: the authenticated caller (with
+ * its {@link CurrentUser#accessTokenId()}) in the transport context, and the per-request protocol
+ * version. Nothing is read from the thread, so view and quota hold on any tool thread.
  */
 final class McpRequestContext {
 

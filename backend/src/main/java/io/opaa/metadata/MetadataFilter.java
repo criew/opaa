@@ -11,24 +11,11 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * A filter on the filterable schema fields (ADR-0024): a set of Dokumentart codes, an inclusive
- * Datum/Stand window, conditions on library fields and conditions on the filterable format fields.
- * The title is not filterable, a display field like the Betreff is not, and free keywords never are
- * - so these four are the whole vocabulary of a metadata filter. {@link #NONE} is the absence of
- * any condition.
- *
- * <p><b>Date semantics.</b> A stored value covers the whole span its {@link DatePrecision} leaves
- * open (YEAR 2024 is 2024-01-01..2024-12-31) and matches when that span overlaps the window. Since
- * a value is stored as the first day of its span, that is {@code value <= to} and {@code value >=
- * lowerBound(precision)} with {@link #dateFromBound} - the same two comparisons in both search
- * paths.
- *
- * @param documentTypes vocabulary codes; empty means no condition on the Dokumentart.
- * @param documentDateFrom inclusive window start, {@code null} for an open start.
- * @param documentDateTo inclusive window end, {@code null} for an open end.
- * @param libraryFields conditions on library fields, each naming its own library.
- * @param formatFields conditions on the filterable format fields (a mail's Absender) - the fourth
- *     and last kind of condition a filter can carry; free keywords never filter.
+ * A filter on the filterable schema fields (ADR-0024): Dokumentart codes, an inclusive Datum/Stand
+ * window ({@code null} bounds are open), library field and format field conditions; {@link #NONE}
+ * has none. A stored date covers its {@link DatePrecision} span and matches when it overlaps the
+ * window: {@code value <= to} and {@code value >= lowerBound(precision)} via {@link
+ * #dateFromBound}.
  */
 public record MetadataFilter(
     Set<String> documentTypes,

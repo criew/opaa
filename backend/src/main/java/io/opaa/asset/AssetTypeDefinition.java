@@ -5,15 +5,9 @@ import io.opaa.api.types.AuditObjectType;
 import io.opaa.permission.AssetType;
 
 /**
- * What an asset type declares about itself so the shell can serve it: its key, the audit object it
- * appears as, and the words messages use for it. The business package owning the type contributes
- * one bean; the shell never names a type.
- *
- * <p>Everything else - grants, derivation, history, succession - is the shell's.
- *
- * <p>{@link #enabled} switches a type off for its readers (ADR-0044): an inactive type stays
- * registered, so ownership, history, succession and audit keep serving its existing assets, but no
- * read interface lists it and a request naming it answers like an unknown asset.
+ * What an asset type declares so the shell can serve it: key, audit object and message words; one
+ * bean per type, contributed by its business package. {@link #enabled} switches a type off for
+ * readers (ADR-0044) while ownership, history, succession and audit keep serving its assets.
  */
 public interface AssetTypeDefinition {
 

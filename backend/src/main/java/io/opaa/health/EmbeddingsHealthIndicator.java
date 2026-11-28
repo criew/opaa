@@ -15,12 +15,10 @@ import org.springframework.boot.health.contributor.Status;
 import org.springframework.stereotype.Component;
 
 /**
- * Embeds one text with the embedding model. Without an installed one the state is {@code UNKNOWN}
- * with {@code embeddingModel: NOT_CONFIGURED}: an installation in progress or one that skipped its
- * embedding model is a regular state, no outage (ADR-0060, Entscheidungen 4 and 6). A vector table
- * with chunks but no model row is an error, {@code DOWN} with {@code embeddingModel:
- * MISSING_WITH_CHUNKS}. The result is handed out again for a short time ({@link CachedProbe}), so
- * repeated calls of the group cost one model call.
+ * Embeds one text with the embedding model. Without an installed model {@code UNKNOWN} with {@code
+ * embeddingModel: NOT_CONFIGURED} (ADR-0060, Entscheidungen 4 und 6); chunks without a model row
+ * are {@code DOWN} with {@code MISSING_WITH_CHUNKS}. The result is reused briefly ({@link
+ * CachedProbe}).
  */
 @DataFlow("embedding-model")
 @Component

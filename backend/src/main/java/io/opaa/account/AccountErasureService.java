@@ -28,16 +28,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Removes the personal reference of a deactivated account on a request under Art. 17 GDPR, local or
- * of an identity provider, irreversibly. The {@code users} row stays as a nameless shell ({@link
- * User#erase}) so the rights history and the audit trail keep valid references (ADR-0016); what the
- * person holds goes in the same transaction: here the credentials, sessions, tokens, notifications
- * and the usage counter of the identity module, elsewhere through the listeners of {@link
- * AccountErasureEvent}. Memberships, grants and shared objects stay with the shell.
- *
- * <p>Only a deactivated account ({@link AccountUsability.State#DEACTIVATED}) without a system role
- * is erased, never the caller's own, and none an open incident scope names - its evidence must keep
- * its person until that scope ends.
+ * Irreversibly removes the personal reference of a deactivated account (Art. 17 GDPR). The {@code
+ * users} row stays as a nameless shell ({@link User#erase}, ADR-0016); personal holdings go in the
+ * same transaction, elsewhere via {@link AccountErasureEvent}. Only deactivated accounts without a
+ * system role, never the caller's own and none named by an open incident scope.
  */
 @Service
 public class AccountErasureService {

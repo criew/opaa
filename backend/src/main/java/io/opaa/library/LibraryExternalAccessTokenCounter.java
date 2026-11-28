@@ -3,12 +3,9 @@ package io.opaa.library;
 import java.util.UUID;
 
 /**
- * How many personal access tokens currently carry a library in their selection - the one number the
- * release view of the responsible person shows (ADR-0035).
- *
- * <p>A number and nothing else: no names, no persons, no usage. A seam rather than a direct call
- * because the tokens live in {@code io.opaa.externalaccess.token}, which already reads this package
- * - the dependency stays one-directional.
+ * How many personal access tokens carry a library in their selection (ADR-0035): a number, no
+ * names, persons or usage. A seam so the dependency on {@code io.opaa.externalaccess.token} stays
+ * one-way.
  */
 public interface LibraryExternalAccessTokenCounter {
 

@@ -18,14 +18,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * The one transfer of rights from one subject to another (ADR-0036 Entscheidung 10) - four
- * occasions, one mechanic: reorganisation, provider replacement, change of group mechanism and
- * succession.
- *
- * <p>No {@code @PreAuthorize} here on purpose: who may do what depends on the source and the scope,
- * not on the role alone - the system administration transfers within its organization, everybody
- * else hands over the ownership and the responsibility they carry themselves. {@code
- * PermissionTransferService} decides both, so the rule lives in one place instead of two.
+ * The transfer of rights from one subject to another (ADR-0036 Entscheidung 10). No
+ * {@code @PreAuthorize}: who may transfer what depends on source and scope and is decided by {@code
+ * PermissionTransferService} alone.
  */
 @RestController
 @RequestMapping("/api/v1/permission-transfers")

@@ -33,18 +33,10 @@ import org.springframework.util.StringUtils;
 
 /**
  * Reads and changes the systemwide SMTP configuration (ADR-0033 Entscheidung 10) and owns the
- * process-local snapshot every send path reads.
- *
- * <p>{@link #snapshot()} answers from memory, so sending opens no transaction; it is rebuilt on
- * first use and on every {@link MailSettingsChangedEvent} <em>after</em> its transaction committed,
- * which is what makes a change effective without a restart. Bound to the {@link InvalidationBus}
- * (ADR-0053, Entscheidung 5): a change of the settings on any instance drops it on every instance,
- * and while the bus does not listen every read builds it from the row. The send status is not part
- * of it: it is read from the row on every call, so every instance reports the outcome of the last
- * attempt of any instance (ADR-0053, Entscheidung 12).
- *
- * <p>The password is stored encrypted by {@link SettingsEncryptor}, answered as {@link
- * #PASSWORD_MASK} and never part of the audit payload, which records only whether one is set.
+ * process-local snapshot of the send path, rebuilt after every committed {@link
+ * MailSettingsChangedEvent} and dropped on every instance via {@link InvalidationBus} (ADR-0053,
+ * Entscheidung 5). The send status is read from the row every time (Entscheidung 12). The password
+ * is encrypted by {@link SettingsEncryptor}, answered as {@link #PASSWORD_MASK} and never audited.
  */
 @Service
 public class MailSettingsService implements InvalidationSubscriber {
@@ -205,25 +197,10 @@ public class MailSettingsService implements InvalidationSubscriber {
   }
 
   /**
-   * Writes the outcome of a send attempt to the stored row; called by {@link MailService} only.
-   *
-   * <p><b>Its own short transaction</b> ({@code REQUIRES_NEW}): joining the caller's would hold a
-   * lock on the single {@code mail_settings} row for the rest of a business transaction - every
-   * account creation would queue behind the previous one, and a {@code PUT} of the settings behind
-   * all of them.
-   *
-   * <p><b>The price, named:</b> on a request thread this briefly holds a <em>second</em> pooled
-   * connection next to the caller's, out of a fixed pool of 10 ({@code
-   * spring.datasource.hikari.maximum-pool-size}). The scope is one {@code SELECT} plus one {@code
-   * UPDATE} on a single row, and it runs once per sent mail - not per request - which is why the
-   * trade is acceptable here and would not be for a longer unit of work.
-   *
-   * <p>Both failure directions are accepted: fails the inner transaction, the send stands and only
-   * its status is lost - {@link MailService} swallows that and logs a warning, the caller still
-   * gets its {@code Sent}; fails the outer one, the status row keeps an attempt whose business
-   * transaction rolled back, which is correct, because the mail did go out.
-   *
-   * <p>Only the status columns are written, so settings saved at the same time stay as saved.
+   * Writes the outcome of a send attempt; called by {@link MailService} only. Runs in {@code
+   * REQUIRES_NEW} so the single settings row is not locked for the caller's transaction; this
+   * briefly holds a second pooled connection. Writes only the status columns. A failure here loses
+   * only the status; a caller rollback keeps it, as the mail did go out.
    */
   @Transactional(propagation = Propagation.REQUIRES_NEW)
   public void recordSendOutcome(Instant at, String failureReason) {

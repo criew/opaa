@@ -9,31 +9,11 @@ import io.opaa.permission.AssetReach;
 import io.opaa.permission.SuccessionFinding;
 
 /**
- * A {@link KnowledgeLibrary} enriched with the caller's effective role, its document count and its
- * {@link LibraryManagementDetail} - the domain counterpart of the generated {@code
- * LibraryResponse}, returned by {@link KnowledgeLibraryService#createLibrary}, {@link
- * KnowledgeLibraryService#getLibrary} and {@link KnowledgeLibraryService#updateLibrary}.
+ * A {@link KnowledgeLibrary} with the caller's role, document count and management detail.
  *
- * @param managementDetail never {@code null} - see {@link LibraryManagementDetail}'s Javadoc for
- *     why its individual fields, not the record itself, carry the {@code MANAGER} gate.
- * @param diagnosticsLockToggleable whether the caller may call {@code
- *     LibraryDiagnosticsLockService#setLocked} on this library right now ({@link
- *     io.opaa.knowledge.LibraryAccessService#holdsIndependentOwnerRole}), independent of {@code
- *     myRole} - a system admin's {@code myRole} bypasses to {@code OWNER} unconditionally, this
- *     field never does.
- * @param reach how far the library reaches right now, derived from its grants.
- * @param ownerName the owner's display name, or {@code null} where it cannot be named - the same
- *     resolution {@link io.opaa.asset.AssetOwnerNames} performs for the overview.
- * @param connectorSettings the connector settings as every reader of the library may see them
- *     (ADR-0038), {@code null} for none
- * @param succession the derived state "Nachfolge offen" (ADR-0036, Entscheidung 6), set only by
- *     {@link KnowledgeLibraryService#getLibrary}; {@code null} for none and for every other result
- * @param connectionProfile the connection profile of the library, {@code null} for a library with
- *     its own address
- * @param sourceBlock the lock the library carries - its connector type or profile locked, or an own
- *     address where only a profile is admitted - {@code null} while it is not locked
- * @param sourceConnection the library's own source consent ("Quelle verbinden"), {@code null} for
- *     none and below {@code MANAGER}
+ * @param managementDetail never {@code null}; its fields carry the {@code MANAGER} gate
+ * @param diagnosticsLockToggleable per {@code holdsIndependentOwnerRole}, never bypassed for admins
+ * @param succession "Nachfolge offen" (ADR-0036, Entscheidung 6), set only by {@code getLibrary}
  */
 public record LibraryDetail(
     KnowledgeLibrary library,

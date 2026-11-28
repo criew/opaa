@@ -55,15 +55,11 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Creates, changes and deletes connection profiles - system administration only, enforced by the
- * caller. A changed server address or app registration discards every secret held under the profile
- * - of libraries and of persons, whose connections end through {@link PersonConnections}; a new
- * client secret alone discards nothing; a stored one never follows a token or revocation endpoint
- * the profile names to another address. A changed default only the profile sets (Google Drive's
- * imitated account) discards the run state of every library on it and notifies their managers. What
- * a change discards ({@link Discards}) is confirmed first; private libraries are neither counted
- * nor waited for. The client secret - a service account key is checked here and names the client id
- * - is encrypted here and never returned; the audit names fields and library counts.
+ * Creates, changes and deletes connection profiles (system administration only, enforced by the
+ * caller). A new server address or registration discards every secret under the profile and ends
+ * persons' connections; a new client secret alone discards nothing. A changed profile-only default
+ * discards its libraries' run state and notifies their managers. Every discard ({@link Discards})
+ * is confirmed first; the client secret is never returned.
  */
 @Service
 @Transactional(readOnly = true)
@@ -282,17 +278,11 @@ public class ConnectionProfileService {
   }
 
   /**
-   * Replaces every editable field; {@code secret} {@code null} keeps the stored one, blank clears
-   * it, anything else replaces it and lifts a rejection of the profile's own sign-in; kept while a
-   * token or revocation endpoint the profile names moves, it is refused with 400 {@value
-   * #CLIENT_SECRET_REQUIRED} before anything else. A new address, client id (for a service account
-   * key: another account in the key), tenant, scope list, endpoint or sign-in method discards every
-   * secret held under the profile - revoked with the registration before the change - and ends the
-   * persons' connections, a new binding the secrets it concerns, a changed default only the profile
-   * sets the run state of every library on it - each refused with 409 {@value
-   * #CONFIRMATION_REQUIRED} while there are such and {@code confirmed} is false. Every library
-   * whose effective configuration changes passes its connector first ({@code answers} given by
-   * {@link #check}); one refusal leaves profile and libraries unchanged (400 {@value
+   * Replaces every editable field; {@code secret} {@code null} keeps, blank clears, else replaces
+   * it and lifts a sign-in rejection; keeping it while an endpoint moves gives 400 {@value
+   * #CLIENT_SECRET_REQUIRED}. Discards need {@code confirmed}, else 409 {@value
+   * #CONFIRMATION_REQUIRED}. Every library whose effective configuration changes passes its
+   * connector first ({@code answers} from {@link #check}); one refusal changes nothing (400 {@value
    * ChangeRejection#PROFILE_CHANGE_REJECTED}).
    */
   @Transactional
@@ -1018,20 +1008,18 @@ public class ConnectionProfileService {
   }
 
   /**
-   * What saving a change discards, from the plan the save carries out; private libraries count
-   * nowhere, and persons only through {@link PersonNumbers}.
+   * What saving a change discards; private libraries count nowhere, persons only via {@link
+   * PersonNumbers}.
    *
-   * @param connections the shared connections that lose every secret and token held under the
-   *     profile - a new address or registration - and must be signed in anew; 0 for any other
-   *     change
-   * @param secrets the shared libraries whose stored secret goes, to be entered anew
+   * @param connections shared connections that lose every secret under the profile; 0 unless
+   *     address or registration change
+   * @param secrets the shared libraries whose stored secret goes
    * @param configurations the shared libraries whose effective configuration changes
-   * @param connectedAccounts all connected accounts of the profile, masked, where the change ends
-   *     them; {@code null} where it ends none
+   * @param connectedAccounts the profile's connected accounts, masked, where the change ends them;
+   *     else {@code null}
    * @param fullSyncLabels the changed defaults only the profile sets
    * @param fullSyncs the shared libraries whose run state they discard
-   * @param endpointChanges how the endpoints the profile names change, one sentence each, old and
-   *     new address
+   * @param endpointChanges one sentence per changed endpoint, old and new address
    */
   public record Discards(
       long connections,
@@ -1097,10 +1085,10 @@ public class ConnectionProfileService {
   /**
    * @param dropsPersons whether the new ownership no longer admits persons
    * @param rebindsPersons whether persons' secrets stand for another target afterwards
-   * @param forPersons whether the profile admitted persons before the change
+   * @param forPersons whether the profile admitted persons before
    * @param connections the connections of shared libraries
    * @param privateLibraries the private libraries on the profile
-   * @param endpointChanges how the endpoints the profile names change, for the confirmation
+   * @param endpointChanges endpoint changes, for the confirmation
    */
   private record ProfileChange(
       ConnectionProfileValues values,

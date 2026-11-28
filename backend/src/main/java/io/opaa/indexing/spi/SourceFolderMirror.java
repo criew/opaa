@@ -12,14 +12,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Mirrors a run-based source's directory structure into {@code library_folders} (ADR-0020) - one
- * instance per indexing run, shared by the {@code FILESYSTEM} and {@code HTTP_DIRECTORY} executors
- * so both drive {@link LibraryFolderService#materializeFolderPath}/{@link
- * LibraryFolderService#pruneOrphanedFolders} through the same cache-and-prune sequence instead of
- * two copies of it.
- *
- * <p>Not thread-safe and deliberately not a bean: it carries the state of exactly one run (which
- * path segments were already resolved, which folders that run actually used).
+ * Mirrors a run-based source's directory structure into {@code library_folders} (ADR-0020), one
+ * instance per run. Not thread-safe and not a bean: it carries one run's state.
  */
 public class SourceFolderMirror {
 

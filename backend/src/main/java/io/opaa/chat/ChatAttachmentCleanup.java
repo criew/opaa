@@ -18,12 +18,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 /**
- * Keeps chat attachments within their lifetime: marks a reading that was lost (a restart while it
- * ran) as failed, deletes attachments never sent with a question after {@code
- * opaa.chat.attachments.unbound-retention}, and removes the originals whose row is gone - the
- * deletion of a chat takes its attachments by {@code ON DELETE CASCADE}, which cannot reach the
- * upload storage. An original younger than {@link #ORIGINAL_GRACE} is never touched: its row may be
- * being written this moment.
+ * Keeps chat attachments within their lifetime: marks a reading lost to a restart as failed,
+ * deletes attachments never sent after {@code opaa.chat.attachments.unbound-retention}, and removes
+ * originals whose row is gone. An original younger than {@link #ORIGINAL_GRACE} is never touched.
  */
 @Service
 public class ChatAttachmentCleanup {

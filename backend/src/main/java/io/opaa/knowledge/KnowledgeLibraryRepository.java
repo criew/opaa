@@ -188,12 +188,9 @@ public interface KnowledgeLibraryRepository extends JpaRepository<KnowledgeLibra
       UUID organizationId, ExternalAccessState state);
 
   /**
-   * Every library whose release is still {@code ACTIVE} although its expiry has passed, across all
-   * organizations - the one query of the daily expiry run, served by {@code
-   * idx_knowledge_libraries_external_access_expiry}. The rows stay locked until the caller's
-   * transaction ends: of two runs, the second waits and Postgres reads the condition again on what
-   * the first committed, so a release taken out of effect is not offered twice. Ids, not entities:
-   * loaded afterwards, the entities show the state after the lock.
+   * Every library across organizations whose release is still {@code ACTIVE} past its expiry, for
+   * the daily run. Rows stay locked until the caller's transaction ends, so a second run waits and
+   * never gets one twice. Returns ids; entities loaded afterwards show the state after the lock.
    */
   @Query(
       value =
@@ -203,12 +200,9 @@ public interface KnowledgeLibraryRepository extends JpaRepository<KnowledgeLibra
   List<UUID> lockExpiredExternalAccess(@Param("cutoff") Instant cutoff);
 
   /**
-   * Every library whose release is {@code ACTIVE}, has not been reminded about yet and expires
-   * inside the reminder window - bounded on both sides: the open end keeps the daily run from
-   * mailing every day of the window, the lower end keeps it from announcing a Befristung that has
-   * already passed, which the run before it has just taken out of effect. Locked like {@link
-   * #lockExpiredExternalAccess}, so a release one run has reminded about is not offered to a
-   * second.
+   * Every {@code ACTIVE} release not yet reminded about expiring inside the reminder window,
+   * bounded on both sides, so no day is mailed twice and no passed Befristung announced. Locked
+   * like {@link #lockExpiredExternalAccess}.
    */
   @Query(
       value =
@@ -220,14 +214,9 @@ public interface KnowledgeLibraryRepository extends JpaRepository<KnowledgeLibra
       @Param("after") Instant after, @Param("until") Instant until);
 
   /**
-   * Erases the stored credential ciphertext, independent of what the entity attribute currently
-   * holds: while the encryption key is missing, {@code sourceCredentials} reads as {@code null} for
-   * a value that is very much there, so the dirty check of a {@code @DynamicUpdate} entity would
-   * find nothing to write and the discard would not happen. The condition is on the column itself
-   * and therefore unaffected by the converter.
-   *
-   * <p>Deliberately without {@code clearAutomatically}: the callers keep working with the same
-   * managed entity afterwards, and detaching it here would drop their pending changes.
+   * Erases the stored credential ciphertext by a condition on the column itself, since without the
+   * key the attribute reads {@code null} and dirty checking would write nothing. No {@code
+   * clearAutomatically}: callers keep the managed entity.
    *
    * @return whether a stored value was actually erased
    */

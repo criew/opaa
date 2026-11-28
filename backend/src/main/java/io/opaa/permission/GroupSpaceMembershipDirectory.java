@@ -6,15 +6,10 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Where a group is a space member - the port that lets {@code io.opaa.group} and {@code
- * io.opaa.directory} refuse a deletion with a countable reason, and {@link
- * PermissionTransferService} move those memberships, without any of them knowing {@code
- * io.opaa.space} (ADR-0036, Entscheidung 12). Implemented by {@code
- * GroupSpaceMembershipDirectoryAdapter}.
- *
- * <p>{@code space_memberships.group_id} is {@code ON DELETE RESTRICT}, so without this port a group
- * that is a space member would take its own deletion - and the deletion of its identity provider -
- * into a raw foreign-key violation instead of a 409 that names the work ahead.
+ * Where a group is a space member, so {@code io.opaa.group} and {@code io.opaa.directory} can
+ * refuse a deletion with a countable 409 and {@link PermissionTransferService} can move those
+ * memberships without knowing {@code io.opaa.space} (ADR-0036, Entscheidung 12). Implemented by
+ * {@code GroupSpaceMembershipDirectoryAdapter}.
  */
 public interface GroupSpaceMembershipDirectory {
 

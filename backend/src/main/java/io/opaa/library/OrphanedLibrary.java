@@ -7,10 +7,7 @@ import java.util.UUID;
  * One storage area no library row belongs to any more, with the orphaned originals it still holds.
  *
  * @param orphans the listed orphans, capped across the whole report
- * @param orphanCount how many orphans this storage area holds in total, listed or not
- * @param scannedCount how many stored originals were looked at
- * @param withinGracePeriodCount how many of them were written less than a grace period ago
- * @param totalSize the bytes of the orphans, listed or not - what removing them frees
+ * @param orphanCount all orphans of the area, listed or not; {@code totalSize} likewise
  */
 public record OrphanedLibrary(
     UUID libraryId,

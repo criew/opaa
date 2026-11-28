@@ -40,28 +40,12 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 
 /**
- * The Stichtagsauskunft: who reached one named object inside one bounded window (ADR-0036
- * Entscheidung 8). Exactly one object per query and no person parameter - that, and not a
- * Vollmacht, is what bounds this path (Personalrat Z3); it has no person entry. Every call passes
- * {@link AuditAccessGate} and leaves a {@code PERMISSION_HISTORY_ACCESSED} entry against the
- * queried object, the rejected attempt included.
- *
- * <p>It reads the history, never today's rows: a group that has since been deleted still explains
- * an access, and a library deleted last week still gets an answer (ADR-0016). Two gaps are named in
- * the answer instead of being left to the reader - the retention cutoff and the sources not yet
- * historised ({@link AccessAsOfResult#sourcesNotCovered()}).
- *
- * <p><b>Every access period ends where the account became unusable</b> ({@code
- * account_state_history}): a locked, expired or not yet activated account, or one behind a
- * switched-off provider, exercises no right, whichever way reached it. A failed-login lockout is
- * not on record and cuts nothing, at most its duration too much. The organization-wide way names
- * nobody and is therefore not cut. The history is complete only from its introduction on; a window
- * reaching before it names the account state among the sources not covered.
- *
- * <p><b>The bounds limit the work, not only the output</b> (see {@link #MAX_SOURCE_INTERVALS} and
- * {@link #MAX_COMPOSED_ENTRIES}): a page of 50 must not cost the composition of a whole
- * department's memberships, and a request that would is refused rather than trimmed - the same line
- * the rest of the funnel takes.
+ * The Stichtagsauskunft: who reached one named object in one bounded window (ADR-0036 Entscheidung
+ * 8); no person parameter. Every call passes {@link AuditAccessGate} and records {@code
+ * PERMISSION_HISTORY_ACCESSED}, rejections included. Reads the history only; access ends where the
+ * account became unusable ({@code account_state_history}), except organization-wide. {@link
+ * #MAX_SOURCE_INTERVALS} and {@link #MAX_COMPOSED_ENTRIES} bound the work; exceeding them refuses
+ * the request.
  */
 @Service
 public class PointInTimeAccessService {
@@ -179,17 +163,11 @@ public class PointInTimeAccessService {
   }
 
   /**
-   * The three ways of the readable-library formula, evaluated backwards: grants naming a person,
-   * grants naming a group (resolved through the membership intervals of that same period), and
-   * grants to "Alle Konten". All three come from the same table (ADR-0037), so both directions of
-   * the question read one source; the composition mirrors {@code
-   * PermissionHistoryService#readableAssetIdsAsOf}, and it is scoped to {@code organizationId} - a
-   * foreign object answers like an unknown one.
-   *
-   * <p>Ownership is no way of its own here: a library's owner reads through the grant ownership
-   * comes with ({@code OWNER} for a person, {@code MANAGER} for an owning group), never through
-   * ownership itself ({@code AssetAuthorization#requireContentRole}), so those grants already name
-   * the owner and the owning group's members.
+   * The three ways of the readable-library formula evaluated backwards: grants to a person, to a
+   * group (via that period's membership intervals) and to "Alle Konten", all from one table
+   * (ADR-0037), mirroring {@code PermissionHistoryService#readableAssetIdsAsOf}. Scoped to {@code
+   * organizationId}: a foreign object answers like an unknown one. Ownership counts through the
+   * grants it comes with ({@code OWNER}, {@code MANAGER} for an owning group).
    */
   private List<AccessAsOfEntry> libraryReaders(
       UUID organizationId, UUID libraryId, Instant from, Instant to) {

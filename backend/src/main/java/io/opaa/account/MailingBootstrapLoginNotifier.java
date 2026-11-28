@@ -18,11 +18,8 @@ import org.springframework.stereotype.Component;
 
 /**
  * Tells every <em>other</em> system administrator of the organization that the bootstrap account
- * was used (ADR-0033, Entscheidung 5: mail {@code BOOTSTRAP_ACCOUNT_USED}), next to the audit event
- * {@link BootstrapAccountLoginListener} writes. The mails go to the outbox ({@link
- * MailService#enqueue}): the emergency sign-in waits for no mail server, and a failed delivery is
- * the mail subsystem's business. One WARN line with the account id - never the address - stays, so
- * an operator reading the log sees the emergency access was used.
+ * was used (ADR-0033, Entscheidung 5, {@code BOOTSTRAP_ACCOUNT_USED}) via the outbox ({@link
+ * MailService#enqueue}), and logs one WARN with the account id, never the address.
  */
 @DataFlow("mail")
 @Component

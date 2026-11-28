@@ -4,15 +4,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * A connector's path pattern, matched level by level without backtracking blow-up: a level {@code
- * **} stands for any number of levels including none, {@code *} for any characters within one
- * level, {@code ?} for one character, {@code [abc]}/{@code [a-z]}/{@code [!abc]} for one character
- * of a class, and {@code {a,b}} for alternatives. Both the levels and the characters within one are
- * matched greedily with a single resumption point, so a match costs at most the product of pattern
- * and path length. Matching is case-sensitive on every platform; there is no escape character.
- *
- * <p>A trailing {@code **} matches the directory it follows only as a directory: {@code Archiv/**}
- * covers the folder {@code Archiv} and everything below it, never a file named {@code Archiv}.
+ * A connector path pattern: {@code **} any number of levels, {@code *} within one level, {@code ?},
+ * classes {@code [a-z]}/{@code [!abc]}, alternatives {@code {a,b}}. Greedy with one resumption
+ * point, so cost is at most pattern times path length; case-sensitive, no escape. A trailing {@code
+ * **} matches its directory only as a directory.
  */
 public final class SourceGlob {
 

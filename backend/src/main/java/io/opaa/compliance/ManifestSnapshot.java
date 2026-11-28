@@ -23,20 +23,11 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * The compliance manifest of one version in a schema-free form, so that {@link ManifestDelta} can
- * compare versions whose manifest schema differs: per section, each entry by its identifier as a
- * flat map from field path to value. A value is a {@code String} or a {@code List<String>}; a
- * nested mapping becomes {@code parent.child}, a list of tables {@code tables[<name>].<field>}.
- * Absent and {@code null} fields are left out.
- *
- * <p>Read from the area files (as in the repository, {@code defaults} merged as the {@link
- * ComplianceManifestLoader} merges them, but without validation) or from the JSON form of the fact
- * sheets ({@link FactSheetGenerator#JSON_FILE}). Both forms of one manifest yield the same
+ * The manifest of one version in schema-free form for {@link ManifestDelta}: per section, each
+ * entry as a flat map from field path ({@code parent.child}, {@code tables[<name>].<field>}) to a
+ * {@code String} or {@code List<String>}, absent fields left out. Read from the area files
+ * (defaults merged, unvalidated) or the fact sheet JSON; both forms of one manifest yield the same
  * snapshot.
- *
- * @param origin where the manifest was read from
- * @param areas area to its title
- * @param sections section name to entry identifier to the entry's fields; sorted
  */
 public record ManifestSnapshot(
     Origin origin,
@@ -63,11 +54,8 @@ public record ManifestSnapshot(
    * The version a snapshot describes.
    *
    * @param kind {@code ref}, {@code json} or {@code directory}
-   * @param source the Git reference, file or directory as given
-   * @param version the OPAA version: the reference, the version in the JSON form or {@code
-   *     Arbeitsstand}
-   * @param commit the commit, {@code unbekannt} when there is none
-   * @param hasManifest {@code false} when the version has no manifest yet
+   * @param version the reference, the JSON version or {@code Arbeitsstand}; commit {@code
+   *     unbekannt}
    */
   public record Origin(
       String kind, String source, String version, String commit, boolean hasManifest) {}

@@ -3,18 +3,11 @@ package io.opaa.library;
 import java.util.List;
 
 /**
- * The result of one pass over an organization's whole storage area: the storage areas that belong
- * to no library row any more, each with the originals it still holds.
+ * One pass over an organization's whole storage area: the areas without a library row.
  *
- * @param libraries the listed storage areas, in the store's own order, capped at {@link
- *     OrphanedOriginalCleanupService#MAX_LISTED}
- * @param libraryCount how many orphaned storage areas holding at least one original exist in total,
- *     listed or not
- * @param scannedLibraryCount how many storage areas the organization has at all
- * @param knownLibraryCount how many of them a library row exists for - the sanity check of the
- *     whole report, as {@link OrphanedOriginalReport#referencedCount()} is for the library-bound
- *     one: storage areas but none of them known means this storage belongs to somebody else
- * @param minimumAgeMinutes the age threshold this pass applied
+ * @param libraries capped at {@link OrphanedOriginalCleanupService#MAX_LISTED}
+ * @param knownLibraryCount areas with a library row; none known means the storage is somebody
+ *     else's
  */
 public record OrphanedLibraryReport(
     List<OrphanedLibrary> libraries,

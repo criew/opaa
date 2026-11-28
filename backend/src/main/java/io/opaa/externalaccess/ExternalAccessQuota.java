@@ -16,26 +16,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 /**
- * The quota of one access token (ADR-0035): a sliding hour window per token and one per person over
- * all her tokens, their size read from the channel settings on every call so a raised limit takes
- * effect without a restart.
- *
- * <p>It stands <b>in place of</b> the limit per client address: behind a shared egress point
- * everyone shares one address, so {@code io.opaa.ratelimit.RateLimitFilter} gives back a token
- * call's address token and counts it per token, per person and per installation instead. A refusal
- * here gives back the installation's token too ({@code GlobalExceptionHandler}).
- *
- * <p>Three things this deliberately is not. It is <b>not a protection against mass retrieval</b> -
- * a conservative 60 requests an hour still amount to six figures over a token's maximum lifetime;
- * it is a load brake, and the specification says so rather than claiming more. It is <b>no usage
- * statistic</b>: the window lives in memory only (ADR-0053), is never persisted, never evaluated
- * per person and never displayed. And a refusal writes <b>no entry anywhere</b> - on a token it
- * would be a behavioural datum about a person.
- *
- * <p><b>With several instances each holds its own window</b> (ADR-0053, Entscheidung 12): the
- * setting is the installation's quota, and each instance grants its share of it - the setting
- * divided by the number of live instances in the register, rounded up. The count of live instances
- * is read at most every {@link #LIVE_COUNT_REFRESH}.
+ * Quota of one access token (ADR-0035): sliding hour windows per token and per person, sized per
+ * call from the settings, in place of the per-address limit. A load brake; never persisted,
+ * evaluated per person or displayed, and a refusal writes no entry. Process-local (ADR-0053,
+ * Entscheidung 12): each instance grants the setting divided by the live instances, rounded up,
+ * recounted at most every {@link #LIVE_COUNT_REFRESH}.
  */
 @Component
 public class ExternalAccessQuota implements AccessTokenQuota {
@@ -107,15 +92,10 @@ public class ExternalAccessQuota implements AccessTokenQuota {
   }
 
   /**
-   * Counts one request of {@code accessTokenId} and refuses it with {@link
-   * TooManyRequestsException} once the window is full - a clear refusal with a waiting hint, never
-   * a slow answer. A {@code null} token is a signed-in person and passes untouched: the quota is
-   * the token's, and a person already has her own limits.
-   *
-   * <p>A token of a service account counts in the one window of its account, under the account's
-   * own quota where it has one - more tokens buy a Fachverfahren no more requests. A personal token
-   * counts in its own window and, with the same size, in the one window of its person, so more
-   * tokens buy a person no more requests either.
+   * Counts one request of {@code accessTokenId}; throws {@link TooManyRequestsException} once the
+   * window is full. A {@code null} token (signed-in person) passes. A service-account token counts
+   * in its account's window; a personal token in its own and in its person's, so more tokens buy no
+   * requests.
    */
   @Override
   public void requireWithinQuota(UUID accessTokenId) {

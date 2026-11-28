@@ -15,12 +15,9 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 
 /**
- * A local account that receives the AUDITOR role starts with credentials only its person holds: the
- * password and every session and open link end, and one new link to set a password is issued with
- * the invitation lifetime. The link is returned, never mailed - SMTP settings and templates are in
- * the hands of the system administration, which created the account and may know its password. What
- * a session could have created on the account's behalf ends with it ({@link
- * LocalAccountSessionsEndedEvent}).
+ * A local account receiving the AUDITOR role gets credentials only its person holds: password,
+ * sessions ({@link LocalAccountSessionsEndedEvent}) and open links end, and one set-password link
+ * with invitation lifetime is returned, never mailed.
  */
 @Component
 public class LocalAuditorCredentialRenewal implements AuditorCredentialRenewal {

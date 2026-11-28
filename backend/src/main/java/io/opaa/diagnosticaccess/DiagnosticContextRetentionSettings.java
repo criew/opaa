@@ -8,15 +8,9 @@ import java.time.Instant;
 import java.time.LocalDate;
 
 /**
- * The single retention configuration row of the diagnostic context protocol (Leitplanke (i)): 12
- * months by default, configurable, and bounded 1..24 by {@code
- * chk_diagnostic_context_retention_months}. There is no "aus"-Wert and no on/off flag anywhere in
- * this package - the deletion itself is not switchable, only its period is.
- *
- * <p>Read-only end to end, exactly like {@code AuditRetentionSettings}: {@code lastCutoff}/{@code
- * lastRunMonth} are written only by the database function, and the application account has no
- * {@code UPDATE} privilege on them, so a dirty-checked Hibernate update would fail against the real
- * grant. Changing the period goes through {@link
+ * The single retention row of the diagnostic context protocol (Leitplanke (i)): 12 months by
+ * default, bounded 1..24 by {@code chk_diagnostic_context_retention_months}; the deletion cannot be
+ * switched off. Read-only like {@code AuditRetentionSettings}; changes go through {@link
  * DiagnosticContextRetentionSettingsRepository#updateRetentionMonths}.
  */
 @Entity

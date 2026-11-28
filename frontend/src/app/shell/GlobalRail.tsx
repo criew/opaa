@@ -52,8 +52,9 @@ interface RailDestination {
 }
 
 /**
- * The global rail left of the space column, one shade darker: brand emblem, global destinations
- * (Chat, catalog, administration) and the avatar with the account menu.
+ * The global rail left of the space column, one shade darker: brand (wordmark, or the operator's
+ * logo or mark), global destinations (Chat, catalog, administration) and the avatar with the
+ * account menu.
  */
 export default function GlobalRail() {
   const location = useLocation()

@@ -27,17 +27,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * The Bestandsliste of every access token and the two blocking levers of the Systemverwaltung
- * (ADR-0035, Entscheidung 2).
- *
- * <p>What this class deliberately cannot do is as much its contract as what it can: it never
- * returns a token value, never a usage count and never a usage date, and it offers no filter, no
- * sorting and no output by person. The promise of ADR-0068 (decision 2) is that no surface filters,
- * groups or sorts usage data by person - a list filterable by person that carried a usage date
- * would be exactly that. For the decision this list serves, the value is not needed: blocking
- * follows an incident or an account lifecycle, never disuse. Filtering is therefore over state and
- * expiry only, and the order is fixed at "soonest expiry first".
- *
- * <p>The Sperre je Person is a write taking an owner id, not a filter over the list.
+ * (ADR-0035, Entscheidung 2). Never returns a token value, usage count or usage date, and offers no
+ * filter, sort or output by person (ADR-0068, Entscheidung 2): filters are state and expiry only,
+ * order is soonest expiry first. The Sperre je Person is a write by owner id.
  */
 @Service
 public class ExternalAccessTokenAdminService {
@@ -71,10 +63,9 @@ public class ExternalAccessTokenAdminService {
   }
 
   /**
-   * The Bestandsliste, soonest expiry first, optionally narrowed by state or by "is still valid and
-   * runs out within N days". Both filters are database predicates, not a pass over every row of the
-   * installation, and the result is capped at {@link #MAX_ROWS} - the endpoint has no paging, so a
-   * deployment that outgrew the cap is a visible, bounded gap rather than a growing query.
+   * The Bestandsliste, soonest expiry first, optionally narrowed by state or "valid and runs out
+   * within N days" as database predicates; capped at {@link #MAX_ROWS}, since the endpoint has no
+   * paging.
    */
   @Transactional(readOnly = true)
   public List<ExternalAccessTokenAdminView> list(

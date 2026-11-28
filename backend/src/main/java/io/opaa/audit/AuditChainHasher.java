@@ -1,10 +1,9 @@
 package io.opaa.audit;
 
+import io.opaa.common.Sha256;
 import java.io.ByteArrayOutputStream;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.Instant;
@@ -177,11 +176,7 @@ final class AuditChainHasher {
   }
 
   private static byte[] digest(byte[] input) {
-    try {
-      return MessageDigest.getInstance("SHA-256").digest(input);
-    } catch (NoSuchAlgorithmException e) {
-      throw new IllegalStateException("SHA-256 is part of every Java runtime", e);
-    }
+    return Sha256.bytes(input);
   }
 
   /** One entry of {@code audit_log} as the chain reads it: every column, as stored. */

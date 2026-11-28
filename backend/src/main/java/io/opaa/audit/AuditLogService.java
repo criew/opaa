@@ -3,7 +3,6 @@ package io.opaa.audit;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.opaa.api.types.AuditEventType;
-import io.opaa.api.types.AuditOutcome;
 import io.opaa.common.DatabaseClock;
 import java.util.EnumMap;
 import java.util.List;
@@ -16,35 +15,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * The write interface for services recording an audit entry ("so gebaut, dass ein Ereignis nicht
- * verloren geht, wenn der auslösende Vorgang zurückgerollt wird bzw. dass es dann auch nicht
- * geschrieben wird").
- *
- * <p><b>Chosen transaction behaviour: the entry is written in the caller's own transaction, not a
- * separate one.</b> {@link #record} is {@code @Transactional} with the default propagation, so a
- * call made from within an ambient transaction simply joins it; a rolled-back triggering operation
- * rolls the audit entry back with it, and a committed one commits it with it. Without an ambient
- * transaction, reading the clock and the insert share one transaction of their own. This is
- * deliberately chosen over a separate, always-committing transaction: an audit entry for an action
- * that itself never took effect would be actively misleading, e.g. "grant revoked" recorded while
- * the revoke itself never committed. A rejected action that genuinely happened is recorded with
- * {@link AuditOutcome#DENIED} or {@link AuditOutcome#FAILURE} by the calling service as part of its
- * own successful flow, not implied by a leftover row from a rolled-back attempt.
- *
- * <p>Verified by {@code AuditLogServiceIntegrationTest}, against a real transaction manager and
- * real Postgres, not a mocked one: committing the surrounding transaction persists the entry,
- * rolling it back leaves no trace of it.
- *
- * <p>{@code recordedAt} comes from the {@link DatabaseClock}: the order of the log is one order for
- * every instance of the installation, not the order of their host clocks (ADR-0053, Entscheidung
- * 9). It is read inside the inserting transaction, so it never lies before that transaction's
- * start, which the settled limit of {@link SiemExportService} relies on.
- *
- * <p>{@code before}/{@code after} carry only the keys {@link AuditEventCatalog} lists for the event
- * type: an unlisted key is dropped, logged as an error and counted in {@value #DROPPED_METRIC} by
- * event type (registered at 0 for every type on start, so an alert needs only its increase), or,
- * with {@link AuditPayloadProperties#rejectUnlisted()}, refuses the write and with it the caller's
- * transaction.
+ * The write interface for audit entries. {@link #record} joins the caller's transaction, so the
+ * entry commits or rolls back with the triggering operation. {@code recordedAt} comes from the
+ * {@link DatabaseClock} inside that transaction (ADR-0053, Entscheidung 9). Payload keys not in
+ * {@link AuditEventCatalog} are dropped and counted in {@value #DROPPED_METRIC}, or refuse the
+ * write with {@link AuditPayloadProperties#rejectUnlisted()}.
  */
 @Service
 public class AuditLogService {

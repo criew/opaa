@@ -18,13 +18,10 @@ import org.springframework.security.web.util.matcher.OrRequestMatcher;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * The web side of the installation in every profile: the gate right behind the request id and
- * Spring's server observation ({@code HIGHEST_PRECEDENCE + 1}, not configurable), so its refusals
- * carry the id and are counted, and ahead of every other filter; the access filter right behind the
- * gate; and a security chain of its own for {@code /api/v1/installation}, ordered before the {@code
- * oidc} and {@code dev} chains. That chain carries no resource server, no session and no CSRF - the
- * installation token is no JWT, and checking it is {@link InstallationAccessGuard}'s job; no
- * account exists to sign in with.
+ * The web side of the installation: the gate filter at {@code HIGHEST_PRECEDENCE + 1} (after
+ * request id and server observation), the access filter behind it, and an own security chain for
+ * {@code /api/v1/installation} before the {@code oidc} and {@code dev} chains, without resource
+ * server, session or CSRF; {@link InstallationAccessGuard} checks the token.
  */
 @Configuration
 class InstallationWebConfiguration {

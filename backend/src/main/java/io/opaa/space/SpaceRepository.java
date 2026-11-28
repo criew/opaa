@@ -49,30 +49,11 @@ public interface SpaceRepository extends JpaRepository<Space, UUID> {
   List<Space> findByOwnerId(UUID ownerId);
 
   /**
-   * Inserts the user's default space and its owner {@code ADMIN} membership in a single round trip,
-   * silently doing nothing if a default space for {@code ownerId} already exists - see {@link
-   * SpaceService#ensureDefaultSpace} for the full reasoning. The space carries no description.
-   *
-   * <p>The single native statement below is a CTE chain, not two independent inserts: {@code
-   * new_space} attempts the {@code spaces} insert with {@code ON CONFLICT (owner_id) WHERE
-   * is_default DO NOTHING} (the partial unique index {@code uk_spaces_default_owner}, migration
-   * 015) as the conflict target, and the {@code space_memberships} insert then {@code SELECT}s from
-   * {@code new_space} - zero rows (and therefore no membership insert either) if the conflict
-   * fired, exactly one row (and therefore exactly one membership insert) if it did not. A losing
-   * caller's membership insert is correctly skipped without a second query to find out whether it
-   * lost, because both inserts happen in the one statement Postgres evaluates as a whole.
-   *
-   * <p><b>No rights-history interval is written here</b> (ADR-0036 Entscheidung 8), and that is the
-   * same rule {@code UserRepository#countDeletionBlockers} already applies with {@code spaces ...
-   * AND is_default = false}: the personal space and everything provisioned with it are the account
-   * itself, not a right anybody decided, and they go with the account when it is deleted. Writing
-   * the intervals here would make every account that ever signed in permanently undeletable through
-   * their {@code RESTRICT} person columns, without any decision having been recorded. Consequence,
-   * named rather than hidden: a Stichtag reconstruction ({@link
-   * SpaceMembershipHistoryService#spaceIdsAsOf}) does not report the personal space. Nobody else
-   * becomes a member of it; every membership and ownership of another space is historised where it
-   * is written ({@link SpaceService}, {@code SpaceAssetOwnershipDirectory}, {@code
-   * GroupSpaceMembershipDirectoryAdapter}).
+   * Inserts the user's default space and its owner {@code ADMIN} membership in one CTE statement;
+   * does nothing if {@code uk_spaces_default_owner} conflicts, so no membership is inserted either.
+   * Writes no rights-history interval (ADR-0036 Entscheidung 8): the personal space belongs to the
+   * account and goes with it, so {@link SpaceMembershipHistoryService#spaceIdsAsOf} does not report
+   * it.
    */
   @Modifying
   @Query(

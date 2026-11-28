@@ -14,12 +14,9 @@ import org.springframework.context.annotation.Configuration;
 
 /**
  * Selects the {@link UploadedOriginalStore} adapter from {@code opaa.upload.store} (ADR-0030,
- * Entscheidung 1): {@code filesystem} or {@code s3}. Any other value, and an {@code s3} without its
- * required settings, refuses the start rather than silently falling back to a storage the operator
- * did not ask for - the same stance {@code AuthProfileGuard} takes (ADR-0005). A store that is
- * configured but not reachable does not refuse the start (Entscheidung 9); it is reported by its
- * own health contributor, which the {@code upload-store} group shows and the overall health status
- * leaves out.
+ * Entscheidung 1): {@code filesystem} or {@code s3}. Any other value or an incomplete {@code s3}
+ * refuses the start; an unreachable store does not (Entscheidung 9) and shows in the {@code
+ * upload-store} health group.
  */
 @Configuration
 @EnableConfigurationProperties({UploadS3Properties.class, LibraryProperties.class})

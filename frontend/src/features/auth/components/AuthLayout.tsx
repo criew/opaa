@@ -29,11 +29,12 @@ export const LOGIN_BACKDROP_SCRIM_OPACITY = 0.82
 const DEFAULT_LOGIN_BACKDROP_URL = bundledBackdropUrl
 
 /**
- * Opacity of the scrim over the bundled backdrop, lighter than over uploads:
- * AuthLayout.contrast.test.ts proves 4.5:1 against the brightest pixel of the shipped file
- * (scripts/measure-login-backdrop.mjs, pinned to the file's checksum).
+ * Opacity of the scrim over the bundled backdrop. Unlike an uploaded image this one is known:
+ * AuthLayout.contrast.test.ts proves the 4.5:1 of brand name and claim against the least favourable
+ * pixel the shipped file actually contains (measured by scripts/measure-login-backdrop.mjs and
+ * pinned to the file's checksum) — which is what allows a lighter scrim than over uploads.
  */
-export const LOGIN_BACKDROP_DEFAULT_SCRIM_OPACITY = 0.56
+export const LOGIN_BACKDROP_DEFAULT_SCRIM_OPACITY = 0.62
 
 /** Opacity of the claim, the weaker text on the brand area and decisive for the contrast proof. */
 export const LOGIN_CLAIM_OPACITY = 0.78

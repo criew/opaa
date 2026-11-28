@@ -12,12 +12,9 @@ import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 
 /**
- * Refuses to start when {@code opaa.database.schema} is not a plain lower-case identifier, or when
- * the vector store is pointed at a different schema than the rest of the application.
- *
- * <p>The schema name is spliced unquoted into the connection's {@code search_path}, into SECURITY
- * DEFINER functions' pinned {@code search_path} and into native SQL naming {@code vector_store}.
- * Runs as a {@link BeanFactoryPostProcessor} so the check precedes the data source and Flyway.
+ * Refuses to start when {@code opaa.database.schema} is not a plain lower-case identifier (it is
+ * spliced unquoted into {@code search_path} and native SQL) or the vector store uses another
+ * schema. Runs as a {@link BeanFactoryPostProcessor}, so it precedes the data source and Flyway.
  */
 @InstallationWide
 @NoDataImpact("the database schema name")

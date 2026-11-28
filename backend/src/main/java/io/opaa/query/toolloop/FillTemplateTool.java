@@ -39,16 +39,11 @@ import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 
 /**
- * Fills a document template in the run's sandbox (ADR-0070 rights class isolated, ADR-0073). The
- * model supplies only the values of the template's placeholders, checked against the placeholders
- * read at upload; the backend uploads template and values and runs the fixed script of the sandbox
- * image, never code of the model, and renders nothing itself. The script writes into a fresh
- * directory of its own call; right after it the backend reads only the files the script reported
- * from there, checks a DOCX for active content and keeps them for the asker ({@link
- * RunSandbox#claim}), so the model is told of exactly the files that are attached. Which templates
- * a run may use decides {@link RunTemplates}, at the offer and again on every call. A template that
- * is not available, a sandbox that cannot be reached and a failing script are outcomes the model
- * reads with the request to answer in the chat; none of them fails the run.
+ * Fills a document template in the run's sandbox (ADR-0070, ADR-0073). The model supplies only
+ * placeholder values, checked against those read at upload; the sandbox runs a fixed script, never
+ * model code. Only reported files are read back, a DOCX is checked for active content ({@link
+ * RunSandbox#claim}). {@link RunTemplates} decides at offer and on every call. Unavailable
+ * template, unreachable sandbox or failing script are outcomes for the model, never a failed run.
  */
 @Component
 @ConditionalOnProperty(name = "opaa.sandbox.enabled", havingValue = "true")
@@ -394,7 +389,8 @@ class FillTemplateTool implements AgentTool {
               formats,
               outputDir,
               pdfDeadline(timeout),
-              stamp == null ? null : stamp.documentText(run.agentName(), filled)));
+              stamp == null ? null : stamp.documentText(run.agentName(), filled),
+              stamp == null ? null : stamp.shortText(run.agentName())));
       result = session.runInstalled(SCRIPT, List.of(JOB_PATH), timeout);
       sandbox.scriptRan(result);
       reported = ScriptResult.read(result.stdout(), objectMapper);
@@ -512,7 +508,8 @@ class FillTemplateTool implements AgentTool {
       List<String> formats,
       String outputDir,
       long pdfDeadlineSeconds,
-      String stamp) {
+      String stamp,
+      String footer) {
     ObjectNode job = objectMapper.createObjectNode();
     job.put("template", TEMPLATE_PATH);
     job.set("data", data);
@@ -522,11 +519,14 @@ class FillTemplateTool implements AgentTool {
     ArrayNode formatList = job.putArray("formats");
     formats.forEach(formatList::add);
     // Version stamp and draft notice come from the run, never from the model; the script writes
-    // them as plain text into every footer and the document properties, never as a template.
+    // them as plain text, never as a template: the full stamp into the document properties, the
+    // short footer line into every footer.
     if (stamp == null) {
       job.putNull("stamp");
+      job.putNull("footer");
     } else {
       job.put("stamp", stamp);
+      job.put("footer", footer);
     }
     return objectMapper.writeValueAsString(job).getBytes(StandardCharsets.UTF_8);
   }

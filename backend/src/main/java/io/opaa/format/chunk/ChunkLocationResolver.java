@@ -6,15 +6,10 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Derives the human-readable, German location ("Fundort") printed next to a footnote ("S. 2–4",
- * "Abschn. 4.2 ‚Fristsetzung'") from the structure of the text a chunk was cut from. Two
- * independent signals: form feeds ({@code \f}, emitted by {@link PageMarkingContentHandler} for
- * paginated formats) give a page range, and Markdown-style {@code # Heading} lines give the full
- * heading path in effect at the chunk's start. {@link #anchor} reports the same two as a {@link
- * ChunkAnchor}.
- *
- * <p>Both combine; a text carrying neither yields {@code null}, and the caller stores no location
- * at all. Scanned once per document ({@link #forText}), then queried per chunk ({@link #locate}).
+ * Derives the German Fundort ("S. 2–4", "Abschn. 4.2 ‚Fristsetzung'") and {@link #anchor} from form
+ * feeds ({@link PageMarkingContentHandler}) and Markdown headings in effect at the chunk start;
+ * neither yields {@code null}. Scanned once per document ({@link #forText}), queried per chunk
+ * ({@link #locate}).
  */
 final class ChunkLocationResolver {
 

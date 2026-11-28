@@ -18,18 +18,10 @@ import org.slf4j.LoggerFactory;
 import org.springframework.ai.document.Document;
 
 /**
- * The single choke point for calling {@link DocumentFormat#run} (ADR-0022, part 2): deletes every
- * temp file the result's {@link DocumentFormatResult#discoveredAttachments()} carries before
- * returning, so no caller can forget the cleanup a reported-but-unclaimed attachment needs. Cleanup
- * never throws, so it cannot turn a successful result into a failure.
- *
- * <p>It is also where a parse failure becomes an outcome: a {@link RuntimeException} or a
- * recoverable {@link Error} out of {@link DocumentFormat#run} is mapped to {@link
- * DocumentFormatResult#parseFailed()} and logged here, once, for every format alike.
- *
- * <p>The {@link #run(DocumentFormat, DocumentFormatSource, Consumer)} overload lets the caller
- * index an attachment's bytes first; the cleanup afterwards is unconditional and idempotent, so a
- * handler that consumed the file causes no double delete and one that throws leaves nothing behind.
+ * The single choke point for {@link DocumentFormat#run} (ADR-0022): maps a {@link RuntimeException}
+ * or recoverable {@link Error} to {@link DocumentFormatResult#parseFailed()}, logged once, and
+ * deletes every discovered attachment's temp file before returning, never throwing. With the {@link
+ * #run(DocumentFormat, DocumentFormatSource, Consumer)} overload the handler sees the files first.
  */
 public final class DocumentFormatRunner {
 
@@ -73,12 +65,9 @@ public final class DocumentFormatRunner {
   }
 
   /**
-   * Turns whatever a pipeline throws while parsing into {@link DocumentFormatResult#parseFailed()}
-   * and logs it once, so a pipeline reports a format's own failure by throwing rather than by
-   * carrying its own catch-and-map block, and no caller of a pipeline has to defend against both
-   * forms of the same answer. That includes an {@link Error} a parser library raises on one crafted
-   * document, such as a {@link StackOverflowError} from a cyclic structure; only the errors {@link
-   * FatalErrors} names (out of memory, a broken deployment) pass through.
+   * Maps anything a pipeline throws, including parser {@link Error}s such as {@link
+   * StackOverflowError}, to {@link DocumentFormatResult#parseFailed()} and logs it once; only
+   * {@link FatalErrors} pass through.
    */
   private static DocumentFormatResult runPipeline(
       DocumentFormat pipeline, DocumentFormatSource source) {
@@ -96,14 +85,10 @@ public final class DocumentFormatRunner {
   }
 
   /**
-   * Chunk texts, their Fundort and the format's title properties cleaned by {@link
-   * IngestTextSanitizer}, Fundort, titles and anchor names first cut to {@link
-   * IngestTextSanitizer#LABEL_MAX_LENGTH} - the one place every format and every connector passes,
-   * so index, context prefix, prompt and citation check see the same text. A chunk left blank is
-   * dropped; with none left the document has no extractable text. What the cleanup found travels in
-   * {@link DocumentFormatResult#sanitizerFindings()}, as counts per class only. Each chunk's anchor
-   * takes its quotes from the cleaned text here ({@link ChunkAnchors#completed}), so they match
-   * what the citation shows.
+   * Cleans chunk texts, Fundort and title properties with {@link IngestTextSanitizer} (labels cut
+   * to {@link IngestTextSanitizer#LABEL_MAX_LENGTH}) for every format and connector; blank chunks
+   * are dropped, none left means no extractable text. Findings travel as counts per class; anchors
+   * take their quotes from the cleaned text ({@link ChunkAnchors#completed}).
    */
   private static DocumentFormatResult sanitized(DocumentFormatResult result) {
     Map<IngestTextSanitizer.Finding, Integer> findings =

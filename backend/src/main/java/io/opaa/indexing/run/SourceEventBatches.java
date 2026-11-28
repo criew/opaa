@@ -18,14 +18,10 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * The pending push batches in {@code source_event_batches} (ADR-0053, Entscheidung 10): per library
- * at most one <em>open</em> batch collects the reported keys until it is due, debounced on the
- * database clock from its first key. A drain claims a due batch for a lease, so exactly one
- * instance takes it; keys reported meanwhile open the next batch. A claim that lapsed - its
- * instance stopped - is due again, so no key is lost to a stop or a change of instance.
- *
- * <p>Every change of a library's batches beyond the claim runs under a transaction-scoped advisory
- * lock on the library, so a deferred batch and a new notification never both become the open one.
+ * Pending push batches in {@code source_event_batches} (ADR-0053, Entscheidung 10): at most one
+ * open batch per library, debounced on the database clock. A drain claims a due batch for a lease,
+ * so one instance takes it; a lapsed claim is due again. Changes beyond the claim run under a
+ * transaction-scoped advisory lock on the library.
  */
 @Component
 class SourceEventBatches {

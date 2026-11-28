@@ -15,19 +15,10 @@ import org.springframework.ai.document.Document;
 import org.springframework.stereotype.Service;
 
 /**
- * Hits instead of an answer (ADR-0035): the same retrieval {@code QueryService} builds its answer
- * from, returned as passages.
- *
- * <p>The invariant of this class is what it does <em>not</em> do. It resolves no scope of its own -
- * that is {@link SearchScopeSource} -, it ranks nothing of its own - that is {@link
- * KnowledgeRetrieval}, the one entrance {@code POST /api/v1/query} uses as well -, it never touches
- * {@code vector_store} directly, and it asks no model to generate anything. A question searched
- * here therefore returns exactly the passages the same question would have been answered from, in
- * the same order.
- *
- * <p>Deliberately not {@code @Transactional}, for the reason {@code QueryService#query} gives: the
- * retrieval includes a model round trip, and an ambient transaction would hold a JDBC connection
- * across it.
+ * Hits instead of an answer (ADR-0035): the retrieval {@code QueryService} answers from, as
+ * passages. Resolves no scope ({@link SearchScopeSource}), ranks nothing ({@link
+ * KnowledgeRetrieval}), never touches {@code vector_store}, generates nothing. Not transactional,
+ * as the retrieval includes a model round trip.
  */
 @Service
 public class SearchService {
@@ -64,14 +55,9 @@ public class SearchService {
   }
 
   /**
-   * The libraries of {@code caller}'s effective view - identifier, name and description, sorted by
-   * name. For a signed-in person that is every library she may read; for an access token it is the
-   * intersection of rights, release and token selection, because it comes from the same {@link
-   * SearchScopeSource} the search itself uses. It is the only place a foreign tool learns the
-   * extent of its access, and {@code list_libraries} of the MCP server is built on it.
-   *
-   * <p>Counts against the token quota and the channel alert like any other retrieval: it is a read
-   * of the holdings' structure, not a free call.
+   * The libraries of {@code caller}'s effective view (id, name, description), sorted by name, from
+   * the same {@link SearchScopeSource} as the search; backs MCP {@code list_libraries}. Counts
+   * against the token quota and the channel alert.
    */
   public List<SearchableLibrary> libraries(CurrentUser caller) {
     SearchRequestScope scope = searchScopeSource.scopeFor(caller);
@@ -81,13 +67,9 @@ public class SearchService {
   }
 
   /**
-   * The same effective view, resolved through the same {@link SearchScopeSource}: the MCP server
-   * builds its tool descriptions from it on every {@code tools/list}.
-   *
-   * <p><b>Counts against the quota like any other call</b> - {@code /mcp} lies outside the request
-   * rate limit of {@code /api/*}, so the quota is the only brake this channel has, and an uncounted
-   * path would be an unbounded one. It does <b>not</b> feed the mass-retrieval alert: that watches
-   * holdings leaving the house, and a listing of names a token may see is not a retrieval.
+   * The same effective view for the MCP tool descriptions on every {@code tools/list}. Counts
+   * against the quota ({@code /mcp} lies outside the {@code /api/*} rate limit), but not the
+   * mass-retrieval alert.
    */
   public List<SearchableLibrary> librariesForDescription(CurrentUser caller) {
     SearchRequestScope scope = searchScopeSource.scopeFor(caller);

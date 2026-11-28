@@ -5,16 +5,10 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * One ingestion pipeline (the format chapter of the Handbuch): reader, splitter, metadata
- * enrichment and chunk size for one class of documents, behind a single call.
- *
- * <p>Open-closed is the acceptance criterion: adding a format means adding an implementation and
- * registering it as a bean, with nothing in {@link DocumentFormatRegistry}, {@code
- * DocumentIngestService} or {@link SupportedDocumentFormats} changing shape. Admission is declared
- * here too, through {@link #admittedFormats()}: {@link SupportedDocumentFormats} is the union of
- * those declarations over every registered format and keeps no list of its own. Every chunk carries
- * {@link #id()} and {@link #version()}, and {@link #version()} is raised whenever the cut or the
- * emitted structure metadata changes - that is what makes a selective re-index answerable.
+ * One ingestion pipeline: reader, splitter, metadata enrichment and chunk size for one class of
+ * documents. A new format is one implementation plus bean; admission is declared via {@link
+ * #admittedFormats()}. Every chunk carries {@link #id()} and {@link #version()}; raise the version
+ * whenever the cut or the emitted structure metadata changes, so a selective re-index works.
  */
 public interface DocumentFormat {
 
@@ -31,24 +25,19 @@ public interface DocumentFormat {
   short version();
 
   /**
-   * What this format admits for indexing: one {@link FormatAdmission} per extension, with the media
-   * types belonging to it. Empty for a format that never arrives as a file and is named by its
-   * source instead (see {@code io.opaa.format.stream}). Two formats declaring the same extension or
-   * the same media type fail at context startup rather than letting bean order decide ({@link
-   * SupportedDocumentFormats}); an extension the fallback already admits is therefore taken out of
-   * its declaration when a specialized format takes it over.
+   * One {@link FormatAdmission} per admitted extension; empty for a format named by its source
+   * ({@code io.opaa.format.stream}). Two formats declaring the same extension or media type fail at
+   * context startup ({@link SupportedDocumentFormats}).
    */
   default Set<FormatAdmission> admittedFormats() {
     return Set.of();
   }
 
   /**
-   * The configured values this format's cut depends on, as a stable string written onto every chunk
-   * ({@link ChunkFormatMetadata#CHUNKING_FINGERPRINT_METADATA_KEY}). Changing such a setting
-   * changes the value without raising {@link #version()}; the re-index then selects the chunks cut
-   * under the old one. {@code null} for a format no setting influences. Adding a further setting to
-   * a fingerprint must map the existing values (e.g. {@code target-characters=N} with the new
-   * setting at its default) onto the new form, or the whole corpus becomes stale once.
+   * The configured values this format's cut depends on, as a stable string on every chunk ({@link
+   * ChunkFormatMetadata#CHUNKING_FINGERPRINT_METADATA_KEY}), so a changed setting selects the
+   * chunks for re-index without a version raise; {@code null} if no setting matters. Adding a
+   * setting must map existing values onto the new form, or the whole corpus becomes stale once.
    */
   default String chunkingFingerprint() {
     return null;
@@ -91,13 +80,11 @@ public interface DocumentFormat {
   }
 
   /**
-   * Parses and splits {@code source} into chunks. A parse failure of {@code source} itself is
-   * reported by throwing: {@link DocumentFormatRunner} maps that to {@link
-   * DocumentFormatResult.Outcome#PARSE_FAILED} for every format alike, which is why no pipeline
-   * carries a catch-and-map block of its own. A pipeline that finds embedded objects without
-   * turning them into chunks reports them via {@link DocumentFormatResult#discoveredAttachments()}
-   * (ADR-0022) and must honour {@link DocumentFormatSource#attachmentIndex()}; {@link
-   * DocumentFormatRunner} owns the temp files.
+   * Parses and splits {@code source}. A parse failure is reported by throwing; {@link
+   * DocumentFormatRunner} maps it to {@link DocumentFormatResult.Outcome#PARSE_FAILED}. Embedded
+   * objects not chunked go to {@link DocumentFormatResult#discoveredAttachments()} (ADR-0022),
+   * honouring {@link DocumentFormatSource#attachmentIndex()}; {@link DocumentFormatRunner} owns the
+   * temp files.
    */
   DocumentFormatResult run(DocumentFormatSource source);
 

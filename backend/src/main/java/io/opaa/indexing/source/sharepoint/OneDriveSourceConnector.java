@@ -54,12 +54,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * The OneDrive for Business of a person as the source of her private library (ADR-0058). Only a
- * person's connected account signs in, by her OAuth consent at her tenant with delegated {@code
- * Files.Read}; the connector sees the access token alone. The address is fixed ({@code apiBase}).
- * The drive, its optional folders and the full-sync rhythm are the settings ({@link
- * OneDriveSettings}); every request naming the drive waits for {@link OwnDrive#require}, so a token
- * of another account never reads it.
+ * A person's OneDrive for Business as source of her private library (ADR-0058), signed in only by
+ * her delegated {@code Files.Read} consent. Settings: {@link OneDriveSettings}; every request
+ * naming the drive waits for {@link OwnDrive#require}, so another account's token never reads it.
  */
 @DataFlow("source-onedrive")
 public class OneDriveSourceConnector implements SourceConnector, SourceBrowser, OriginalAccess {

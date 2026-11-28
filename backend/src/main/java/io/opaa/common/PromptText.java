@@ -4,17 +4,11 @@ import java.util.List;
 import java.util.regex.Pattern;
 
 /**
- * The one way text that a person, a document or an earlier answer controls enters a model prompt.
- * {@link #clean} removes invisible characters - control and format characters such as tag
- * characters (U+E0000-E007F), zero-width and direction controls, Hangul fillers, the combining
- * grapheme joiner and the supplementary variation selectors (U+E0100-E01EF) - and then every given
- * marker, repeated until nothing changes, so no removal can reassemble a marker. {@link #between}
- * sets the cleaned text between a start and an end marker, {@link ContentFence#wrap} between the
- * markers of a fence with a fresh id. Tab and line breaks stay. What writing needs stays too: a
- * zero-width non-joiner or joiner between two letters of a script shaped by them (not Latin, where
- * it would only hide a label such as "Dokument:" from a check), a joiner between two emoji symbols
- * and a single variation selector (U+FE00-FE0F) directly after a symbol, a keycap base (digit, #,
- * *) or a letter of such a script - never after a Latin letter, where it would hide a marker.
+ * The one way person-, document- or answer-controlled text enters a model prompt. {@link #clean}
+ * removes invisible characters (control, format, tag, zero-width, direction, Hangul fillers, CGJ,
+ * supplementary variation selectors) and then every given marker until nothing changes; tab and
+ * line breaks stay. It keeps ZWNJ/ZWJ inside non-Latin shaped scripts and between emoji, and a
+ * single variation selector after a symbol, keycap base or such letter, never after a Latin one.
  */
 public final class PromptText {
 

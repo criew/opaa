@@ -22,19 +22,11 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionalEventListener;
 
 /**
- * Delivers the mail outbox (ADR-0053, Entscheidung 11) - on every instance, on its own scheduler
- * thread (ADR-0053: one worker per process; the instances coordinate through the row claim in
- * {@link MailOutbox}, not through a lock on this run).
- *
- * <p>Promise: at most one delivery attempt of a row at a time, at least one delivery. A worker
- * claims one row at a time for {@link #lease}; a crash between the mail server's acceptance and the
- * deletion can send a mail twice, under the same {@code Message-ID}. A failed attempt is retried
- * after a doubling delay, up to {@link #MAX_ATTEMPTS}; then the row is dropped with an ERROR line.
- * While mail is switched off nothing is claimed - the rows wait.
- *
- * <p>Runs after the commit that queued a mail and every {@link #POLL_SECONDS} seconds for rows of
- * other instances, retries and claims a dead worker left behind. On shutdown it claims nothing
- * more; a row whose delivery is cut off is delivered after its lease by any instance.
+ * Delivers the mail outbox on every instance on its own scheduler thread, coordinated by the row
+ * claim in {@link MailOutbox} (ADR-0053, Entscheidung 11). At most one attempt per row at a time,
+ * at least one delivery (a crash may send twice, same {@code Message-ID}). Retries with doubling
+ * delay up to {@link #MAX_ATTEMPTS}, then drops with an ERROR line; claims nothing while mail is
+ * off or on shutdown. Runs after a queuing commit and every {@link #POLL_SECONDS} seconds.
  */
 @DataFlow("mail")
 @Component

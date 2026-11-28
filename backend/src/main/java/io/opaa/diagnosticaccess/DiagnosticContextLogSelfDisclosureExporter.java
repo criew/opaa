@@ -18,12 +18,10 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * The category {@code diagnostic-context-log} of the self-disclosure: the person's own search
- * diagnoses (time, target kind, test question, hit count), then the diagnoses run in her rights
- * context by someone else (time, {@link SelfDisclosureLabels#OTHER_PERSON}, hit count). Neither
- * section carries a justification, a pseudonym, the permission snapshot or the hits; a diagnosis in
- * her context carries no test question, the free text of a third person. Both are found through her
- * pseudonym; read in pages, each in a short read-only transaction.
+ * The self-disclosure category {@code diagnostic-context-log}: the person's own diagnoses (time,
+ * target kind, test question, hit count) and those run in her context by others (time, {@link
+ * SelfDisclosureLabels#OTHER_PERSON}, hit count, no test question). No justification, pseudonym,
+ * snapshot or hits. Found via her pseudonym; read in pages, each in a short read-only transaction.
  */
 @Component
 public class DiagnosticContextLogSelfDisclosureExporter implements SelfDisclosureExporter {

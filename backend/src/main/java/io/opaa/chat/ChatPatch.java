@@ -5,13 +5,9 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Domain counterpart of the generated {@code ChatUpdateRequest} at the {@link
- * ChatService#updateChat} boundary - mirrors its fluent {@code withX}-style setters. Every field is
- * optional and only overwrites the chat when non-null (PATCH semantics), matching {@link
- * Chat#applyUpdate}. {@code ChatController} builds one of these from the generated request DTO;
- * {@link ChatService#updateChat} is where {@code referencedLibraryIds} actually turns from this
- * record's {@code List} into the {@code Set} the entity works with - {@code null} means "omitted",
- * an empty set means "clear".
+ * Domain counterpart of the generated {@code ChatUpdateRequest}: every field overwrites only when
+ * non-null (PATCH, as {@link Chat#applyUpdate}); for {@code referencedLibraryIds} {@code null}
+ * means omitted, an empty list means clear.
  */
 public final class ChatPatch {
 

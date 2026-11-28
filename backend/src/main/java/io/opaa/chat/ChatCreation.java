@@ -6,11 +6,8 @@ import java.util.UUID;
 
 /**
  * Domain counterpart of the generated {@code ChatCreateRequest} at the {@link
- * ChatService#createChat} boundary - mirrors its fluent {@code withX}-style setters for a
- * low-friction test call site. {@code ChatController} builds one of these from the (possibly
- * absent, see {@code POST /spaces/{spaceId}/chats}) generated request DTO; {@link
- * ChatService#createChat} is where {@code referencedLibraryIds} actually turns from this record's
- * {@code List} into the {@code Set} the entity works with.
+ * ChatService#createChat} boundary, which turns {@code referencedLibraryIds} into the entity's
+ * {@code Set}.
  */
 public final class ChatCreation {
 

@@ -4,6 +4,7 @@ import io.opaa.common.ValidationException;
 import io.opaa.metadata.MetadataFilter;
 import io.opaa.metadata.MetadataFilterValidator;
 import io.opaa.query.answer.DocumentBlock;
+import io.opaa.query.answer.DocumentPartCounts;
 import io.opaa.retrieval.KnowledgeRetrieval;
 import io.opaa.retrieval.RetrievalPipelineResult;
 import io.opaa.retrieval.context.NeighborChunkExpansion;
@@ -19,12 +20,9 @@ import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
 
 /**
- * Searches the run's scope for a question the model formulated (ADR-0070): a thin shell around the
- * retrieval of {@code POST /api/v1/query} - the same pipeline, permission filter and neighbour
- * expansion, only without a second sub-question decomposition. The scope is the run's; the model
- * may narrow it to some of its libraries, Dokumentarten or a date window, never widen it. A library
- * id outside the scope - from the model or from a document it read - is ignored and the step says
- * so, without the id.
+ * Searches the run's scope for a model-formulated question (ADR-0070) with the retrieval of {@code
+ * POST /api/v1/query}, without a second decomposition. The model may narrow the scope, never widen
+ * it; a library id outside it is ignored and reported without the id.
  */
 @Component
 class SearchKnowledgeTool implements AgentTool {
@@ -39,14 +37,17 @@ class SearchKnowledgeTool implements AgentTool {
   private final KnowledgeRetrieval knowledgeRetrieval;
   private final NeighborChunkExpansion neighborChunkExpansion;
   private final MetadataFilterValidator metadataFilterValidator;
+  private final DocumentPartCounts documentPartCounts;
 
   SearchKnowledgeTool(
       KnowledgeRetrieval knowledgeRetrieval,
       NeighborChunkExpansion neighborChunkExpansion,
-      MetadataFilterValidator metadataFilterValidator) {
+      MetadataFilterValidator metadataFilterValidator,
+      DocumentPartCounts documentPartCounts) {
     this.knowledgeRetrieval = knowledgeRetrieval;
     this.neighborChunkExpansion = neighborChunkExpansion;
     this.metadataFilterValidator = metadataFilterValidator;
+    this.documentPartCounts = documentPartCounts;
   }
 
   @Override
@@ -103,7 +104,9 @@ class SearchKnowledgeTool implements AgentTool {
     String body =
         passages.isEmpty()
             ? NO_HITS
-            : (fresh.isEmpty() ? "" : DocumentBlock.render(run.blockId(), fresh))
+            : (fresh.isEmpty()
+                    ? ""
+                    : DocumentBlock.render(run.blockId(), fresh, documentPartCounts.of(fresh)))
                 + (repeated == 0 ? "" : repeatedNote(repeated, fresh.isEmpty()));
     ToolCallResult outcome =
         narrowing.ignored()

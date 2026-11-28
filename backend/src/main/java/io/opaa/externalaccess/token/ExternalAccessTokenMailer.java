@@ -12,14 +12,8 @@ import java.util.Map;
 import org.springframework.stereotype.Component;
 
 /**
- * The two mails of the external-access channel to the owner of a token: the notice of its issuance
- * and the reminder before it expires. Both go over the mail machinery of ADR-0033 ({@code
- * mail_settings}, {@code mail_templates}), so switching SMTP off turns them off - and nothing else:
- * issuance and expiry happen either way.
- *
- * <p>The token's name is in these mails on purpose. It is the only thing by which the person
- * recognises the token - to revoke one they did not issue, or to know which tool will stop working
- * - and unlike the audit trail, a mail to the person themselves is not a Nachweisbestand.
+ * The two mails to a token's owner: issuance notice and expiry reminder, via the mail machinery of
+ * ADR-0033, so SMTP off turns them off and nothing else. The token's name is included on purpose.
  */
 @DataFlow("mail")
 @Component

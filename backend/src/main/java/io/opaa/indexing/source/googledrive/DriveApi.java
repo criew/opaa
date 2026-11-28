@@ -32,12 +32,10 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * The Drive REST API v3 as the connector uses it (ADR-0040, Entscheidung 11): every call through
- * {@link RedirectFollowingFetcher} with {@code REJECT_OFF_ORIGIN}, the access token asked anew per
- * request, every attempt charged to the run's {@link RequestBudget}. A throttle ({@code 429},
- * {@code 403 rateLimitExceeded}/{@code userRateLimitExceeded}) is waited out with exponential
- * backoff and retried (Entscheidung 10). A rejected token ({@code 401}) is retried once when the
- * run's credentials hold a renewed one; every other failure becomes a {@link DriveApiException}.
+ * Drive REST API v3 as the connector uses it (ADR-0040, Entscheidung 11), via {@link
+ * RedirectFollowingFetcher} with {@code REJECT_OFF_ORIGIN}; token asked per request, attempts
+ * charged to the {@link RequestBudget}. Throttles are retried with backoff (Entscheidung 10); a
+ * {@code 401} retries once with a renewed token, other failures become {@link DriveApiException}.
  */
 @DataFlow("source-google-drive")
 final class DriveApi {

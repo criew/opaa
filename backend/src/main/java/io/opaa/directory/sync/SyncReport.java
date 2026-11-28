@@ -5,17 +5,10 @@ import java.time.Instant;
 import java.util.List;
 
 /**
- * The outcome of one directory synchronisation run, dry or applied. Domain counterpart of the
- * generated {@code DirectorySyncReportResponse}, mapped by {@code DirectorySyncResponseMapper}.
- *
- * <p>{@code unmaintainedTokenGroups} names the provider's token groups while its directory run is
- * on - "no longer maintained" (ADR-0036, Entscheidung 3). They keep their frozen membership and are
- * never touched by a run: a change of mechanism revokes nothing silently.
- *
- * <p>{@code accountsLocked}/{@code accountsUnlocked} are the accounts whose access this run takes
- * away or gives back; {@code accountLocksWithheld} names the administrator a run did not lock
- * because no login-capable one would have remained (ADR-0036, Entscheidung 6) - withheld, and said
- * so, rather than silently left out.
+ * The outcome of one directory synchronisation run, dry or applied. {@code unmaintainedTokenGroups}
+ * names token groups frozen while the directory run is on (ADR-0036, Entscheidung 3). {@code
+ * accountLocksWithheld} names administrators not locked because no login-capable one would have
+ * remained (Entscheidung 6).
  */
 public record SyncReport(
     DirectorySyncOutcome outcome,

@@ -13,15 +13,10 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 
 /**
- * The Textfassung of a document: its indexed text in reading order, one bounded window of passages
- * at a time, for the formats a browser cannot show. Right and answers are those of the original's
- * download ({@link ChunkInspectionService#requireReadableText}), so the Textfassung never opens
- * more than the file itself.
- *
- * <p>Each passage is the stored chunk text without the part it shares with its predecessor -
- * chunking overlaps deliberately - so consecutive passages read as continuous text and a cited
- * passage can be marked exactly by its index. The predecessor of the window's first passage is read
- * along for that and not returned.
+ * The Textfassung of a document: its indexed text in reading order, one bounded window at a time,
+ * with the rights and answers of the original's download ({@link
+ * ChunkInspectionService#requireReadableText}). Each passage drops the overlap with its
+ * predecessor, so passages read as continuous text.
  */
 @Service
 public class DocumentTextService {
@@ -45,9 +40,8 @@ public class DocumentTextService {
   }
 
   /**
-   * The passages with {@code chunk_index} in {@code [from, to]}, at most {@link #MAX_WINDOW} of
-   * them. {@code from} defaults to the first indexed passage, {@code to} to the widest window from
-   * there; {@code withSections} adds the outline of the whole document.
+   * The passages with {@code chunk_index} in {@code [from, to]}, at most {@link #MAX_WINDOW};
+   * defaults from the first passage and the widest window. {@code withSections} adds the outline.
    *
    * @throws ValidationException for a negative bound or {@code to} below {@code from}
    * @throws io.opaa.common.NotFoundException as the original's download would

@@ -16,16 +16,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Uploaded originals on this machine (ADR-0030, {@code opaa.upload.store=filesystem}): {@code
- * <storage-path>/<organizationId>/<libraryId>/<uuid><extension>}, one file per document under a
- * random name, and the absolute path of that file as the locator. The organization segment is what
- * lets a walk over the whole storage area tell the tenants apart without a database row (ADR-0030,
- * Entscheidung 4). A network share the operator mounts onto that directory is this adapter too - it
- * only ever sees a directory.
- *
- * <p>Serving hands out the file itself rather than a stream, so the controller keeps answering HTTP
- * range requests from {@code FileSystemResource}, and a caller that needs a local file gets the
- * stored one without a copy.
+ * Uploaded originals on this machine (ADR-0030, {@code opaa.upload.store=filesystem}) at {@code
+ * <storage-path>/<organizationId>/<libraryId>/<uuid><extension>}, the absolute path as locator; the
+ * organization segment separates tenants (Entscheidung 4). Serving hands out the file itself, so
+ * range requests keep working.
  */
 public class FilesystemUploadedOriginalStore implements UploadedOriginalStore {
 
@@ -151,15 +145,10 @@ public class FilesystemUploadedOriginalStore implements UploadedOriginalStore {
   }
 
   /**
-   * Whether {@code directory} leads to another place <em>inside</em> the storage path than the one
-   * it is listed under - the one case a listing over a whole organization must leave out. A
-   * directory the operator linked to a volume outside the storage path is not that case and is
-   * visited like any other, so what the reads and deletes below resolve stays listable; a link to
-   * another library's or another organization's area is, because it would make those originals
-   * appear under this name and the deletion that follows the report would remove the wrong ones.
-   *
-   * <p>The parent of the real path is the segment-wise comparison; a lexical {@code startsWith} on
-   * the entry's own path would pass every link.
+   * Whether {@code directory} leads elsewhere <em>inside</em> the storage path than where it is
+   * listed, which a listing must skip so another area's originals are never reported and deleted
+   * under this name. A link to a volume outside the storage path is visited. Compares the real
+   * path's parent segment-wise; a lexical {@code startsWith} would pass every link.
    */
   private static boolean elsewhereInside(Path directory, Path listedUnder, Path storageRoot) {
     return !listedUnder.equals(directory.getParent())
@@ -168,17 +157,10 @@ public class FilesystemUploadedOriginalStore implements UploadedOriginalStore {
   }
 
   /**
-   * The single containment check of this adapter, and the only way a locator ever becomes a path:
-   * the real path of {@code ref}'s file when it lies underneath its own library's subdirectory of
-   * its own organization's subdirectory of the storage path, {@code null} otherwise - another
-   * organization's or another library's subdirectory, anything outside the storage path, a symlink
-   * leading out of it, an unparseable locator, and a file that is no longer there all yield {@code
-   * null}.
-   *
-   * <p>Resolves both sides with {@link Path#toRealPath()} rather than comparing them lexically: a
-   * symlink inside the directory pointing outside it would otherwise pass the {@code startsWith}
-   * check on its lexical path alone, and this is the point where the file is actually read, deleted
-   * or streamed back to an HTTP caller.
+   * The single containment check and the only way a locator becomes a path: the real path of {@code
+   * ref}'s file when it lies under its own organization's and library's subdirectory, {@code null}
+   * otherwise (foreign area, outside, symlink out, unparseable, missing). Both sides are resolved
+   * with {@link Path#toRealPath()}, never compared lexically.
    */
   private Path managedFile(UploadedOriginalRef ref) {
     Path candidate = localPath(ref.locator());

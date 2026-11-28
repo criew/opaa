@@ -1,8 +1,6 @@
 package io.opaa.indexing.source.nextcloud;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
+import io.opaa.common.Sha256;
 import java.util.HexFormat;
 
 /**
@@ -15,13 +13,6 @@ final class NextcloudChangeMarker {
   private NextcloudChangeMarker() {}
 
   static String of(String etag, long size) {
-    try {
-      byte[] hash =
-          MessageDigest.getInstance("SHA-256")
-              .digest((etag + "\n" + size).getBytes(StandardCharsets.UTF_8));
-      return "n:" + HexFormat.of().formatHex(hash, 0, 20);
-    } catch (NoSuchAlgorithmException e) {
-      throw new IllegalStateException("SHA-256 is part of every JRE", e);
-    }
+    return "n:" + HexFormat.of().formatHex(Sha256.bytes(etag + "\n" + size), 0, 20);
   }
 }

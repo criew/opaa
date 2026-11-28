@@ -3,9 +3,8 @@ package io.opaa.externalaccess.token;
 import io.opaa.api.types.ExternalAccessTokenStatus;
 
 /**
- * Why a token stopped working. Mirrored by {@code chk_external_access_tokens_revocation_reason};
- * the public state derived from it is {@link ExternalAccessTokenStatus}. Deliberately not part of
- * the API: the administration's list needs "who ended this", not the internal vocabulary.
+ * Why a token stopped working, mirrored by {@code chk_external_access_tokens_revocation_reason};
+ * the public state is {@link ExternalAccessTokenStatus}. Not part of the API.
  */
 public enum ExternalAccessTokenRevocationReason {
   /** The person withdrew their own token. */

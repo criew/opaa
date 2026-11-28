@@ -8,15 +8,9 @@ import org.springframework.core.env.Environment;
 import org.springframework.util.StringUtils;
 
 /**
- * Refuses to start the {@code dev} mode when the base URL of its chat model is blank or carries
- * credentials. Only that mode reads the address, for the chat model it installs itself with; every
- * other mode gets its models from the installation, so the guard is not even registered there. The
- * embedding model's address is checked by the probe embedding of {@code
- * io.opaa.llm.embedding.EmbeddingModelService}.
- *
- * <p>{@code ${VAR:default}} only falls back to its default when {@code VAR} is unset: an {@code
- * OPAA_OPENAI_BASE_URL} set but empty overrides the local default with an empty string, which would
- * otherwise fail deep inside the OpenAI client with a far less obvious error.
+ * Refuses to start the {@code dev} mode when its chat model base URL is blank or carries
+ * credentials; registered only in that mode. An {@code OPAA_OPENAI_BASE_URL} set but empty
+ * overrides the default with an empty string, hence the blank check.
  */
 @Configuration
 @Profile("dev")

@@ -8,11 +8,8 @@ import java.time.Instant;
 /**
  * What a knowledge library shows on its catalog tile.
  *
- * @param sourceType the key of the library's source type.
  * @param lastIndexedAt completion of the newest successful run; {@code null} while none completed.
- * @param status the library's own state, see {@link KnowledgeLibraryCatalogFactSource}.
  * @param sourceBlock the lock of the source, {@code null} while it is not locked
- * @param privateLibrary whether only its owner reads it
  * @param erasureRequestedAt since when the library is being erased, {@code null} for none
  */
 public record KnowledgeLibraryCatalogFacts(

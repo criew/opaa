@@ -14,13 +14,10 @@ import java.util.function.UnaryOperator;
 import org.springframework.stereotype.Service;
 
 /**
- * Hands a pushed notification to the push intake of its library's connector (ADR-0038). Reachable
- * without a session: an unknown library and one whose connector has no push intake are answered
- * with the same 401 as a wrong secret, and every request costs every registered intake's check once
- * - the library's own for real, the others against a stand-in - so neither the answer nor its time
- * tells a stranger whether the library exists or which connector it has. What an authenticated
- * notification names is queued here, for the library loaded here: a connector cannot start a run
- * for another library.
+ * Hands a pushed notification to its library's connector push intake (ADR-0038), without a session.
+ * Unknown library, no intake and wrong secret all answer the same 401, and every request runs every
+ * intake's check once, so neither answer nor timing reveals the library. A connector only queues
+ * for the library loaded here.
  */
 @Service
 public class PushIntakeService {

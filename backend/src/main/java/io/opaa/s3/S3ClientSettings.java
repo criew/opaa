@@ -9,21 +9,11 @@ import software.amazon.awssdk.auth.credentials.AwsCredentialsProvider;
 import software.amazon.awssdk.auth.credentials.AwsSessionCredentials;
 
 /**
- * Everything {@link S3SdkClient} needs to build one SDK client against one endpoint - the shared
- * input of the connector's per-library store and the upload storage's long-lived client (ADR-0030,
- * Entscheidung 8). Credentials are the SDK's own type here, so a caller's credential format (the
- * connector's stored {@code accessKey:secretKey} string, the upload storage's two environment
- * values) stays the caller's business.
+ * Everything {@link S3SdkClient} needs to build one SDK client (ADR-0030, Entscheidung 8).
  *
- * @param endpoint the address every request goes to, scheme and host and port
  * @param region the signing region; blank falls back to {@link S3Connection#DEFAULT_REGION}
- * @param pathStyle {@code endpoint/bucket/key} when {@code true}, {@code bucket.endpoint/key}
- *     otherwise
- * @param proxyHost {@code null} without a proxy; {@code proxyPort} is ignored then
  * @param requestTimeout one value for connection, socket and per-attempt timeout
- * @param maxRetries retries after a throttled or transiently failed attempt; {@code 0} turns
- *     retries off
- * @param retryBackoff the base of the exponential, capped backoff between retries
+ * @param maxRetries retries after a throttled or transient failure; {@code 0} turns retries off
  */
 public record S3ClientSettings(
     URI endpoint,

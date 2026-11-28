@@ -18,10 +18,12 @@ import io.opaa.indexing.credentials.SourceConnectionResolver;
 import io.opaa.indexing.document.AttachmentExtractor;
 import io.opaa.indexing.document.AttachmentIndexer;
 import io.opaa.indexing.document.ChecksumService;
+import io.opaa.indexing.document.ConnectionLossRetry;
 import io.opaa.indexing.document.DocumentIngestService;
 import io.opaa.indexing.document.DocumentTextRecognitionStore;
 import io.opaa.indexing.document.TextRecognitionBlocks;
 import io.opaa.indexing.document.TextRecognitionIndexing;
+import io.opaa.indexing.document.WriteRetryProperties;
 import io.opaa.indexing.job.IndexingJobRepository;
 import io.opaa.indexing.job.IndexingJobService;
 import io.opaa.indexing.job.IndexingRunEventRepository;
@@ -86,7 +88,8 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
   SourceHttpProperties.class,
   FilesystemProperties.class,
   AttachmentProperties.class,
-  RemoteContentProperties.class
+  RemoteContentProperties.class,
+  WriteRetryProperties.class
 })
 public class IndexingConfiguration {
 
@@ -238,7 +241,9 @@ public class IndexingConfiguration {
       FeatureFlags featureFlags,
       MalwareScanService malwareScanService,
       Clock clock,
-      TextRecognitionIndexing textRecognitionIndexing) {
+      TextRecognitionIndexing textRecognitionIndexing,
+      WriteRetryProperties writeRetryProperties,
+      CurrentInstance currentInstance) {
     return new DocumentIngestService(
         documentPipelineRegistry,
         documentRepository,
@@ -255,7 +260,9 @@ public class IndexingConfiguration {
         featureFlags,
         malwareScanService,
         clock,
-        textRecognitionIndexing);
+        textRecognitionIndexing,
+        new ConnectionLossRetry(
+            writeRetryProperties, documentRepository, currentInstance, indexingMetrics, clock));
   }
 
   @Bean
@@ -511,12 +518,9 @@ public class IndexingConfiguration {
   }
 
   /**
-   * Backs {@link DocumentIngestService}'s concurrent embedding calls, one fixed-size pool shared
-   * across every indexing run in the process. It bounds the sub-batch fan-out of a splitting
-   * document only - one that fits in a single sub-batch embeds on its caller's thread - so the
-   * process-wide number of concurrent embedding calls is this pool plus the indexing and upload
-   * pools. The queue is unbounded: only a document's own sub-batches and the single calls of its
-   * input check ({@code VectorChunkStore#checkInputs}) are ever queued here.
+   * Fixed pool for {@link DocumentIngestService}'s concurrent embedding sub-batches, shared by all
+   * runs in the process (ADR-0053); a document fitting one sub-batch embeds on its caller's thread.
+   * The queue is unbounded: only one document's sub-batches and input-check calls are queued here.
    */
   @Bean
   TaskExecutor embeddingTaskExecutor(IndexingProperties properties) {
@@ -530,13 +534,10 @@ public class IndexingConfiguration {
   }
 
   /**
-   * Backs the model step's one call per document - deliberately not the common {@code
-   * ForkJoinPool}: that pool is shared with everything else in the JVM, and a saturated one would
-   * let the 30-second limit expire on a call that never started, counted as a model failure nobody
-   * caused. Sized for every thread that can ingest at once (indexing plus upload pool), so a
-   * rejection means every ingest thread is already inside a model call. {@code AbortPolicy}, never
-   * caller-runs: an inline call would return only after the model answered, which is exactly the
-   * unbounded wait the limit exists to prevent - a rejected call is counted and skipped instead.
+   * Pool for the model step's one call per document, sized for every ingest thread (indexing plus
+   * upload pool), so a rejection means every ingest thread is already in a model call. {@code
+   * AbortPolicy}, never caller-runs, so the 30-second limit cannot be bypassed; a rejected call is
+   * counted and skipped (ADR-0053).
    */
   @Bean
   TaskExecutor modelExtractionTaskExecutor(
@@ -554,12 +555,10 @@ public class IndexingConfiguration {
   }
 
   /**
-   * Backs {@code DocumentIngestService#processUploadedFileAsync} - deliberately its own pool with
-   * its own {@link UploadProperties#threadPool} rather than a share of {@link
-   * #indexingTaskExecutor}. Both use {@code AbortPolicy}, so a full queue throws synchronously back
-   * to the caller: an indexing run turns it into an immediate {@code FAILED} job row, an upload
-   * reserves its place beforehand ({@code io.opaa.library.UploadProcessingSlots}) and answers a
-   * full pool with {@code 429}.
+   * Pool of {@code DocumentIngestService#processUploadedFileAsync}, separate from {@link
+   * #indexingTaskExecutor} (ADR-0053). {@code AbortPolicy}: a full queue throws synchronously; an
+   * upload reserves its slot beforehand ({@code io.opaa.library.UploadProcessingSlots}) and answers
+   * a full pool with {@code 429}.
    */
   @Bean
   TaskExecutor uploadTaskExecutor(UploadProperties properties) {

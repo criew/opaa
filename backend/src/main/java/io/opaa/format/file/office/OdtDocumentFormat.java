@@ -22,16 +22,11 @@ import org.xml.sax.SAXException;
 import org.xml.sax.helpers.DefaultHandler;
 
 /**
- * The ODT pipeline (the format chapter of the Handbuch) - the ODT counterpart of {@link
- * DocxDocumentFormat}, reading {@code content.xml} through the hardened SAX parser {@link
- * OdfPackage}, since POI never reads OpenDocument. Heading level comes from {@code text:h}'s {@code
- * text:outline-level}; cutting stops at {@link #MAX_CUTTING_LEVEL}. A table becomes one text block,
- * a table nested in a cell is discarded, {@code text:tracked-changes} is skipped.
- *
- * <p>{@code styles.xml}'s header/footer text, every variant of it, becomes one deduplicated leading
- * chunk (see {@link RepeatingHeaderChunk}); a malformed {@code styles.xml} forfeits only that
- * chunk. It never rescues a body-less document from {@code NO_EXTRACTABLE_TEXT}: template text is
- * no evidence of content, and a scanned letter must stay visible as OCR-needing.
+ * The ODT pipeline via {@link OdfPackage} ({@code content.xml}): levels from {@code
+ * text:outline-level}, cut up to {@link #MAX_CUTTING_LEVEL}; a table is one block, nested tables
+ * and {@code text:tracked-changes} are skipped. Header/footer variants become one deduplicated
+ * leading chunk, forfeited if malformed, never rescuing a body-less document from {@code
+ * NO_EXTRACTABLE_TEXT}.
  */
 public class OdtDocumentFormat extends FileDocumentFormat<OdtDocumentFormat.OdtContent> {
 
@@ -301,12 +296,9 @@ public class OdtDocumentFormat extends FileDocumentFormat<OdtDocumentFormat.OdtC
   }
 
   /**
-   * Collects deduplicated {@code style:header}/{@code style:footer} paragraph text from {@code
-   * styles.xml}'s master page(s) via {@link OdfParagraphTextCollector}. Every variant ({@code
-   * style:header}, {@code style:header-left}, {@code style:header-first} and their footer
-   * counterparts) is read - a document with "different first page" set carries its letterhead only
-   * in the first-page variant, which is exactly the case this class exists for. The header role and
-   * the footer role each stay a single {@link DeduplicatedLines deduplicated} block.
+   * Collects deduplicated header/footer text of every master-page variant ({@code style:header},
+   * {@code -left}, {@code -first} and footers) via {@link OdfParagraphTextCollector}; each role
+   * stays one {@link DeduplicatedLines deduplicated} block.
    */
   static final class OdtStylesHandler extends DefaultHandler {
 

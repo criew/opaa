@@ -27,22 +27,10 @@ import org.springframework.stereotype.Component;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * The three tools of the MCP server, each one translation and nothing more: it reads the arguments,
- * calls the domain service of {@code io.opaa.search} and shapes the result. No permission decision
- * of its own - the effective view is resolved inside those services, per call, and the quota and
- * the channel alert are counted there as well.
- *
- * <p>The one shaping beyond that is {@link McpHitDigest}, the display layer of {@code search}: one
- * entry per document with an excerpt, over the very hits {@code POST /api/v1/search} returns per
- * passage and in full.
- *
- * <p>Every result is delivered twice: as {@code structuredContent} for a client that reads it, and
- * as one JSON text block for the many that only read text. Document content in a result is labelled
- * as foreign content ({@link McpForeignContent}).
- *
- * <p>A refusal from the domain - an exhausted quota, an unknown or foreign hit - becomes an error
- * <em>result</em>, not a transport error: a tool result is what the calling model can act on, and a
- * foreign hit answers exactly like an unknown one, so nothing confirms that it exists.
+ * The three MCP tools, each a translation onto {@code io.opaa.search}, which resolves view, quota
+ * and alert per call; no permission decision here. Results go out as {@code structuredContent} and
+ * as one JSON text block, document content labelled foreign ({@link McpForeignContent}). A domain
+ * refusal is an error result; a foreign hit answers like an unknown one.
  */
 @ConditionalOnFeature(Feature.EXTERNAL_ACCESS)
 @Component

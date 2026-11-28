@@ -55,19 +55,11 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * The guided change of the embedding model (ADR-0061): the probe with its preview, the confirmed
- * model change, its discard before the switch, and the endpoint change of the same model. An
- * installation without an embedding model sets its first one through the same probe and
- * confirmation, under the same locks and version check: the table, the model row and the index
- * record are created in one transaction, and nothing is re-embedded.
- *
- * <p>Confirmation, discard and endpoint change decide under the schema lock of the vector table
- * from the {@code embedding_index} row locked in the database, never from this instance's state,
- * and wait for a table lock only as long as the switch does; a refused lock is a {@code 409} that
- * can be repeated (Entscheidung 3). They run only while every live instance reports this instance's
- * version (Entscheidung 6). Each is an audit event in the same transaction; probe and confirmation
- * share one installation-wide limit, the endpoint change has its own, the discard none
- * (Entscheidung 7).
+ * Guided change of the embedding model (ADR-0061): probe and preview, confirmation, discard, and
+ * endpoint change; a first model goes through the same probe and confirmation. Decisions are taken
+ * under the vector table's schema lock from the locked {@code embedding_index} row; a refused lock
+ * is a repeatable {@code 409} (Entscheidung 3). Runs only while all live instances share this
+ * version (Entscheidung 6). Each is audited in its transaction; rate limits per Entscheidung 7.
  */
 @Service
 public class EmbeddingModelChangeService {
@@ -119,8 +111,6 @@ public class EmbeddingModelChangeService {
    * What the preview names before a model change.
    *
    * @param estimatedTokens the text length divided by {@value #CHARACTERS_PER_TOKEN}
-   * @param rateSource {@code MEASURED} when the throughput probe answered
-   * @param storageLowerBytes the new vectors and their index
    * @param storageUpperBytes the lower bound plus today's table with its indexes
    */
   public record Preview(
@@ -231,15 +221,13 @@ public class EmbeddingModelChangeService {
   }
 
   /**
-   * Changes the embedding model to {@code draft} and starts the re-embedding as a run of this
-   * instance; the vector search is suspended from the commit until the switch. An index without a
-   * chunk takes the new model at once. A refill still running ends: the re-embedding embeds every
-   * chunk anyway. Without an installed model the draft becomes the first one ({@link
+   * Changes the embedding model to {@code draft} and starts the re-embedding on this instance;
+   * vector search is suspended until the switch. An index without chunks takes the model at once; a
+   * running refill ends. Without an installed model the draft becomes the first ({@link
    * #installFirst}).
    *
-   * @param expectedDimensions the size the preview named; another one is refused
-   * @throws ConflictException when a change waits for its switch, the probe names another size or
-   *     the installed model, the instances run different versions, or the table lock is not granted
+   * @throws ConflictException when a change awaits its switch, the probe disagrees, instance
+   *     versions differ or the table lock is not granted
    */
   public EmbeddingReindexProgress confirm(
       Draft draft, int expectedDimensions, UUID userId, UUID organizationId) {
@@ -327,12 +315,9 @@ public class EmbeddingModelChangeService {
   }
 
   /**
-   * Sets the first embedding model of an installation without one: the vector table of {@code
-   * dimensions}, the model row under {@code generation} with its anchor, and the index record of
-   * that model, all in one transaction; there are no chunks, so no run starts. Refused when a model
-   * was installed meanwhile and when the table already holds chunks: they belong to a model nobody
-   * knows, and taking them over is no choice. An index record of another model without chunks puts
-   * no vector at stake and is overwritten, a run of that model with it.
+   * Installs the first embedding model: vector table, model row and index record in one
+   * transaction, no run. Refused when a model was installed meanwhile or the table already holds
+   * chunks; an index record of another model without chunks is overwritten.
    */
   private EmbeddingReindexProgress installFirst(
       Resolved resolved,
@@ -371,13 +356,12 @@ public class EmbeddingModelChangeService {
   }
 
   /**
-   * Goes back to the model before the confirmed change: the previous row returns, the target column
-   * goes, a running re-embedding ends, and a refill of this instance embeds the chunks written
-   * meanwhile without a vector of the embedding column. Refused while a live run builds the index
-   * of the target column.
+   * Goes back to the model before the confirmed change: the target column goes, the re-embedding
+   * ends, a refill embeds chunks written meanwhile. Refused while a live run builds the target
+   * index.
    *
-   * @throws ConflictException when nothing waits to be discarded, the switch is under way, the
-   *     instances run different versions or the table lock is not granted
+   * @throws ConflictException when nothing awaits discard, the switch is under way, versions differ
+   *     or the table lock is not granted
    */
   public EmbeddingReindexProgress discard(UUID userId, UUID organizationId) {
     requireSameVersions();
@@ -424,12 +408,11 @@ public class EmbeddingModelChangeService {
   }
 
   /**
-   * Moves the installed model - during a change the target model - to another endpoint without a
-   * re-embedding: only for the same model name and size whose probe vectors are at least {@link
-   * EmbeddingAnchor#MIN_SIMILARITY} similar to the anchor. Refused while a run works.
+   * Moves the installed (or target) model to another endpoint without re-embedding, for the same
+   * name and size with probe vectors at least {@link EmbeddingAnchor#MIN_SIMILARITY} similar to the
+   * anchor.
    *
-   * @throws ConflictException when the probe names another model, a run works, or the instances run
-   *     different versions
+   * @throws ConflictException when the probe names another model, a run works, or versions differ
    * @throws TooManyRequestsException beyond the limit of endpoint changes
    */
   public EmbeddingReindexProgress changeEndpoint(Draft draft, UUID userId, UUID organizationId) {

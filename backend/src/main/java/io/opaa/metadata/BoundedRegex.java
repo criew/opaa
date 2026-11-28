@@ -6,18 +6,10 @@ import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 
 /**
- * Compiles and applies the regular expression of a PATTERN field under a hard step budget.
- *
- * <p>The management right at a library is <b>not</b> a trust boundary: every authenticated person
- * may create a library and is its OWNER, so a field pattern is user input like any other. A pattern
- * such as {@code (a+)+b} against a few dozen characters is catastrophic backtracking - the matching
- * thread would not return, and a handful of parallel calls would drain the servlet pool. Since
- * {@link Pattern} offers no timeout, the input is handed to the matcher as a {@link CharSequence}
- * whose {@code charAt} counts the matcher's steps and aborts once the budget is spent. That bounds
- * every pattern, including ones a syntactic check would miss.
- *
- * <p>A pattern is additionally exercised against a worst case at definition time, so a pathological
- * pattern is rejected where it is written rather than where a value is set.
+ * Compiles and applies the regular expression of a PATTERN field under a hard step budget: field
+ * patterns are user input (any person may own a library), and {@link Pattern} has no timeout. The
+ * matcher reads a {@link CharSequence} whose {@code charAt} counts steps and aborts once the budget
+ * is spent; a pattern is also tried against a worst case at definition time and rejected there.
  */
 final class BoundedRegex {
 

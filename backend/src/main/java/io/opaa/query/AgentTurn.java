@@ -10,16 +10,10 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * A turn in which the person chose an agent, as {@link QueryService} hands it to the {@link
- * AgentTurnHandler} after its own checks: membership, archive, prompt and the caller's readable
- * libraries are resolved, the conversation window is seeded.
+ * A turn with a chosen agent, as {@link QueryService} hands it to the {@link AgentTurnHandler}
+ * after membership, archive, prompt and library checks, with the conversation window seeded.
  *
- * @param readableLibraryIds every library the caller may read; the run intersects it further.
- * @param conversationKey the key of the chat's conversation window.
- * @param notePoints the Gesprächsnotiz before this turn.
  * @param spaceInstruction the instruction of the chat's space, {@code null} for none.
- * @param metadataFilter the chat's validated metadata filter.
- * @param startTime {@code System.currentTimeMillis()} at the start of the turn.
  * @param stream the listener of a streamed request, {@code null} otherwise.
  */
 public record AgentTurn(

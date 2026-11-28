@@ -40,13 +40,12 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Microsoft Graph v1.0 at {@code origin}, every request through {@link RedirectFollowingFetcher}: a
- * JSON read refuses an off-origin redirect; a download follows one only to {@code https} and
- * without {@code Authorization}, the target validated on every hop and named in no log or message.
- * The token is asked anew per attempt, a {@code 401} retried once when the caller holds a renewed
- * one. {@code 429} and {@code 503} are waited out under the {@link RateLimitPolicy}; the listener
- * is told of every attempt and every wait. A page link is honoured only as a token on Graph's own
- * origin - the address is always built here.
+ * Microsoft Graph v1.0 at {@code origin} through {@link RedirectFollowingFetcher}: a JSON read
+ * refuses an off-origin redirect; a download follows one only to {@code https} without {@code
+ * Authorization}, validating every hop; the download address (it holds a short-lived token) is
+ * named in no log or message. A {@code 401} is retried once with a renewed token; {@code
+ * 429}/{@code 503} are waited out per {@link RateLimitPolicy}. A page link is honoured only as a
+ * token on Graph's own origin.
  */
 @DataFlowCarrier
 public final class GraphClient {
@@ -88,14 +87,10 @@ public final class GraphClient {
 
   /**
    * @param origin scheme, host and port of Graph, such as {@code https://graph.microsoft.com}
-   * @param renewedAfterRejection whether a token newer than the rejected one is available; {@code
-   *     null} for never
-   * @param rateLimit how throttled answers are waited out, and the listener every attempt is
-   *     charged to
-   * @param meter receives the downloaded bytes; requests are counted by the listener
-   * @param timeout bounds each attempt, the reading of a JSON answer included
-   * @param downloadTimeout bounds one {@link #download} from the start of its answer to the last
-   *     byte; must be positive
+   * @param renewedAfterRejection whether a newer token than the rejected one exists; {@code null}
+   *     for never
+   * @param timeout bounds each attempt, reading a JSON answer included
+   * @param downloadTimeout bounds one {@link #download} to its last byte; must be positive
    */
   public GraphClient(
       URI origin,

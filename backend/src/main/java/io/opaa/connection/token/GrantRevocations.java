@@ -30,17 +30,11 @@ import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * The queue of discarded OAuth grants still to be revoked at their provider (ADR-0053, Entscheidung
- * 10): a row of {@code connection_grant_revocations} per grant, written in the transaction of the
- * discard and carrying the encrypted {@link SecretIssuer#revocation} order. A rolled back discard
- * leaves no row; a committed one survives a stop of the instance and is revoked by any instance.
- *
- * <p>Revocations run on {@link GrantRevocationsConfiguration#SCHEDULER}, never on the thread that
- * discarded, after the commit and every {@link #POLL_SECONDS} seconds. A run claims one due row at
- * a time with {@code FOR UPDATE SKIP LOCKED} for {@link #lease} on the database clock, revokes it
- * once and deletes it, whether the provider took it or not - a refused revocation is not retried. A
- * row whose claim lapsed because its instance stopped mid-revocation is taken again; one taken
- * {@link #MAX_ATTEMPTS} times is dropped with a WARN line.
+ * The queue of discarded OAuth grants to revoke (ADR-0053, Entscheidung 10): one row per grant with
+ * the encrypted {@link SecretIssuer#revocation} order, written in the discard's transaction. Any
+ * instance runs it on {@link GrantRevocationsConfiguration#SCHEDULER} after commit and every {@link
+ * #POLL_SECONDS} seconds, claiming rows with {@code FOR UPDATE SKIP LOCKED} for {@link #lease};
+ * each row is revoked once and deleted, a lapsed claim retried up to {@link #MAX_ATTEMPTS} times.
  */
 @Component
 public class GrantRevocations {

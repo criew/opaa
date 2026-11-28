@@ -5,17 +5,11 @@ import io.opaa.knowledge.SourceType;
 import java.net.URI;
 
 /**
- * Parameters for {@link KnowledgeLibraryService#updateLibrary} - replaces the generated {@code
- * LibraryUpdateRequest} at the service boundary, see AGENTS.md "API &amp; DTO-Konvention". Tests
- * that need a fluent call site use {@code LibraryUpdateBuilder} (src/test).
+ * Parameters for {@link KnowledgeLibraryService#updateLibrary}, the domain counterpart of {@code
+ * LibraryUpdateRequest}; {@code null} means "not sent, unchanged" for every field.
  *
- * @param sourceType accepted purely so a caller resending the library's current value is not
- *     rejected for that alone - any value differing from the library's own is rejected. {@code
- *     null} means the caller did not send one.
- * @param schedule {@code null} means the caller does not intend to change the schedule; the stored
- *     one stays untouched. Present (even if {@code DISABLED}) replaces it as a whole.
- * @param sourceSettings the change of the connector's settings (ADR-0038); {@code null} leaves them
- *     untouched, and what a present one replaces the connector decides
+ * @param sourceType accepted only when equal to the library's own
+ * @param schedule present (even {@code DISABLED}) replaces the stored one as a whole
  */
 public record LibraryUpdate(
     String name,

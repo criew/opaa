@@ -57,24 +57,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 /**
- * Assembles the read-only status of retrieval for one organization (ADR-0065, Entscheidung 8).
- *
- * <p><b>Read-only by construction.</b> This service has no method that changes anything, and the
- * records it returns carry no access key in any form.
- *
- * <p><b>The full-text fill state comes from {@link FullTextIndexFillStateService} and nowhere
- * else</b>, read fresh on every load - a second count with its own logic could show "vollständig"
- * for a library whose chunks the lexical path cannot find, which is precisely the confusion this
- * page exists to end.
- *
- * <p><b>The two reachability probes are bounded in time and shared across callers.</b> Without that
- * bound every page load costs one chat and one embedding round trip per administrator, per
- * navigation and per StrictMode double mount, and an unresponsive embedding endpoint holds the
- * request thread for as long as it likes - the Spring AI client this service borrows carries no
- * timeout of our own making. A probe result is therefore shared by every instance for {@link
- * #PROBE_CACHE_TTL} ({@link SearchStatusProbeResults}, ADR-0053, Entscheidung 12), so the page
- * shows the same state whichever instance answers it, and the embedding probe is bounded by {@link
- * #EMBEDDING_PROBE_TIMEOUT} so both roles report an unresponsive endpoint the same way.
+ * Read-only retrieval status of one organization (ADR-0065, Entscheidung 8); returns no access key.
+ * Full-text fill state only from {@link FullTextIndexFillStateService}, read fresh. Probe results
+ * are shared across instances for {@link #PROBE_CACHE_TTL} ({@link SearchStatusProbeResults},
+ * ADR-0053, Entscheidung 12); the embedding probe is bounded by {@link #EMBEDDING_PROBE_TIMEOUT}.
  */
 @DataFlow("embedding-model")
 @Service
@@ -113,12 +99,9 @@ public class SearchStatusService {
   private final SearchStatusProbeResults probeResults;
 
   /**
-   * Daemon threads: a probe hanging on an unresponsive endpoint must not keep the JVM from shutting
-   * down. Bounded to two threads, because {@link Future#cancel(boolean)} cannot interrupt a
-   * blocking socket read in the Spring AI client - against a permanently unresponsive endpoint an
-   * unbounded pool would leak one thread and one connection per probe. A caller whose probe finds
-   * both threads occupied runs into {@link #EMBEDDING_PROBE_TIMEOUT} and reports the endpoint as
-   * unreachable, which is what an endpoint that hangs on every call in fact is.
+   * Process-local probe pool (ADR-0053): two daemon threads, since {@link Future#cancel(boolean)}
+   * cannot interrupt a blocked socket read. With both occupied a probe hits {@link
+   * #EMBEDDING_PROBE_TIMEOUT} and reports the endpoint unreachable.
    */
   private final ExecutorService probeExecutor =
       Executors.newFixedThreadPool(

@@ -12,12 +12,9 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * The live sessions of the installation (ADR-0072, ADR-0053). The cap counts across all instances:
- * every open session is a row of {@code transcription_realtime_slots}, opened under a table lock
- * and timed by the database clock. A row of a stopped instance stops counting once it is older than
- * {@link #STALE_AFTER}, longer than any session may last. The one open session per person is kept
- * per instance only and names nobody in the database; two sessions of one person on two instances
- * are accepted, since each still counts against the cap.
+ * Live sessions of the installation (ADR-0072, ADR-0053): the cap counts across instances via rows
+ * of {@code transcription_realtime_slots}, opened under a table lock with database time; rows older
+ * than {@link #STALE_AFTER} stop counting. One session per person is enforced per instance only.
  */
 @Component
 public class RealtimeTranscriptionSlots {

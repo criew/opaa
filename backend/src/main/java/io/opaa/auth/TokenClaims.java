@@ -4,15 +4,10 @@ import java.util.Map;
 import org.springframework.security.oauth2.jwt.Jwt;
 
 /**
- * What a token says about its bearer, read through the provider's {@link OidcClaimMapping}
- * (ADR-0025, Entscheidung 4): the address, the display name (the configured claim, then {@code
- * preferred_username}, else none - a raw subject is no display name), and the role and group values
- * the provider's mapping points at.
- *
- * <p>Neither {@link #roles()} nor {@link #groups()} is a list: a token that carries no usable claim
- * must not read like one that carries an empty claim - an empty role list would mean {@code USER}
- * and an empty group list revokes every membership. The distinction lives in {@link TokenRoles} and
- * {@link TokenGroups}; a mapping that names no such claim yields their {@code CLAIM_MISSING}.
+ * What a token says about its bearer via the provider's {@link OidcClaimMapping} (ADR-0025,
+ * Entscheidung 4): address, display name (claim, then {@code preferred_username}, never the
+ * subject), roles and groups. {@link TokenRoles} and {@link TokenGroups} keep a missing claim
+ * ({@code CLAIM_MISSING}) apart from an empty one, which would demote or revoke everything.
  */
 public record TokenClaims(
     String subject,

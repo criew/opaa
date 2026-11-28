@@ -19,12 +19,8 @@ public interface AssetGrantRepository extends JpaRepository<AssetGrant, UUID> {
   List<AssetGrant> findByAssetTypeAndAssetId(AssetType assetType, UUID assetId);
 
   /**
-   * All grants across every one of {@code assetIds} in a single query - used by {@link
-   * AssetAccessService#effectiveRoles} to compute a role for a whole list response without either
-   * an N+1 query per asset or the per-asset cache, whose staleness window could otherwise disagree
-   * with the fresher, uncached {@link #findReadableAssetIdsByDirectGrant}/{@link
-   * #findReadableAssetIdsByGroupGrant} that decide list membership and leave a listed asset with no
-   * resolvable role.
+   * All grants across every one of {@code assetIds} in a single uncached query, for {@link
+   * AssetAccessService#effectiveRoles}.
    */
   List<AssetGrant> findByAssetTypeAndAssetIdIn(AssetType assetType, Set<UUID> assetIds);
 
@@ -37,22 +33,11 @@ public interface AssetGrantRepository extends JpaRepository<AssetGrant, UUID> {
   int ASSET_GRANT_MUTATION_LOCK_NAMESPACE = 202;
 
   /**
-   * Acquires a transaction-scoped Postgres advisory lock keyed on the asset (namespaced under
-   * {@link #ASSET_GRANT_MUTATION_LOCK_NAMESPACE}), serializing every concurrent grant mutation on
-   * the same asset - called first, before {@link #countOtherActiveOwnerGrants}, by {@code
-   * AssetGrantService}'s last-active-OWNER guard. The lock key mixes the asset type in, so two
-   * asset types sharing an id cannot serialize against each other.
-   *
-   * <p><b>Advisory lock, not {@code SELECT ... FOR UPDATE} on the grant rows:</b> row-locking every
-   * grant of the asset directly fixes the entity-staleness bug (see {@link
-   * #countOtherActiveOwnerGrants}'s Javadoc) but deadlocks two concurrent mutations on the same
-   * asset, each trying to lock every grant row - even with a deterministic {@code ORDER BY id},
-   * since Postgres executes the {@code Sort} before the {@code LockRows} step for that query shape.
-   * A single advisory lock per asset has only one lock to acquire, removing the whole class of
-   * deadlock. Automatically released at transaction end ({@code _xact_}, commit or rollback), so it
-   * cannot be leaked like a {@code pg_advisory_lock}/{@code pg_advisory_unlock} pair would risk. A
-   * database lock, not an in-process one: with more than one application instance an in-process
-   * lock would not serialize concurrent mutations at all.
+   * Acquires a transaction-scoped Postgres advisory lock on the asset (namespace {@link
+   * #ASSET_GRANT_MUTATION_LOCK_NAMESPACE}, asset type mixed in), serializing every grant mutation
+   * on it across instances; must precede {@link #countOtherActiveOwnerGrants}. One advisory lock
+   * instead of {@code FOR UPDATE} on all grant rows avoids deadlocks; released at commit or
+   * rollback.
    */
   @Query(
       value =
@@ -64,24 +49,10 @@ public interface AssetGrantRepository extends JpaRepository<AssetGrant, UUID> {
       @Param("assetType") String assetType, @Param("assetId") UUID assetId);
 
   /**
-   * The number of active {@code OWNER} grants on the asset, excluding {@code excludingGrantId} -
-   * used only by {@code AssetGrantService}'s last-active-OWNER guard, and only after {@link
-   * #lockAssetGrantsForMutation} has been called in the same transaction for the same asset; see
-   * that method's Javadoc for why a plain scalar read is safe to rely on once the advisory lock is
-   * held.
-   *
-   * <p><b>A grant to all accounts never counts:</b> it cannot hold {@code OWNER} in the first place
-   * - {@code AssetGrantService} refuses roles above {@code EDITOR} for that recipient - and the
-   * guard exists to keep a <em>named</em> owner on every asset. The condition is repeated here so
-   * the invariant holds at the query, not only at the service that writes.
-   *
-   * <p><b>Scalar aggregate, not an entity list:</b> {@code AssetGrantService}'s caller resolves the
-   * effective role first, which populates {@link AssetAccessService}'s cache via {@link
-   * #findByAssetTypeAndAssetId} inside the same transaction - an entity-list read here would hit
-   * Hibernate's first-level cache and return those now-possibly-stale managed instances instead of
-   * the current row values, letting the guard decide on outdated data. A plain scalar query has no
-   * entity identity to resolve against the persistence context, so it always reflects the row
-   * values as they stand at the time it runs.
+   * The number of active {@code OWNER} grants on the asset, excluding {@code excludingGrantId};
+   * call only after {@link #lockAssetGrantsForMutation} for the same asset. A grant to all accounts
+   * never counts. A scalar query on purpose: an entity read could return stale managed instances
+   * from the first-level cache.
    */
   @Query(
       value =
@@ -209,14 +180,9 @@ public interface AssetGrantRepository extends JpaRepository<AssetGrant, UUID> {
       @Param("now") Instant now);
 
   /**
-   * Whether the given group is the subject of any grant, on any asset - used by {@code
-   * GroupService#deleteGroup} to reject deleting a group that still holds a grant ({@code
-   * fk_asset_grants_subject_group_organization} is RESTRICT, so without this check the delete is
-   * refused by the constraint alone, with the generic foreign-key message and without naming what
-   * still holds the group). Deliberately a second, independent check next to {@link
-   * AssetOwnershipDirectory} (ownership), not a replacement for it - a group can be both the owner
-   * of an asset and hold a grant on an unrelated one; deleting it must be rejected for either
-   * reason.
+   * Whether the group is the subject of any grant, on any asset; lets {@code
+   * GroupService#deleteGroup} name the reason instead of hitting the RESTRICT foreign key.
+   * Independent of the ownership check in {@link AssetOwnershipDirectory}.
    */
   boolean existsBySubjectGroupId(UUID subjectGroupId);
 

@@ -16,18 +16,10 @@ import java.util.Map;
 import org.springframework.stereotype.Component;
 
 /**
- * Every mail the local account management sends to a person or an administrator (ADR-0033,
- * Entscheidung 11: kein stiller Eingriff). Two kinds (ADR-0053, Entscheidung 11):
- *
- * <ul>
- *   <li>A link mail with a fallback - invitation, administrative reset, handover - is sent
- *       synchronously with SMTP timeouts and never inside a transaction, so it follows the commit
- *       of the act it announces. It answers with its {@link LinkDelivery}: sent, failed with the
- *       link for hand-over, or - SMTP off or no public base URL - the link displayed without an
- *       attempt.
- *   <li>Every other mail nobody waits for goes to the outbox via {@link MailService#enqueue}, in
- *       the caller's transaction when there is one, and leaves after its commit.
- * </ul>
+ * Every mail of the local account management (ADR-0033, Entscheidung 11; ADR-0053, Entscheidung
+ * 11). Link mails with fallback (invitation, admin reset, handover) are sent synchronously, never
+ * inside a transaction, and answer with a {@link LinkDelivery}; all others go to the outbox ({@link
+ * MailService#enqueue}) and leave after the caller's commit.
  */
 @DataFlow("mail")
 @Component

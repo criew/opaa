@@ -1,18 +1,11 @@
 package io.opaa.branding;
 
 /**
- * The three images an operator may store in the branding settings. One enum rather than three
- * parallel sets of methods: every one of them is validated, stored, served and audited the same
- * way, and three copies of that is exactly how one of them would end up with a weaker rule.
- *
- * <p>Only the ceilings differ, and only for the background: a logo is chrome a few hundred pixels
- * wide, while a background image covers half a screen and is usually a photograph.
- *
- * <p>Each constant carries three things: {@link #label()}, its German name in validation messages
- * and in the audit record; {@link #maxSizeBytes()}, the largest accepted upload, which is also the
- * ceiling the database's own {@code chk_branding_settings_*_size} constraints carry; and {@link
- * #maxEdgePixels()}, the largest accepted edge, read from the image header before anything decodes
- * a pixel - the decompression-bomb guard, not a layout rule.
+ * The three images an operator may store in the branding settings, all validated, stored, served
+ * and audited alike. {@link #label()} is the German name for messages and audit; {@link
+ * #maxSizeBytes()} the largest upload, matching the {@code chk_branding_settings_*_size}
+ * constraints; {@link #maxEdgePixels()} the largest edge, read from the header before decoding
+ * (decompression-bomb guard).
  */
 public enum BrandingImageKind {
   LOGO("Das Logo", 512 * 1024, 2000),

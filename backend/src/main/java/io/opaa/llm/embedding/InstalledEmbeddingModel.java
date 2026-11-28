@@ -23,22 +23,11 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 
 /**
- * The application's {@link EmbeddingModel}: the client of the installed {@link
- * EmbeddingModelSettings}. Every call before an embedding model is installed throws {@link
- * EmbeddingModelNotInstalledException}, so nothing is embedded into a vector table that does not
- * exist yet.
- *
- * <p>The client is cached from the first call that finds the row, together with the row's
- * generation; the absence is never cached. The {@link io.opaa.instance.InvalidationBus} drops the
- * client when the row changes on any instance (ADR-0053, Entscheidung 5), and a client built from a
- * row read before such an invalidation is used for its one call but never cached, so the cache
- * never holds a model the row no longer names.
- *
- * <p>A completed installation of the {@code dev} mode without a model - its self-installation at
- * the start found the endpoint unreachable - tries it again on use, at most once per backoff
- * interval of this instance, doubling from {@link #FIRST_RETRY} to {@link #MAX_RETRY} (ADR-0053:
- * "je Instanz"; the installation itself runs under the schema lock). Every other mode installs
- * nothing here.
+ * The application's {@link EmbeddingModel}; throws {@link EmbeddingModelNotInstalledException}
+ * before installation. The client is cached with its generation (absence never), dropped via {@link
+ * io.opaa.instance.InvalidationBus} (ADR-0053, Entscheidung 5); a build racing it is not cached. A
+ * {@code dev} installation without model retries on use, backoff {@link #FIRST_RETRY} to {@link
+ * #MAX_RETRY} per instance (ADR-0053: "je Instanz").
  */
 @DataFlow("embedding-model")
 @Component

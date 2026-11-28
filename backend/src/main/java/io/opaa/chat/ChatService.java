@@ -43,12 +43,10 @@ import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 
 /**
- * Chats as persistent, space-owned objects. A chat is visible only to its author, never to an admin
- * ({@link ChatRepository#findByIdAndAuthorId}); the author keeps reading, renaming, exporting and
- * deleting it after leaving the space, but querying needs membership ({@link
- * #requireStillSpaceMember}). Public methods take and return domain types only. {@link #appendTurn}
- * runs without a transaction; only {@link ChatMessageWriter#writeTurnOnce} opens one per attempt,
- * so no caller's transaction holds a second connection.
+ * Chats as persistent, space-owned objects, visible only to their author, never to an admin. The
+ * author keeps reading, renaming, exporting and deleting after leaving the space; querying needs
+ * membership ({@link #requireStillSpaceMember}). {@link #appendTurn} runs without a transaction;
+ * only {@link ChatMessageWriter#writeTurnOnce} opens one per attempt.
  */
 @Service
 public class ChatService {
@@ -213,14 +211,11 @@ public class ChatService {
   }
 
   /**
-   * Searches the titles, questions and answers of the chats the caller may see in the space,
-   * archived ones included (ADR-0066, Entscheidungen 4 und 5). Membership is required as for {@link
-   * #listChats}; no role widens the search beyond the caller's own chats. The term goes into the
-   * query and nowhere else - no log line, no audit entry, no metric tag.
+   * Searches titles and messages of the caller's own chats in the space, archived ones included
+   * (ADR-0066, Entscheidungen 4 und 5). The term reaches no log, audit or metric.
    *
    * @param page zero-based; {@code null} is the first page
-   * @param pageSize {@code null} is {@link #SEARCH_DEFAULT_PAGE_SIZE}; above {@link
-   *     #SEARCH_MAX_PAGE_SIZE} it is reduced to it
+   * @param pageSize {@code null} is the default; capped at {@link #SEARCH_MAX_PAGE_SIZE}
    */
   @Transactional(readOnly = true)
   public ChatSearchPage searchChats(
@@ -373,10 +368,8 @@ public class ChatService {
   @Transactional
   public ChatConversation updateChat(UUID chatId, UUID authorId, ChatPatch patch) {
     Chat chat = getOwnedChat(chatId, authorId);
-    // An archived space accepts no new content - not only no new chats, but also no renaming,
-    // useKnowledge toggling or reference changes on an existing one. The chat itself stays readable
-    // (getChat/deleteChat are deliberately not gated here - reading and withdrawing are not "new
-    // content"), just frozen.
+    // An archived space accepts no new content, also no renaming, useKnowledge toggling or
+    // reference changes; reading and deleting stay possible.
     requireSpaceNotArchived(chat.getSpaceId());
     Set<UUID> referencedLibraryIds =
         patch.getReferencedLibraryIds() == null
@@ -405,9 +398,8 @@ public class ChatService {
   }
 
   /**
-   * Loads a chat the caller authored, or throws 404 - deliberately the same status for "no such
-   * chat" and "exists but belongs to someone else" (a foreign user, including a space or system
-   * admin, gets 404, not 403, which would confirm the chat's existence).
+   * Loads a chat the caller authored, or throws 404, also for a chat of someone else (admins
+   * included), so its existence is never confirmed.
    */
   private Chat getOwnedChat(UUID chatId, UUID authorId) {
     return chatRepository
@@ -438,10 +430,8 @@ public class ChatService {
   }
 
   /**
-   * Verifies the chat's author still belongs to the chat's space - see this class's Javadoc for why
-   * only the query path requires this and {@link #getChat}/{@link #updateChat}/{@link #deleteChat}
-   * - and with {@link #getChat} the export of a chat ({@link ChatExportService}) - deliberately do
-   * not.
+   * Verifies the chat's author still belongs to the chat's space; only the query path requires
+   * this, not read, update, delete or export.
    */
   @Transactional(readOnly = true)
   public void requireStillSpaceMember(Chat chat) {
@@ -566,11 +556,9 @@ public class ChatService {
   }
 
   /**
-   * Persists one question/answer turn of a chat the caller owns, deriving a title from the question
-   * while none was set explicitly. A {@code uk_chat_messages_chat_sequence} collision is retried
-   * with a fresh sequence, so a generated answer is never discarded. After the first turn committed
-   * and a fresh read still shows {@link TitleSource#GENERATED}, {@link
-   * ChatTitleGenerationService#generateTitleAsync} is triggered.
+   * Persists one turn of the caller's chat, deriving a title while none was set; a sequence
+   * collision is retried, so an answer is never discarded. After the first turn, a still {@link
+   * TitleSource#GENERATED} title triggers async title generation.
    *
    * @return the chat's current title after this turn, or {@code null} if it no longer exists
    */

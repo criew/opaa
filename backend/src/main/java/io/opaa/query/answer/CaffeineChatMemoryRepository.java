@@ -19,13 +19,9 @@ import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
 /**
- * A {@link ChatMemoryRepository} backed by a Caffeine cache with LRU eviction and TTL, bounding the
- * number of concurrent conversations against unbounded memory growth. Not measured: its size and
- * its misses would show conversations held and begun (ADR-0071, Entscheidung 10).
- *
- * <p>The two-/three-arg constructors are package-visible for tests that need non-default limits or
- * a synchronous eviction executor; {@link #CaffeineChatMemoryRepository()} is the one Spring calls,
- * marked {@link Autowired} because more than one constructor exists.
+ * A {@link ChatMemoryRepository} on a bounded Caffeine cache with LRU eviction and TTL,
+ * process-local (ADR-0053); not measured (ADR-0071, Entscheidung 10). The no-arg constructor is the
+ * one Spring calls.
  */
 @Service
 public class CaffeineChatMemoryRepository implements ChatMemoryRepository, InvalidationSubscriber {
@@ -92,12 +88,8 @@ public class CaffeineChatMemoryRepository implements ChatMemoryRepository, Inval
   }
 
   /**
-   * Returns every cache key, unfiltered by account. {@link ChatMemoryRepository} requires this
-   * method with no per-user variant, but the keys this repository actually stores are {@code
-   * currentUserId + ":" ...}, a stored chat's and an ephemeral conversation's apart (see {@code
-   * QueryService#query}) - so a caller that treats the result as a listing of conversations for
-   * "the current user" would in fact see every account's keys mixed together. It must never back a
-   * user-facing conversation listing without first filtering by the caller's own user-id prefix.
+   * Returns every cache key of every account ({@code currentUserId + ":" ...}). Must never back a
+   * user-facing listing without filtering by the caller's own user-id prefix.
    */
   @Override
   public List<String> findConversationIds() {

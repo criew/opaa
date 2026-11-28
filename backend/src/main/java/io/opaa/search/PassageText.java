@@ -5,17 +5,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Joins stored passages back into continuous text under a character cap, and reads the heading path
- * out of a Fundort.
- *
- * <p>The join is overlap-aware because chunking is: two adjoining chunks deliberately share their
- * boundary sentences ({@code opaa.indexing.chunk-overlap}), and concatenating them verbatim would
- * hand a foreign model the same sentences twice - which reads like a repetition in the original.
- * The shared part is therefore written once.
- *
- * <p>The cap is enforced <b>while</b> joining, not afterwards: {@link Joiner#isFull()} lets the
- * caller stop reading further passages, so the cap bounds the work and the memory, not only the
- * length of the answer.
+ * Joins stored passages into continuous text under a character cap, writing the overlap of
+ * adjoining chunks ({@code opaa.indexing.chunk-overlap}) once, and reads the heading path out of a
+ * Fundort. {@link Joiner#isFull()} lets the caller stop reading, so the cap bounds work and memory.
  */
 final class PassageText {
 
@@ -28,9 +20,8 @@ final class PassageText {
   private PassageText() {}
 
   /**
-   * {@code passages} joined under {@code limit}. Every passage is offered, so a passage that no
-   * longer fits marks the result as truncated instead of disappearing silently - this list is the
-   * bounded one (a passage and its neighbours), where offering all of them costs nothing.
+   * {@code passages} joined under {@code limit}; a passage that no longer fits marks the result as
+   * truncated instead of disappearing.
    */
   static Joined join(List<String> passages, int limit) {
     Joiner joiner = new Joiner(limit);

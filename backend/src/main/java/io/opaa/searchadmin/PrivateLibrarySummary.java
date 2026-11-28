@@ -3,15 +3,11 @@ package io.opaa.searchadmin;
 import io.opaa.permission.PersonThreshold;
 
 /**
- * The private libraries of an organization as one line of the index status, without names or ids.
- * Below the minimum group size of owners - zero included - the number is only "fewer than" and the
- * sums are absent, so no answer tells whether anyone keeps a private library.
+ * The private libraries of an organization as one index-status line, without names or ids. Below
+ * the owner minimum group size (zero included) only "fewer than" is told and sums are absent.
  *
- * @param libraryCount the exact number, {@code null} where only {@code libraryCountFewerThan} may
- *     be told
- * @param scheduledErasureCount how many are due to be erased, a part of the number: exact only
- *     where both its owners and the owners of the others reach the minimum; {@code null} otherwise
- * @param scheduledErasureCountFewerThan the minimum, where the part rests on fewer owners
+ * @param scheduledErasureCount exact only where both parts reach the minimum; {@code null}
+ *     otherwise
  */
 public record PrivateLibrarySummary(
     Long libraryCount,

@@ -17,22 +17,12 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Component;
 
 /**
- * The revocation validator of the local issuer (ADR-0033, Entscheidung 8), run for every request
- * after signature, issuer and expiry have been verified: the management switch (the registry's
- * flag; the {@code users} row is loaded only when the switch is off, to let a {@code SYSTEM_ADMIN}
- * through), then the {@code jti} denylist and the account's {@code local_credentials} row (one
- * primary-key lookup each - the derived state and the session generation, which the token's {@value
- * LocalAccessTokenService#SESSION_GENERATION_CLAIM} must equal; ADR-0053, Entscheidung 6). A token
- * without that claim is malformed. Fail closed: only an account {@link
- * LocalAccountAccess#isLoginCapable login-capable} right now passes. Every refusal is a {@link
- * LocalTokenRejection} naming its reason; a token whose subject has no local account is refused
- * rather than provisioned.
- *
- * <p>The switch is read first because while it is off it is the effective reason a regular local
- * token is refused (ADR-0033, Entscheidung 4): the switch-off also revokes the running sessions, so
- * any later check would answer with that revocation instead of the marker the switch promises. It
- * governs local accounts only - a handed-over one passes it and keeps the refusal that names the
- * handover, because its way in is the provider, not this switch.
+ * The revocation validator of the local issuer (ADR-0033, Entscheidung 8), after signature, issuer
+ * and expiry: management switch first (Entscheidung 4), then {@code jti} denylist and the {@code
+ * local_credentials} row (state, and session generation equal to {@value
+ * LocalAccessTokenService#SESSION_GENERATION_CLAIM}, ADR-0053; missing claim is malformed). Fails
+ * closed; each refusal is a {@link LocalTokenRejection}; no local account means refused, never
+ * provisioned.
  */
 @Component
 public class LocalTokenValidator {
@@ -109,17 +99,11 @@ public class LocalTokenValidator {
   }
 
   /**
-   * Whether the switch of the local management leaves this token's way open: a local {@code
-   * SYSTEM_ADMIN} passes (ADR-0033, Entscheidung 4), and so does an account that is no longer local
-   * - a handed-over one (Entscheidung 12) carries the provider's issuer, and the switch of the
-   * local management does not govern it. It falls through to the refusal that names the handover.
-   *
-   * <p>That fall-through rests on a contract of the handover: {@code
-   * LocalHandoverAccountService#redeem} rewrites {@code users.issuer} and deletes the {@code
-   * local_credentials} row in one transaction, and it is the only place that rewrites {@code
-   * users.issuer} after creation. A foreign issuer therefore never has a living credentials row,
-   * and passing the switch here can only lead to the branch that names the handover - never past
-   * it.
+   * Whether the management switch lets this token through: a local {@code SYSTEM_ADMIN} passes
+   * (ADR-0033, Entscheidung 4), and so does a handed-over account (Entscheidung 12), which then
+   * hits the refusal naming the handover. Safe because {@code LocalHandoverAccountService#redeem}
+   * is the only rewriter of {@code users.issuer} and deletes the credentials row in the same
+   * transaction.
    */
   private boolean passesManagementSwitch(UUID userId) {
     return users

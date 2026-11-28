@@ -28,41 +28,12 @@ import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 
 /**
- * Directory synchronisation as a rights event: the public entry point and the boundary to an actual
- * directory. Deliberately holds no {@code @Transactional} annotation anywhere in this class -
- * {@link DirectoryClient#fetchSnapshot} runs here, outside any transaction of the application's
- * transaction manager, so a slow or failing real directory connector never holds a work transaction
- * open for the duration of a network call. The transactional plan computation and, if applicable,
- * application live in {@link DirectorySyncPlanExecutor}, a separate bean called from here through
- * Spring's proxy.
- *
- * <p><b>Bound to an identity provider row</b> (ADR-0036, Entscheidung 2 and 3). A run exists only
- * for a provider whose row is enabled and whose directory run is switched on; both are refused with
- * a {@link ConflictException} rather than silently doing nothing, so a caller learns why. The
- * {@code dev} mode has no provider row and therefore no synchronisation at all, rather than a
- * synthetic row (ADR-0036, Entscheidung 11): every row of {@code oidc_providers} is a trust anchor
- * of the sign-in, and adding one that authenticates nobody in order to hold two settings columns
- * would be the wrong price. A developer who wants to exercise the run locally creates an ordinary
- * provider row and switches the run on there; nothing about the run depends on the operating mode
- * any more.
- *
- * <p><b>One run per provider at a time.</b> Every entry point runs under {@link
- * DirectorySyncRunLock}, which holds an advisory lock keyed on the provider for the whole of {@link
- * #execute} - the directory fetch included, so a second caller cannot slip past while the first is
- * still reading the directory. A second run of the same provider is rejected with a {@link
- * ConflictException} rather than queued behind the first; runs of different providers never wait
- * for each other. {@link #dryRun} takes the same lock as {@link #run}: it writes the same status
- * row, and a plan computed while another run is applying describes a state that no longer holds.
- *
- * <p><b>Remaining window: an admin edit between fetch and apply.</b> The lock covers concurrent
- * synchronisation runs, not concurrent admin activity. A change made through the admin UI while a
- * run is in flight - e.g. an operator adding someone to an {@code AD_HOC} group - is not part of
- * the snapshot this run diffs against and can be reverted by it.
- *
- * <p><b>A row changed during the apply transaction</b> (a group or account another transaction
- * wrote after the run read it) fails the version check, never the change of the other side: the run
- * rolls back whole and is planned again from the same snapshot against the rows as they are now, at
- * most {@value #STALE_ROW_ATTEMPTS} times in all.
+ * Directory synchronisation of one identity provider (ADR-0036, Entscheidung 2, 3). Fetches the
+ * snapshot outside any transaction and plans/applies it in {@link DirectorySyncPlanExecutor}.
+ * Refuses with {@link ConflictException} when the provider or its run is disabled, or a run of the
+ * same provider holds {@link DirectorySyncRunLock}; {@link #dryRun} takes the same lock. A stale
+ * row rolls the apply back and re-plans, at most {@value #STALE_ROW_ATTEMPTS} times; an admin edit
+ * between fetch and apply may be reverted.
  */
 @Service
 public class DirectorySyncService {
@@ -155,10 +126,8 @@ public class DirectorySyncService {
   }
 
   /**
-   * The schedule's entry point: the caller has already established that this provider is enabled,
-   * so the state checks of {@link #run} would only repeat its own query. Whether it is still due is
-   * asked again under the run lock: a run of another instance that finished in between has stamped
-   * its last run by then, and this one is skipped instead of repeated.
+   * The schedule's entry point for an enabled provider; re-checks under the run lock whether it is
+   * still due, so a run another instance just finished is not repeated.
    *
    * @return the report, or {@code null} when the provider was no longer due under the lock
    */
@@ -179,13 +148,11 @@ public class DirectorySyncService {
   }
 
   /**
-   * Applies a pending plan against a snapshot read now. The plan is recomputed, not replayed: a
-   * result that differs from what was shown is stored as the new pending plan and refused with
-   * {@link #PLAN_CHANGED_CODE}, so nobody confirms a diff they never saw (ADR-0036, Entscheidung
-   * 3). An unreachable directory keeps the plan and reports {@code UNREACHABLE}.
+   * Applies a pending plan against a snapshot read now. A result differing from what was shown
+   * becomes the new pending plan and is refused with {@link #PLAN_CHANGED_CODE} (ADR-0036,
+   * Entscheidung 3); an unreachable directory keeps the plan and reports {@code UNREACHABLE}.
    *
-   * @throws NotFoundException if {@code planId} is not this provider's pending plan any more - a
-   *     later run replaced it
+   * @throws NotFoundException if {@code planId} is not this provider's pending plan (replaced)
    */
   public SyncReport confirmPlan(
       UUID organizationId, UUID providerId, UUID planId, UUID actorUserId, String reason) {
@@ -313,12 +280,9 @@ public class DirectorySyncService {
   }
 
   /**
-   * Reads the provider's directory and hands the snapshot to {@code plan}. An unreachable directory
-   * never reaches {@link DirectorySyncPlanExecutor} at all, and a failed run leaves nothing of the
-   * executor's behind, so the header entry of both is written here. No ambient transaction is open
-   * here (this class deliberately holds none - see the class Javadoc), so each write commits on its
-   * own, and a failure is recorded only after the executor's transaction has rolled back. The run's
-   * start is recorded by the database clock: the schedule of every instance compares against it.
+   * Reads the provider's directory and hands the snapshot to {@code plan}; writes the header entry
+   * of unreachable and failed runs, each write committing on its own after the executor rolled
+   * back. The run's start is stamped by the database clock.
    */
   private SyncReport execute(
       SyncTarget target, BiFunction<DirectorySnapshot, Instant, SyncReport> plan) {
@@ -458,13 +422,10 @@ public class DirectorySyncService {
   }
 
   /**
-   * A failure here (e.g. the status row's own insert/update failing) must not turn an already
-   * successful, already-committed plan/apply - or an already-built unreachable report - into an
-   * error response: the group/membership changes (if any) are real regardless, and the caller still
-   * needs the report. Under-recording the status is the safer direction of the two failure modes: a
-   * missing or stale status line is visible and prompts an operator to check, whereas swallowing
-   * the report behind an exception here would additionally invite a retry of a run that already
-   * applied. Returns the failure, so a caller that rethrows a run's own error can attach it.
+   * Records the status without letting its failure turn a committed run or an unreachable report
+   * into an error response; a stale status line is the safer failure mode.
+   *
+   * @return the failure, so a caller rethrowing a run's own error can attach it
    */
   private Optional<RuntimeException> recordStatusSafely(
       SyncTarget target,

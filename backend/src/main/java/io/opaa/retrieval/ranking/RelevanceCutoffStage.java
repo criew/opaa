@@ -26,20 +26,11 @@ import org.springframework.ai.document.Document;
 import org.springframework.stereotype.Component;
 
 /**
- * The {@link RetrievalStageName#RELEVANCE_CUTOFF} stage: shortens the selection by the scores it
- * was ranked by ({@link RetrievalState#selectionScores()}), so a question where few chunks fit gets
- * few and the rest of {@code top-k} is not filled with noise. It only removes, never adds or
- * reorders, and never below {@link RelevanceCutoffProperties#minChunks}. The bound is taken from
- * the scores sorted by value and then applied as a filter, so an order that is not by score (the
- * sub-query quota fills round-robin) keeps its sequence; ties at the bound stay. A chunk without a
- * score counts as 0 - with reranking, every chunk behind the rerank window. The decision is
- * recorded as {@link RelevanceCut}, so document completion neither refills nor restores. A
- * guaranteed top candidate of its list ({@link RetrievalState#guaranteedChunkIds()}) is never cut:
- * the bound is measured against the best score over all sub-queries, which would undo the
- * guarantee.
- *
- * <p>{@link Mode#FIXED} (the default) does not run: the stage reports {@link StageStatus#DISABLED}.
- * Without a positive best score there is no share to measure against, and the selection stays.
+ * The {@link RetrievalStageName#RELEVANCE_CUTOFF} stage: removes low-scoring chunks ({@link
+ * RetrievalState#selectionScores()}, missing = 0), never adding, reordering or going below {@link
+ * RelevanceCutoffProperties#minChunks}; ties at the bound and guaranteed chunks stay. Recorded as
+ * {@link RelevanceCut}. {@link Mode#FIXED} (default) is {@link StageStatus#DISABLED}; without a
+ * positive best score nothing is cut.
  */
 @Component
 public class RelevanceCutoffStage implements RetrievalStage {

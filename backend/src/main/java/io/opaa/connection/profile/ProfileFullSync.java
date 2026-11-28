@@ -21,12 +21,10 @@ import java.util.UUID;
 import org.springframework.stereotype.Component;
 
 /**
- * A change of a profile that makes the next run of every library on it a full one: refused while a
- * shared one runs, which would go on fetching as the new account under the old settings. A private
- * one never holds it up; the state its going run writes carries the old settings basis, so the next
- * run discards it ({@code SyncStateBasis}), and the going run removes nothing for being absent.
- * Afterwards the managers of each library - the owner and every holder of {@code MANAGER} or more,
- * groups resolved to their members - are told (ADR-0019), in the transaction of the change.
+ * A profile change that makes every library's next run a full one: refused while a shared library
+ * runs. A running private one does not block it; its state carries the old basis and is discarded
+ * by the next run ({@code SyncStateBasis}). The managers of each library (owner and {@code MANAGER}
+ * or more, groups resolved) are told in the change's transaction (ADR-0019).
  */
 @Component
 class ProfileFullSync {

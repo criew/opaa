@@ -13,17 +13,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Routes an admitted document to the {@link DocumentFormat} responsible for its format (the format
- * chapter of the Handbuch).
- *
- * <p>Routing follows the detected content, not the file extension - the same question {@link
- * SupportedDocumentFormats#decideForFileName} already answers for admission, so the text-tolerant
- * special case for Markdown and Klartext is inherited rather than re-implemented. There is no
- * second admission list: this registry derives the admission from the same formats it routes on
- * ({@link #supportedFormats()}), and an admitted document always gets a pipeline, the fallback one
- * if no specialized pipeline claimed its format. Two pipelines claiming the same format fail at
- * context startup rather than letting bean ordering decide, as do two formats admitting the same
- * extension or media type.
+ * Routes an admitted document to its {@link DocumentFormat} by detected content, via {@link
+ * SupportedDocumentFormats#decideForFileName}; admission derives from the same formats ({@link
+ * #supportedFormats()}), and an admitted document always gets a pipeline, the fallback at least.
+ * Two pipelines claiming one format, or two formats admitting one extension or media type, fail at
+ * startup.
  */
 public class DocumentFormatRegistry {
 
@@ -94,20 +88,12 @@ public class DocumentFormatRegistry {
   }
 
   /**
-   * The pipeline and the extension it was routed on, for {@code file} - the pipeline result of
-   * {@link #pipelineFor(Path, String)} paired with the same {@link
-   * SupportedDocumentFormats.ContentDecision#detectedExtension()} that decided it, so a caller can
-   * hand both to {@link DocumentFormatSource#ofFile(Path, String, String)}. Kept as a nested record
-   * rather than a two-element return, so a future addition to what routing resolves does not ripple
-   * through every call site's argument list.
+   * The pipeline and the extension it was routed on, for {@link DocumentFormatSource#ofFile(Path,
+   * String, String)}.
    *
-   * @param detectedExtension {@code null} exactly when {@code pipeline} is the fallback because
-   *     routing could not resolve one (the content is not admitted at all, or reading it failed -
-   *     see {@link #pipelineFor(String, String)})
-   * @param formatDetectionFailed {@code true} only when {@code file}'s bytes could not be read for
-   *     detection at all (deleted, permission-denied, briefly locked) - distinct from a content
-   *     decision that admits nothing: a caller persisting {@code detectedExtension} must not treat
-   *     this transient case as a confirmed "no extension".
+   * @param detectedExtension {@code null} exactly when routing fell back to the fallback pipeline
+   * @param formatDetectionFailed {@code true} only when the bytes could not be read; transient, not
+   *     "no extension"
    */
   public record Routed(
       DocumentFormat pipeline,
@@ -188,14 +174,9 @@ public class DocumentFormatRegistry {
   }
 
   /**
-   * The id of the pipeline that claims {@code routingExtension} today - the counterpart of {@link
-   * #pipelineFor(String, String)} for a chunk's stored routing key rather than a freshly detected
-   * media type, so {@code PipelineReindexService} can tell whether a chunk is still routed the way
-   * it would be today without re-reading its source file.
-   *
-   * @param routingExtension {@code null} or {@link ChunkFormatMetadata#NO_ROUTING_EXTENSION} for a
-   *     chunk whose routing never resolved an extension - resolves to {@link #fallbackPipeline()}
-   *     the same way {@link #routedPipelineFor(String, String)} would have
+   * The id of the pipeline that claims a chunk's stored {@code routingExtension} today, without
+   * re-reading the source; {@code null} or {@link ChunkFormatMetadata#NO_ROUTING_EXTENSION}
+   * resolves to {@link #fallbackPipeline()}.
    */
   public String pipelineIdForRoutingExtension(String routingExtension) {
     if (routingExtension == null || routingExtension.isEmpty()) {

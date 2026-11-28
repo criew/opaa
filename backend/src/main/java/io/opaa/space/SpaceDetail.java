@@ -3,12 +3,10 @@ package io.opaa.space;
 import io.opaa.api.types.SpaceRole;
 
 /**
- * A space plus the values a detail response shows that the entity does not carry: the caller's
- * effective role - which may come from a group membership rather than a row of their own - the
- * derived state "Nachfolge offen" (ADR-0036, Entscheidung 6) and the installation-wide periods of
- * the automatic chat cleanup, and the instruction to the model the caller may read - none for
- * another person's personal space. Domain counterpart of the generated {@code SpaceResponse},
- * mapped by {@code SpaceResponseMapper}.
+ * A space plus what its detail response shows beyond the entity: the caller's effective role
+ * (possibly via a group), "Nachfolge offen" (ADR-0036, Entscheidung 6), the chat cleanup periods
+ * and the model instruction the caller may read (none for another person's personal space). Domain
+ * counterpart of {@code SpaceResponse}.
  */
 public record SpaceDetail(
     Space space,

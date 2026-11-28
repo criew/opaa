@@ -33,17 +33,10 @@ import java.util.function.Supplier;
 import org.springframework.stereotype.Service;
 
 /**
- * Tests a source configuration <em>before</em> a library is created or saved, and lists what a
- * source offers for selection. The configuration probed is the draft as {@link
- * EffectiveSourceSettings#ofDraft} composes it - with the defaults and sign-in of the chosen
- * profile, and the stored secret only where it may follow the address; the probe itself is the
- * connector's ({@link SourceConnector#testConnection}, {@link SourceBrowser}).
- *
- * <p>Without a {@code libraryId} a probe needs the connector release of its type or profile, as
- * creating the library would. With one it needs {@link AssetRole#MANAGER} on that library; another
- * profile than the library's needs its release too and is probed as a draft, so neither the
- * library's lock nor its missing profile stands in the way of repairing it. {@code
- * RateLimitConfiguration} caps both endpoints; no response reveals more than a count.
+ * Tests a source configuration before saving and lists what a source offers, probing the draft of
+ * {@link EffectiveSourceSettings#ofDraft} via the connector. Without {@code libraryId} it needs the
+ * connector release; with one {@link AssetRole#MANAGER} (another profile also its release), so a
+ * locked library can be repaired. Rate-limited; no response reveals more than a count.
  */
 @Service
 public class SourceConnectionTestService {

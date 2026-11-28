@@ -3,7 +3,6 @@ package io.opaa.account;
 import io.opaa.api.types.LocalAccountState;
 import io.opaa.api.types.ProviderType;
 import io.opaa.api.types.SystemRole;
-import io.opaa.common.ValidationException;
 import java.util.UUID;
 
 /**
@@ -52,22 +51,11 @@ public record AccountQuery(
   }
 
   public AccountQuery {
-    if (page < 0 || page > MAX_PAGE) {
-      throw new ValidationException(
-          "Die Seitennummer muss zwischen 0 und " + MAX_PAGE + " liegen.");
-    }
-    if (size < 1 || size > MAX_PAGE_SIZE) {
-      throw new ValidationException(
-          "Die Seitengröße muss zwischen 1 und " + MAX_PAGE_SIZE + " liegen.");
-    }
+    LocalUserQuery.requirePage(page, size);
     if (sort == null) {
       sort = Sort.DISPLAY_NAME;
     }
-    query = query == null || query.isBlank() ? null : query.trim();
-    if (query != null && query.length() > MAX_QUERY_LENGTH) {
-      throw new ValidationException(
-          "Der Suchbegriff darf höchstens " + MAX_QUERY_LENGTH + " Zeichen lang sein.");
-    }
+    query = LocalUserQuery.normalizedQuery(query);
   }
 
   /** Whether one of the filters that only a local account can satisfy is set. */

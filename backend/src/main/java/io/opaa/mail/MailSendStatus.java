@@ -3,9 +3,8 @@ package io.opaa.mail;
 import java.time.Instant;
 
 /**
- * When mail last worked and when it last did not (ADR-0033 Entscheidung 10), as stored in {@code
- * mail_settings} by whichever instance sent last; {@link MailSettingsService#status()} reads it
- * from the row on every call.
+ * When mail last worked and last failed (ADR-0033 Entscheidung 10), as stored in {@code
+ * mail_settings} by whichever instance sent last.
  *
  * @param lastSuccessAt when a message was last handed to the SMTP server, {@code null} if never
  * @param lastFailureAt when an attempt last failed, {@code null} if never

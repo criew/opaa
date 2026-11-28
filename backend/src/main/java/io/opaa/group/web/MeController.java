@@ -14,13 +14,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Self-service endpoints scoped to the caller, deliberately separate from {@link
- * io.opaa.auth.web.UserInfoController} (which owns {@code /api/v1/auth/me}, the identity endpoint
- * used during login) and from {@link GroupController} (which acts on one named group). {@link
- * #myGroups} exists because the library-creation dialog needs the caller's own group memberships to
- * offer a GROUP owner - {@code GroupService#listMyGroups}'s Javadoc explains why {@code listGroups}
- * cannot serve that purpose; {@link #myCapabilities} for the same reason on the creation dialogs
- * themselves.
+ * Self-service endpoints scoped to the caller, separate from {@link
+ * io.opaa.auth.web.UserInfoController} ({@code /api/v1/auth/me}) and {@link GroupController}.
+ * {@link #myGroups} and {@link #myCapabilities} feed the creation dialogs (see {@code
+ * GroupService#listMyGroups}).
  */
 @RestController
 @RequestMapping("/api/v1/me")

@@ -4,12 +4,9 @@ import java.time.LocalDate;
 import java.util.Set;
 
 /**
- * Whether a date a file format declares about itself can be read as the document's Datum/Stand.
- *
- * <p>A file written by a document generator carries the generator's own template date rather than
- * the document's: {@code python-docx} stamps 2013-12-23, {@code python-pptx} 2013-01-27, ReportLab
- * 2000-01-01 in its reproducible mode. Such a date is "keine Angabe", never a Stand - and it is the
- * most damaging kind of wrong value, because it looks like a properly filled field.
+ * Whether a self-declared file date can be the document's Datum/Stand: generator template dates
+ * ({@code python-docx} 2013-12-23, {@code python-pptx} 2013-01-27, ReportLab 2000-01-01) are "keine
+ * Angabe".
  */
 final class GeneratorDefaultDate {
 

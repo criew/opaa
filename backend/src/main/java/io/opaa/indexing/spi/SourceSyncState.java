@@ -22,16 +22,10 @@ import org.hibernate.type.SqlTypes;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * The resumption state of one library whose connector lists its source completely (ADR-0023,
- * Entscheidung 4; ADR-0027, Entscheidung 3): which scopes - Confluence space keys, S3 {@code
- * bucket/prefix} keys - the running full sync has already completed, so an aborted run is resumed
- * scope by scope instead of from scratch; when the last full sync completed; and, for a connector
- * with an incremental mode, the anchor or the change cursors the next incremental run reads from.
- * Keyed by library alone. Absent for a library that never ran a full sync, and deleted by its
- * connector whenever the address or the selection changes: "no state" is how the next run learns it
- * has to be a full one that starts over. A state also names the {@code SyncStateBasis} it was
- * written under; a run under another one discards it ({@link #adoptSettingsBasis}), so a state a
- * run wrote back after such a change, or one a restart left, is never continued.
+ * Resumption state of a library whose connector lists completely (ADR-0023, Entscheidung 4;
+ * ADR-0027, Entscheidung 3): completed scopes of the running full sync, last full sync, incremental
+ * cursors. Absent or deleted means the next run is a full one from scratch; a state written under
+ * another {@code SyncStateBasis} is discarded ({@link #adoptSettingsBasis}).
  */
 @Entity
 @Table(name = "source_sync_state")
@@ -353,12 +347,10 @@ public class SourceSyncState {
   }
 
   /**
-   * What the last complete full sync remembered of a store's folders (ADR-0045, Entscheidung 4). A
-   * memory written under an older basis may carry fields this one no longer has; they are ignored.
+   * Folder memory of the last complete full sync (ADR-0045, Entscheidung 4); unknown fields are
+   * ignored.
    *
-   * @param basis what the markers were judged under (size bound, formats); another basis voids them
-   * @param establishedAt when a full sync last listed every folder without them
-   * @param containers per container key, the marker of every folder by hierarchy path
+   * @param basis what the markers were judged under; another basis voids them
    */
   @JsonIgnoreProperties(ignoreUnknown = true)
   public record SubtreeMemory(
@@ -414,17 +406,10 @@ public class SourceSyncState {
   }
 
   /**
-   * The round of a file sync that may span several runs (ADR-0045, Entscheidung 6).
+   * Round of a file sync over several runs (ADR-0045, Entscheidung 6).
    *
-   * @param scanId names the round, also in the presence it writes
-   * @param basis what the round's folder markers were judged under (size bound, formats)
-   * @param memoryEstablishedAt what the folder memory of the round counts its age from
-   * @param containers per container key, how far the round got
-   * @param markers per container key, the first marker the round saw for every folder it listed
-   * @param carried per container key, the recalled markers of folders reported unchanged
    * @param unsettled per container key, folders whose stored state the round could not settle
-   * @param proof the store's absence proof the round's presence was written under; another one does
-   *     not continue the round
+   * @param proof the absence proof of the round's presence; another one does not continue it
    */
   @JsonIgnoreProperties(ignoreUnknown = true)
   public record ScanProgress(
@@ -454,11 +439,8 @@ public class SourceSyncState {
   /**
    * How far one container got in the round.
    *
-   * @param checkpoint where its listing resumes, {@code null} to start it from scratch
-   * @param restarts how often in a row its checkpoint expired
-   * @param entries the entries listed up to the checkpoint, or in total once completed
-   * @param resumable whether its store gave a checkpoint - only then is a completed one skipped
-   * @param revisitsSeen the revisits visible when its listing started from scratch
+   * @param checkpoint where its listing resumes, {@code null} to start from scratch
+   * @param resumable whether its store gave a checkpoint; only then is a completed one skipped
    */
   @JsonIgnoreProperties(ignoreUnknown = true)
   public record ContainerProgress(

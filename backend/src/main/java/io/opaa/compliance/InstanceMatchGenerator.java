@@ -16,13 +16,9 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Entry point of {@code ./gradlew complianceInstanceMatch}: writes {@value #MARKDOWN_FILE} and
- * {@value #JSON_FILE} into an output directory. Reads files only, so it runs offline and without
- * access to the instance, also at the data protection officer's.
- *
- * <p>Arguments: {@code --out <dir>}, {@code --delta <file>} (the {@code manifest-delta.json} of
- * {@code ./gradlew complianceDelta} or of the update package), {@code --export <file>} (the JSON of
- * {@code GET /api/v1/admin/compliance/data-collection-disclosure}) and optionally {@code
- * --previous-export <file>}, an earlier export of the same instance.
+ * {@value #JSON_FILE}, offline from files only. Arguments: {@code --out <dir>}, {@code --delta
+ * <file>} ({@code manifest-delta.json}), {@code --export <file>} (the data collection disclosure
+ * JSON) and optionally {@code --previous-export <file>} of the same instance.
  */
 public final class InstanceMatchGenerator {
 

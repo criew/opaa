@@ -24,13 +24,10 @@ import org.apache.pdfbox.pdmodel.font.PDType1Font;
 import org.apache.pdfbox.pdmodel.font.Standard14Fonts.FontName;
 
 /**
- * Lays a {@link ChatTranscript} out as an A4 PDF with the standard fonts, so nothing is embedded.
- * The answer's Markdown is reduced to readable text (no syntax characters). Typographic characters
- * outside the fonts' WinAnsi range get a plain stand-in ({@link #SUBSTITUTES}), invisible format
- * characters are dropped, anything else is printed as {@code ?} rather than failing the export.
- * Line breaking measures each glyph once, and every pattern either cannot backtrack (possessive) or
- * looks at most {@link #SPAN} characters ahead per position, so rendering stays linear in the text
- * however it is built.
+ * Lays a {@link ChatTranscript} out as an A4 PDF with the standard fonts, nothing embedded;
+ * Markdown is reduced to plain text. Characters outside WinAnsi get a stand-in ({@link
+ * #SUBSTITUTES}) or {@code ?}, never a failure. Patterns are possessive or look at most {@link
+ * #SPAN} ahead, so rendering stays linear.
  */
 final class ChatPdfRenderer {
 

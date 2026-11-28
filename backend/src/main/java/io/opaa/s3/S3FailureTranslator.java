@@ -25,12 +25,10 @@ import software.amazon.awssdk.services.s3.model.NoSuchBucketException;
 import software.amazon.awssdk.services.s3.model.NoSuchKeyException;
 
 /**
- * Turns every failure of an SDK call into one of the {@link S3AccessException} kinds - by modeled
- * exception type first, then by error code, then by HTTP status in the light of the {@link
- * S3Operation}. The SDK's own exception is never attached: its message can carry the request URL
- * and the access key id. Shared by the connector's store and the upload storage (ADR-0030,
- * Entscheidung 8); {@code allowlistHint} names the allowlist variable of the side that owns the
- * client, so a refused target tells the operator which setting unblocks it.
+ * Maps every SDK failure to an {@link S3AccessException} kind: by exception type, then error code,
+ * then HTTP status per {@link S3Operation}. The SDK exception is never attached (ADR-0030,
+ * Entscheidung 8); {@code allowlistHint} names the allowlist variable that unblocks a refused
+ * target.
  */
 public final class S3FailureTranslator {
 

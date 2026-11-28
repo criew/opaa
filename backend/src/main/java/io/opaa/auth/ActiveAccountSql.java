@@ -1,14 +1,9 @@
 package io.opaa.auth;
 
 /**
- * The SQL sibling of {@code io.opaa.account.AccountActivityService#activeAmong}: the same
- * definition of an active account, for a caller that only wants the <b>number</b> and must not load
- * the accounts to get it. Both encodings are held together by a parity test, so a change to one
- * without the other fails the build.
- *
- * <p>{@link #PREDICATE} expects the {@code users} row under the alias {@code u} and one named
- * parameter {@code :now}, the moment the definition is evaluated at - supplied by the caller from
- * the same {@link java.time.Clock} the Java path uses, never by the database's own clock.
+ * The SQL sibling of {@code io.opaa.account.AccountActivityService#activeAmong} for counting, held
+ * together by a parity test. {@link #PREDICATE} expects {@code users} as alias {@code u} and {@code
+ * :now} from the caller's {@link java.time.Clock}, never the database clock.
  */
 public final class ActiveAccountSql {
 

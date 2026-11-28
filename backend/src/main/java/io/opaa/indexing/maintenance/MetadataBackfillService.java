@@ -42,15 +42,10 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
 /**
- * The deterministic core-metadata backfill over a library's Altbestand (ADR-0024): every {@code
- * INDEXED} document whose {@code metadata_extraction_version} is missing or below {@link
- * CoreMetadataExtractor#EXTRACTION_VERSION} is re-read from its original through {@link
- * DocumentMetadataService#reextractFromFile} - no re-chunking, no embedding, no model call.
- *
- * <p>Resumable by construction, like {@link io.opaa.indexing.maintenance.PipelineReindexService}:
- * the remaining work is re-derived on every call, and an unadvanceable document is scanned past by
- * offset. Pausing is not calling again. A system process without a person's rights context, never
- * scheduled.
+ * Deterministic core-metadata backfill (ADR-0024): every {@code INDEXED} document below {@link
+ * CoreMetadataExtractor#EXTRACTION_VERSION} is re-read via {@link
+ * DocumentMetadataService#reextractFromFile}, without re-chunking, embedding or model call.
+ * Resumable like {@link PipelineReindexService}; a system process, never scheduled.
  */
 @Service
 public class MetadataBackfillService {
@@ -107,12 +102,10 @@ public class MetadataBackfillService {
   }
 
   /**
-   * Advances up to {@code batchSize} pending documents of {@code libraryId}, which must belong to
-   * {@code organizationId} (a foreign library is absent, not forbidden: 404). Call repeatedly until
-   * the result {@link MetadataBackfillResult#isEmpty() is empty}. Deliberately not
-   * {@code @Transactional}: each document commits on its own inside {@link
-   * DocumentMetadataService}, so an interrupted batch keeps every document it finished. With the
-   * metadata feature off (ADR-0044) nothing is advanced; the documents stay pending.
+   * Advances up to {@code batchSize} pending documents of {@code libraryId} (a foreign library is
+   * 404). Call until the result {@link MetadataBackfillResult#isEmpty() is empty}. Not
+   * {@code @Transactional}: each document commits on its own. With the metadata feature off
+   * (ADR-0044) nothing is advanced.
    */
   public MetadataBackfillResult backfillBatch(UUID organizationId, UUID libraryId, int batchSize) {
     if (!featureFlags.isEnabled(Feature.METADATA)) {
@@ -256,12 +249,9 @@ public class MetadataBackfillService {
   }
 
   /**
-   * A pending document a backfill call can still advance: a local file, a top-level document whose
-   * connector rebuilds its properties from the row, or a remote document not yet marked for its
-   * next connector run. That last leg relies on {@link DocumentRepository#markForReindexOnNextRun}
-   * clearing {@code checksum} - excluding an already-marked document is what lets the run drain
-   * instead of re-marking the same rows. Type keys have the form {@code [A-Z][A-Z0-9_]*} and are
-   * safe as literals.
+   * SQL for a pending document a call can still advance. Excludes remote documents already marked
+   * (cleared {@code checksum} via {@link DocumentRepository#markForReindexOnNextRun}), so the run
+   * drains. Type keys match {@code [A-Z][A-Z0-9_]*} and are safe as literals.
    */
   private String advanceableSql(String alias) {
     List<String> rowDeclared =

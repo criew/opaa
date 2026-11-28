@@ -8,14 +8,10 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * The rule behind {@link ValidSecret}, also usable without Bean Validation ({@link #isStrong}): a
- * trimmed value of at least {@value #MIN_LENGTH} characters that neither starts with one of the
- * placeholders below nor contains the {@link #NON_PRODUCTION_MARKER}, compared case-insensitively,
- * and is none of the signing secrets once published in this repository. Below 32 characters,
- * brute-forcing the derived keys becomes feasible; the placeholders are what an operator who forgot
- * to set a real value, or copied a value from the repository's CI files ({@code ci-only-...}),
- * would run with. {@link #isPubliclyKnownEncryptionKey} is the matching rule for the AES keys,
- * which are random bytes and cannot carry a readable prefix.
+ * The rule behind {@link ValidSecret}, also usable directly ({@link #isStrong}): trimmed, at least
+ * {@value #MIN_LENGTH} characters, no placeholder prefix below, not containing {@link
+ * #NON_PRODUCTION_MARKER} (case-insensitive), and none of the signing secrets once published in
+ * this repository. {@link #isPubliclyKnownEncryptionKey} is the matching rule for AES keys.
  */
 public class SecretValidator implements ConstraintValidator<ValidSecret, String> {
 

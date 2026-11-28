@@ -14,13 +14,9 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * The tool a tool-calling measurement offers the model: either the mock search of the case base
- * ({@code mock-tool.json}, two parameters) or the definition of the agent loop's own {@code
- * search_knowledge}. The model only ever sees the definition; {@link ToolCallingRunner} answers
- * each call from the case, so {@link #callback()} never executes anything.
+ * The tool a measurement offers the model: the case base's mock search or the agent loop's own
+ * {@code search_knowledge}. {@link #callback()} never executes anything.
  *
- * @param inputSchema the JSON schema exactly as offered to the model
- * @param queryParameter the argument carrying the search text
  * @param maxResultsParameter the argument limiting the hits, {@code null} when the tool has none
  * @param limitReachedNotice appended to the result of the last call the limit allows
  */

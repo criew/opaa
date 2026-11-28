@@ -3,14 +3,10 @@ package io.opaa.security;
 import java.util.Objects;
 
 /**
- * The value of an entity attribute that a JPA converter stores through {@link CredentialsEncryptor}
- * bound to its row (ADR-0064). A converter never learns which row it converts, so the binding
- * travels with the value: the entity creates a new value with {@link #of(String, CipherBinding)}
- * from its own id, and reads a loaded one with {@link #read(CipherBinding)}, again naming its id.
- *
- * <p>Immutable, with value equality, so that dirty checking sees a change exactly when the entity
- * set a new value: a loaded value equals itself until it is replaced, and is written back as it was
- * read - also when its key is missing and it cannot be decrypted.
+ * An entity attribute value stored through {@link CredentialsEncryptor} bound to its row
+ * (ADR-0064): created with {@link #of(String, CipherBinding)} and read with {@link
+ * #read(CipherBinding)}, each naming the entity's id. Immutable with value equality, so a loaded
+ * value is written back as read, even when undecryptable.
  */
 public final class EncryptedCredentials {
 

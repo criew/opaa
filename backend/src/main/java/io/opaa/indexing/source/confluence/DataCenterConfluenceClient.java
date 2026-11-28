@@ -8,11 +8,8 @@ import java.util.Set;
 import tools.jackson.databind.JsonNode;
 
 /**
- * Confluence Data Center adapter: the v1 {@code /rest/api} with {@code start}/{@code limit}
- * pagination - followed through the instance's own {@code _links.next}, which Data Center gives
- * relative to {@code _links.base} (the instance address including its context path) - and {@code
- * expand} for nested data ({@code version}, {@code ancestors}, {@code body.storage}, {@code
- * space}). Authentication is {@code Bearer <PAT>} ({@link
+ * Confluence Data Center adapter: v1 {@code /rest/api}, paginated via {@code _links.next} relative
+ * to {@code _links.base}, {@code expand} for nested data; {@code Bearer <PAT>} ({@link
  * ConfluenceCredentials.DataCenterPersonalAccessToken}).
  */
 final class DataCenterConfluenceClient extends AbstractConfluenceClient {

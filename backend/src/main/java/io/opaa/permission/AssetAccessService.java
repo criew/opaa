@@ -25,29 +25,12 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Component;
 
 /**
- * The one rights formula for an asset of any {@link AssetType}: the highest role a user reaches on
- * an asset and the set of asset ids they may read at all - through a direct grant, a grant to one
- * of their groups, or a grant to "Alle Konten". All three read the same table: organization-wide
- * reach is a grant like any other (ADR-0037), so no caller hands in a reach it read off the asset
- * shell.
- *
- * <p>Two access paths, deliberately not unified:
- *
- * <ul>
- *   <li>{@link #effectiveRole} is a single-asset lookup on the hot path of every CRUD request and
- *       is cached per asset, invalidated after commit whenever a grant on that asset changes -
- *       mirroring {@link GroupMembershipResolver}'s cache and invalidation pattern, and emptied on
- *       every instance when {@code asset_grants} changes anywhere (ADR-0053, Entscheidung 5).
- *   <li>{@link #readableAssetIds}, backing the permission-aware vector search filter, is
- *       deliberately <b>not</b> cached: it is a single indexed query per source, so a revoked grant
- *       takes effect on the very next query without depending on a second cache-invalidation path
- *       being correct - the search filter is where a stale cache would leak data, not merely delay
- *       a UI refresh.
- * </ul>
- *
- * <p><b>No system-admin bypass anywhere in this class.</b> The administrative floor belongs to the
- * asset administration ({@code io.opaa.asset}), and only to administration - never to the search
- * (ADR-0036, Entscheidung 1).
+ * The one rights formula for an asset of any {@link AssetType}: the highest role a user reaches and
+ * the asset ids they may read - via direct grant, group grant or grant to "Alle Konten" (ADR-0037).
+ * {@link #effectiveRole} is cached per asset, invalidated after commit and on every instance when
+ * {@code asset_grants} changes (ADR-0053, Entscheidung 5); {@link #readableAssetIds} (search
+ * filter) is never cached. No system-admin bypass anywhere in this class (ADR-0036, Entscheidung
+ * 1).
  */
 @Component
 public class AssetAccessService implements InvalidationSubscriber, MeteredCaches {
@@ -120,18 +103,9 @@ public class AssetAccessService implements InvalidationSubscriber, MeteredCaches
   }
 
   /**
-   * The effective {@link AssetRole} for every one of {@code assetIds}, for {@code userId} - the
-   * list counterpart of {@link #effectiveRole}, deliberately not built by calling that method once
-   * per asset:
-   *
-   * <ul>
-   *   <li><b>Correctness:</b> list membership comes from {@link #readableAssetIds}, which is
-   *       deliberately uncached so a just-granted or just-revoked right is reflected immediately,
-   *       while {@link #effectiveRole} reads the separately cached per-asset grants, invalidated
-   *       only after commit. This method instead reads every grant for {@code assetIds} in one
-   *       query, giving the same freshness guarantee.
-   *   <li><b>Performance:</b> one query for N assets instead of up to N queries on a cold cache.
-   * </ul>
+   * The effective {@link AssetRole} for every one of {@code assetIds}, for {@code userId}, read in
+   * one uncached query - as fresh as {@link #readableAssetIds}, unlike the cached {@link
+   * #effectiveRole}.
    *
    * @return one entry per requested id; {@code null} value where nothing reaches the user.
    */
@@ -227,21 +201,13 @@ public class AssetAccessService implements InvalidationSubscriber, MeteredCaches
   }
 
   /**
-   * Whether {@code userId} holds {@link AssetRole#OWNER} on the asset on a basis they did not
-   * create for themselves: an unexpired {@code OWNER} grant somebody else issued, or one they
-   * issued to themselves while being the asset's named owner ({@code namedOwner}, which the asset
-   * shell decides). There is no administrative floor here, so an {@code OWNER} grant an
-   * administrator issued to themselves through such a floor does not count - closing the two-step
-   * path "grant myself OWNER via the administrative floor, then act as the responsible owner".
-   * {@link AssetGrant#updateRole} carries the changer into {@code grantedByUserId} on a role change
-   * <em>and</em> on the revival of an expired grant, so both raising a pre-existing foreign grant
-   * to {@code OWNER} and re-arming an expired foreign {@code OWNER} grant at an unchanged role
-   * count as self-issued - the expiry filter below is what makes the second case necessary.
+   * Whether {@code userId} holds {@link AssetRole#OWNER} on a basis they did not create themselves:
+   * an unexpired {@code OWNER} grant somebody else issued (changers count as issuers, {@link
+   * AssetGrant#updateRole}), or a self-issued one while being the named owner - never via the
+   * administrative floor.
    *
-   * @param groupIds the caller's groups, as {@link #groupIdsForUser} returned them to whoever
-   *     decided {@code namedOwner} - passed in rather than resolved again, so an invalidation
-   *     between the two reads cannot pair a stale {@code namedOwner} with a fresh reach and fail
-   *     open.
+   * @param groupIds the caller's groups exactly as used to decide {@code namedOwner}, so a stale
+   *     {@code namedOwner} cannot pair with a fresh reach and fail open.
    */
   public boolean holdsIndependentOwnerRole(
       AssetType assetType, UUID assetId, UUID userId, Set<UUID> groupIds, boolean namedOwner) {

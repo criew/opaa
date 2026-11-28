@@ -102,12 +102,8 @@ public class IndexingJob {
   private UUID ownerInstanceId;
 
   /**
-   * Who started this run - {@link JobTriggerSource#MANUAL} unless {@link
-   * io.opaa.indexing.job.IndexingJobService#startJob(java.util.UUID, java.util.UUID,
-   * JobTriggerSource, io.opaa.api.types.IndexingRunMode)} was called with {@link
-   * JobTriggerSource#SCHEDULED}. {@code KnowledgeLibraryService} uses this to compute {@code
-   * LibraryResponse.lastScheduledRunsFailed} without conflating a manual retry with the scheduled
-   * runs it retried after.
+   * Who started this run; lets {@code KnowledgeLibraryService} compute {@code
+   * lastScheduledRunsFailed} without counting a manual retry.
    */
   @Enumerated(EnumType.STRING)
   @Column(name = "triggered_by", nullable = false, length = 20)

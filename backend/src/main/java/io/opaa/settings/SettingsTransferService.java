@@ -35,21 +35,13 @@ import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
 
 /**
- * Exports every {@link SettingsSection} into one {@link SettingsDocument} and applies such a
- * document, system administration only (ADR-0060, Entscheidung 12).
- *
- * <p>An import runs in one transaction: each section the document carries and that differs from the
- * installation goes through {@link SettingsSection#apply}, so a refused value rolls back every
- * section before it. The preview runs the very same path and rolls back at the end, so it cannot
- * judge a document differently than the import. A section the document does not carry stays as it
- * is, a key a section does not carry keeps its value, and a document equal to the installation
- * changes and writes nothing. The changes of one import share a correlation reference with its
- * {@link AuditEventType#SETTINGS_IMPORTED} entry, which also names the changed security-relevant
- * keys as {@code <section>.<key>}, never their values. An import that changes a security-relevant
- * key demands a recent sign-in ({@link RecentLoginPolicy}) and otherwise rolls back; the preview
- * does not. Preview and import together are bounded by an installation-wide counter ({@link
- * #CALLS_PER_WINDOW} per {@link #WINDOW}), counted before the transaction so a rolled-back preview
- * still counts.
+ * Exports every {@link SettingsSection} into one {@link SettingsDocument} and applies one, system
+ * administration only (ADR-0060, Entscheidung 12). An import runs in one transaction through each
+ * differing section's {@link SettingsSection#apply}; the preview runs the same path and rolls back.
+ * Missing sections and keys stay as they are. One {@link AuditEventType#SETTINGS_IMPORTED} entry
+ * names changed security-relevant keys, never values; changing one demands a recent sign-in ({@link
+ * RecentLoginPolicy}). Preview and import share an installation-wide limit of {@link
+ * #CALLS_PER_WINDOW} per {@link #WINDOW}, counted before the transaction.
  */
 @Service
 public class SettingsTransferService {
@@ -251,7 +243,7 @@ public class SettingsTransferService {
     List<FieldError> errors = new ArrayList<>();
     if (!FORMAT.equals(document.format())) {
       errors.add(
-          new FieldError("format", INVALID, "Die Datei ist kein Einstellungsdokument von OPAA."));
+          new FieldError("format", INVALID, "Die Datei ist kein Einstellungsdokument von opaa."));
     }
     if (!Integer.valueOf(FORMAT_VERSION).equals(document.formatVersion())) {
       errors.add(

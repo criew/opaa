@@ -19,12 +19,11 @@ import org.springframework.stereotype.Component;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * The start-up of the installation (ADR-0060; ADR-0053: "Sperre"): after the instance is admitted
- * to the register and before the web server starts, it completes a due installation, applies the
- * answer file or stores the token, printing a generated one once. The {@code dev} mode installs
- * itself, its embedding model included, before the index reconciliation of the next phase. Only a
- * completed installation runs {@code OPAA_LOCAL_ADMIN_RESET}. A completed installation without a
- * chat or embedding model is a regular state; the model administration sets them later.
+ * The start-up of the installation (ADR-0060; ADR-0053: "Sperre"), after register admission and
+ * before the web server: completes a due installation, applies the answer file or stores the token
+ * (a generated one printed once). {@code dev} installs itself, embedding model included. Only a
+ * completed installation runs {@code OPAA_LOCAL_ADMIN_RESET}; one without chat or embedding model
+ * is a regular state.
  */
 @Component
 class InstallationStartup implements SmartLifecycle {
@@ -112,7 +111,7 @@ class InstallationStartup implements SmartLifecycle {
     providerRegistry.refresh();
     if (!completed) {
       log.warn(
-          "OPAA is in installation mode: every API outside the installation answers 503 until"
+          "opaa is in installation mode: every API outside the installation answers 503 until"
               + " the installation is completed");
       if (!properties.allowedCidrs().isEmpty() && trustedProxyCidrs.isEmpty()) {
         log.warn(

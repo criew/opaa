@@ -19,13 +19,9 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Every {@link SourceConnector} by the source type it serves - the one way the administration
- * reaches a connector, and the only list of source types there is (ADR-0038). Built from the
- * connector beans; startup fails when two connectors serve the same type, when no connector serves
- * {@link SourceType#UPLOAD}, when a connector other than that one accepts uploads (the upload
- * store, its folders and originals are keyed to {@code UPLOAD}), when a connector names a push
- * intake without handling one or the other way round, or when its profile declaration breaks the
- * rules of ADR-0038.
+ * Every {@link SourceConnector} by source type, the only list of source types (ADR-0038). Startup
+ * fails on duplicate types, no {@link SourceType#UPLOAD} connector, another connector accepting
+ * uploads, an inconsistent push intake, or a profile declaration breaking ADR-0038.
  */
 public class SourceConnectorRegistry implements ConnectorDataFlows {
 
@@ -172,9 +168,8 @@ public class SourceConnectorRegistry implements ConnectorDataFlows {
   }
 
   /**
-   * The address a reader may open for {@code document}, {@code null} where its {@code filePath} is
-   * a server-local path or an identity that opens nowhere. Deliberately visible to every reader: it
-   * names one document's origin, not the library's source configuration.
+   * The address a reader may open for {@code document}, {@code null} for a server-local path or an
+   * identity that opens nowhere. Visible to every reader.
    */
   public String deepLink(Document document) {
     boolean linkable =

@@ -3,15 +3,11 @@ package io.opaa.query.toolloop;
 import java.time.Duration;
 
 /**
- * The limits of one run. In {@link AgentRunSpec} every {@code null} component falls back to the
- * default of an agent without limits of its own, and no component goes above the system limit;
- * {@link AgentSystemLimits#current()} sets all four.
+ * The limits of one run. In {@link AgentRunSpec} a {@code null} component falls back to the
+ * default, and no component exceeds the system limit ({@link AgentSystemLimits#current()}).
  *
- * @param maxToolCalls tool calls per run, over all tools.
- * @param maxSearchCalls calls of {@code search_knowledge} per run.
  * @param maxDuration wall-clock time of a run, without the closing answer call.
- * @param maxCollectedChars characters of all tool results of a run together - the context that
- *     grows with every step.
+ * @param maxCollectedChars characters of all tool results of a run together.
  */
 public record AgentLimits(
     Integer maxToolCalls, Integer maxSearchCalls, Duration maxDuration, Integer maxCollectedChars) {

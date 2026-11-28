@@ -6,14 +6,10 @@ import java.time.Instant;
 import java.util.Objects;
 
 /**
- * Published inside the transaction of an account's erasure ({@link AccountErasureService}), after
- * its checks and before the {@code users} row loses its personal reference. Each listener removes
- * what the person holds in its own package; the row stays, so no foreign key forces an order beyond
- * the one below. A listener may still refuse with a {@code ConflictException}, which rolls back the
- * whole erasure - the chats refuse while their deletion is held or a hold is requested.
- *
- * <p>A plain {@code @EventListener} runs in the publisher's transaction: everything a listener
- * writes commits with the erasure or not at all.
+ * Published inside the transaction of an account's erasure ({@link AccountErasureService}), before
+ * the {@code users} row loses its personal reference; each listener removes what the person holds
+ * in its package. A listener may refuse with {@code ConflictException}, rolling back the whole
+ * erasure.
  */
 public record AccountErasureEvent(CurrentUser actor, User user, Instant at) {
 

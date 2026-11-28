@@ -5,13 +5,10 @@ import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
 
 /**
- * Micrometer metrics of the chat package: every outcome of the Gesprächsnotiz condensation,
- * separated by {@code reason} rather than spread over several metric names, mirroring {@code
- * opaa.query.decomposition.fallback}; and the duration of the chat search, which carries no tag at
- * all - neither the term nor the person may reach a metric (ADR-0066, Entscheidung 5).
- *
- * <p>The condensation is never retried, so its counter is the only trace a lost turn leaves - the
- * note itself looks exactly like a turn that genuinely carried no Angabe.
+ * Micrometer metrics of the chat package: every outcome of the Gesprächsnotiz condensation by
+ * {@code reason}, and the untagged duration of the chat search - neither term nor person may reach
+ * a metric (ADR-0066, Entscheidung 5). The condensation is never retried, so its counter is the
+ * only trace of a lost turn.
  */
 public class ChatMetrics {
 
@@ -85,10 +82,8 @@ public class ChatMetrics {
   }
 
   /**
-   * The condensation pool refused the task, so it never ran at all. Counted here rather than only
-   * logged: the condensation runs once per <em>turn</em>, so a burst of concurrent turns is exactly
-   * when the pool overflows - and an uncounted rejection would make the "Fehlschläge nahe null"
-   * metric look best under load.
+   * The condensation pool refused the task, so it never ran; counted, since rejections peak under
+   * load.
    */
   public void recordRejectedNoteExtraction() {
     rejectedNoteExtractionCounter.increment();

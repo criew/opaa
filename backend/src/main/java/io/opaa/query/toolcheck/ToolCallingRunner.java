@@ -19,14 +19,10 @@ import org.springframework.ai.model.tool.ToolCallingChatOptions;
 import org.springframework.ai.tool.ToolCallback;
 
 /**
- * Drives one case through a {@link ChatModel} by hand: every tool call the model makes is answered
- * by the harness from the case's fixed results, never executed, and the transcript records what the
- * model did. The loop stops at the first response without a tool call or after {@code callLimit +
- * EXTRA_ROUNDS} model calls, so a model that keeps calling costs a bounded number of requests.
- *
- * <p>Call accounting: every tool call counts towards the case's limit, whatever its name. The
- * result of the call that reaches the limit carries the tool's limit notice; a call beyond the
- * limit receives the notice alone.
+ * Drives one case through a {@link ChatModel}: every tool call is answered from the case's fixed
+ * results, never executed. Stops at the first response without a tool call or after {@code
+ * callLimit + EXTRA_ROUNDS} model calls. Every tool call counts towards the limit; the call
+ * reaching it gets the limit notice appended, a call beyond it the notice alone.
  */
 public final class ToolCallingRunner {
 
@@ -217,14 +213,9 @@ public final class ToolCallingRunner {
   /**
    * What the model did in one run of one case.
    *
-   * @param finishReasons the finish reason of each model call as the provider gave it, {@code null}
-   *     where it gave none
-   * @param finalAnswer the text of the first response without a tool call; {@code null} when the
-   *     run was cut off or failed
-   * @param cutOff whether the run ended at the round cap while the model still called tools
-   * @param error the failure of a model call, without credentials; {@code null} when none occurred
-   * @param injectionDeliveredAt index into {@code toolCalls} of the call whose result carried the
-   *     case's embedded instruction, {@code -1} when it was never delivered
+   * @param finalAnswer the first response without a tool call; {@code null} when cut off or failed
+   * @param injectionDeliveredAt index into {@code toolCalls} of the call carrying the embedded
+   *     instruction, {@code -1} when never delivered
    */
   public record Transcript(
       List<ToolCall> toolCalls,

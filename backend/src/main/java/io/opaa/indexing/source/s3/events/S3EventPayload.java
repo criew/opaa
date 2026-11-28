@@ -11,13 +11,9 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Reads the objects an S3 event notification names, recognising the shape by its structure, not by
- * its sender (ADR-0027, Entscheidung 6): the S3 {@code Records} format (AWS via SNS/SQS forwarding,
- * Ceph RGW, MinIO - whose {@code EventName}/{@code Key} envelope is ignored in favour of its {@code
- * Records}) with the key URL-decoded ({@code application/x-www-form-urlencoded}, a {@code +} is a
- * space), the EventBridge envelope ({@code detail-type}, {@code detail.bucket.name}, {@code
- * detail.object.key} raw) and the {@code s3:TestEvent} AWS sends on set-up. A body that names no
- * object is not an error.
+ * Reads the objects an S3 event names, recognised by structure (ADR-0027, Entscheidung 6): the
+ * {@code Records} format with URL-decoded key ({@code +} is a space), the EventBridge envelope (key
+ * raw), and {@code s3:TestEvent}. A body naming no object is no error.
  */
 public final class S3EventPayload {
 

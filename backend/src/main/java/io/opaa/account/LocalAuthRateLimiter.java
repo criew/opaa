@@ -1,32 +1,24 @@
 package io.opaa.account;
 
+import io.opaa.common.Sha256;
 import io.opaa.common.TooManyRequestsException;
 import io.opaa.observability.RateLimitMetrics;
 import io.opaa.ratelimit.RateLimitProperties;
 import io.opaa.ratelimit.RateLimitProperties.LocalAuthLimit;
 import io.opaa.ratelimit.RateLimitService;
 import io.opaa.ratelimit.RateLimitService.Decision;
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.util.EnumMap;
-import java.util.HexFormat;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
 
 /**
- * The local-auth limits that need more than the request path (ADR-0033, Entscheidung 9): the
- * password change and the confirmation of a sign-in per authenticated account (one shared budget
- * for both password checks of a running session), and registration and password reset per e-mail
- * address (callers ask {@link #requireAddressAllowance} before they do anything with the address).
- * A refusal is a {@link TooManyRequestsException} with the seconds to wait, which {@code
- * GlobalExceptionHandler} turns into {@code 429} with {@code Retry-After}. Addresses are keyed by a
- * hash of their lower-cased form and never held as text; with {@code opaa.rate-limit.enabled =
- * false} nothing is refused. Depends on {@code io.opaa.api}'s limiter and properties on purpose:
- * the rate-limit building blocks live there, and this class is the auth-side consumer of them, not
- * the other way round.
+ * Local-auth limits beyond the request path (ADR-0033, Entscheidung 9): password change and sign-in
+ * confirmation per account (one shared budget), registration and reset per address ({@link
+ * #requireAddressAllowance}, asked first). Refuses with {@link TooManyRequestsException} (429 with
+ * {@code Retry-After}). Addresses are keyed by a hash of their lower-cased form, never held as
+ * text; {@code opaa.rate-limit.enabled = false} refuses nothing.
  */
 @Component
 public class LocalAuthRateLimiter {
@@ -104,11 +96,6 @@ public class LocalAuthRateLimiter {
 
   private static String addressKey(String email) {
     String normalized = email.trim().toLowerCase(Locale.ROOT);
-    try {
-      MessageDigest digest = MessageDigest.getInstance("SHA-256");
-      return HexFormat.of().formatHex(digest.digest(normalized.getBytes(StandardCharsets.UTF_8)));
-    } catch (NoSuchAlgorithmException e) {
-      throw new IllegalStateException("SHA-256 is mandatory in every JVM", e);
-    }
+    return Sha256.hex(normalized);
   }
 }

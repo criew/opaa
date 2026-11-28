@@ -13,50 +13,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Records and reconstructs the permission-state history: every change to an {@link AssetGrant}, to
- * a group membership and to a {@link CapabilityGrant} is written here as a half-open interval, with
- * the operation that caused it - so a subject's reach is reconstructable at any past instant inside
- * the retention period, not only "now" (ADR-0016). Every recording method runs inside the caller's
- * own transaction (default propagation): a grant change and its history row commit or roll back
- * together, the same as any other write this class's callers already make in the same transaction.
- *
- * <p><b>All three ways of the readable-asset formula are here</b> (ADR-0037): the organization-wide
- * reach is a grant to {@code ALL_ACCOUNTS} and is historised in the same table as the other two.
- * {@code AssetVisibilityHistoryService} still records the release for Fremdzugaenge, and shares the
- * one {@link PermissionHistoryClock} with this class, so the interval contract below holds across
- * both tables.
- *
- * <p><b>Interval contract</b> (ADR-0032), holding for every row written from that change on - rows
- * written before it can still carry the empty intervals it prevents, and are not repaired:
- * successive <i>state</i> intervals of the same object have strictly increasing boundaries - two
- * changes that fall into the same clock tick still get different ones, because every boundary comes
- * from {@link PermissionHistoryClock} rather than from the wall clock directly. A state interval is
- * therefore never empty, and {@code validFrom <= asOf < validTo} has a solution for every state the
- * object held inside the retention period - a closed interval that ended before {@link
- * PermissionHistoryRetentionService#retentionCutoff()} is deleted and has none. Successive
- * intervals stay gapless: closing one and opening the next share a single boundary value.
- * Zero-length rows exist on purpose, but only as event markers ({@link AssetGrantHistory#terminal},
- * {@link GroupMembershipHistory#terminal}, {@link CapabilityGrantHistory#terminal}) recording a
- * revocation or deletion; they are exempt from the strictly-increasing rule and are never selected
- * by the reconstruction. The contract orders the <i>issuing</i> of boundaries, not the commits
- * around them: that two concurrent transactions cannot leave an interleaved chain behind is what
- * the partial unique indexes on the open rows enforce, not the clock.
- *
- * <p>Deliberately not the audit event log - this class records only the resulting state interval,
- * never a stream of "who read what".
- *
- * <p><b>Writers</b> (all deferred to after the change they historise, on the same already-loaded
- * entity, never a second lookup): {@code AssetGrantService#upsertGrant}/{@code revokeGrant}, {@code
- * GroupService#addMember}/{@code removeMember}/{@code deleteGroup}, {@code
- * DirectorySyncPlanExecutor#applyPlan} (with {@link
- * GroupMembershipHistoryCause#DIRECTORY_SYNC_ADDED}/{@link
- * GroupMembershipHistoryCause#DIRECTORY_SYNC_REMOVED} and no actor - a sync run has no acting
- * user), {@code KnowledgeLibraryService#deleteLibrary} and {@link CapabilityService#grant}/{@link
- * CapabilityService#revoke}. The delete paths close every open interval the deleted asset/group
- * left behind ({@link AssetGrantHistoryCause#ASSET_DELETED}, {@link
- * GroupMembershipHistoryCause#GROUP_DELETED}) - required because {@code asset_id}/{@code
- * group_id}/{@code subject_group_id} carry no foreign key (ADR-0016), so the deletion itself never
- * closes them.
+ * Records and reconstructs the history of {@link AssetGrant}s (ADR-0037), group memberships and
+ * {@link CapabilityGrant}s as half-open intervals (ADR-0016), in the caller's transaction. Interval
+ * contract (ADR-0032): boundaries from {@link PermissionHistoryClock}, state intervals never empty
+ * and gapless; zero-length rows are only event markers, never reconstructed; partial unique indexes
+ * on open rows prevent interleaved chains. Delete paths close every open interval (no foreign key).
  */
 @Service
 public class PermissionHistoryService {
@@ -147,15 +108,10 @@ public class PermissionHistoryService {
   }
 
   /**
-   * The target's side of {@link #recordGrantTransferredOut}: closes whatever interval the target
-   * already had on the asset at the same instant and opens the one it holds from then on. {@code
-   * grant} must already carry the values the target holds after the transfer.
-   *
-   * <p><b>Called twice for the same chain at the same boundary, it corrects rather than
-   * supersedes.</b> One transfer can touch a target's grant twice - the grant part moves the
-   * source's role over and the ownership part then raises it to the role that goes with ownership.
-   * Closing the interval just opened would leave a state interval of zero length behind that never
-   * held.
+   * The target's side of {@link #recordGrantTransferredOut}: closes the target's interval on the
+   * asset and opens the one it holds from then on; {@code grant} must carry the post-transfer
+   * values. A second call for the same chain at the same boundary corrects the just-opened interval
+   * instead of leaving an empty one.
    */
   public void recordGrantTransferredIn(
       AssetGrant grant, UUID actorUserId, UUID transferId, Instant at) {
@@ -174,13 +130,8 @@ public class PermissionHistoryService {
   }
 
   /**
-   * Closes the open interval, if any, and flushes immediately - not left to the transaction's
-   * normal flush at commit. Hibernate's default flush order runs every queued insert before every
-   * queued update, so without this explicit {@code saveAndFlush}, closing the old interval and
-   * opening the new one in the same transaction would send the new row's {@code INSERT} to Postgres
-   * before the old row's {@code UPDATE ... SET valid_to}, transiently violating the "at most one
-   * open interval" unique index even though the two operations are correctly ordered in this
-   * method's own call order.
+   * Closes the open interval, if any, with {@code saveAndFlush}: Hibernate flushes inserts before
+   * updates, which would otherwise violate the "at most one open interval" unique index.
    */
   private void closeOpenGrantInterval(AssetGrant grant, Instant now) {
     openGrantInterval(grant)
@@ -230,14 +181,10 @@ public class PermissionHistoryService {
   }
 
   /**
-   * Closes the currently open membership interval (keeping its own recorded cause unchanged) and
-   * additionally writes a zero-length {@link GroupMembershipHistory#terminal} marker with {@code
-   * cause} - see that factory's Javadoc for why the removal needs its own row. {@code cause} must
-   * be one of the closing causes: {@link GroupMembershipHistoryCause#REMOVED}, {@link
-   * GroupMembershipHistoryCause#DIRECTORY_SYNC_REMOVED}, {@link
-   * GroupMembershipHistoryCause#IDENTITY_PROVIDER_REMOVED}, {@link
-   * GroupMembershipHistoryCause#GROUP_DELETED} or {@link
-   * GroupMembershipHistoryCause#GROUP_DEACTIVATED}.
+   * Closes the open membership interval (keeping its cause) and writes a {@link
+   * GroupMembershipHistory#terminal} marker with {@code cause}, which must be a closing cause
+   * ({@code REMOVED}, {@code DIRECTORY_SYNC_REMOVED}, {@code IDENTITY_PROVIDER_REMOVED}, {@code
+   * GROUP_DELETED} or {@code GROUP_DEACTIVATED}).
    */
   public void recordMembershipRemoved(
       UUID groupId,
@@ -328,17 +275,10 @@ public class PermissionHistoryService {
   // -------------------------------------------------------------------------------------------
 
   /**
-   * Every asset id of {@code assetType} that a grant covered at {@code asOf} for {@code userId} -
-   * directly, to a group they belonged to, or to "Alle Konten". The complete formula {@link
-   * AssetAccessService#readableAssetIds} evaluates for "now", evaluated against the history tables
-   * (the third way is a grant too, so nothing is composed on top of this answer any more).
-   *
-   * <p><b>Only inside the retention period</b>. A closed interval whose {@code validTo} lies before
-   * {@link PermissionHistoryRetentionService#retentionCutoff()} is deleted, so an {@code asOf}
-   * before that cutoff yields an <b>empty</b> answer, not a negative one: "no access" and "no
-   * longer on record" are indistinguishable in the return value. Every caller that turns this into
-   * an Auskunft has to compare its {@code asOf} against the cutoff first and say which of the two
-   * it is.
+   * Every asset id of {@code assetType} a grant covered at {@code asOf} for {@code userId} - the
+   * formula of {@link AssetAccessService#readableAssetIds} against the history tables. Before
+   * {@link PermissionHistoryRetentionService#retentionCutoff()} the answer is empty,
+   * indistinguishable from "no access"; callers must compare {@code asOf} with the cutoff first.
    */
   @Transactional(readOnly = true)
   public Set<UUID> readableAssetIdsAsOf(

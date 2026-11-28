@@ -13,38 +13,10 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 /**
- * Generates a short, German chat title from a chat's first question/answer turn, replacing {@code
- * ChatService}'s mechanical "prefix of the first question" fallback with something more legible -
- * unless the user already set a title themselves, in which case {@link
- * ChatRepository#applyGeneratedTitleIfGenerated} is a no-op (see that method's Javadoc).
- *
- * <p><b>Runs off the request thread</b> ({@code @Async("chatTitleTaskExecutor")}, see {@link
- * ChatConfiguration}): {@code ChatService#appendTurn} triggers {@link #generateTitleAsync} only
- * after its own transaction has already committed the turn and the prefix-derived fallback title,
- * so this class's LLM round-trip can never delay the answer {@code QueryService#query} returns to
- * its caller - the caller sees the fallback title immediately (via {@code
- * QueryResponse#chatTitle}), and the frontend picks up the LLM-derived title, if generation
- * succeeds, on a later reload of the chat.
- *
- * <p><b>No self-invocation.</b> The title is applied via {@link
- * ChatRepository#applyGeneratedTitleIfGenerated}, called directly on the injected repository bean -
- * never through a {@code this.someOtherMethod(...)} call on this class, since self-invocation
- * bypasses Spring's transactional proxy. {@code @Transactional} lives on {@link
- * ChatRepository#applyGeneratedTitleIfGenerated} itself, applied correctly by Spring Data's
- * repository proxy - no {@code @Transactional} needed anywhere in this class.
- *
- * <p><b>Failure never surfaces</b>: any exception from the LLM call, or a response with no usable
- * text, is caught and logged here - the fallback title stands unchanged, and the answer already
- * sent to the user is entirely unaffected. There is no retry; a chat that never gets an LLM title
- * keeps its prefix-derived one forever.
- *
- * <p><b>Uses the same systemwide active chat model as answer generation.</b> {@link
- * ActiveChatModelResolver#resolveChatClient()} resolves it fresh on every call rather than building
- * a {@code ChatClient} once in the constructor, so an activation via the admin API takes effect for
- * title generation exactly when it takes effect for {@code AnswerGenerationService} - the next
- * request either way, never a restart. {@code io.opaa.llm.NoActiveChatModelException} is a {@link
- * RuntimeException}, so it is caught by {@link #generateTitleAsync}'s existing catch-all exactly
- * like any other title-generation failure.
+ * Generates a short German chat title from the first turn on the active chat model, off the request
+ * thread ({@code chatTitleTaskExecutor}, ADR-0053), after the turn and fallback title committed.
+ * Applied via {@link ChatRepository#applyGeneratedTitleIfGenerated}, a no-op for a title the user
+ * set. Every failure is logged and swallowed; no retry, the fallback title stays.
  */
 @DataFlow("chat-model")
 @Service

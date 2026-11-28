@@ -21,16 +21,10 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Entry point of {@code ./gradlew complianceDelta}: writes {@value #MARKDOWN_FILE} and {@value
- * #JSON_FILE} for two versions into an output directory. Runs offline on Git history and files.
- *
- * <p>Arguments: {@code --out <dir>}, one of {@code --from-ref <ref>}, {@code --from-json <file>},
- * {@code --from-dir <dir>}, one of {@code --to-ref}, {@code --to-json}, {@code --to-dir}, and
- * optionally {@code --repo <dir>} (default: the working directory), {@code --repository
- * <owner>/<name>} (the GitHub repository links point into, default {@value
- * ManifestDeltaRenderer#DEFAULT_REPOSITORY}) and {@code --labelled-prs <file>}: a JSON array of
- * pull requests labelled {@code data-impact} with {@code number}, {@code title} and {@code url}, as
- * {@code gh pr list --json number,title,url} writes it. The list is narrowed to the pull requests
- * whose number a commit subject between both versions names.
+ * #JSON_FILE} for two versions, offline. Arguments: {@code --out}, one {@code --from-ref|json|dir},
+ * one {@code --to-ref|json|dir}, optional {@code --repo}, {@code --repository} (default {@value
+ * ManifestDeltaRenderer#DEFAULT_REPOSITORY}) and {@code --labelled-prs <file>} ({@code gh pr list
+ * --json number,title,url}), narrowed to PRs named in a commit subject between both versions.
  */
 public final class ManifestDeltaGenerator {
 

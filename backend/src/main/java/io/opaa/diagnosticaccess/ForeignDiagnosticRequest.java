@@ -4,15 +4,11 @@ import io.opaa.api.types.DiagnosticTargetKind;
 import java.util.UUID;
 
 /**
- * What a caller asks for when it wants to run a diagnosis in a foreign rights context.
- *
- * <p>{@code targetUserId} and {@code justification} belong to {@link DiagnosticTargetKind#USER};
- * {@code profileGroupId} belongs to {@link DiagnosticTargetKind#PERMISSION_PROFILE} and names the
- * group a profile is (see {@code SearchDiagnosisService.PermissionProfile}), never a free-text
- * label - the protocol entry then holds an identifier that carries no personal data by construction
- * rather than by convention of the caller. Its library set is resolved from that group, not passed
- * in, so the recorded target and the searched libraries cannot disagree. {@link
- * ForeignDiagnosticContextService} rejects a request that mixes the two kinds.
+ * A request to run a diagnosis in a foreign rights context. {@code targetUserId} and {@code
+ * justification} belong to {@link DiagnosticTargetKind#USER}; {@code profileGroupId} to {@link
+ * DiagnosticTargetKind#PERMISSION_PROFILE}, an identifier carrying no personal data, from which the
+ * library set is resolved. {@link ForeignDiagnosticContextService} rejects a request mixing the two
+ * kinds.
  */
 public record ForeignDiagnosticRequest(
     DiagnosticTargetKind targetKind,

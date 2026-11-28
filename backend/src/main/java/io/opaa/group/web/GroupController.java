@@ -37,12 +37,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * The group API without {@code /admin} (ADR-0036 Entscheidung 4): who may act is decided per group
- * inside {@link GroupService}, not by a role at the door. There is therefore no
- * {@code @PreAuthorize} here - a role annotation would answer {@code 403} where the service
- * deliberately answers {@code 404}, and would lock out the stewards this endpoint exists for. The
- * one group path left under {@code /admin} is the list of every group of the organization, in
- * {@link AdminGroupController}.
+ * The group API without {@code /admin} (ADR-0036 Entscheidung 4). No {@code @PreAuthorize}: {@link
+ * GroupService} decides per group and answers 404, which a role check would turn into 403 and lock
+ * out stewards. The organization-wide list lives in {@link AdminGroupController}.
  */
 @RestController
 @RequestMapping("/api/v1/groups")

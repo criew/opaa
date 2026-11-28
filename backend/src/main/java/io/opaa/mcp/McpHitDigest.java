@@ -10,19 +10,10 @@ import java.util.Map;
 import org.springframework.stereotype.Component;
 
 /**
- * The display layer of {@code search} over the hits of {@code io.opaa.search}: one entry per
- * document instead of one per passage, and an excerpt around the found place instead of the whole
- * passage.
- *
- * <p>It is a <b>presentation</b>, not a second retrieval: the order, the selection and the ranking
- * are those of {@link io.opaa.search.SearchService}, and {@code POST /api/v1/search} keeps
- * answering per passage with the full excerpt. The reason the two differ is the caller: a program
- * asks for what it wants, an assistant pays for every character out of its context window and
- * fetches the chosen passage in full anyway.
- *
- * <p>The first passage of a document is its best one - the hits arrive in rank order - and carries
- * the entry; the document's remaining passages become {@link Entry#further()}, so a model sees at a
- * glance that a document was found several times without paying for every passage.
+ * Display layer of {@code search}: one entry per document with an excerpt around the found place.
+ * Order, selection and ranking are {@link io.opaa.search.SearchService}'s; {@code POST
+ * /api/v1/search} keeps answering per passage. A document's best passage carries the entry, the
+ * rest become {@link Entry#further()}.
  */
 @ConditionalOnFeature(Feature.EXTERNAL_ACCESS)
 @Component
@@ -47,10 +38,8 @@ class McpHitDigest {
   /**
    * One entry per document, in the order of the best passage of each, cut to {@code maxDocuments}.
    *
-   * @param best the highest ranked passage of this document - the one an entry is shown with
    * @param excerpt {@code best}'s text around the found place, bounded by {@link
    *     McpProperties#excerptCharacters()}
-   * @param further the document's remaining passages, in rank order, each fetchable by its own id
    */
   record Entry(SearchHit best, String excerpt, List<SearchHit> further) {}
 
@@ -126,15 +115,9 @@ class McpHitDigest {
   }
 
   /**
-   * Where the passage answers the question: the position of the <b>longest</b> term of the question
-   * that occurs in it, or 0 when none does. The longest term carries the question - a German
-   * question opens with a Fragewort of four letters or more ("welche", "gilt"), and picking the
-   * earliest occurrence over all terms would put the window at the first such filler word instead
-   * of at the subject term.
-   *
-   * <p>Compared case-insensitively <b>in the passage itself</b>, never in a lower-cased copy: the
-   * lower case of some characters is longer than the original ({@code İ}), which would shift every
-   * position after it.
+   * Position of the <b>longest</b> question term occurring in the passage, or 0; the longest skips
+   * leading Fragewörter. Compared case-insensitively in the passage itself, never a lower-cased
+   * copy, whose length may differ ({@code İ}).
    */
   private static int foundPlace(String text, String query) {
     if (query == null || query.isBlank()) {

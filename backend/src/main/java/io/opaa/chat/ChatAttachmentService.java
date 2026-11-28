@@ -57,17 +57,11 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 /**
- * Documents attached to a chat question (docs/handbuch/benutzer/anhaengen-und-diktieren.md). An
- * attachment is checked like a library upload, its original goes into the upload storage ({@link
- * UploadedOriginalStore#CHAT_ATTACHMENT_AREA}) and its text is read on {@code
- * chatAttachmentExecutor} - parsed and chunked, never embedded, so it is usable seconds after the
- * drop. It belongs to its author alone: every lookup goes through the author, and neither space nor
- * system administration reaches it.
- *
- * <p>Its life: unbound after the upload, bound to a chat with the first question that names it
- * ({@link ChatMessageWriter}), deleted with that chat by {@code ON DELETE CASCADE}. One never bound
- * is deleted after {@code opaa.chat.attachments.unbound-retention}; originals whose row is gone are
- * removed by {@link ChatAttachmentCleanup}.
+ * Documents attached to a chat question (docs/handbuch/benutzer/anhaengen-und-diktieren.md):
+ * checked like a library upload, read on {@code chatAttachmentExecutor}, never embedded. Belongs to
+ * its author alone; no administration reaches it. Unbound after upload, bound with the first
+ * question naming it ({@link ChatMessageWriter}), deleted with the chat by {@code ON DELETE
+ * CASCADE}.
  */
 @Service
 public class ChatAttachmentService {
@@ -144,23 +138,19 @@ public class ChatAttachmentService {
 
   /**
    * Takes {@code file} as an attachment of {@code caller} in {@code spaceId} and waits up to {@code
-   * opaa.chat.attachments.read-wait} for its text. Every check that rejects the file runs before
-   * anything stays behind: membership (404 like an unknown space), archive (409), size (413),
-   * format and content (400), malware (400, or 503 when the scanner could not judge it), the
-   * storage quotas of {@link ChatAttachmentQuota} (413), the reading slots of the account and the
-   * pool (429).
+   * opaa.chat.attachments.read-wait} for its text. All rejecting checks run before anything stays:
+   * 404 membership, 409 archive, 413 size or quota, 400 format/content/malware (503 when the
+   * scanner could not judge), 429 reading slots.
    */
   public ChatAttachmentView upload(UUID spaceId, MultipartFile file, CurrentUser caller) {
     return upload(spaceId, file, caller.id());
   }
 
   /**
-   * Takes {@code content}, a file a tool of the agent loop produced for {@code authorId} in {@code
-   * chatId}, as an unbound attachment of that person in {@code spaceId} - through every check of
-   * {@link #upload(UUID, MultipartFile, CurrentUser)}, the file name included, which is untrusted.
-   * {@code pendingInTurn} files of the same turn are not bound yet but count against {@code
-   * opaa.chat.attachments.max-per-chat}, so the chat never ends up above it. With the feature
-   * switched off, nothing is taken (400).
+   * Takes a file an agent-loop tool produced as an unbound attachment of {@code authorId}, through
+   * every check of {@link #upload(UUID, MultipartFile, CurrentUser)} (the file name is untrusted).
+   * {@code pendingInTurn} counts against {@code opaa.chat.attachments.max-per-chat}. Feature off:
+   * 400.
    */
   public ChatAttachmentView uploadGenerated(
       UUID spaceId,

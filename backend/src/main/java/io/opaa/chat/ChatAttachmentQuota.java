@@ -12,13 +12,10 @@ import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * The storage quotas of chat attachments ({@link ChatAttachmentProperties}): per account over all
- * of its attachments, a lower one per account over those not yet bound to a chat, and optionally
- * per organization. Every row counts by its {@code size_bytes} until it is deleted. {@link #admit}
- * checks and stores under a transaction-scoped advisory lock - the organization's while its quota
- * is set, the account's otherwise - so concurrent uploads on any instance never overshoot. Every
- * rejection counts in {@code opaa.chat.attachments.rejected} by the quota it hit ({@code account},
- * {@code unbound}, {@code organization}), never by account or organization (ADR-0071).
+ * Storage quotas of chat attachments ({@link ChatAttachmentProperties}): per account, per account
+ * for unbound ones, optionally per organization, each row counting by {@code size_bytes}. {@link
+ * #admit} checks and stores under a transaction-scoped advisory lock, so concurrent uploads on any
+ * instance never overshoot. Rejections count by quota, never by account or organization (ADR-0071).
  */
 @Component
 class ChatAttachmentQuota {

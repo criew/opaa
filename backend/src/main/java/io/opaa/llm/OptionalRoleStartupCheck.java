@@ -10,16 +10,9 @@ import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.TaskScheduler;
 
 /**
- * Probes an optional model role once the application is up and after every change of it in the
- * model administration, and reports the result (ADR-0065, Entscheidung 6): a switched-on role that
- * is not usable is logged at {@code ERROR}, so it cannot pass for a normal startup line. Contacts
- * nothing while the operation does not allow the role.
- *
- * <p><b>The probe runs off the event thread</b>, on the role's own probe scheduler: an endpoint
- * that accepts a connection but never answers would otherwise hold up {@code ApplicationReadyEvent}
- * and every later listener. <b>The application still starts</b>; the other half of the answer is
- * {@link OptionalModelRole#currentStatus()}, which stays readable after this line has scrolled
- * away.
+ * Probes an optional role after startup and after every change (ADR-0065, Entscheidung 6), logging
+ * an enabled but unusable role at {@code ERROR}; contacts nothing while the operation disallows it.
+ * Runs on the role's probe scheduler, off the event thread; the application starts regardless.
  */
 public class OptionalRoleStartupCheck implements ApplicationListener<ApplicationReadyEvent> {
 

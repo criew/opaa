@@ -15,15 +15,10 @@ import java.util.TreeMap;
 import java.util.TreeSet;
 
 /**
- * The cumulative delta between the manifests of two versions, compared directly rather than as a
- * chain of release deltas: an entry added and removed again in between does not appear, a value
- * changed several times appears once with its first and last state. Each change carries the
- * proposal of {@link StageRules}. The order of {@link #changes()} depends only on the two
- * manifests.
- *
- * @param from the older version
- * @param to the newer version
- * @param changes ordered by group, section, entry and field
+ * The cumulative delta between the manifests of two versions, compared directly: an entry added and
+ * removed in between does not appear, a value changed repeatedly appears once with first and last
+ * state. Each change carries the {@link StageRules} proposal; the order of {@link #changes()} (by
+ * group, section, entry, field) depends only on the two manifests.
  */
 public record ManifestDelta(Origin from, Origin to, List<Change> changes) {
 
@@ -83,14 +78,9 @@ public record ManifestDelta(Origin from, Origin to, List<Change> changes) {
   /**
    * One change.
    *
-   * @param section the manifest section ({@code data}, {@code settings}, ...) or {@code areas}
-   * @param id the identifier of the entry (id, setting key, table or area)
-   * @param title the entry's title, its id where it has none
    * @param field the field path for {@link Kind#CHANGED}, {@code null} otherwise
-   * @param before the field's value, the whole entry for {@link Kind#REMOVED}, {@code null} when
-   *     absent
-   * @param after the field's value, the whole entry for {@link Kind#ADDED}, {@code null} when
-   *     absent
+   * @param before the value, the whole entry for {@link Kind#REMOVED}; {@code null} when absent
+   * @param after the value, the whole entry for {@link Kind#ADDED}; {@code null} when absent
    */
   public record Change(
       Group group,

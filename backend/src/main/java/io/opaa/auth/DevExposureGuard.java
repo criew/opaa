@@ -10,12 +10,10 @@ import org.springframework.core.env.Environment;
 import org.springframework.core.env.Profiles;
 
 /**
- * Refuses to start the {@code dev} profile when it is reachable beyond the loopback interface,
- * because {@link DevAuthFilter} makes every request a system administrator - unless {@code
- * OPAA_AUTH_DEV_ALLOW_REMOTE=true} confirms it; then the start says so at {@code WARN}. Judged is
- * the address the Compose stack publishes the frontend on ({@link
- * AuthProperties.DevAuth#publishedAddress()}); with the {@code docker} profile a missing one counts
- * as not loopback, outside Docker {@code server.address} takes its place (empty means loopback).
+ * Refuses to start the {@code dev} profile when reachable beyond loopback, as {@link DevAuthFilter}
+ * makes every request a system administrator - unless {@code OPAA_AUTH_DEV_ALLOW_REMOTE=true}, then
+ * WARN. Judged by {@link AuthProperties.DevAuth#publishedAddress()} (missing counts as non-loopback
+ * with the {@code docker} profile), else {@code server.address} (empty means loopback).
  */
 @Configuration
 @Profile("dev")

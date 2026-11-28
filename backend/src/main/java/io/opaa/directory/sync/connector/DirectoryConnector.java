@@ -20,22 +20,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * The access one provider's directory run signs in with (ADR-0036 Entscheidung 3). At most one row
- * per provider ({@code uk_directory_connectors_provider}) and gone with it ({@code ON DELETE
- * CASCADE}): a provider has exactly one directory, and a stored secret has no reason to outlive the
- * row it belongs to.
- *
- * <p><b>No realm column.</b> The realm a run reads is derived from the provider's own issuer URI
- * (see {@code KeycloakRealmAddress}), never configured here - a second, independently editable
- * value could drift from the issuer, and a provider group would then carry members of a foreign
- * issuer (ADR-0025). {@link #getBaseUrl()} is the backend-side override of the admin API address
- * only, the same split {@code jwk_set_uri} makes for the JWK set.
- *
- * <p><b>The secret is stored encrypted</b> by {@link DirectoryConnectorSecretConverter} ({@code
- * io.opaa.security.CredentialsEncryptor}, AES-256-GCM), bound to this row ({@link #CLIENT_SECRET},
- * ADR-0064). A rotation of {@code OPAA_CREDENTIALS_ENCRYPTION_KEY} re-encrypts it in place; the
- * <em>service account's</em> password itself is replaced through {@link DirectoryConnectorService}.
- * See {@code docs/handbuch/betrieb/authentifizierung.md}, "Keycloak als Verzeichnis".
+ * The access one provider's directory run signs in with (ADR-0036 Entscheidung 3); at most one per
+ * provider, cascading with it. No realm column: the realm derives from the issuer ({@code
+ * KeycloakRealmAddress}, ADR-0025); {@link #getBaseUrl()} only overrides the admin API address. The
+ * secret is stored encrypted and bound to this row by {@link DirectoryConnectorSecretConverter}
+ * (ADR-0064).
  */
 @Entity
 @Table(name = "directory_connectors")

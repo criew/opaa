@@ -35,12 +35,8 @@ import reactor.core.publisher.Flux;
 
 /**
  * Generates the RAG answer against the systemwide active chat model, resolved fresh on every call
- * via {@link ActiveChatModelResolver} rather than built once in the constructor - the only way an
- * activation through the admin API takes effect without a restart.
- *
- * <p>With no active model {@link ActiveChatModelResolver#resolveChatClient()} throws {@code
- * io.opaa.llm.NoActiveChatModelException}, which propagates like any other domain error and reaches
- * the caller as a German error response rather than an NPE.
+ * so an activation takes effect without restart. With no active model {@code
+ * io.opaa.llm.NoActiveChatModelException} propagates as a German error response.
  */
 @DataFlow("chat-model")
 @Service
@@ -62,29 +58,21 @@ public class AnswerGenerationService {
       """;
 
   /**
-   * Binds factual answers to the passages and the conversation. Present whenever a message with
-   * search need was searched, also without a hit; absent for the chat answered on purpose without a
-   * knowledge base and for a message without search need, which must not get "not found".
+   * Binds factual answers to the passages and the conversation, followed by {@link
+   * AnswerRules#SHARED}. Present whenever a message with search need was searched, also without a
+   * hit; absent for the chat answered on purpose without a knowledge base and for a message without
+   * search need, which must not get "not found".
    */
   private static final String ANSWER_RULES =
       """
 
 
       ANTWORTREGELN:
-      - Gib zu Sachfragen nur wieder, was die Kontextdokumente, der Gesprächsverlauf oder die \
-      Gesprächsnotiz tragen. Ergänze nichts aus Allgemeinwissen oder Vermutung.
-      - Fehlt etwas in den Kontextdokumenten, sage, dass es in den vorliegenden Dokumenten nicht \
-      enthalten ist, und nicht, dass es das nicht gibt. Fehlt ein Teil der Grundlage, benenne \
-      die Lücke und lege dich nicht auf ein Ergebnis fest, das von ihr abhängt.
-      - Ziehe eine spezifische Regel einer allgemeinen Formulierung vor.
-      - Nenne Bedingungen, Ausnahmen, Geltungsbereich (etwa Land oder Behörde) und Stand der \
-      Quelle, wenn die Kontextdokumente sie nennen und sie für die Frage erheblich sind.
-      - Weichen Kontextdokumente voneinander ab, benenne die Abweichung ausdrücklich.
-      - Nenne bei Schwellen, Quoten und Fristen die Bezugsgröße. Ziehe aus einem Zahlenvergleich \
-      keinen Schluss, wenn die Bezugsgrößen verschieden sind.
-      - Beantworte die Frage direkt und knapp: keine Wiederholung der Frage, keine Einleitungs- \
-      oder Schlussfloskeln, nichts Unerhebliches.\
-      """;
+      - Gib zu Sachfragen nur wieder, was die Kontextdokumente (deine Quellen), der \
+      Gesprächsverlauf oder die Gesprächsnotiz tragen. Ergänze nichts aus Allgemeinwissen oder \
+      Vermutung.
+      """
+          + AnswerRules.SHARED;
 
   /**
    * The marker syntax {@code CitationMarker.PATTERN} reads, shown as a head-to-sentence example and
@@ -164,8 +152,7 @@ public class AnswerGenerationService {
   public static final String CITATION_REMINDER =
       "\n\n---\n\nBelege jede Aussage aus den Kontextdokumenten mit der Zitiermarke ihres"
           + " Abschnitts, unverändert aus der Zeile „Zitiermarke:“ übernommen, ohne Link, Klammer"
-          + " oder Zusatz darum. Was die Kontextdokumente nicht enthalten, benenne als nicht"
-          + " enthalten, statt es zu ergänzen.";
+          + " oder Zusatz darum. Ergänze nichts, was die Kontextdokumente nicht enthalten.";
 
   /**
    * Repeats the answer language after the passages. The leading rule alone does not keep a small
@@ -191,35 +178,25 @@ public class AnswerGenerationService {
   private final ActiveChatModelResolver activeChatModelResolver;
   private final ChatMemory chatMemory;
   private final ActiveAnswerStreams activeAnswerStreams;
+  private final DocumentPartCounts documentPartCounts;
 
   public AnswerGenerationService(
       ActiveChatModelResolver activeChatModelResolver,
       ChatMemory chatMemory,
-      ActiveAnswerStreams activeAnswerStreams) {
+      ActiveAnswerStreams activeAnswerStreams,
+      DocumentPartCounts documentPartCounts) {
     this.activeChatModelResolver = activeChatModelResolver;
     this.chatMemory = chatMemory;
     this.activeAnswerStreams = activeAnswerStreams;
+    this.documentPartCounts = documentPartCounts;
   }
 
   /**
-   * Generates the answer, with the chat's Gesprächsnotiz: <b>all</b> of its points, unlike the
-   * sub-question decomposition, which only sees the {@code RAHMEN} ones - a Darstellungswunsch is
-   * noise for the search and the whole point for the answer. Rendered as its own block between the
-   * citation rules and the passages, the fifth part of the call; without a point there is no block.
-   * See {@link #CONTEXT_SECTION} for why it must not follow the passages.
+   * Generates the answer with <b>all</b> Gesprächsnotiz points before the passages ({@link
+   * #CONTEXT_SECTION}) and the space instruction after the fixed rules.
    *
-   * <p>The instruction of the chat's space comes first after the fixed rules, as its own block
-   * ({@link SpaceInstructionBlock}), so the note - the current wishes of the asking person -
-   * follows the standing rule of the space. Without an instruction the prompt is exactly the one
-   * without this parameter.
-   *
-   * @param searched {@code false} when there was no search scope, as in a chat answered without a
-   *     knowledge base; then neither {@link #ANSWER_RULES} nor {@link #CITATION_REMINDER} is added.
-   *     {@code true} even when the search found no passage.
-   * @param searchNeeded {@code false} when the decomposition found nothing to search for in {@code
-   *     question}; {@link #NO_SEARCH_HINT} then precedes the passages, and neither {@link
-   *     #ANSWER_RULES} nor {@link #CITATION_REMINDER} is added.
-   * @param spaceInstruction the space's instruction to the model; {@code null} or blank for none.
+   * @param searched {@code false} without a scope, {@code true} even when nothing was found
+   * @param searchNeeded {@code false} adds {@link #NO_SEARCH_HINT}; either false drops the rules
    */
   public ChatResponse generateAnswer(
       String question,
@@ -241,13 +218,11 @@ public class AnswerGenerationService {
   }
 
   /**
-   * The same answer from the same prompt, told to {@code listener} while the model writes it
-   * ({@code null}: not streamed). The returned response is the complete one, exactly what the call
-   * without streaming returns, and only it reaches the conversation window. A model that fails the
-   * streamed request before its first chunk for a reason other than its transport or its own
-   * availability ({@link StreamedAnswerFailures}) is asked once more without streaming; the
-   * listener then hears nothing before the response is returned. A listener that throws, and the
-   * shutdown of the instance ({@link ActiveAnswerStreams}), cancel the model call.
+   * The same answer, told to {@code listener} while the model writes it ({@code null}: not
+   * streamed); returns the complete response. A streamed request failing before its first chunk for
+   * a reason other than transport or availability ({@link StreamedAnswerFailures}) is retried once
+   * without streaming. A throwing listener and instance shutdown ({@link ActiveAnswerStreams})
+   * cancel the model call.
    */
   public ChatResponse streamAnswer(
       String question,
@@ -272,7 +247,7 @@ public class AnswerGenerationService {
             + (noteBlock == null ? "" : "\n\n" + noteBlock.modelText())
             + (searchNeeded ? "" : NO_SEARCH_HINT)
             + CONTEXT_SECTION
-            + DocumentBlock.render(blockId, relevantChunks)
+            + DocumentBlock.render(blockId, relevantChunks, documentPartCounts.of(relevantChunks))
             + (bindToPassages ? CITATION_REMINDER : "")
             + (spaceBlock == null ? LANGUAGE_REMINDER : SPACE_LANGUAGE_REMINDER);
 

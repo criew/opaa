@@ -7,20 +7,11 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * The closed registry of mail templates OPAA knows, each with the German text it ships with
- * (ADR-0033 Entscheidung 10). A {@code mail_templates} row overrides the text of one key for one
- * locale; it never adds a key, and deleting it restores the text below - which is why the registry
- * is an enum in code and not a seeded table: a deployment can always be brought back to a working,
- * translated set of mails without a migration.
- *
- * <p>Bodies are logic-less Mustache. Each key declares the closed set of placeholders it accepts;
- * {@link MailPlaceholderValidator} rejects anything else at edit time, and rendering is strict, so
- * a placeholder that is declared but not supplied fails the send rather than producing a mail with
- * a gap where the link should be. {@code productName} is supplied by {@link MailTemplateService}
- * from the branding and is therefore declared by every key.
- *
- * <p>{@link #defaultBodyHtmlContent()} is the inner fragment only; {@link EmailLayoutBuilder} wraps
- * it in the branded frame, so a change to the frame reaches every mail at once.
+ * The closed registry of mail templates with their shipped German text (ADR-0033 Entscheidung 10);
+ * a {@code mail_templates} row overrides one key for one locale, deleting it restores the default.
+ * Each key declares its placeholders, {@code productName} included ({@link
+ * MailPlaceholderValidator}); a declared but missing placeholder fails the send. {@link
+ * #defaultBodyHtmlContent()} is the fragment {@link EmailLayoutBuilder} wraps.
  */
 public enum MailTemplateKey {
   LOCAL_ACCOUNT_INVITATION(
@@ -456,7 +447,7 @@ public enum MailTemplateKey {
    */
   private static final Map<String, String> SAMPLE_VALUES =
       Map.ofEntries(
-          Map.entry("productName", "OPAA"),
+          Map.entry("productName", "opaa"),
           Map.entry("displayName", "Erika Mustermann"),
           Map.entry("actionUrl", "https://opaa.example.org/set-password?token=BEISPIEL"),
           Map.entry("expiresAtHuman", "noch 24 Stunden"),

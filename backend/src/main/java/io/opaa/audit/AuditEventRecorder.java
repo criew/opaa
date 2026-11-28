@@ -15,19 +15,11 @@ import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Convenience entry point services call to write an audit event - composes {@link
- * AuditActorPseudonymService} (actor/subject pseudonymisation) and {@link AuditLogService} (the
- * actual write) so no caller needs to repeat that wiring. Every {@code recordXxx} method other than
- * {@link #recordAuditLogAccess} holds no {@code @Transactional} of its own: it delegates to {@link
- * AuditLogService#record}, which joins the caller's ambient transaction (see that class's Javadoc).
- * {@link #recordAuditLogAccess} is the one exception and carries {@code Propagation.NOT_SUPPORTED};
- * its own Javadoc says why.
- *
- * <p>{@code before}/{@code after} are small {@link Map}s the caller builds inline, serialised here
- * with a locally-owned {@link JsonMapper} instance rather than the application's autoconfigured
- * bean, so this class stays usable in narrower Spring test slices. A {@code null} or empty map
- * serialises to a {@code null} column, matching {@link AuditLogEntry}'s optional {@code
- * before}/{@code after}.
+ * Entry point for writing an audit event: pseudonymises actor/subject via {@link
+ * AuditActorPseudonymService} and writes via {@link AuditLogService#record}, joining the caller's
+ * transaction; only {@link #recordAuditLogAccess} runs with {@code Propagation.NOT_SUPPORTED}.
+ * {@code before}/{@code after} are serialised with a locally owned {@link JsonMapper}; a {@code
+ * null} or empty map becomes a {@code null} column.
  */
 @Service
 public class AuditEventRecorder {
@@ -52,13 +44,10 @@ public class AuditEventRecorder {
   }
 
   /**
-   * Records an event caused by a person ({@link AuditEvent.Builder#actor}), with no affected rights
-   * subject - e.g. a space or library being created. See {@link #recordUserActionOnSubject} for the
-   * sibling that carries one. {@code event} must have been built with {@link
-   * AuditEvent.Builder#actor} and no {@link AuditEvent.Builder#subject}. An optional {@link
-   * AuditEvent.Builder#correlationRef} links the per-document entries one person's bulk operation
-   * writes together (metadata Sammelzuweisung); without one, the reference {@link AuditCorrelation}
-   * binds applies, and without that the request's ({@link #orRequest}).
+   * Records an event caused by a person, with no affected rights subject: {@code event} must carry
+   * {@link AuditEvent.Builder#actor} and no {@link AuditEvent.Builder#subject}. The correlation ref
+   * is the event's own {@link AuditEvent.Builder#correlationRef}, else the one {@link
+   * AuditCorrelation} binds, else the request's ({@link #orRequest}).
    */
   public void recordUserAction(AuditEvent event) {
     UUID actorUserId = requireUserActor(event);
@@ -155,12 +144,9 @@ public class AuditEventRecorder {
   }
 
   /**
-   * Records an event with no acting person - a directory synchronisation run, which {@code
-   * PermissionHistoryService}'s writers already treat the same way ("a sync run has no acting
-   * user"). {@link AuditEvent.Builder#actorRef} is a fixed, non-pseudonymised label identifying the
-   * process, not a per-run or per-organization value - there is no person behind it to protect.
-   * {@code event} must have been built with {@link AuditEvent.Builder#actorRef}; {@link
-   * AuditEvent.Builder#subject} is optional.
+   * Records an event with no acting person, such as a directory synchronisation run. {@code event}
+   * must carry {@link AuditEvent.Builder#actorRef}, a fixed, non-pseudonymised process label;
+   * {@link AuditEvent.Builder#subject} is optional.
    */
   public void recordSystemProcessAction(AuditEvent event) {
     String actorRef = Objects.requireNonNull(event.actorRef(), "actorRef");
@@ -244,23 +230,10 @@ public class AuditEventRecorder {
   }
 
   /**
-   * The self-log entry for one access attempt against {@code audit_log} itself. {@code outcome} is
-   * {@link AuditOutcome#SUCCESS} for a permitted, executed query, {@link AuditOutcome#DENIED} for a
-   * rejected attempt and {@link AuditOutcome#FAILURE} for one that failed after passing its checks,
-   * so an attempt that never succeeded is recorded exactly like a successful one. {@code scope}
-   * (access path plus whatever of object/event type, correlation ref, incident scope id and time
-   * range that path takes) has no dedicated column and is serialised into {@code after}. {@code
-   * reason} is required by the caller ({@link AuditQueryService#loggedAccess}) before this method
-   * is ever reached, not re-validated here. {@code object_id} is the fixed {@link
-   * #AUDIT_LOG_SELF_OBJECT_ID}, not a per-query id: {@code audit_log} itself is what was accessed,
-   * once per organization, regardless of which rows the query touched.
-   *
-   * <p>This is the one method in this class carrying its own {@code @Transactional}. {@code
-   * Propagation.NOT_SUPPORTED} suspends whatever transaction is active on the calling thread for
-   * the duration of this method, so {@link AuditLogService#record} always finds no ambient
-   * transaction to join and commits in one of its own. A {@code @Transactional} service embedding
-   * {@link AuditQueryService#loggedAccess} can therefore roll back everything else it did without
-   * losing this entry.
+   * The self-log entry for one access attempt against {@code audit_log}: {@code outcome} SUCCESS,
+   * DENIED or FAILURE; {@code scope} goes into {@code after}; {@code object_id} is {@link
+   * #AUDIT_LOG_SELF_OBJECT_ID}. {@code Propagation.NOT_SUPPORTED} suspends any ambient transaction,
+   * so the entry commits on its own and survives a caller's rollback.
    */
   @Transactional(propagation = Propagation.NOT_SUPPORTED)
   public void recordAuditLogAccess(

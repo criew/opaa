@@ -23,14 +23,8 @@ public class AuditActorPseudonymService {
 
   /**
    * Returns the pseudonym id for {@code userId}, creating one on first use. {@code organizationId}
-   * is only recorded on first creation; it is not re-validated against an existing row.
-   *
-   * <p>{@code @Transactional} here only wraps this method's own read/insert-if-absent/re-read
-   * sequence - required for the {@code @Modifying} query {@link
-   * AuditActorPseudonymRepository#insertIfAbsent} to run at all. Unlike {@link
-   * AuditLogService#record}, there is no rollback-visibility requirement to preserve here: this
-   * lookup has no side effect on {@code audit_log} itself, and simply joining an ambient caller
-   * transaction (the default propagation) is exactly what should happen when one is already open.
+   * is only recorded on first creation, not re-validated against an existing row. Joins an ambient
+   * caller transaction; it has no side effect on {@code audit_log}.
    */
   @Transactional
   public UUID pseudonymFor(UUID userId, UUID organizationId) {

@@ -14,13 +14,10 @@ import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.node.ObjectNode;
 
 /**
- * The OpenAI Realtime API in transcription mode ({@code wss://api.openai.com/v1/realtime
- * ?intent=transcription}, without a model in the address): {@code session.update} with {@code
- * session.type = "transcription"} and PCM16 at 24 kHz, {@code input_audio_buffer.append} with
- * Base64 audio, {@code input_audio_buffer.commit} at the end. The text arrives per item as {@code
- * conversation.item.input_audio_transcription.delta} and {@code .completed}; items are kept in the
- * order they first appeared, since completions may arrive out of order. The language goes as {@code
- * languages} for {@code gpt-live-transcribe} and as {@code language} for every other model.
+ * OpenAI Realtime in transcription mode ({@code ?intent=transcription}): {@code session.update}
+ * with PCM16 24 kHz, {@code input_audio_buffer.append}/{@code commit}; text per item via {@code
+ * ...input_audio_transcription.delta}/{@code .completed}, ordered by first appearance. Language as
+ * {@code languages} for {@code gpt-live-transcribe}, else {@code language}.
  */
 @Component
 class OpenAiRealtimeTranscriptionAdapter implements RealtimeTranscriptionAdapter {

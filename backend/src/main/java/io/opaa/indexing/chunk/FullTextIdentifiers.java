@@ -14,24 +14,20 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * The curated pattern list behind the lexical path's identifier protection (ADR-0065, Entscheidung
- * 2): paragraph references, file numbers, Erlass-/Drucksachen numbers, email addresses and
- * technical field names become <b>undecomposed lexemes</b>, so "§ 34" and "§ 35" stay
- * distinguishable under stemming. Write and query path call this same method, or the two sides
- * would build different lexemes and never match.
- *
- * <p>Every lexeme is lowercase ASCII alphanumeric with an {@code x…} type prefix, so it can neither
- * collide with a stemmer lexeme nor carry an operator into {@code to_tsquery}. Every keyword-led
- * pattern has a keyword-free counterpart, and a candidate must satisfy {@link
- * #looksLikeIdentifier}.
+ * Identifier protection of the lexical path (ADR-0065, Entscheidung 2): paragraph references, file
+ * numbers, email addresses, letter-digit codes and field names become undecomposed lexemes. Write
+ * and query path must call the same method. Every lexeme is lowercase ASCII alphanumeric with an
+ * {@code x…} prefix, so it neither collides with a stemmer lexeme nor injects a {@code to_tsquery}
+ * operator.
  */
 public final class FullTextIdentifiers {
 
   /**
    * Upper bound on lexemes per text, against one chunk's {@code tsvector} growing without limit.
-   * Paragraph, file-number, ordinance and email lexemes rarely come near it; field names can: a
-   * field table of more than this many names reaches it, and uppercase headings or acronyms earlier
-   * in the text take places first. What is cut are field names, in order of appearance.
+   * Paragraph, file-number, ordinance, email and letter-digit code lexemes rarely come near it,
+   * though a long code table can; field names can: a field table of more than this many names
+   * reaches it, and uppercase headings or acronyms earlier in the text take places first. What is
+   * cut are field names first, in order of appearance, and codes only beyond that.
    */
   static final int MAX_LEXEMES = 64;
 
@@ -39,6 +35,7 @@ public final class FullTextIdentifiers {
   private static final String FILE_NUMBER_PREFIX = "xakz";
   private static final String ORDINANCE_NUMBER_PREFIX = "xnr";
   private static final String EMAIL_PREFIX = "xmail";
+  private static final String CODE_PREFIX = "xkz";
   private static final String FIELD_NAME_PREFIX = "xfld";
 
   /**
@@ -141,16 +138,40 @@ public final class FullTextIdentifiers {
               + "(\\d{1,6}\\s*[-/]\\s*\\d{1,6}(?:\\s*[-/]\\s*\\d{1,6})?)");
 
   /**
-   * An email address (the format chapter of the Handbuch). PostgreSQL keeps one as a single {@code
-   * email} token already; the gap is on the question side, where {@code
-   * FullTextChunkSearch#wordTokens} splits it at every non-alphanumeric character. Local part and
-   * domain are ASCII-only, so an umlaut ends the match early - a missed address, never a false
-   * positive, and symmetric because both sides apply this same pattern. The runs are capped near
-   * the RFC 5321 limits so a long run without {@code @} costs linear time.
+   * An email address, which question-side tokenisation would split. ASCII-only, so an umlaut ends
+   * the match early (symmetric on both sides); runs are capped near RFC 5321 limits for linear
+   * time.
    */
   private static final Pattern EMAIL_ADDRESS =
       Pattern.compile(
           "\\b([A-Za-z0-9][A-Za-z0-9._%+-]{0,63}@[A-Za-z0-9.-]{1,253}\\.[A-Za-z]{2,63})\\b");
+
+  /**
+   * A letter-digit code in any spelling ({@code AB08}, {@code AB-08}, {@code ab_08}, {@code AB 08},
+   * {@code AB.08}), reduced to one lexeme. Space- or dot-joined only for 2-6 uppercase letters (not
+   * {@link #SPACED_CODE_STOPWORDS}) and 1-3 digits, not before "Uhr"; neither block may continue,
+   * so {@code AB-08-15}, {@code v2.1} or {@code AB 18:00} is never shortened to a code.
+   */
+  private static final Pattern LETTER_DIGIT_CODE =
+      Pattern.compile(
+          "(?<![\\p{L}\\p{N}])(?<![\\p{L}\\p{N}][-_./\u2013])"
+              + "(?:([A-Za-z]{1,6})[-_\u2013]?(\\d{1,6})"
+              + "|([A-Z]{2,6})[ \u00A0.](\\d{1,3})(?![ \u00A0]+(?i:uhr)\\b))"
+              + "(?![\\p{L}\\p{N}])(?![-_./,:\u2013][\\p{L}\\p{N}])");
+
+  /**
+   * Uppercase words that a space or dot joins to a number in ordinary all-caps prose ({@code UM 12
+   * UHR}, {@code SEITE 3 VON 12}, {@code KW 12}); behind them the number is a time, a page or a
+   * count, not part of a code. Only the spaced form consults this list; {@code AB08} stays a code.
+   */
+  private static final Set<String> SPACED_CODE_STOPWORDS =
+      Set.of(
+          "AM", "AN", "AUF", "AUS", "BEI", "BIS", "CA", "DAS", "DEN", "DER", "DIE", "EIN", "IM",
+          "IN", "MIT", "NACH", "ODER", "PER", "SEIT", "UM", "UND", "VOM", "VON", "ZU", "ZUM", "ZUR",
+          "UHR", "NR", "NUMMER", "ABS", "ART", "SEITE", "TEIL", "KAP", "ANLAGE", "KW", "TAG",
+          "TAGE", "JAHR", "MONAT", "WOCHE", "JAN", "FEB", "MRZ", "APR", "MAI", "JUNI", "JULI",
+          "AUG", "SEP", "SEPT", "OKT", "NOV", "DEZ", "JANUAR", "MAERZ", "APRIL", "AUGUST", "TEL",
+          "FAX", "STAND", "VERSION", "ABSATZ", "SATZ", "ZIFFER");
 
   /**
    * A maximal run of letters, digits and underscores - the unit a field name is recognized in. A
@@ -173,9 +194,8 @@ public final class FullTextIdentifiers {
       Pattern.compile("[A-Za-zÄÖÜẞäöüß0-9]*[a-zäöüß][A-ZÄÖÜẞ][A-Za-zÄÖÜẞäöüß0-9]*");
 
   /**
-   * {@code VORORT}, {@code INHAUS}: an all-uppercase word of at least five letters. Deliberately
-   * without an exception list, so acronyms such as {@code ELSTER} are field-name lexemes as well;
-   * the query path searches such a word form at weight {@code A} only where it is rare enough.
+   * An all-uppercase word of at least five letters ({@code VORORT}, {@code ELSTER}), without
+   * exception list; the query path searches it at weight {@code A} only where it is rare enough.
    */
   private static final Pattern UPPERCASE_WORD = Pattern.compile("[A-ZÄÖÜẞ]{5,}");
 
@@ -226,6 +246,7 @@ public final class FullTextIdentifiers {
     collect(STRUCTURED_FILE_NUMBER, text, FILE_NUMBER_PREFIX, true, lexemes);
     collect(ORDINANCE_NUMBER, text, ORDINANCE_NUMBER_PREFIX, false, lexemes);
     collect(EMAIL_ADDRESS, text, EMAIL_PREFIX, false, lexemes);
+    collectCodes(text, lexemes);
     Set<String> structural = new HashSet<>(lexemes);
     Map<String, String> wordForms = new LinkedHashMap<>();
     collectFieldNames(text, lawAbbreviationStarts(text), lexemes, structural, wordForms);
@@ -304,16 +325,24 @@ public final class FullTextIdentifiers {
     }
   }
 
+  /** One lexeme per {@link #LETTER_DIGIT_CODE}, letters and digits joined without separator. */
+  private static void collectCodes(String text, Set<String> lexemes) {
+    Matcher matcher = LETTER_DIGIT_CODE.matcher(text);
+    while (matcher.find()) {
+      boolean spaced = matcher.group(3) != null;
+      String letters = spaced ? matcher.group(3) : matcher.group(1);
+      if (spaced && SPACED_CODE_STOPWORDS.contains(letters)) {
+        continue;
+      }
+      String digits = spaced ? matcher.group(4) : matcher.group(2);
+      lexemes.add(CODE_PREFIX + normalize(letters) + digits);
+    }
+  }
+
   /**
-   * One lexeme per technical field or element name: a word run of {@link #UPPER_SNAKE_CASE}, {@link
-   * #CAMEL_CASE} or {@link #UPPERCASE_WORD} shape. Collected last, so under {@link #MAX_LEXEMES}
-   * the other identifier kinds keep their place. A lexeme from {@link #UPPERCASE_WORD} goes into
-   * {@code wordForms}, one from any other shape into {@code structural}.
-   *
-   * <p>A law abbreviation that is part of a paragraph reference ({@code § 35 BauGB}, {@code § 35
-   * Abs. 1 Nr. 4 BauGB}) yields none: the paragraph lexemes already carry it qualified, and a bare
-   * {@code xfldbaugb} on the question side would match every section naming the law at the weight
-   * that keeps § 34 and § 35 apart.
+   * One lexeme per technical field name ({@link #UPPER_SNAKE_CASE}, {@link #CAMEL_CASE}, {@link
+   * #UPPERCASE_WORD}), collected last under {@link #MAX_LEXEMES}. A law abbreviation inside a
+   * paragraph reference ({@code § 35 BauGB}) yields none, so it cannot blur § 34 and § 35.
    */
   private static void collectFieldNames(
       String text,

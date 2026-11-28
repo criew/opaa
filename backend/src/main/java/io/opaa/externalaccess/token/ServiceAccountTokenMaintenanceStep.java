@@ -25,17 +25,11 @@ import org.springframework.transaction.support.TransactionOperations;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * The daily pass over the tokens and consents of service accounts: it records every token that ran
- * out on its own with {@code API_TOKEN_EXPIRED}, and removes dead rows once the audit retention has
- * run out over them - the two jobs {@link ExternalAccessTokenLapseStep} and {@link
- * ExternalAccessTokenRetentionStep} do for personal tokens, for the same reasons. A consent that
- * ran out gets one {@code SERVICE_ACCOUNT_CONSENT_EXPIRED}; one of a deleted library is ended and
- * kept.
- *
- * <p>The expiry is claimed by a conditional update in the transaction that writes the entry, so of
- * two runs exactly one writes it, and a failing token leaves no claim and is tried again the next
- * day. Like the personal steps it runs whatever the feature flag says: the flag holds no
- * Loeschfrist.
+ * Daily pass over service-account tokens and consents: records expiries with {@code
+ * API_TOKEN_EXPIRED} and removes rows past the audit retention, like {@link
+ * ExternalAccessTokenLapseStep} and {@link ExternalAccessTokenRetentionStep}. Expiry is claimed by
+ * a conditional update in the entry's transaction, so of two runs exactly one writes it. Runs
+ * regardless of the feature flag.
  */
 @Component
 @Order(44)

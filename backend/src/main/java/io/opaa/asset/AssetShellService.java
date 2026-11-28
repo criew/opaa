@@ -13,18 +13,10 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 /**
- * The lifecycle of the asset shell for every type: creation and deletion. A change of owner happens
- * only in a transfer and lives with it, in {@link AssetShellOwnershipDirectory}. Audit and history
- * are applied here and nowhere else; a type calls these from its own create and delete paths,
- * inside its own transaction.
- *
- * <p>The rule the shell owns: the creator holds {@link AssetRole#OWNER} and an owning group {@link
- * AssetRole#MANAGER} - never {@code OWNER}, which would grow with every member and could never be
- * downgraded.
- *
- * <p><b>How far the asset reaches is not the shell's</b> (ADR-0037): a grant to "Alle
- * Beschaeftigten" is an ordinary grant and runs through {@link AssetGrantService}, including its
- * own succession guard and its own cap check.
+ * Creation and deletion of the asset shell for every type, with audit and history, called inside
+ * the type's transaction; owner changes live in {@link AssetShellOwnershipDirectory}. The creator
+ * holds {@link AssetRole#OWNER}, an owning group {@link AssetRole#MANAGER}, never {@code OWNER}.
+ * Reach (ADR-0037) runs through {@link AssetGrantService}.
  */
 @Service
 public class AssetShellService {
@@ -59,11 +51,8 @@ public class AssetShellService {
 
   /**
    * Records a just-saved asset: the owning group's {@code MANAGER} grant, the ownership interval,
-   * the creator's {@code OWNER} grant, and - through {@link AssetChanged} - the first reach
-   * interval with the type's creation audit entry.
-   *
-   * <p>The same call creates an {@link Asset#isOwnerOnly() owner-only} asset: its owner must be the
-   * creator, whose {@code OWNER} grant is then the only grant the asset ever carries.
+   * the creator's {@code OWNER} grant and, via {@link AssetChanged}, the first reach interval with
+   * the creation audit entry. For an owner-only asset the owner must be the creator.
    *
    * @param createdAuditPayload the "after" payload of the creation audit entry, the type's own.
    */

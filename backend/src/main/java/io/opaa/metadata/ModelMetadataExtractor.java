@@ -33,14 +33,10 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 /**
- * Step 2 of the extraction order (ADR-0026): one call per document to the systemwide chat role for
- * the unscharfe fields the deterministic step left empty and for the freie Schlagworte, each only
- * when the library switched it on.
- *
- * <p>A value is stored only at {@link #CONFIDENCE_THRESHOLD} or above <b>and</b> as a code of the
- * offered list; a field that already carries a row is never asked about, so no manual correction is
- * overwritten. Timeout, transport error and unusable answer all leave the field empty, count as a
- * failure and never block the ingest - there is no retry and no queue.
+ * Step 2 of the extraction (ADR-0026): one chat-role call per document for the empty unscharfe
+ * fields and freie Schlagworte the library enabled. Stores only offered codes at {@link
+ * #CONFIDENCE_THRESHOLD} or above, never asks about a field with a row. Any failure leaves the
+ * field empty, is counted and never blocks the ingest; no retry, no queue.
  */
 @DataFlow("chat-model")
 @Service
@@ -179,20 +175,10 @@ public class ModelMetadataExtractor {
   }
 
   /**
-   * {@code null} on any failure - the one place timeout, transport error and refusal converge.
-   *
-   * <p>The call runs on {@link #callExecutor}, never on the common {@code ForkJoinPool}: that pool
-   * is shared with everything else in the JVM, and a saturated one would make {@code get(timeout)}
-   * expire on a call that was never started. A rejected task is <b>not</b> run inline either - that
-   * would return only after the model answered - but counted as "Aufruf verworfen (Pool voll)" and
-   * skipped, leaving the field empty and the ingest running.
-   *
-   * <p><b>A timed-out call is abandoned, not stopped</b> - {@code cancel(true)} cannot interrupt a
-   * blocking HTTP read. What ends it is the request timeout of the client this step resolves
-   * ({@link ActiveChatModelResolver#resolveChatClient(Duration)}, same limit): the abandoned call
-   * fails there at the latest and gives its pool thread back, so a hanging model cannot use up the
-   * pool. Its answer is dropped and it is still billed; the field stays empty, the document is
-   * indexed regularly and the call is counted as a failure.
+   * {@code null} on timeout, transport error or refusal. Runs on {@link #callExecutor}; a rejected
+   * task is counted as "Aufruf verworfen (Pool voll)" and skipped, not run inline. A timed-out call
+   * is abandoned, not stopped; the client's request timeout ({@link
+   * ActiveChatModelResolver#resolveChatClient(Duration)}) frees its thread.
    */
   private ModelExtractionAnswer askModel(
       String prompt, Document document, LoggedName names, ModelExtractionTally tally) {

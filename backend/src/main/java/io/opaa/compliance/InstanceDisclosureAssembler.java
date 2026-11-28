@@ -33,23 +33,11 @@ import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 
 /**
- * Assembles the {@link InstanceDisclosure} of this instance from the manifest of its version, the
- * environment and every {@link InstanceStateSource}.
- *
- * <p><b>Allowlist, not denylist.</b> A configuration value is read only for a key the manifest
- * lists under {@code settings}; a value a source reports for any other key is dropped. The manifest
- * lists only keys with data impact, and a secret without default is never one (ADR-0052,
- * Entscheidung 9). Every value that leaves additionally passes {@link #exportable(String)}, so an
- * address loses user information, query and fragment wherever it comes from.
- *
- * <p><b>The installation, not the answering instance.</b> A {@code PROPERTY} setting shows the
- * value of this instance only where every running instance holds the same one, which the startup
- * check of the instance register enforces for every key of the manifest (ADR-0053, Entscheidung 4).
- * A key whose value differs between running instances shows no value and says so, so whichever
- * instance answers, the disclosure is the same.
- *
- * <p>The manifest is read on every call, not held: the export is rare, and a held copy would be
- * process-local state without need.
+ * Assembles the {@link InstanceDisclosure} of this instance. Allowlist: a configuration value is
+ * read only for a manifest {@code settings} key (ADR-0052, Entscheidung 9), and every value passes
+ * {@link #exportable(String)}. A {@code PROPERTY} value is shown only when equal on all running
+ * instances (ADR-0053, Entscheidung 4), so every instance answers the same. Reads the manifest on
+ * every call.
  */
 @PerInstance("the commit of this image, new with every release")
 @NoDataImpact("the commit the image was built from, named in the disclosure")

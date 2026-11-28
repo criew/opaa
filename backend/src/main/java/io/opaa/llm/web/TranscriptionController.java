@@ -27,17 +27,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Dictation for the chat input, for every signed-in person. Exists only while the feature
- * speech-input is switched on.
- *
- * <p><b>The recording stays in memory and is never logged.</b> It arrives as the raw request body,
- * not as multipart, so the servlet container never buffers it to a temporary file ({@link
- * TranscriptionMultipartGuard} turns multipart away before it is parsed). It is read through {@link
- * #readBounded} into one array, which the client sends without copying and which is overwritten
- * once the call ends. No answer, no exception and no log line carries audio or recognised text, and
- * no person is named to the endpoint; the installation's and the caller's vocabulary lists go along
- * as prompt ({@link io.opaa.llm.transcription.TranscriptionVocabulary#prompt}). At most {@code
- * opaa.transcription.max-concurrent} recordings are held at once on this instance (ADR-0053).
+ * Dictation for the chat input; exists only with speech input on. The recording arrives as raw body
+ * (multipart is refused by {@link TranscriptionMultipartGuard}), stays in one array overwritten
+ * after the call and is never logged; no answer, exception or log carries audio or text, and no
+ * person is named to the endpoint. At most {@code opaa.transcription.max-concurrent} per instance
+ * (ADR-0053).
  */
 @RestController
 @RequestMapping("/api/v1/transcriptions")

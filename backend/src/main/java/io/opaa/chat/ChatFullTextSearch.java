@@ -13,17 +13,10 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
 /**
- * The one query of the chat search (ADR-0066, Entscheidung 4): titles and messages of the chats a
- * person may see in one space, one match per chat, by {@code ts_rank} with the German configuration
- * of {@code chat_messages.content_tsv}.
- *
- * <p>The permission filter is the {@code visible} CTE and nothing else - every other part of the
- * query only ever reads from it, so a chat outside it is never loaded, ranked or counted. Shared
- * chats will widen exactly that CTE. The archive mark joined to each match is the searching
- * person's own; nobody else's mark can reach a result.
- *
- * <p>The term reaches the database only as bind values set on the statement directly, never through
- * {@code JdbcTemplate}'s argument binding, which traces parameter values.
+ * The one query of the chat search (ADR-0066, Entscheidung 4), one match per chat by {@code
+ * ts_rank}. The permission filter is the {@code visible} CTE alone; every other part reads only
+ * from it. The archive mark is the searching person's own. The term is bound on the statement
+ * directly, never through {@code JdbcTemplate}'s argument binding, which traces parameter values.
  */
 @Component
 class ChatFullTextSearch {

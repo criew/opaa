@@ -5,15 +5,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Records one run's protocol of skipped/rejected items and errors, one instance per run, held by
- * the executor for the duration of its {@code execute} call. Every executor runs on a single
- * thread, so the counter below needs no synchronization.
- *
- * <p>Capped at {@link #MAX_EVENTS_PER_RUN}: events beyond the cap are counted, not persisted, and
- * {@link #finalizeRun} writes that count to {@link IndexingJob#getEventsTruncatedCount()}. Both
- * methods swallow persistence failures - a propagated one would keep {@code completeJob}/{@code
- * failJob} from running and leave the job stuck {@link JobStatus#RUNNING}, blocking every future
- * run of that library.
+ * Records one run's protocol on the executor's single thread. Capped at {@link
+ * #MAX_EVENTS_PER_RUN}; the excess is counted into {@link IndexingJob#getEventsTruncatedCount()}.
+ * Both methods swallow persistence failures, so the job can still be completed or failed.
  */
 public final class IndexingRunEventRecorder implements IndexingEventSink {
 
@@ -52,6 +46,12 @@ public final class IndexingRunEventRecorder implements IndexingEventSink {
 
   private final TextRecognitionRunBudget textRecognitionBudget = new TextRecognitionRunBudget();
 
+  /** The run's own job, see {@link IndexingJobService#requireHeld}. */
+  @Override
+  public void requireHeld() {
+    indexingJobService.requireHeld(jobId);
+  }
+
   /** One budget per run: every document and attachment of the run draws from it. */
   @Override
   public TextRecognitionRunBudget textRecognitionBudget() {
@@ -77,9 +77,7 @@ public final class IndexingRunEventRecorder implements IndexingEventSink {
       repository.save(new IndexingRunEvent(jobId, category, message, reference));
       persistedCount++;
     } catch (Exception e) {
-      // Not persisted - counted as overflow rather than silently dropped, so
-      // eventsTruncatedCount still reflects "the protocol is incomplete", even though the true
-      // cause here is a write failure rather than the cap.
+      // Counted as overflow, so eventsTruncatedCount still marks the protocol incomplete.
       log.warn("Failed to record indexing run event for job {}, continuing the run", jobId, e);
       overflowCount++;
     }

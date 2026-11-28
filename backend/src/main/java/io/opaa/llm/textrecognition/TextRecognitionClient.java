@@ -40,29 +40,14 @@ import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 
 /**
- * Talks to the service of the text recognition role, in exactly two ways:
- *
- * <ul>
- *   <li>{@link TextRecognitionConnectionType#DOCLING_SERVE}: {@code POST {baseUrl}/v1/convert/file}
- *       with the whole PDF and the procedure options of every call ({@link #DOCLING_OPTIONS}: OCR
- *       forced, RapidOCR, German, tables, DoclingDocument JSON), key as {@code X-Api-Key}; {@code
- *       GET {baseUrl}/health} and, with the key, {@code GET {baseUrl}/v1/status/poll/{id}} of a
- *       task that does not exist as the probe: 404 there means the key was accepted.
- *   <li>{@link TextRecognitionConnectionType#OPENAI_VISION}: {@code POST
- *       {baseUrl}/chat/completions} with one page image and {@link TextRecognitionVisionPrompt},
- *       key as bearer token; {@code GET {baseUrl}/models} as the probe.
- * </ul>
- *
- * <p><b>Nothing leaves this class but the document or page and the fixed options.</b> No request
- * names an account, a library or a file name beyond a fixed one; no exception message contains
- * document content, recognised text or the service's response body.
- *
- * <p>A failure is either {@link TextRecognitionUnavailableException} (the service: unreachable,
- * timeout, key refused, overload, server error) or {@link TextRecognitionRejectedException} (the
- * service answered and refused this one document). Uses the JDK client like {@code
- * TranscriptionClient}, so the outbound proxy and the JVM truststore apply; redirects are never
- * followed, so the key cannot be replayed elsewhere. The answer is translated into chunks by the
- * indexing, not here.
+ * Calls the OCR service: {@link TextRecognitionConnectionType#DOCLING_SERVE} ({@code POST
+ * /v1/convert/file} with {@link #DOCLING_OPTIONS}, {@code X-Api-Key}; probe {@code /health} plus a
+ * poll of a nonexistent task, 404 = key accepted) or {@link
+ * TextRecognitionConnectionType#OPENAI_VISION} ({@code /chat/completions} per page with {@link
+ * TextRecognitionVisionPrompt}, bearer; probe {@code /models}). Sends only document or page and
+ * fixed options; no message carries content or response body. Failures: {@link
+ * TextRecognitionUnavailableException} (service) or {@link TextRecognitionRejectedException} (this
+ * document). JDK client, proxy applies, no redirects.
  */
 @DataFlow("text-recognition-model")
 @Component

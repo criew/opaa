@@ -13,17 +13,10 @@ import org.springframework.boot.health.actuate.endpoint.HttpCodeStatusMapper;
 import org.springframework.boot.health.actuate.endpoint.StatusAggregator;
 
 /**
- * Takes the given contributors out of the overall health status and shows them in a group of their
- * own, {@code /actuator/health/<group>} (ADR-0030, Entscheidung 9): a foreign service that is not
- * reachable must not take an instance out of a load balancer's rotation while the rest of the
- * application keeps working. Spring Boot has no property that excludes a contributor from the
- * primary group, hence this post-processor; the group borrows the primary group's visibility and
- * status rules. Every other group - {@code liveness} and {@code readiness} included - keeps both
- * its members and its rules.
- *
- * <p>Contributor and group must not share a name: Spring Boot refuses to register a contributor
- * whose name collides with a group ("clashes with group"). One bean per group, so a contributor
- * whose indicator is switched off is not excluded either.
+ * Takes the given contributors out of the overall health status into a group {@code
+ * /actuator/health/<group>} of their own (ADR-0030, Entscheidung 9), borrowing the primary group's
+ * visibility and status rules; other groups, liveness and readiness included, stay unchanged.
+ * Contributor and group must not share a name; one bean per group.
  */
 public final class SeparateHealthGroup implements HealthEndpointGroupsPostProcessor {
 

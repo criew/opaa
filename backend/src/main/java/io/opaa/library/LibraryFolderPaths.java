@@ -10,33 +10,17 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * Derives a folder's display path (e.g. {@code "Protokolle/2026"}) from {@link LibraryFolder}'s
- * self-referencing {@code parentFolderId} chain (ADR-0020) - never stored, always computed from the
- * current folder rows, exactly as ADR-0020's Entscheidung 2 promises ("der Anzeigepfad wird
- * abgeleitet").
- *
- * <p>Two entry points for the two shapes this task needs:
- *
- * <ul>
- *   <li>{@link #loadFoldersById} + {@link #pathOf(UUID, Map)} - one query for a whole library's
- *       folders, then an in-memory walk per document. Used by {@code
- *       KnowledgeLibraryService#listDocuments}, where a page can reference many distinct folders (a
- *       bibliotheksweit {@code q} search in particular) and a per-document chain of queries would
- *       cost one round trip per ancestor per document instead of one for the whole page.
- *   <li>{@link #pathOf(LibraryFolderRepository, UUID)} - walks {@code parentFolderId} one row at a
- *       time via {@link LibraryFolderRepository#findById}, bounded the same way {@code
- *       LibraryFolderService#depthOfParentChain} already bounds its own identical walk. Used by
- *       {@code LibraryDocumentService#uploadDocument}, which only ever needs one document's path
- *       and has no reason to load an entire library's folder table for that.
- * </ul>
+ * Derives a folder's display path (e.g. {@code "Protokolle/2026"}) from the {@code parentFolderId}
+ * chain, never stored (ADR-0020, Entscheidung 2). {@link #loadFoldersById} plus {@link
+ * #pathOf(UUID, Map)} serve a page with one query; {@link #pathOf(LibraryFolderRepository, UUID)}
+ * walks one chain row by row, bounded like {@code LibraryFolderService#depthOfParentChain}.
  */
 final class LibraryFolderPaths {
 
   /**
-   * Defensive cycle guard for {@link #pathOf(LibraryFolderRepository, UUID)}'s per-row walk -
-   * mirrors {@code LibraryFolderService#depthOfParentChain}'s identical {@code MAX_DEPTH + 1}
-   * bound: this class's own create/rename path can never produce a cycle, but a corrupted or
-   * foreign row should fail loudly here rather than loop forever.
+   * Cycle guard for {@link #pathOf(LibraryFolderRepository, UUID)}'s walk, bounded at {@code
+   * MAX_DEPTH + 1} like {@code LibraryFolderService#depthOfParentChain}, so a corrupted row fails
+   * loudly.
    */
   private static final int MAX_WALK_DEPTH = 32;
 
@@ -76,11 +60,7 @@ final class LibraryFolderPaths {
     return String.join("/", segments);
   }
 
-  /**
-   * The single-folder counterpart to {@link #pathOf(UUID, Map)} - walks {@code parentFolderId} via
-   * {@code repository.findById} instead of an already-loaded map, for a caller that only ever needs
-   * one folder's path (see the class Javadoc).
-   */
+  /** One folder's path by walking {@code parentFolderId} via {@code repository.findById}. */
   static String pathOf(LibraryFolderRepository repository, UUID folderId) {
     if (folderId == null) {
       return null;

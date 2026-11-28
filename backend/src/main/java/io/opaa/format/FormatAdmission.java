@@ -6,33 +6,11 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * One extension a {@link DocumentFormat} admits for indexing, together with the media types that
- * belong to it. {@link SupportedDocumentFormats} is the union of these declarations over every
- * registered format and holds no format list of its own, which is what makes a new format cost one
- * class and one bean.
- *
- * <p>Every media type here is declared in the same normalized form every lookup uses - lower-cased,
- * without parameters. A declaration that is not gets rejected at construction rather than admitting
- * an extension no content can ever match.
- *
- * @param extension the accepted extension, lower-cased and with its dot ({@code ".pdf"})
- * @param canonicalMediaType what a document row stores as its {@code content_type} once this
- *     extension is decided - not necessarily what Tika detects (Markdown detects as {@code
- *     text/plain}), because the download endpoint and the preview compare against this type
- * @param detectedMediaTypes the Tika detections consistent with a file claiming {@code extension} -
- *     empty exactly when {@link #textTolerant}, and otherwise always including {@link
- *     #canonicalMediaType}
- * @param textTolerant whether content is only checked for being text at all, for a format whose
- *     bytes are not distinguishable from plain text ({@code .md} against {@code .txt}). Declared by
- *     the format because it is a property of the format; what tolerance <em>means</em> is decided
- *     once, in {@link SupportedDocumentFormats#contentMatchesExtension}.
- * @param namesItsMediaTypes whether a detected or declared media type of this admission resolves
- *     back to <em>this</em> extension. False for a second spelling of the same format ({@code .htm}
- *     beside {@code .html}), which is admitted and matched like the first but never the answer to
- *     "which extension is this content?" - see {@link #asAlternateSpelling()}
- * @param namedByDeclaredContentType whether a declared {@code Content-Type} header may name this
- *     extension for a source that carries none in its URL - see {@link
- *     #notNamedByDeclaredContentType()}
+ * One admitted extension ({@code ".pdf"}) of a {@link DocumentFormat} with its normalized media
+ * types; {@link SupportedDocumentFormats} is their union. {@code canonicalMediaType} is the stored
+ * {@code content_type}; {@code detectedMediaTypes} is empty exactly when {@code textTolerant}, else
+ * includes it. {@code namesItsMediaTypes} is false for an alternate spelling ({@link
+ * #asAlternateSpelling()}); see {@link #notNamedByDeclaredContentType()}.
  */
 public record FormatAdmission(
     String extension,
@@ -109,12 +87,9 @@ public record FormatAdmission(
   }
 
   /**
-   * The same admission as a <em>second spelling</em> of a format already admitted under another
-   * extension ({@code .htm} beside {@code .html}): accepted and matched exactly like the first, but
-   * a detected or declared media type keeps naming the first. Only one admission of a format may
-   * name a given media type; that is what keeps {@link
-   * SupportedDocumentFormats#extensionForDetectedContent} an answer of the declaration rather than
-   * of iteration order.
+   * This admission as a second spelling ({@code .htm} beside {@code .html}): matched like the
+   * first, but media types keep naming the first, so {@link
+   * SupportedDocumentFormats#extensionForDetectedContent} never depends on iteration order.
    */
   public FormatAdmission asAlternateSpelling() {
     return new FormatAdmission(

@@ -7,14 +7,9 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * One package's own answer to one of the three findings (ADR-0036 Entscheidung 6). The package that
- * owns the objects owns the rule: an asset asks after its owner, a space after a capable {@code
- * ADMIN} member, a group after an active steward. The asset shell answers for every asset type at
- * once, so a further asset type adds neither a bean nor a branch.
- *
- * <p><b>Every implementation derives, none stores.</b> Whoever answers here reads the current state
- * - so an object that regains a capable responsible party leaves the list on the next read, without
- * anybody clearing a flag.
+ * One package's answer to one of the three findings (ADR-0036 Entscheidung 6): asset owner, capable
+ * space {@code ADMIN}, active group steward. Implementations derive from the current state and
+ * store nothing, so a resolved object leaves the list on the next read.
  */
 public interface SuccessionFindingSource {
 

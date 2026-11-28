@@ -10,18 +10,10 @@ import org.springframework.web.method.support.HandlerMethodArgumentResolver;
 import org.springframework.web.method.support.ModelAndViewContainer;
 
 /**
- * Resolves an {@code @}{@link Caller}-annotated {@link CurrentUser} controller-method parameter
- * from the request attribute {@link UserProvisioningFilter} sets for every authenticated request —
- * the controller-side counterpart of the filter's single {@code findBySubjectAndIssuer}/{@code
- * findOrCreateUser} load.
- *
- * <p>{@code supportsParameter} requires the {@link Caller} annotation, not merely the {@link
- * CurrentUser} type: a bare-type check would let Spring MVC's catch-all {@code
- * ModelAttributeMethodProcessor} claim the parameter instead whenever this resolver is missing from
- * the chain (see {@link CurrentUser}'s Javadoc for the attacker-controlled-binding consequence that
- * would follow). Requiring the annotation means a missing resolver leaves the parameter unclaimed
- * by every resolver, which fails the request rather than silently binding it from request/query
- * parameters.
+ * Resolves an {@code @}{@link Caller}-annotated {@link CurrentUser} parameter from the request
+ * attribute {@link UserProvisioningFilter} sets. {@code supportsParameter} requires the annotation,
+ * not just the type, so a missing resolver fails the request instead of letting {@code
+ * ModelAttributeMethodProcessor} bind it from request parameters (see {@link CurrentUser}).
  */
 public class CurrentUserArgumentResolver implements HandlerMethodArgumentResolver {
 

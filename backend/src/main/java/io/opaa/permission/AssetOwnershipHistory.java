@@ -13,13 +13,9 @@ import java.time.Instant;
 import java.util.UUID;
 
 /**
- * A half-open interval {@code [validFrom, validTo)} recording one period an asset belonged to one
- * owner (ADR-0036 Entscheidung 8). {@code validTo == null} means the interval is open, i.e. that
- * owner holds the asset right now. Written and closed exclusively by {@link
- * AssetOwnershipHistoryService}; never updated in place except to set {@link #close}.
- *
- * <p>Type-independent like {@link AssetGrantHistory}: the asset is named by {@link AssetType} plus
- * id, so a second asset type needs no second table.
+ * A half-open interval {@code [validFrom, validTo)} of one period an asset belonged to one owner
+ * (ADR-0036 Entscheidung 8); {@code validTo == null} means right now. Written only by {@link
+ * AssetOwnershipHistoryService}; type-independent via {@link AssetType} plus id.
  */
 @Entity
 @Table(name = "asset_ownership_history")

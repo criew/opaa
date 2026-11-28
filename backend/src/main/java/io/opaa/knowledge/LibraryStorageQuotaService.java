@@ -10,12 +10,9 @@ import org.springframework.transaction.support.DefaultTransactionDefinition;
 
 /**
  * Enforces the per-library storage quota ({@link SharedLibraryQuota}) for uploads and connector
- * runs alike, scoped to a library, never to a person who uploaded. Only growth is checked: a
- * library above its quota keeps every document and still replaces one that does not grow. The
- * library check is not reserved: concurrent uploads may overshoot by at most one file each
- * (accepted). A private library also counts against its owner's {@link PersonalStorageQuota},
- * checked under {@link #holdIntake}, which serializes one owner's intake across every instance with
- * a transaction-scoped advisory lock (ADR-0053, Entscheidung 10).
+ * runs; only growth is checked. The library check is not reserved: concurrent uploads may overshoot
+ * by one file each. A private library also counts against {@link PersonalStorageQuota} under {@link
+ * #holdIntake}, a transaction-scoped advisory lock across instances (ADR-0053, Entscheidung 10).
  */
 @Service
 public class LibraryStorageQuotaService {

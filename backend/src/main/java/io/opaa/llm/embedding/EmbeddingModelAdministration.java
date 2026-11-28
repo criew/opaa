@@ -26,12 +26,9 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * The embedding model row as the administration changes it (ADR-0061): a draft validated like every
- * model endpoint ({@link ModelEndpointRules}, {@link ModelAddressPolicy} for an address other than
- * the stored one), the key kept only for the same endpoint, the probe compared with the reference
- * anchor, and the writes of a first model, a model change, a discard and an endpoint change. The
- * writes join the caller's transaction, which also changes the vector index; they flush at once, so
- * the caller's own statements see them.
+ * Administrative changes of the embedding model row (ADR-0061): draft validation ({@link
+ * ModelEndpointRules}, {@link ModelAddressPolicy}), key kept only for the same endpoint, anchor
+ * comparison, and the writes, which join the caller's transaction and flush at once.
  */
 @DataFlow("embedding-model")
 @Service
@@ -275,12 +272,10 @@ public class EmbeddingModelAdministration {
   }
 
   /**
-   * Whether the probed endpoint is the installed model at another address: the same model name and
-   * size, and the probe vectors at least {@link EmbeddingAnchor#MIN_SIMILARITY} similar to the
-   * anchor. Without an anchor the stored endpoint is probed for one; when it does not answer
-   * either, no comparison is possible and the draft counts as a model change. Without an installed
-   * model the draft is {@link Kind#INITIAL}. Call it outside any transaction: it may wait for the
-   * network.
+   * Whether the probed endpoint is the installed model elsewhere: same name and size and probe
+   * vectors at least {@link EmbeddingAnchor#MIN_SIMILARITY} similar to the anchor (probed from the
+   * stored endpoint if missing; if unanswered, a model change). {@link Kind#INITIAL} without
+   * installed model. Call outside any transaction.
    */
   public Comparison compare(EmbeddingEndpoint endpoint, EmbeddingModelService.ProbeOutcome probed) {
     Optional<EmbeddingModelSettings> installed = rows.findInstalled();
@@ -436,10 +431,8 @@ public class EmbeddingModelAdministration {
   }
 
   /**
-   * Refuses a write decided on a row that changed since: the row must still be the one {@code
-   * resolved} was validated against and {@code comparison} compared with, and for {@link
-   * Kind#INITIAL} there must still be none. Called under the schema lock, which every writer of the
-   * row holds.
+   * Refuses a write if the row changed since validation and comparison ({@link Kind#INITIAL}: still
+   * none). Called under the schema lock every writer holds.
    *
    * @throws ConflictException when the row changed meanwhile
    */

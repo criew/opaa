@@ -1,17 +1,15 @@
 package io.opaa.format.file.mail;
 
+import io.opaa.common.Sha256;
 import io.opaa.sourceaccess.LoggedName;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.HexFormat;
 import java.util.List;
 import java.util.Set;
 import org.apache.poi.hsmf.MAPIMessage;
@@ -22,17 +20,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Reads an Outlook MSG message's Kopfdaten, body and attachments via POI's HSMF module (the format
- * chapter of the Handbuch) - the same split {@link EmlReader} makes for EML, over the MAPI-native
- * reader instead of Tika's flattening one.
- *
- * <p>Attachment size bounding is best-effort: {@link MAPIMessage} loads the whole compound file
- * into memory first, so an oversized attachment is skipped post-hoc and {@link
- * MailProperties#maxMessageBytes()} is the real memory bound. An embedded Outlook item is skipped,
- * not recursed into. With a {@code wantedIndex} only that attachment is materialized, and positions
- * are counted exactly as an unfiltered run counts them - a skipped attachment consumes none.
- *
- * <p>Entries sharing their sectors cannot multiply the stored data: see {@link StoredBytes}.
+ * Reads Outlook MSG Kopfdaten, body and attachments via POI HSMF, like {@link EmlReader} for EML.
+ * {@link MAPIMessage} loads everything first, so {@link MailProperties#maxMessageBytes()} is the
+ * memory bound; oversized attachments and embedded Outlook items are skipped. {@code wantedIndex}
+ * materializes one attachment, positions as unfiltered; shared sectors: see {@link StoredBytes}.
  */
 final class MsgReader {
 
@@ -202,11 +193,7 @@ final class MsgReader {
     }
 
     private static String sha256(byte[] data) {
-      try {
-        return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(data));
-      } catch (NoSuchAlgorithmException e) {
-        throw new IllegalStateException("SHA-256 is not available", e);
-      }
+      return Sha256.hex(data);
     }
   }
 

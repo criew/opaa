@@ -19,19 +19,10 @@ import org.springframework.context.annotation.Primary;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Wires the MCP server (ADR-0035). Two beans replace what the starter would have built, because
- * neither can be configured:
- *
- * <ul>
- *   <li>the WebMVC transport, so every request carries its authenticated caller into the tools
- *       through the transport context - the starter builds it with an empty extractor;
- *   <li>a wrapping transport, the only seam at which the server's request handler can be decorated
- *       ({@link OpaaMcpTransport}), and the place the announced protocol revisions come from.
- * </ul>
- *
- * <p>Everything else stays the starter's: the router function, the sync server, the capabilities.
- * Tools are the only capability offered - resources, prompts and completions are separate exposure
- * surfaces with their own permission question, and registering one is the decision to expose it.
+ * Wires the MCP server (ADR-0035), replacing two starter beans: the WebMVC transport, so each
+ * request carries its caller into the tools, and a wrapping transport ({@link OpaaMcpTransport})
+ * that decorates the request handler and announces the protocol revisions. Tools are the only
+ * capability; registering another is the decision to expose it.
  */
 @ConditionalOnFeature(Feature.EXTERNAL_ACCESS)
 @Configuration

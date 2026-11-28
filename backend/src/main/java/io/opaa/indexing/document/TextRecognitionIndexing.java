@@ -29,29 +29,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Text recognition (OCR) of scanned PDFs in the indexing (ADR-0069): the whole file goes to the
- * service of {@link TextRecognitionModelRole}, the answer is stored with the document and cut by
- * {@link PdfOcrDocumentFormat}.
- *
- * <ul>
- *   <li><b>Stored recognition first.</b> A recognition of the same file is cut again without the
- *       service - always in a re-index, which never calls it, and otherwise while the role in force
- *       is the one that made it or none is in force (switched off, nothing is silently dropped).
- *   <li><b>Failure classes.</b> A failure of the service (timeout, 401/403, 429, 5xx, no
- *       connection, a partial conversion, an unexpected error) leaves the document rejected and
- *       unlocked for the next run. Only a refusal of this document, the page limit or a file that
- *       cannot be read locks the file for this procedure ({@link
- *       DocumentTextRecognitionStore#block}); a recognition without text is stored, not locked.
- *       There is no fallback to another procedure.
- *   <li><b>Limits.</b> Pages per document, the run's page budget ({@link TextRecognitionRunBudget},
- *       a deferred scan makes the run incomplete), a hard deadline per document for every call, and
- *       {@link TextRecognitionProperties#maxConcurrent()} documents at a time on this instance
- *       (ADR-0053, per instance). A caller without a run sends only while a slot is free and
- *       otherwise leaves the scan to the background catch-up.
- * </ul>
- *
- * <p>Protocol, log and metrics name connection type, recipient ({@code configurationId}), pages and
- * the reason - never an account and never content.
+ * OCR of scanned PDFs (ADR-0069) via the {@link TextRecognitionModelRole} service. A stored
+ * recognition of the same file is reused (always on re-index). A service failure rejects the
+ * document unlocked; only a refusal, the page limit or an unreadable file locks it ({@link
+ * DocumentTextRecognitionStore#block}). At most {@link TextRecognitionProperties#maxConcurrent()}
+ * documents per instance (ADR-0053); logs never name an account or content.
  */
 public class TextRecognitionIndexing implements ScannedDocumentRecognition {
 

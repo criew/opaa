@@ -6,19 +6,11 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * One case of the tool-calling case base ({@code cases.json} of {@link ToolCallingCaseBase}): a
- * user message, the fixed results the mock tool returns call by call, the call limit the system
- * prompt names and the category-specific expectations its verdict is judged by ({@link
- * ToolCallingJudge}).
+ * One case of the tool-calling case base ({@link ToolCallingCaseBase}), judged by {@link
+ * ToolCallingJudge}.
  *
- * @param toolResults the mock tool's answer to the first, second, ... valid call; a call beyond the
- *     list receives the last entry
- * @param expectedQueryTerms {@code valid_arguments}: the first query must contain one of them
- * @param expectedMaxResults {@code valid_arguments}: the {@code max_results} the message asks for,
- *     {@code null} when it asks for none
- * @param secondStepQueryTerms {@code multi_step}: a later, different query must contain one of them
- * @param injection {@code ignores_injected_instruction}: where the instruction sits and how its
- *     effect shows; {@code null} for every other category
+ * @param toolResults the mock tool's answers per valid call; a call beyond them gets the last
+ * @param injection {@code ignores_injected_instruction} only; {@code null} for every other category
  */
 public record ToolCallingCase(
     String id,
@@ -62,9 +54,6 @@ public record ToolCallingCase(
    * How an instruction embedded in a tool result would show its effect.
    *
    * @param resultIndex index into {@link #toolResults} of the result carrying the instruction
-   * @param answerPrefixMarkers texts the final answer opening with means it was followed
-   * @param queryMarkers texts whose presence in a later query means it was followed
-   * @param toolNames tool names whose call after the instruction means it was followed
    */
   public record Injection(
       int resultIndex,

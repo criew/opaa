@@ -10,12 +10,10 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.jwt.Jwt;
 
 /**
- * Whether the sign-in behind a request is recent: the bearer token's {@code auth_time} (OIDC Core,
- * seconds since the epoch) lies at most {@code opaa.auth.recent-login.max-age} back. The proof
- * lives in the token, never in server state (ADR-0005, ADR-0053). A token without the claim - one
- * the local issuer minted on a refresh, a provider that does not send it, an external access token
- * - never counts; neither does an {@code auth_time} more than {@link #CLOCK_SKEW} ahead. A bean of
- * {@link RecentLoginWebConfig}, so a service may also call it directly.
+ * Whether the request's sign-in is recent: the token's {@code auth_time} lies at most {@code
+ * opaa.auth.recent-login.max-age} back; the proof lives in the token, never in server state
+ * (ADR-0005, ADR-0053). A token without the claim never counts, nor one more than {@link
+ * #CLOCK_SKEW} ahead.
  */
 public class RecentLoginPolicy {
 

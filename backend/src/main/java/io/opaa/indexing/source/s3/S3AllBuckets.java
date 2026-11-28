@@ -11,14 +11,10 @@ import java.util.TreeSet;
 import java.util.function.BooleanSupplier;
 
 /**
- * "Alle Buckets" as the key finds it now (ADR-0027, Entscheidung 2): of every bucket {@code
- * ListBuckets} names, the library reads those in the connection's region that the key may list. A
- * bucket it cannot read - another region, a refused or unanswered probe - is left out with a German
- * reason when the library holds nothing from it. One it holds documents from stays in scope as
- * withheld: the run reports it unlistable and removes nothing from it. A bucket is gone only when
- * {@code ListBuckets} no longer names it and its probe answers {@code NoSuchBucket} with that code;
- * any other answer keeps it withheld. Any other answer to a listed bucket's probe (throttling, a
- * refused key, an unreachable endpoint) is the caller's exception.
+ * "Alle Buckets" as the key finds them now (ADR-0027, Entscheidung 2): listed buckets in the
+ * connection's region that the key may list. An unreadable bucket is left out with a German reason,
+ * or kept withheld (unlistable, nothing removed) while the library holds documents from it; it is
+ * gone only when unlisted and its probe answers {@code NoSuchBucket}.
  */
 final class S3AllBuckets {
 

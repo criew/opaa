@@ -10,15 +10,10 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 /**
- * Reclaims {@code indexing_jobs} rows stuck at {@link JobStatus#RUNNING} with no task left to
- * complete them. Such a row is not merely stale bookkeeping: the partial unique index locks its
- * library out of every future trigger, with no way to resolve it from the UI.
- *
- * <p>A run is given up once the instance that owns it is dead by the instance register, at startup
- * and every {@value #DEAD_OWNER_SWEEP_MILLIS} ms after (ADR-0053, Entscheidung 8); another
- * instance's live run stays. {@link #recoverStaleRunningJobs()} additionally covers a run of a live
- * instance whose task was dropped or that hangs. Each sweep runs on one instance at a time under
- * its scheduler lock and is idempotent.
+ * Reclaims {@code indexing_jobs} rows stuck at {@link JobStatus#RUNNING}, which would otherwise
+ * lock their library out of every trigger. A run is given up once its owning instance is dead, at
+ * startup and every {@value #DEAD_OWNER_SWEEP_MILLIS} ms (ADR-0053, Entscheidung 8); {@link
+ * #recoverStaleRunningJobs()} covers hung runs. Each sweep runs under its scheduler lock.
  */
 @Component
 public class IndexingJobRecoveryScheduler {

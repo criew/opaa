@@ -3,14 +3,12 @@ package io.opaa.space;
 import io.opaa.permission.GroupAttribution;
 
 /**
- * A space membership enriched with what the row shows but the entity does not carry: the subject's
- * display name (a person's, or the group's) and, for a group, its current size. Domain counterpart
- * of the generated {@code SpaceMemberResponse}, mapped by {@code SpaceResponseMapper}.
+ * A space membership with the subject's display name and, for a group, its current size. Domain
+ * counterpart of {@code SpaceMemberResponse}.
  *
- * @param displayName null for a protected group: in another person's list it is a nameless row, and
- *     {@code protectedGroup} is what tells that apart from a group row whose group is gone.
- * @param activeMemberCount the group's active accounts right now; null for a person and for a
- *     protected group.
+ * @param displayName null for a protected group, told apart from a vanished group by {@code
+ *     protectedGroup}
+ * @param activeMemberCount the group's active accounts; null for a person and for a protected group
  */
 public record SpaceMemberView(
     SpaceMembership membership,

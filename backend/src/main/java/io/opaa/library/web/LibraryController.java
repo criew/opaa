@@ -134,14 +134,9 @@ public class LibraryController {
     return ResponseEntity.status(HttpStatus.CREATED).body(response);
   }
 
-  // Without libraryId, there is no library yet for a role to be checked against, so
-  // SourceConnectionTestService requires the capability CREATE_CONNECTOR_LIBRARY instead - the same
-  // right createLibrary needs for the library this probe is a step towards (ADR-0036, Entscheidung
-  // 5). The path allowlist and the address validator stay independent of any permission, as before.
-  // With libraryId set, SourceConnectionTestService instead enforces the MANAGER bar on that
-  // library, passed the same systemAdmin flag updateLibrary below gets - a SYSTEM_ADMIN who can
-  // save the quellkonfiguration without a grant must not have "Verbindung testen" fail 404 right
-  // before it.
+  // Without libraryId the service requires CREATE_CONNECTOR_LIBRARY (ADR-0036, Entscheidung 5);
+  // with it MANAGER on that library, with the systemAdmin flag updateLibrary gets, so an admin who
+  // may save may also test.
   @PostMapping("/source-test")
   public SourceConnectionTestResponse testLibrarySource(
       @Valid @RequestBody SourceConnectionTestRequest request, @Caller CurrentUser caller) {
@@ -475,10 +470,7 @@ public class LibraryController {
     };
   }
 
-  // triggerIndexing (above) always hands back a freshly started job (JobStatus.RUNNING) - the
-  // FAILED branch below is unreachable from that call site, so whether it may see the error
-  // detail is moot there. true keeps that call site's intent transparent instead of threading a
-  // meaningless boolean through it.
+  // triggerIndexing always returns a RUNNING job, so the error-detail flag is moot here.
   private IndexingStatusResponse toIndexingStatusResponse(IndexingJob job) {
     return toIndexingStatusResponse(job, true);
   }

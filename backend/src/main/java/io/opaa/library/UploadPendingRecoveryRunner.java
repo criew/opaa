@@ -14,19 +14,11 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 /**
- * Recovers uploads left stuck at {@code PENDING} by an instance that died mid-{@code
- * uploadTaskExecutor} task. {@code DocumentIngestService#processUploadedFileAsync} always leaves a
- * row at either {@code INDEXED} or {@code FAILED} when it runs to completion - but if the JVM stops
- * before that (a crash, an operator-initiated restart, an out-of-memory kill), the in-flight task
- * vanishes with it, since the executor's queue lives only in memory. Without this recovery, such a
- * row would poll {@code PENDING} forever in the frontend, and a retry of the same file would answer
- * {@code 409} because only a {@code FAILED} row is replaced by a new upload ({@code
- * LibraryDocumentService#uploadDocument}).
- *
- * <p>An upload is failed once the instance processing it is dead by the instance register, however
- * young the upload (ADR-0053, Entscheidung 8): at startup, and every {@value #SWEEP_MILLIS} ms
- * after on one instance at a time under its scheduler lock. The uploads of a live instance stay,
- * whenever it accepted them.
+ * Fails uploads stuck at {@code PENDING} because their instance died with the in-memory {@code
+ * uploadTaskExecutor} queue; otherwise they would poll forever and block a re-upload (409). Failed
+ * as soon as the instance is dead by the register (ADR-0053, Entscheidung 8): at startup and every
+ * {@value #SWEEP_MILLIS} ms on one instance under the scheduler lock. A live instance's uploads
+ * stay.
  */
 @Component
 public class UploadPendingRecoveryRunner implements ApplicationRunner {

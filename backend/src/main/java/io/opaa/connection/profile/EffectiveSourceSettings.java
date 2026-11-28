@@ -102,14 +102,13 @@ public class EffectiveSourceSettings {
   }
 
   /**
-   * The configuration a probe or a new library reaches the source with, before anything is saved.
-   * The stored secret of the draft's library stands in for an omitted one only while its {@link
-   * SecretTarget} stays the same. An uploaded service account key, and under a profile with its own
-   * sign-in the profile's registration, reaches the connector as its access token. A stored
+   * The configuration a probe or new library reaches the source with, before saving. The stored
+   * secret stands in for an omitted one only while its {@link SecretTarget} stays. A service
+   * account key or the profile's own sign-in reaches the connector as access token. A stored
    * library's blocks do not refuse a draft.
    *
-   * @throws ValidationException (German 400) for a value the draft's profile sets otherwise or an
-   *     address outside it
+   * @throws ValidationException (German 400) for a value the profile sets otherwise or an address
+   *     outside it
    * @throws SourceCredentialsException when a service account key or the profile's sign-in is
    *     refused
    */

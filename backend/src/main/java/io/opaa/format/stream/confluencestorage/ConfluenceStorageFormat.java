@@ -16,18 +16,10 @@ import org.jsoup.parser.Parser;
 import org.springframework.ai.document.Document;
 
 /**
- * Turns a Confluence page's storage-format body (XHTML with {@code ac:}/{@code ri:} macro elements,
- * identical for Cloud and Data Center) into heading-section chunks (ADR-0023; the format chapter of
- * the Handbuch). Not a file format: it admits nothing and claims no extension - both defaults of
- * {@code DocumentFormat} - and is invoked by {@code DocumentIngestService#ingest} directly.
- *
- * <p>The XHTML itself is read by the shared {@link XhtmlEventBuilder}; {@link
- * ConfluenceElementRule} adds the macro elements on top, with {@link ConfluenceMacroRules} deciding
- * which macros stay: statically embedded content does, view-time content does not. h1-h3 cut a
- * chunk ({@link #MAX_CUTTING_LEVEL}), and the heading path becomes the chunk's first line and its
- * {@code location}. Space key and hierarchy path come from the caller as the source context -
- * {@code DocumentIngestService} writes both onto every chunk itself, independent of this or any
- * other format's declared passthrough keys.
+ * Turns a Confluence storage-format body into heading-section chunks (ADR-0023); admits nothing, is
+ * called by {@code DocumentIngestService#ingest}. {@link XhtmlEventBuilder} plus {@link
+ * ConfluenceElementRule}/{@link ConfluenceMacroRules}; h1-h3 cut ({@link #MAX_CUTTING_LEVEL}), path
+ * as first line and location. Space key and hierarchy path are written by the ingest.
  */
 public class ConfluenceStorageFormat implements DocumentFormat {
 

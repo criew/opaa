@@ -1,14 +1,9 @@
 package io.opaa.externalaccess.token;
 
 /**
- * Why a presented access token was refused (ADR-0035, Entscheidung 2). The marker goes into the
- * {@code error_description} of {@code WWW-Authenticate}, the same way the local issuer names its
- * reasons (ADR-0033, Entscheidung 8): a tool that gets "channel_closed" needs to wait, one that
- * gets "token_revoked" needs a new token, and neither should have to guess.
- *
- * <p>The markers are deliberately coarse on the "unknown" side: an unknown, a malformed and a
- * foreign value are one and the same answer, so the channel never confirms the existence of a
- * token.
+ * Why a presented access token was refused (ADR-0035, Entscheidung 2); the marker goes into {@code
+ * error_description} of {@code WWW-Authenticate} (ADR-0033, Entscheidung 8). Unknown, malformed and
+ * foreign values share one answer, so the channel never confirms a token's existence.
  */
 public enum ExternalAccessTokenRejection {
 

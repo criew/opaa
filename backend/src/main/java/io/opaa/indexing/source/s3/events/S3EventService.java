@@ -27,16 +27,10 @@ import org.springframework.stereotype.Service;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * The adapter behind {@code POST /api/v1/libraries/{libraryId}/push} (ADR-0027, Entscheidung 6).
- * Authentication is uniform: an unknown library, a missing token, another source type and a wrong
- * token all answer 401, since the endpoint is reachable without a session and must not say which it
- * hit.
- *
- * <p>Reported objects inside the library's scopes and patterns go back to the core as {@code
- * bucket/key}, which queues them in the shared {@link SourceEventIntake}; its targeted run checks
- * exactly those objects under {@link IndexingRunMode#EVENT}, an overflowed batch runs the ordinary
- * full sync. An event for a bucket or key outside the scopes or patterns is dropped and counted;
- * the resumption state is never touched by an event.
+ * Adapter behind {@code POST /api/v1/libraries/{libraryId}/push} (ADR-0027, Entscheidung 6); every
+ * authentication failure answers 401 alike. Objects within scopes and patterns are queued in {@link
+ * SourceEventIntake} for an {@link IndexingRunMode#EVENT} run; others are dropped and counted. An
+ * event never touches the resumption state.
  */
 @Service
 public class S3EventService implements S3PushReceiver {

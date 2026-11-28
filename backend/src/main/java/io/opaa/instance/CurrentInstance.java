@@ -15,16 +15,10 @@ import org.springframework.context.SmartLifecycle;
 import org.springframework.scheduling.concurrent.ExecutorConfigurationSupport;
 
 /**
- * This process in the instance register (ADR-0053, Entscheidung 3): it registers before the web
- * server, the schedulers and the task executors start, writes its heartbeat on a thread of its own,
- * and signs off after all of them have stopped. A refused registration fails the start.
- *
- * <p>Every registration gets a new identity: a stopped instance has signed off and stays dead, so a
- * context started again (a paused test context, for one) joins as a new instance.
- *
- * <p>The heartbeat thread is per instance by design (ADR-0053): every instance reports itself. It
- * is not the shared scheduler thread, so a long {@code @Scheduled} tick cannot make a live instance
- * look dead.
+ * This process in the instance register (ADR-0053, Entscheidung 3): registers before web server,
+ * schedulers and executors start, signs off after they stopped; a refused registration fails the
+ * start. Every registration gets a new identity. The heartbeat runs on a thread of its own per
+ * instance (ADR-0053), so a long {@code @Scheduled} tick cannot make a live instance look dead.
  */
 public class CurrentInstance implements SmartLifecycle {
 

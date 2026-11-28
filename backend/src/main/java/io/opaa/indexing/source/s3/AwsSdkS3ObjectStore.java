@@ -44,12 +44,10 @@ import software.amazon.awssdk.services.s3.model.ListObjectsV2Response;
 import software.amazon.awssdk.services.s3.model.S3Object;
 
 /**
- * The one adapter of {@link S3ObjectStore} on the AWS SDK for Java v2 (ADR-0027, Entscheidung 8 and
- * 9), on the client build, request guard and failure translation the upload storage shares
- * (ADR-0030, Entscheidung 8). What is the connector's own: the byte ceiling while a download
- * streams, the {@link SourceRequestMeter} every wire attempt and throttled answer is counted on,
- * and the request budget that ends a run in an orderly way. A run's store signs every request with
- * the credentials valid then.
+ * The one {@link S3ObjectStore} adapter on the AWS SDK v2 (ADR-0027, Entscheidung 8 und 9), on the
+ * client build, guard and failure translation shared with the upload storage (ADR-0030,
+ * Entscheidung 8). Adds the streaming byte ceiling, the {@link SourceRequestMeter} and the request
+ * budget; a run's store signs with the credentials valid at each request.
  */
 @DataFlow("source-s3")
 final class AwsSdkS3ObjectStore implements S3ObjectStore {

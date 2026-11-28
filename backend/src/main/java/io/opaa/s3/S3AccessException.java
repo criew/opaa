@@ -4,12 +4,9 @@ import io.opaa.sourceaccess.UntrustedCertificate;
 import java.io.IOException;
 
 /**
- * Base of every failure the S3 access layer reports. {@link #getMessage()} is a German, user-facing
- * sentence fit for a run event or the connection test - it names bucket, key and the store's error
- * code, never a credential, a signature or a raw upstream message; no cause is ever attached,
- * because the SDK's own messages can carry the request URL and the access key id (guarded by {@code
- * AwsSdkS3ObjectStoreTest#mapsEveryFailureToAGermanMessageWithoutCredentials} and {@code
- * S3LogLeakTest}).
+ * Base of every S3 access failure. {@link #getMessage()} is a German user-facing sentence naming
+ * bucket, key and the store's error code, never a credential, signature or raw upstream message; no
+ * cause is ever attached, since SDK messages can carry the request URL and access key id.
  */
 public class S3AccessException extends IOException {
 
@@ -144,7 +141,7 @@ public class S3AccessException extends IOException {
     public ClockSkew() {
       super(
           "Der Objektspeicher lehnt die Anfrage wegen Zeitabweichung ab (RequestTimeTooSkewed):"
-              + " Die Uhr des OPAA-Servers weicht zu weit von der des Speichers ab.");
+              + " Die Uhr des opaa-Servers weicht zu weit von der des Speichers ab.");
     }
   }
 

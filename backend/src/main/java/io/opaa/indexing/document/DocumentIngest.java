@@ -16,42 +16,13 @@ import java.util.Objects;
 import java.util.UUID;
 
 /**
- * One document to take into a library, as {@link DocumentIngestService#ingest} sees it: its
- * identity, its content and the provenance its source declares. The sources differ only in the
- * values they put here, never in the sequence that runs over them.
- *
- * @param library the library the document belongs to
- * @param filePath the document's identity within the library ({@code file_path}: an absolute path
- *     or a URL)
- * @param fileName the document's own name - a file name, or the declared title of a {@link Text}
- * @param content what is parsed: a file on disk or text extracted upstream
- * @param sourceType the source the document comes from
- * @param parentDocumentId the row this document is an attachment of, or {@code null}
- * @param sourceEntryUrl the document an attachment was found on, or {@code null}
- * @param context where inside its source the document sits; {@code null} makes no statement and
- *     leaves an existing row's context alone
- * @param changeMarker the source's own change marker (a listing's last-modified, a feed entry's
- *     publication instant, a page version), persisted as {@code last_modified_remote}
- * @param folder the library folder to place the document in; {@code null} leaves an existing row's
- *     folder alone (a source whose executor manages folders itself)
- * @param title the title the source declares for the document; overrides the format's own
- * @param syntheticName whether {@code fileName} is free text (a headline, a page title) rather than
- *     a file name a naming convention could be read from
- * @param documentDate a date the source declares as the document's own
- * @param modifiedAt when the source says the document's current version was created
- * @param pipelineId the pipeline to run directly; {@code null} routes a {@link File} by its
- *     detected content and hands a {@link Text} to the fallback pipeline
- * @param existingRow the row already exists and was admitted when it was created (an upload stored
- *     as {@code PENDING}, a document being re-indexed): no change detection, no quota check, and
- *     the row's fields stay as they are
- * @param reindex a re-run over content that has not changed: on every outcome but {@code CHUNKED},
- *     and on a failure before the previous chunks were removed, the row and its chunks stay
- *     untouched. Implies {@code existingRow}.
- * @param malwareScanned the file already passed the malware scan on its way here (an upload is
- *     scanned before its original is stored), so {@link DocumentIngestService#ingest} does not send
- *     it again
- * @param events the run protocol for a source without {@code AttachmentAccess} (a Confluence page,
- *     a feed entry); {@code null} uses that of the access, if any
+ * One document to take in, as {@link DocumentIngestService#ingest} sees it; sources differ only in
+ * these values. A {@code null} {@code context} or {@code folder} leaves an existing row's value
+ * alone; a {@code null} {@code pipelineId} routes a {@link File} by content and a {@link Text} to
+ * the fallback pipeline. {@code existingRow}: already admitted, so no change detection, quota check
+ * or field update. {@code reindex} (implies {@code existingRow}): unless the outcome is {@code
+ * CHUNKED}, row and chunks stay untouched. {@code malwareScanned}: the scan already ran. {@code
+ * events}: run protocol without {@code AttachmentAccess}, {@code null} uses the access's.
  */
 public record DocumentIngest(
     KnowledgeLibrary library,

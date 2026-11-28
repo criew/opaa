@@ -14,16 +14,11 @@ import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.stereotype.Component;
 
 /**
- * Serializes {@link DirectorySyncService}'s runs per identity provider: at most one run of one
- * provider is in flight at a time, a second caller is rejected with a {@link ConflictException}
- * rather than queued behind the first, and runs of different providers never wait for each other.
- * The lock sits on a connection of its own so that it can cover the directory fetch, which the
- * caller deliberately performs outside any transaction.
- *
- * <p><b>Operating precondition:</b> that connection sits idle in transaction for the whole run.
- * Anything that ends the session early - {@code idle_in_transaction_session_timeout}, a transaction
- * pooler between application and database, an operator terminating idle backends - drops the lock
- * silently, and a second run gets through.
+ * Serializes {@link DirectorySyncService}'s runs per identity provider: a second caller of the same
+ * provider gets a {@link ConflictException}, other providers never wait. The lock holds a
+ * connection of its own, idle in transaction for the whole run including the fetch; anything that
+ * ends that session early ({@code idle_in_transaction_session_timeout}, a transaction pooler) drops
+ * it silently.
  */
 @Component
 class DirectorySyncRunLock {

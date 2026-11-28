@@ -3,15 +3,8 @@ package io.opaa.format.file.mail;
 import java.nio.file.Path;
 
 /**
- * One attachment {@link EmlReader}/{@link MsgReader} extracted from a message, already written to a
- * temporary file - the caller ({@link MailDocumentFormat}) is responsible for deleting {@link
- * #tempFile()} once it has routed the attachment through {@code DocumentFormatRegistry}.
- *
- * @param fileName the attachment's own file name, as carried by the message - never blank (a reader
- *     that cannot resolve one names it itself, so {@code SupportedDocumentFormats} always has
- *     something to classify)
- * @param tempFile the extracted bytes - {@code null} only inside a reader, for an attachment
- *     selective extraction merely counted instead of writing; no such instance ever reaches {@link
- *     ParsedMailMessage#attachments()}
+ * One extracted attachment in a temporary file that {@link MailDocumentFormat} must delete after
+ * routing. {@code fileName} is never blank; {@code tempFile} is {@code null} only inside a reader
+ * for a merely counted attachment, never in {@link ParsedMailMessage#attachments()}.
  */
 record ParsedMailAttachment(String fileName, Path tempFile) {}

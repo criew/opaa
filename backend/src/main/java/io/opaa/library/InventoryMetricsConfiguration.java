@@ -15,14 +15,10 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
- * The installation's holdings as {@code opaa.inventory.*} (ADR-0071): libraries, documents, chunks
- * and occupied storage, each with {@code kind} {@code shared} or {@code private}, the storage limit
- * in force and the shared spaces. Read from the database every {@link #INTERVAL}, summed over every
- * organization, never per library, space or person.
- *
- * <p>A number about private libraries rests on their owners: below the minimum group size
- * (ADR-0036, {@link PersonThreshold}) it is {@code NaN}, as the administration's view masks it.
- * Personal spaces are not counted, their number would be the number of persons.
+ * The installation's holdings as {@code opaa.inventory.*} (ADR-0071), each with {@code kind} {@code
+ * shared} or {@code private}, read every {@link #INTERVAL} and summed over all organizations, never
+ * per library, space or person. Private figures below the minimum group size ({@link
+ * PersonThreshold}, ADR-0036) are {@code NaN}; personal spaces are not counted.
  */
 @Configuration(proxyBeanMethods = false)
 public class InventoryMetricsConfiguration {

@@ -23,12 +23,10 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.PlatformTransactionManager;
 
 /**
- * The category {@code connected-accounts} of the self-disclosure: the person's connected accounts
- * with their name at the provider, and the libraries she connected or answers for. No secret, no
- * token, no pending authorization goes out. The account name of a library goes out only when she
- * connected it; another connecting or responsible person is "andere Person", a responsible group
- * its name. A library or group she may no longer see appears without its name ({@link
- * ReadableAssetNames}).
+ * The self-disclosure category {@code connected-accounts}: the person's connected accounts with
+ * their provider name and the libraries she connected or answers for; no secret, token or pending
+ * authorization. Another person is "andere Person", a responsible group its name; a library or
+ * group she may no longer see goes out unnamed ({@link ReadableAssetNames}).
  */
 @Component
 public class ConnectedAccountSelfDisclosureExporter implements SelfDisclosureExporter {

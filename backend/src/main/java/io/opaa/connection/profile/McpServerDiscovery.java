@@ -27,14 +27,11 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Finds the authorization server of an MCP server when its profile is saved, never at run time: the
- * Protected Resource Metadata (RFC 9728) at the server's well-known address, then the authorization
- * server's metadata (RFC 8414, else OpenID discovery). No answer is taken on trust: the resource
- * must name the server, the issuer the address its metadata was read from, PKCE must offer {@code
- * S256}, and every endpoint must be {@code https} - {@code http} only on a loopback host. The
- * target check refuses loopback in production for every address the server itself calls; the
- * authorization endpoint is opened by the browser, which no target check covers. A redirect leaves
- * no origin.
+ * Finds an MCP server's authorization server when its profile is saved, never at run time:
+ * Protected Resource Metadata (RFC 9728), then RFC 8414 or OpenID discovery. Resource and issuer
+ * must match, PKCE must offer {@code S256}, every endpoint must be {@code https} ({@code http} on
+ * loopback only). Server-called addresses pass the target check; the browser-opened authorization
+ * endpoint does not. A redirect leaves no origin.
  */
 @DataFlow("mcp-discovery")
 @Component
@@ -114,7 +111,7 @@ public class McpServerDiscovery {
     }
     if (!contains(metadata.get("code_challenge_methods_supported"), "S256")) {
       throw new ValidationException(
-          "Der Autorisierungsserver bietet PKCE mit S256 nicht an; ohne PKCE verbindet OPAA"
+          "Der Autorisierungsserver bietet PKCE mit S256 nicht an; ohne PKCE verbindet opaa"
               + " nicht.");
     }
     String authorization = endpoint(metadata, "authorization_endpoint", true);
@@ -166,7 +163,7 @@ public class McpServerDiscovery {
       }
     }
     throw new ValidationException(
-        "OPAA hat " + what + " nicht gefunden (" + addresses.getFirst() + ").");
+        "opaa hat " + what + " nicht gefunden (" + addresses.getFirst() + ").");
   }
 
   /** The JSON object at {@code address}, {@code null} for a 404. */

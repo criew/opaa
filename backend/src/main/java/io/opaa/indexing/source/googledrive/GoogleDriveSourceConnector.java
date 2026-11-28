@@ -49,12 +49,10 @@ import org.slf4j.LoggerFactory;
 import tools.jackson.databind.JsonNode;
 
 /**
- * Google Drive as the source of a library (ADR-0040). The address is fixed ({@code apiBase}); the
- * core signs in with the service account key - the library's own or its profile's - and hands over
- * an access token only; the scopes, the imitated account and the full-sync rhythm are the connector
- * settings ({@link GoogleDriveSettings}). Under a profile only the profile names the imitated
- * account. A changed address, scope or account discards the run state, so the next run is a full
- * sync.
+ * Google Drive as a library source (ADR-0040): fixed address, the core signs in with the service
+ * account key and hands over only an access token. Settings: {@link GoogleDriveSettings}; under a
+ * profile only the profile names the imitated account. A changed address, scope or account discards
+ * the run state.
  */
 public class GoogleDriveSourceConnector implements SourceConnector, SourceBrowser, OriginalAccess {
 

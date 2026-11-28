@@ -4,17 +4,12 @@ import java.net.URI;
 import java.net.URISyntaxException;
 
 /**
- * Everything a client needs to talk to one object store: the normalised endpoint, the signing
- * region, the addressing style and the credentials. The proxy is the house-wide outbound proxy,
- * chosen when a client is built; the certificate is always checked.
+ * Connection values of one object store, endpoint normalised by {@link #normalizeEndpoint}.
  *
- * @param endpoint normalised by {@link #normalizeEndpoint}: scheme and host lower-case, no path,
- *     query, fragment or user info
- * @param region the region every request is signed for; blank falls back to {@link
- *     #DEFAULT_REGION}, so the SDK's own region resolution (environment, profile, instance
- *     metadata) is never consulted (ADR-0027, Entscheidung 7)
- * @param pathStyle {@code true} addresses {@code endpoint/bucket/key} (MinIO, Ceph), {@code false}
- *     {@code bucket.endpoint/key} (AWS, Hetzner)
+ * @param region blank falls back to {@link #DEFAULT_REGION}, never to the SDK's region resolution
+ *     (ADR-0027, Entscheidung 7)
+ * @param pathStyle {@code true} addresses {@code endpoint/bucket/key}, {@code false} {@code
+ *     bucket.endpoint/key}
  */
 public record S3Connection(
     URI endpoint, String region, boolean pathStyle, S3Credentials credentials) {

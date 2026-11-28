@@ -44,18 +44,11 @@ import org.springframework.transaction.TransactionException;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * The one place that reads, checks, stores and discards the secret a source is reached with,
- * addressed by its {@link SecretOwner}, and the only place that decrypts a stored token. Every read
- * goes to the stored row. A person's secret is handed out only while their account is usable
- * ({@link AccountUsability} with the configured inactivity threshold) and only to the target it was
- * issued for; resting and deactivated are derived here at every use, never stored. A hand-out
- * records the account's use at most once per {@link #USE_RESOLUTION}. An OAuth grant is renewed
- * here under its row lock and, once a discard committed, revoked on {@link GrantRevocations}. A
- * profile's own sign-in holds no row: its token comes from {@link SecretIssuer#mint}, and whether
- * it is refused the profile row says. A library's own consent is handed out whoever gave it; a
- * pending consent only to the person who gave it, until its library takes it over or it expires. A
- * library holds its own personal secret in its column on its own address and in the store on a
- * profile; {@link #carryOver} moves it between the two.
+ * The one place that reads, checks, stores and discards a source secret ({@link SecretOwner}) and
+ * decrypts stored tokens. A person's secret goes out only while their account is usable ({@link
+ * AccountUsability}) and only to its issued target, recording use at most once per {@link
+ * #USE_RESOLUTION}. OAuth grants renew under the row lock and are revoked via {@link
+ * GrantRevocations} after a committed discard; a pending consent goes only to its giver.
  */
 @Component
 public class ConnectionSecrets {
@@ -280,13 +273,11 @@ public class ConnectionSecrets {
   }
 
   /**
-   * Stores {@code secret} for {@code owner}, issued for {@code target}; it replaces a held one.
+   * Stores {@code secret} for {@code owner}, issued for {@code target}, replacing a held one.
    *
-   * @throws IllegalStateException for a library on its own address, whose column the library
-   *     administration writes, for a profile, whose registration the profile administration writes,
-   *     for a person without a connected account on the profile, for anything but a personal secret
-   *     as a library's own on a profile or but an OAuth grant as its consent, and for a pending
-   *     consent, which {@link #storePending} creates
+   * @throws IllegalStateException for a library on its own address or a profile (written by their
+   *     administrations), a person without a connected account on the profile, a secret of the
+   *     wrong kind, and a pending consent ({@link #storePending})
    */
   public void store(SecretOwner owner, NewSecret secret, String target) {
     switch (owner) {
@@ -460,12 +451,11 @@ public class ConnectionSecrets {
   }
 
   /**
-   * Moves the own secret of the library {@code libraryId}, wherever it lies, to {@code to}: into
-   * its column for {@link LibraryOwned}, into the store issued for {@code target} for {@link
-   * LibraryOnProfile}. A value the key cannot read moves as stored; a library holding none is left
-   * alone. Needs a transaction.
+   * Moves the library's own secret to {@code to}: into its column for {@link LibraryOwned}, into
+   * the store issued for {@code target} for {@link LibraryOnProfile}. Unreadable values move as
+   * stored; a library without one is left alone. Needs a transaction.
    *
-   * @throws IllegalStateException for any other owner, which no library carries along
+   * @throws IllegalStateException for any other owner
    */
   public void carryOver(UUID libraryId, SecretOwner to, String target) {
     Instant now = clock.instant();

@@ -11,16 +11,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Removes dead token rows once the installation's audit retention has run out over them (ADR-0035).
- *
- * <p>The frist is <b>coupled to the audit retention, not chosen</b>, and the coupling is
- * two-directional on purpose. Not earlier: a row that disappears before the entry that proves it
- * existed leaves that entry pointing at nothing. Not later: a token table kept beyond its trail is
- * itself the usage archive this channel rules out everywhere else. A blanket "delete expired rows
- * the day after" is expressly not what this is.
- *
- * <p>Measured from {@code lapseRecordedAt}, the moment the token stopped working and its last entry
- * was written - the same start the audit entry's own retention counts from.
+ * Removes dead token rows once the audit retention has run out over them (ADR-0035), measured from
+ * {@code lapseRecordedAt}, the same start the audit entry counts from: never before, never after.
  */
 @Component
 @Order(42)

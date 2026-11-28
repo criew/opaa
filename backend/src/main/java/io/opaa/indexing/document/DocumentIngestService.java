@@ -25,6 +25,7 @@ import io.opaa.indexing.chunk.SourceChunkMetadataKeys;
 import io.opaa.indexing.chunk.VectorChunkStore;
 import io.opaa.indexing.job.IndexingEventCategory;
 import io.opaa.indexing.job.IndexingEventSink;
+import io.opaa.indexing.job.RunAbandonedException;
 import io.opaa.knowledge.Document;
 import io.opaa.knowledge.DocumentRepository;
 import io.opaa.knowledge.FilePathLimit;
@@ -133,6 +134,9 @@ public class DocumentIngestService {
   /** Text recognition of a PDF the {@code pdf} format rejected as without text (ADR-0069). */
   private final ScannedDocumentRecognition scannedDocumentRecognition;
 
+  /** Repeats an ingest whose write lost its database connection (ADR-0053, Entscheidung 8). */
+  private final ConnectionLossRetry connectionLossRetry;
+
   public DocumentIngestService(
       DocumentFormatRegistry pipelineRegistry,
       DocumentRepository documentRepository,
@@ -165,7 +169,8 @@ public class DocumentIngestService {
         featureFlags,
         malwareScanService,
         clock,
-        ScannedDocumentRecognition.NONE);
+        ScannedDocumentRecognition.NONE,
+        ConnectionLossRetry.NONE);
   }
 
   public DocumentIngestService(
@@ -184,7 +189,8 @@ public class DocumentIngestService {
       FeatureFlags featureFlags,
       MalwareScanService malwareScanService,
       Clock clock,
-      ScannedDocumentRecognition scannedDocumentRecognition) {
+      ScannedDocumentRecognition scannedDocumentRecognition,
+      ConnectionLossRetry connectionLossRetry) {
     requireNoSchemaPassthroughKeys(pipelineRegistry);
     this.pipelineRegistry = pipelineRegistry;
     this.documentRepository = documentRepository;
@@ -203,6 +209,7 @@ public class DocumentIngestService {
     this.malwareScanService = malwareScanService;
     this.clock = clock;
     this.scannedDocumentRecognition = scannedDocumentRecognition;
+    this.connectionLossRetry = connectionLossRetry;
   }
 
   /**
@@ -227,35 +234,37 @@ public class DocumentIngestService {
   }
 
   /**
-   * Takes one document into its library: checksum, find or create the row, run the pipeline,
-   * exchange the chunks. A changed document is updated in place under the same id - an attachment's
-   * {@code parent_document_id} points at it - and its previous chunks are removed only once the new
-   * version has parsed and chunked (the format chapter of the Handbuch). Every status transition
-   * after the row's own save is a conditional {@code UPDATE}, so a row deleted meanwhile is never
-   * re-inserted; not {@code @Transactional}, so that row stays visible to the attachment path and
-   * to a concurrent delete while chunks are embedded. A non-{@code null} {@code attachmentAccess}
-   * turns every discovered attachment into a child {@code Document} (ADR-0022). The quota check and
-   * the save of the row it admits run under the library's {@link
-   * LibraryStorageQuotaService#holdIntake}. A source document one of whose attachments a storage
-   * quota rejected is stored without checksum and change marker, so the next run reads it again; it
-   * is then measured by what it adds beyond its stored footprint ({@link #storedFootprint}), so the
-   * attachments already stored do not count a second time. A document indexed with findings of the
-   * cleanup after extraction gets one {@code SUSPICIOUS_PATTERNS} entry in the protocol ({@link
-   * DocumentIngest#events()}, else that of {@code attachmentAccess}), with counts per class only,
-   * and counts once per class in the library's metric.
+   * Takes one document in. A changed document is updated in place under the same id; previous
+   * chunks go only once the new version has chunked. Status transitions after the save are
+   * conditional {@code UPDATE}s, so a deleted row is never re-inserted; not {@code @Transactional}.
+   * Quota check and save run under {@link LibraryStorageQuotaService#holdIntake}; a lost connection
+   * repeats the ingest under {@link ConnectionLossRetry}.
    *
-   * @return {@code PROCESSED} once the row is {@code INDEXED} with its new chunks; {@code SKIPPED}
-   *     for unchanged content and for a row that vanished meanwhile; otherwise the rejection or
-   *     failure {@link DocumentIngestResult} names
-   * @throws IOException when the content cannot be read; an exception out of parsing, embedding or
-   *     the final update is rethrown after the row was marked {@code FAILED}
+   * @return {@code PROCESSED}, {@code SKIPPED} (unchanged or vanished row), or a rejection or
+   *     failure
+   * @throws IOException when the content cannot be read; other failures rethrow after marking
+   *     {@code FAILED}, unless the run or upload is no longer held
    */
   public DocumentIngestResult ingest(DocumentIngest declared, AttachmentAccess attachmentAccess)
       throws IOException {
-    IndexingEventSink events =
-        declared.events() != null
-            ? declared.events()
-            : attachmentAccess == null ? null : attachmentAccess.events();
+    return connectionLossRetry.run(
+        declared,
+        eventsOf(declared, attachmentAccess),
+        repeat -> ingestOnce(declared, attachmentAccess, repeat));
+  }
+
+  private static IndexingEventSink eventsOf(
+      DocumentIngest declared, AttachmentAccess attachmentAccess) {
+    if (declared.events() != null) {
+      return declared.events();
+    }
+    return attachmentAccess == null ? null : attachmentAccess.events();
+  }
+
+  private DocumentIngestResult ingestOnce(
+      DocumentIngest declared, AttachmentAccess attachmentAccess, ConnectionLossRetry.Repeat repeat)
+      throws IOException {
+    IndexingEventSink events = eventsOf(declared, attachmentAccess);
     Map<IngestTextSanitizer.Finding, Integer> findings =
         new EnumMap<>(IngestTextSanitizer.Finding.class);
     DocumentIngest ingest = declared.withCleanNames(findings);
@@ -487,6 +496,10 @@ public class DocumentIngestService {
     } catch (Exception | Error e) {
       // every Error but a process-fatal one is booked, so an upload never stays PENDING after it
       FatalErrors.rethrowIfProcessFatal(e);
+      if (repeat.after(e) || noLongerHeld(e)) {
+        // the next attempt replaces the chunks and settles the row; a lost hold writes nothing
+        throw e;
+      }
       if (!(ingest.reindex() && preservingPreviousChunks)) {
         markConnectorFailedAfterException(documentId, preservingPreviousChunks, failureMessage(e));
       }
@@ -553,20 +566,19 @@ public class DocumentIngestService {
   }
 
   /**
-   * {@link #ingest} for an upload whose row is already {@code PENDING}, on a pool of its own so
-   * uploads cannot exhaust an indexing run's; there is no caller to rethrow to.
-   *
-   * <p>{@code workingFile} is the upload's own hold on the file being parsed here (ADR-0030,
-   * Entscheidung 2): this method is the only one that knows when that file is no longer read, so it
-   * lets go of it on every exit, successful or not. What letting go means belongs to the storage
-   * the caller took the file from, not here - for an upload stored on this machine it is nothing at
-   * all.
+   * {@link #ingest} for an upload whose row is already {@code PENDING}, on its own pool. Releases
+   * {@code workingFile} (ADR-0030, Entscheidung 2) on every exit.
    */
   @Async("uploadTaskExecutor")
   public void processUploadedFileAsync(
       DocumentIngest ingest, AttachmentAccess attachmentAccess, AutoCloseable workingFile) {
     try {
       ingest(ingest, attachmentAccess);
+    } catch (IngestNoLongerHeldException e) {
+      log.warn(
+          "Stopped processing uploaded document {}: {}",
+          ingest.library().loggedNames().of(ingest.fileName()),
+          e.getMessage());
     } catch (Exception e) {
       LoggedName names = ingest.library().loggedNames();
       log.error("Failed to process uploaded document {}", names.of(ingest.fileName()), names.of(e));
@@ -590,13 +602,10 @@ public class DocumentIngestService {
   }
 
   /**
-   * The pipeline, its source and the row's {@code content_type}: a file is routed by its detected
-   * content and typed by the canonical media type of that format (Tika's raw detection only where
-   * no format was decided); text without a named pipeline goes to the fallback pipeline; a {@link
-   * DocumentIngest#pipelineId()} names the pipeline directly (the HTML pipeline for a feed entry,
-   * the Confluence pipeline for a page), a registry without it is a wiring error. A failure here
-   * marks {@code existingRow} {@code FAILED} with its chunks kept, so an upload never stays {@code
-   * PENDING}; a re-index leaves the row alone.
+   * Pipeline, source and {@code content_type}: a file is routed by detected content, text without a
+   * pipeline goes to the fallback, {@link DocumentIngest#pipelineId()} names one directly. A
+   * failure marks {@code existingRow} {@code FAILED} with its chunks kept; a re-index leaves the
+   * row alone.
    */
   private Selection select(DocumentIngest ingest, Document existingRow) {
     String fileName = ingest.fileName();
@@ -666,13 +675,10 @@ public class DocumentIngestService {
   }
 
   /**
-   * The advisory quota check before a download (ADR-0049, Entscheidung 4): the rejection {@link
-   * #ingest} would return for a file of {@code listedSize} bytes at {@code filePath}, logged and
-   * counted the same, or empty to download it. Measured, like the intake, by the growth over what
-   * is stored of the file ({@link #storedFootprint}); without announced growth (unknown size, same
-   * or smaller) it admits. Only the check under {@link LibraryStorageQuotaService#holdIntake}
-   * binds, because a listed size may be wrong. A {@code filePath} beyond {@link FilePathLimit} is
-   * rejected first.
+   * Advisory quota check before a download (ADR-0049, Entscheidung 4): the rejection {@link
+   * #ingest} would return for {@code listedSize} bytes, or empty. Measured by growth over the
+   * stored footprint; unknown size admits. Only the check under {@link
+   * LibraryStorageQuotaService#holdIntake} binds.
    */
   public Optional<DocumentIngestResult> rejectionBeforeDownload(
       KnowledgeLibrary library, String filePath, long listedSize) {
@@ -807,11 +813,9 @@ public class DocumentIngestService {
   }
 
   /**
-   * Rewrites {@code file_name} and the source context on every chunk via {@link
-   * VectorChunkStore#updateDocumentMetadata} - metadata only, no re-parse or re-embedding; a {@code
-   * null} argument skips or clears its own key. Deliberately never marks the Kontextpraefix stale:
-   * {@link ChunkContextPrefix#ingestTitle} can embed a moved or renamed document's hierarchy path
-   * and title, but queuing that here would silently inflate the Nachlauf's Folgekosten.
+   * Rewrites {@code file_name} and source context on every chunk via {@link
+   * VectorChunkStore#updateDocumentMetadata}, without re-parse or re-embedding; a {@code null}
+   * argument skips or clears its key. Never marks the Kontextpraefix stale.
    */
   private void rewriteChunkProvenance(
       UUID documentId, SourceDocumentContext context, String changedFileName) {
@@ -877,12 +881,11 @@ public class DocumentIngestService {
   }
 
   /**
-   * Backs the successful transition to {@code INDEXED} with a conditional {@code UPDATE}: the row
-   * can be deleted while {@link #storeChunks} runs, and a plain save would re-insert it as a
-   * zombie.
+   * Conditional {@code UPDATE} to {@code INDEXED}, since the row may be deleted during {@link
+   * #storeChunks}.
    *
-   * @return {@link DocumentIngestResult#SKIPPED} if the row was gone - its just-written chunks are
-   *     removed again here - otherwise {@link DocumentIngestResult#PROCESSED}
+   * @return {@link DocumentIngestResult#SKIPPED} (after removing the new chunks) if the row was
+   *     gone
    */
   private DocumentIngestResult markConnectorIndexed(
       String connector,
@@ -905,13 +908,9 @@ public class DocumentIngestService {
   }
 
   /**
-   * Backs the {@code FAILED} transition when no content could be extracted - before {@link
-   * #storeChunks}, so there are no new chunks to clean up.
+   * {@code FAILED} transition before {@link #storeChunks}, so no new chunks exist.
    *
-   * @param chunksRemoved {@code true} for {@code NO_CONTENT}, whose previous chunks were just
-   *     deleted, so {@code chunk_count} has to become {@code 0}; {@code false} for {@code
-   *     PARSE_FAILED}, where the previous chunks and count both stand
-   * @param errorMessage the German, user-facing reason the row carries
+   * @param chunksRemoved {@code true} for {@code NO_CONTENT}: {@code chunk_count} becomes {@code 0}
    */
   private DocumentIngestResult markConnectorFailed(
       String connector, UUID documentId, boolean chunksRemoved, String errorMessage) {
@@ -1003,13 +1002,9 @@ public class DocumentIngestService {
   }
 
   /**
-   * The catch-block counterpart to {@link #markConnectorFailed}: deletes this document's chunks
-   * rather than tracking whether {@link #storeChunks} was reached, in its own {@code try/catch} so
-   * a store outage neither swallows the original failure nor skips the {@code FAILED} mark.
-   *
-   * @param preservingPreviousChunks {@code true} while a document being replaced still has its
-   *     previous, working chunks and nothing new has been written - those stay, with the count
-   *     describing them; otherwise the chunks go and the row is left at {@code chunk_count = 0}
+   * Catch-block counterpart of {@link #markConnectorFailed}: deletes this document's chunks in its
+   * own {@code try/catch}, so a store outage neither swallows the failure nor skips the {@code
+   * FAILED} mark. With {@code preservingPreviousChunks} the previous chunks and count stay.
    */
   private void markConnectorFailedAfterException(
       UUID documentId, boolean preservingPreviousChunks, String errorMessage) {
@@ -1031,6 +1026,19 @@ public class DocumentIngestService {
     if (updated == 0) {
       log.warn("Document {} was deleted before it could be marked FAILED", documentId);
     }
+  }
+
+  /**
+   * Whether {@code failure} says the run or the upload is no longer this ingest's, met by a nested
+   * attachment's ingest; the row is then left to whoever holds it now.
+   */
+  private static boolean noLongerHeld(Throwable failure) {
+    for (Throwable t = failure; t != null; t = t.getCause()) {
+      if (t instanceof RunAbandonedException || t instanceof IngestNoLongerHeldException) {
+        return true;
+      }
+    }
+    return false;
   }
 
   /**
@@ -1124,31 +1132,12 @@ public class DocumentIngestService {
   }
 
   /**
-   * Enriches {@code chunks} with permission-filter and citation metadata and puts each chunk's
-   * Kontextpraefix onto the embedding input only - applied by {@link ChunkContextPrefix#applyTo}
-   * from the Kernfeld Titel, the document's prefix-effective values and the chunk's Strukturkontext
-   * (ADR-0024). Records afterwards which prefix the chunks were written with, so the Nachlauf knows
-   * what is current.
-   *
-   * @param contextTitle the fallback title, or {@code null} if this document type never gets a
-   *     prefix at all (see {@link #contextTitleFor}). The Kernfeld Titel takes precedence over it
-   *     where one was extracted; what ends up in the prefix is recorded at the document, so the
-   *     Nachlauf reproduces this choice instead of deriving its own.
-   * @param pipeline the pipeline that produced {@code chunks}; its id, version and chunking
-   *     fingerprint go onto every chunk. Which further keys ride along is decided by {@link
-   *     DocumentFormatRegistry#allPassthroughMetadataKeys()}, not by {@code pipeline} alone - a
-   *     nested attachment's chunks are attributed to the outer pipeline, so filtering by its own
-   *     declaration would drop a key only the inner pipeline declares
-   * @param routingExtension see {@link #routingExtensionFor}: written when present, omitted when
-   *     empty
-   * @param chunkMetadata the document's filterable schema values (ADR-0024, {@link
-   *     CoreMetadataChunkKeys} and its library's own filterable fields), written before any
-   *     pipeline passthrough - they hang on the document, so no pipeline may set them
-   * @param sourceContext the document's source container and hierarchy path, or {@code null};
-   *     written like {@code chunkMetadata} - a document property, not conditioned on {@code
-   *     pipeline}'s own passthrough declaration
-   * @return how many chunks were stored - more than {@code chunks} holds when the embedding
-   *     endpoint proved one too long and it was split
+   * Enriches {@code chunks} with permission-filter and citation metadata and puts the
+   * Kontextpraefix on the embedding input only (ADR-0024); records the prefix used for the
+   * Nachlauf. Passthrough keys come from {@link
+   * DocumentFormatRegistry#allPassthroughMetadataKeys()}, since nested attachments are attributed
+   * to the outer pipeline. Returns the stored count, which exceeds {@code chunks} after a split of
+   * an over-long chunk.
    */
   private int storeChunks(
       Document document,

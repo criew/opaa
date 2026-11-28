@@ -1,6 +1,5 @@
 package io.opaa.diagnosticaccess;
 
-import io.opaa.api.types.AssetRole;
 import io.opaa.api.types.AuditEventType;
 import io.opaa.api.types.AuditObjectType;
 import io.opaa.api.types.AuditOutcome;
@@ -21,28 +20,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Sets and lifts a library's Diagnosesperre (Leitplanke (e)).
- *
- * <p>The single rule this class exists for: the lock is the responsible body's, not the
- * administration's. {@link #setLocked} asks {@link LibraryAccessService#holdsIndependentOwnerRole},
- * which knows no system-admin floor and discounts an {@link AssetRole#OWNER} grant the caller
- * issued to themselves - otherwise an administrator could reach a foreign lock in two steps, by
- * granting themselves {@code OWNER} through the administrative floor of the grant endpoint and then
- * lifting the lock as "the owner".
- *
- * <p>What this does <b>not</b> cover, stated plainly - and it is not merely "takes a second
- * person":
- *
- * <ul>
- *   <li>An administrator can grant {@code OWNER} to a <em>different</em> account and have that
- *       account lift the lock. Both acts are audited.
- *   <li>Where the library is owned by a group that is not an {@code ORG_UNIT}, an administrator can
- *       add <em>themselves</em> to that owning group ({@code GroupController#addMember}, open to
- *       {@code SYSTEM_ADMIN}, with no self-exclusion), thereby becoming the library's named
- *       responsible body, and lift the lock alone - see {@link
- *       LibraryAccessService#holdsIndependentOwnerRole}. This path stays open by decision, not by
- *       omission: ADR-0065, Entscheidung 9e.
- * </ul>
+ * Sets and lifts a library's Diagnosesperre (Leitplanke (e)); the lock belongs to the responsible
+ * body, not the administration. {@link #setLocked} asks {@link
+ * LibraryAccessService#holdsIndependentOwnerRole}, which has no system-admin floor and ignores a
+ * self-issued {@code OWNER} grant. Still open: an admin granting {@code OWNER} to another account
+ * (audited), and an admin joining a non-{@code ORG_UNIT} owning group (ADR-0065, Entscheidung 9e).
  */
 @Service
 public class LibraryDiagnosticsLockService {

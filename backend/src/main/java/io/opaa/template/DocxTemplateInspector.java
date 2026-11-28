@@ -14,16 +14,10 @@ import org.apache.poi.xwpf.usermodel.XWPFDocument;
 import org.springframework.stereotype.Component;
 
 /**
- * Admits a DOCX file as document template and reads its placeholders. It reads the package and its
- * text, it never fills or renders it: the tags are text here, and filling happens in the sandbox
- * alone, so no tag can run code in the backend.
- *
- * <p>Refused are files above {@link #MAX_BYTES}, anything but a Word document ({@code .docx}, the
- * plain WordprocessingML main part), packages with macros, ActiveX controls, embedded objects,
- * relationships that load content from outside the file (an attached template, a linked frame or
- * sub-document, any external target but a hyperlink) and fields that pull in or execute content
- * (DDE, INCLUDETEXT, INCLUDEPICTURE; {@link DocxActiveContent}), packages whose XML parts exceed
- * the parser limits, and placeholders whose blocks are not closed in order.
+ * Admits a DOCX file as document template and reads its placeholders as text, never filling or
+ * rendering it. Refuses files above {@link #MAX_BYTES}, non-Word packages, active content ({@link
+ * DocxActiveContent}), XML parts beyond the parser limits, and placeholder blocks not closed in
+ * order.
  */
 @Component
 class DocxTemplateInspector {

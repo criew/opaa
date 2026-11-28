@@ -1,18 +1,11 @@
 package io.opaa.indexing.maintenance;
 
 /**
- * What one {@link MetadataBackfillService#backfillBatch} call did. {@link #isEmpty()} is the signal
- * to stop calling - the same "advanced nothing means drained" contract {@code
- * PipelineReindexResult} uses, and for the same reason it ignores {@link #skippedDocuments()}: a
- * call that only skipped would retry the same unreachable documents forever.
+ * What one {@link MetadataBackfillService#backfillBatch} call did. {@link #isEmpty()} signals to
+ * stop calling and ignores {@link #skippedDocuments()}, else a call that only skips would repeat
+ * forever.
  *
- * @param processedDocuments documents re-extracted on the spot: values stored, chunk keys
- *     rewritten, extraction version recorded - one transaction each
- * @param markedForNextRun remote documents marked for their next connector run, which re-extracts
- *     on every inflow; they stay pending until that run happens
- * @param skippedDocuments documents this call could not advance (file unreadable or vanished,
- *     re-extraction failed); nothing about them changed, they stay pending and are retried next
- *     call
+ * @param markedForNextRun remote documents marked for their next connector run; still pending
  */
 public record MetadataBackfillResult(
     int processedDocuments, int markedForNextRun, int skippedDocuments) {

@@ -5,12 +5,8 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * The rows one transfer would move, read once: the preview counts and prints them, the execution
- * moves them. Read only after the work limit has been checked with plain counts, so the load itself
- * is bounded.
- *
- * <p>{@code grants} carries the source's grant rows including the expired ones - they are ended
- * like every other row of the source, only not granted to the target again.
+ * The rows one transfer would move, read once after the work limit was checked by counts. {@code
+ * grants} includes expired rows: they are ended but not granted to the target.
  */
 record PermissionTransferSnapshot(
     List<AssetGrant> grants,

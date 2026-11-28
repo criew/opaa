@@ -7,18 +7,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * A pipeline for a format that only ever arrives as a file: it reads the file exactly once per
- * call, and derives both the chunks and the {@link DocumentProperties} from that one read. A
- * subclass therefore never opens the file itself twice, which is what {@link #run} and {@link
- * #readProperties} did as separate parses before this base existed.
+ * A pipeline for a file-only format, reading the file exactly once per call for chunks and {@link
+ * DocumentProperties}. A failure in {@link #read} propagates from {@link #run} to {@link
+ * DocumentFormatRunner}; {@link #readProperties} answers it with {@link DocumentProperties#EMPTY}.
  *
- * <p>A parse failure is reported by throwing out of {@link #read}: {@link #run} lets it propagate
- * to {@link DocumentFormatRunner}, the single place that maps it to {@link
- * DocumentFormatResult#parseFailed()} and logs it. {@link #readProperties} answers it with {@link
- * DocumentProperties#EMPTY}, since the Bestandslauf only ever reads supplementary data.
- *
- * @param <T> everything one read yields, as plain data outliving the file handle - a subclass keeps
- *     no open resource in it
+ * @param <T> everything one read yields, as plain data without open resources
  */
 public abstract class FileDocumentFormat<T> implements DocumentFormat {
 
@@ -60,11 +53,8 @@ public abstract class FileDocumentFormat<T> implements DocumentFormat {
   }
 
   /**
-   * What {@link #run} would attach, read from {@code source} alone - by default the same full
-   * {@link #read} the chunking run takes. A format overrides this where the Bestandslauf can read
-   * its properties more cheaply (a presentation's core properties without building a chunk per
-   * slide) or more resiliently (an ODF package's {@code meta.xml}, which is still readable when
-   * {@code content.xml} is not).
+   * What {@link #run} would attach, by default from the full {@link #read}; override where
+   * properties can be read more cheaply or resiliently.
    *
    * @throws IOException the file could not be read - answered as {@link DocumentProperties#EMPTY}
    */

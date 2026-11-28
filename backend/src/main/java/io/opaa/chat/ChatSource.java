@@ -6,16 +6,10 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Domain counterpart of the generated {@code SourceReference} - a single cited or retrieved
- * document behind a chat turn's answer. {@code ChatSourceAssembler} builds and merges these while
- * ranking search results ({@code ChatSourceAssembler#mergeSourceReferences} mutates a "preferred"
- * instance in place, hence the mutable setters below, not just the fluent ones); {@link
- * ChatService} persists a turn's sources as JSON on {@link ChatMessage#getSources()} and parses
- * them back unchanged for {@code GET /chats/{chatId}}.
- *
- * <p>Deliberately mirrors the generated DTO's bean shape (including the no-arg constructor and
- * every setter) rather than an immutable record: the JSON in {@code chat_messages.sources} uses the
- * DTO's {@code @JsonProperty} names, which match this class's field names exactly.
+ * Domain counterpart of the generated {@code SourceReference}: one cited or retrieved document of
+ * an answer, mutable because {@code ChatSourceAssembler} merges in place. Persisted as JSON on
+ * {@link ChatMessage#getSources()}; field names match the DTO's {@code @JsonProperty} names
+ * exactly.
  */
 public final class ChatSource {
 

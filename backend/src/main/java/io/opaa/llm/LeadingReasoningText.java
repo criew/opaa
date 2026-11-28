@@ -3,12 +3,9 @@ package io.opaa.llm;
 import java.util.List;
 
 /**
- * Reasoning text some OpenAI-compatible servers put into the answer itself: {@code
- * <think>…</think>} or {@code <thought>…</thought>} blocks at its very start, or - when the chat
- * template already put {@code <think>} into the prompt - everything before a lone closing {@code
- * </think>}. That closing tag counts only as its first occurrence, alone on its line (indented by
- * at most three spaces), with no opening tag and no open code fence before it; every other tag is
- * answer text and stays untouched.
+ * Reasoning text at the very start of an answer: {@code <think>…</think>} or {@code
+ * <thought>…</thought>} blocks, or everything before a lone first {@code </think>} on its own line
+ * (indent at most three, no opening tag or open code fence before it). Other tags stay untouched.
  */
 public final class LeadingReasoningText {
 

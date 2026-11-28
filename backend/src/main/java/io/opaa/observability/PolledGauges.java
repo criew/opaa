@@ -19,13 +19,10 @@ import org.slf4j.LoggerFactory;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
- * Gauges whose values a read outside the scrape supplies (ADR-0071): a database count, a health
- * status. {@link PolledGaugeRefresher} reads them every {@link #interval()} on a thread of its own,
- * so a scrape never waits for the database or a foreign service. A read that fails is {@code NaN}
- * and warns once until it succeeds again; before the first read every gauge is {@code NaN}.
- *
- * <p>Per instance (ADR-0053): every instance reads and reports the same installation-wide value, so
- * a dashboard takes {@code max by (...)} over the pods instead of a sum.
+ * Gauges read outside the scrape (ADR-0071) by {@link PolledGaugeRefresher} every {@link
+ * #interval()} on a thread of its own. A failed read is {@code NaN} and warns once until it
+ * succeeds; before the first read every gauge is {@code NaN}. Per instance (ADR-0053): every
+ * instance reports the same installation-wide value, so dashboards take {@code max by (...)}.
  */
 public final class PolledGauges {
 

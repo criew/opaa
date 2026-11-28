@@ -14,21 +14,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Records and reconstructs the space-membership history (ADR-0036 Entscheidung 8): every admission,
- * role change and removal becomes a half-open interval with the operation that caused it, so "was X
- * a member of space Z on day Y" - and above all its negation - stays answerable after the audit
- * log's own retention period has taken the event away.
- *
- * <p>Every recording method runs inside the caller's own transaction (default propagation): the
- * membership change and its interval commit or roll back together. The interval contract is the one
- * {@code io.opaa.permission.PermissionHistoryService} states, and it holds across tables because
- * both share the one {@link PermissionHistoryClock}.
- *
- * <p><b>The reading path is not here.</b> {@link #spaceIdsAsOf} answers the reconstruction; the
- * endpoint that turns it into an Auskunft owns the authorisation, the time window and the retrieval
- * event ADR-0036, Entscheidung 8 requires. Like every other reconstruction, an {@code asOf} before
- * the retention cutoff yields an <b>empty</b> answer, not a negative one; the caller that publishes
- * it owes that distinction.
+ * Records and reconstructs the space-membership history (ADR-0036 Entscheidung 8) as half-open
+ * intervals with their cause, in the caller's transaction and with the shared {@link
+ * PermissionHistoryClock}. {@link #spaceIdsAsOf} only reconstructs; authorisation and retrieval
+ * event belong to the endpoint. An {@code asOf} before the retention cutoff yields an empty, not a
+ * negative answer.
  */
 @Service
 public class SpaceMembershipHistoryService {
@@ -117,12 +107,9 @@ public class SpaceMembershipHistoryService {
   }
 
   /**
-   * Every space {@code userId} reached at {@code asOf} - through a membership of their own or
-   * through a group they belonged to at that same instant, resolved from {@code
-   * group_membership_history} rather than from today's memberships.
-   *
-   * <p><b>One space is missing on purpose:</b> the personal space provisioned at first sign-in
-   * carries no interval at all - see {@link SpaceRepository#insertDefaultSpaceIfAbsent} for why.
+   * Every space {@code userId} reached at {@code asOf}, through an own membership or a group
+   * membership at that instant (from {@code group_membership_history}). The personal space carries
+   * no interval and is not reported, see {@link SpaceRepository#insertDefaultSpaceIfAbsent}.
    */
   @Transactional(readOnly = true)
   public Set<UUID> spaceIdsAsOf(UUID userId, UUID organizationId, Instant asOf) {

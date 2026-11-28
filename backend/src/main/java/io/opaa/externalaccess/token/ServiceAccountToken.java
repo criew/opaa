@@ -12,12 +12,9 @@ import java.util.Objects;
 import java.util.UUID;
 
 /**
- * One token of a service account (ADR-0035, Entscheidung 7): the value shape and lookup hash of a
- * personal token, but no library selection - its view is whatever is consented to its account at
- * the moment of each call - and no day of last use, because the use of a token is never recorded.
- *
- * <p>Every end of the token - revocation, deactivation of the account or the expiry the daily run
- * records - sets {@code lapseRecordedAt} with it, so the Loeschfrist of the row has a start.
+ * One token of a service account (ADR-0035, Entscheidung 7): shape and hash of a personal token, no
+ * selection (its view is its account's consent per call) and no last-use day. Every end sets {@code
+ * lapseRecordedAt}, starting the Loeschfrist.
  */
 @Entity
 @Table(name = "service_account_tokens")

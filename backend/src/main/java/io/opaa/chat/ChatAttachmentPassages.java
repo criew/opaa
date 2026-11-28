@@ -14,15 +14,10 @@ import java.util.regex.Pattern;
 import org.springframework.ai.document.Document;
 
 /**
- * Turns the ready attachments of a chat into the passages of one answer. Up to {@code
- * inlineMaxChars} characters in all, every chunk goes in, in document order - the full text, so
- * "fasse zusammen" works. Above it, the chunks that share the most terms with the question go in up
- * to {@code excerptMaxChars}, again in document order; a question without a usable term gets the
- * opening chunks of each attachment in turn. Lexical on purpose: nothing is embedded, so a fresh
- * attachment is usable the moment its text is read.
- *
- * <p>Each passage carries the attachment's id as {@code document_id}, so citation marker, validator
- * and source rows treat it like any retrieved chunk.
+ * Turns a chat's ready attachments into passages of one answer: up to {@code inlineMaxChars} every
+ * chunk in document order, above it the chunks sharing most terms with the question up to {@code
+ * excerptMaxChars} (without a usable term the opening chunks). Lexical, nothing is embedded. Each
+ * passage carries the attachment's id as {@code document_id}, so citations treat it like any chunk.
  */
 final class ChatAttachmentPassages {
 
@@ -144,8 +139,11 @@ final class ChatAttachmentPassages {
       return Selection.NONE;
     }
     long total = all.stream().mapToLong(chunk -> chunk.text().length()).sum();
+    Map<UUID, Integer> partCounts = new HashMap<>();
+    all.forEach(chunk -> partCounts.merge(chunk.attachmentId(), 1, Integer::sum));
     if (total <= inlineMaxChars) {
-      return new Selection(all.stream().map(chunk -> passage(chunk, byId)).toList(), false);
+      return new Selection(
+          all.stream().map(chunk -> passage(chunk, byId, partCounts)).toList(), false);
     }
     List<ChatAttachmentChunkStore.Chunk> chosen = excerpts(all, question, excerptMaxChars);
     Map<UUID, Integer> order = new HashMap<>();
@@ -153,7 +151,8 @@ final class ChatAttachmentPassages {
     chosen.sort(
         Comparator.comparing((ChatAttachmentChunkStore.Chunk c) -> order.get(c.attachmentId()))
             .thenComparingInt(ChatAttachmentChunkStore.Chunk::index));
-    return new Selection(chosen.stream().map(chunk -> passage(chunk, byId)).toList(), true);
+    return new Selection(
+        chosen.stream().map(chunk -> passage(chunk, byId, partCounts)).toList(), true);
   }
 
   private static List<ChatAttachmentChunkStore.Chunk> excerpts(
@@ -248,11 +247,18 @@ final class ChatAttachmentPassages {
     return tokens;
   }
 
+  /**
+   * The passage of {@code chunk}; it carries the number of its attachment's chunks itself as {@code
+   * chunk_count} (read by {@code DocumentPartCounts}), since an attachment has no document row.
+   */
   private static Document passage(
-      ChatAttachmentChunkStore.Chunk chunk, Map<UUID, ChatAttachment> attachments) {
+      ChatAttachmentChunkStore.Chunk chunk,
+      Map<UUID, ChatAttachment> attachments,
+      Map<UUID, Integer> partCounts) {
     Map<String, Object> metadata = new HashMap<>(chunk.metadata());
     metadata.put("document_id", chunk.attachmentId().toString());
     metadata.put("chunk_index", chunk.index());
+    metadata.put("chunk_count", partCounts.get(chunk.attachmentId()));
     metadata.put("file_name", attachments.get(chunk.attachmentId()).getFileName());
     metadata.put(ATTACHMENT_METADATA_KEY, true);
     return new Document(chunk.attachmentId() + "#" + chunk.index(), chunk.text(), metadata);

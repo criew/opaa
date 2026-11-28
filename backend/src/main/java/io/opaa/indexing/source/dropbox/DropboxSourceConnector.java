@@ -57,14 +57,10 @@ import org.slf4j.LoggerFactory;
 import tools.jackson.databind.JsonNode;
 
 /**
- * Dropbox as the source of a library. Dropbox grants access only through OAuth with a refresh
- * token, so a library always runs on a profile whose registration is the operator's Dropbox app;
- * the library's own consent ("Quelle verbinden") lies in the token store, and the connector gets
- * the access token alone. The address is fixed (the API host); the folders, the team space and the
- * full-sync rhythm are the connector settings ({@link DropboxSettings}). A profile marked as a team
- * app ({@code teamApp}) asks a team admin's consent with the team scopes; its libraries read team
- * folders by namespace as that admin, never a member's folder. A changed folder list, team space or
- * team folder list discards the run state, so the next run is a full sync.
+ * Dropbox as a library source, always through a profile with the operator's Dropbox app (OAuth with
+ * refresh token); the connector gets the access token alone. Settings: {@link DropboxSettings}. A
+ * {@code teamApp} profile reads team folders by namespace as the consenting admin, never a member's
+ * folder. A changed folder or team selection discards the run state.
  */
 public class DropboxSourceConnector implements SourceConnector, SourceBrowser, OriginalAccess {
 

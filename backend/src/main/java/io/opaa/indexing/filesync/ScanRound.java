@@ -135,12 +135,10 @@ final class ScanRound {
   }
 
   /**
-   * The round {@code state} holds, or {@code null} for a new one. A round that no longer fits the
-   * containers is dropped; so is one begun under another absence proof, whose presence that proof
-   * did not write; one whose every container is complete under {@link AbsenceProof#SINGLE_RUN},
-   * which can only follow a failed reconciliation and proves nothing; and one under {@link
-   * AbsenceProof#CHANGE_FEED} without a start cursor for every stream, whose log would not reach
-   * back to the round's beginning.
+   * The resumable round {@code state} holds, or {@code null}: dropped when it no longer fits the
+   * containers, was begun under another absence proof, is complete under {@link
+   * AbsenceProof#SINGLE_RUN}, or lacks a start cursor per stream under {@link
+   * AbsenceProof#CHANGE_FEED}.
    */
   private static ScanProgress resumable(
       SourceSyncState state, List<FileContainer> stores, AbsenceProof proof, boolean cursorsHeld) {
@@ -350,10 +348,8 @@ final class ScanRound {
   }
 
   /**
-   * The orderly end of the budget: the current container keeps the last checkpoint of a page below
-   * {@code unsettledFrom} - no page from there on is fully ingested - and the round is kept. What
-   * the listing first met after that checkpoint ({@code firstMetOn}: path to page) is listed again
-   * and is not kept as present.
+   * Orderly end of the budget: the current container keeps the last checkpoint below {@code
+   * unsettledFrom}; entries first met after it ({@code firstMetOn}) are not kept as present.
    *
    * @return whether this run moved the round forward
    */

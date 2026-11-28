@@ -10,7 +10,6 @@ import java.util.UUID;
  *
  * @param ownerType {@code null} means the creator owns it.
  * @param ownerId the owning group for {@link AssetOwnerType#GROUP}, ignored otherwise.
- * @param responsible required; without it the agent is not created
  */
 public record AgentCreation(
     String name,

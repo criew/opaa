@@ -10,17 +10,11 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The compliance fact manifest (ADR-0052): what OPAA stores, records, defaults to and sends out, as
- * far as it does not follow from the code. One YAML file per area under {@code
- * compliance/manifest/} on the classpath, merged by {@link ComplianceManifestLoader}. The nested
- * records are the schema: a component carrying {@code @NotBlank}, {@code @NotNull} or
- * {@code @NotEmpty} is a mandatory field, and a key without a component is rejected.
- *
- * <p>Keys are code identifiers (enum constants, table and column names, configuration keys, class
- * names); values are German text for the authority. {@code area} is the file name without {@code
- * .yaml} and is set by the loader, never written in a file.
- *
- * @param areas area to its German title
+ * The compliance fact manifest (ADR-0052), one YAML file per area under {@code
+ * compliance/manifest/}, merged by {@link ComplianceManifestLoader}. The nested records are the
+ * schema: {@code @NotBlank}, {@code @NotNull}, {@code @NotEmpty} mark mandatory fields, unknown
+ * keys are rejected. Keys are code identifiers, values German text; {@code area} is the file name,
+ * set by the loader.
  */
 public record ComplianceManifest(
     Map<String, String> areas,
@@ -154,9 +148,8 @@ public record ComplianceManifest(
    * A table of the schema with every one of its columns, split by whether it points at a person.
    *
    * @param nonPersonalColumns the remaining columns; absent when every column points at a person
-   * @param person how a row is assigned to a person for the self-disclosure ("Weg zur Person"), or
-   *     why the table is left out of it; mandatory, which {@code ComplianceManifestTest} checks so
-   *     that a gap is reported with the YAML to paste
+   * @param person how a row reaches a person ("Weg zur Person"), or why the table is left out;
+   *     mandatory
    */
   public record TableRef(
       @NotBlank String name,
@@ -179,16 +172,10 @@ public record ComplianceManifest(
   }
 
   /**
-   * How the rows of a table are assigned to a person ("Weg zur Person"): a path by {@code columns},
-   * {@code via} or both (two paths), or {@code excluded}.
-   *
-   * @param columns personal columns of the table that name the person (id, pseudonym)
-   * @param via another table, of this or another data entry, through which a row reaches the
-   *     person; it has a path of its own
-   * @param excluded why the whole table is not part of the self-disclosure, in German
-   * @param excludedColumns column of the table to why it is not part of the self-disclosure, only
-   *     with {@code columns} or {@code via}
-   * @param note what the path does not say by itself, in German
+   * How the rows of a table reach a person ("Weg zur Person"): by {@code columns}, by {@code via}
+   * (another table with a path of its own) or both, or {@code excluded} with a German reason.
+   * {@code excludedColumns} (column to reason) is only allowed with {@code columns} or {@code via};
+   * {@code note} says what the path does not say by itself.
    */
   public record PersonPath(
       List<@NotBlank String> columns,
@@ -209,12 +196,11 @@ public record ComplianceManifest(
   }
 
   /**
-   * A category of stored data ("Datum"), spanning the tables that hold it; {@code tables} is empty
-   * for data held outside the database (object storage, logs). A datum with at least one table
-   * reaching the person is a category of the self-disclosure, named by its {@code id}.
+   * A category of stored data ("Datum"); {@code tables} is empty for data outside the database. A
+   * datum with a table reaching the person is a self-disclosure category named by its {@code id}.
    *
-   * @param personExcluded why a datum without table is not part of the self-disclosure; only and
-   *     always when {@code tables} is empty
+   * @param personExcluded why a datum without table is left out; only and always when tables is
+   *     empty
    */
   public record DataEntry(
       @NotBlank String area,
@@ -246,14 +232,10 @@ public record ComplianceManifest(
   public record NonPersonalTable(String area, String table, List<String> columns) {}
 
   /**
-   * One {@code AuditEventType} value. The facts every event shares come from the {@code defaults}
-   * of its file; an entry names only its trigger and what it adds.
+   * One {@code AuditEventType} value; the shared facts come from the {@code defaults} of its file.
    *
-   * @param recordFields the fields of the protocol record the event fills
-   * @param readers who reads the event, and for which purpose
    * @param details what {@code before}, {@code after}, subject and reason hold for this event
-   * @param payloadKeys the keys {@code before} and {@code after} may hold, as the event catalog of
-   *     the audit log lists them; none when the entry is missing
+   * @param payloadKeys the keys {@code before} and {@code after} may hold; none when missing
    */
   public record AuditEventEntry(
       @NotBlank String area,
@@ -286,15 +268,11 @@ public record ComplianceManifest(
       List<@NotBlank String> notes) {}
 
   /**
-   * A default with effect on data, visibility, evaluation or data flows ("Voreinstellung"); a
-   * retention period is one, referenced from {@link Retention#settings()}. A standard model is one
-   * too, with the model and the address of its role as keys.
+   * A default with effect on data, visibility, evaluation or data flows ("Voreinstellung"),
+   * including retention periods ({@link Retention#settings()}) and standard models.
    *
-   * @param defaultValue the delivered value, as written in the code or migration; for a {@code
-   *     PROPERTY} the base document of {@code application.yml} resolved without any environment,
-   *     {@code ""} when it is empty
-   * @param range the admissible values, where the code bounds them
-   * @param helm where the Helm chart sets the key, when it does
+   * @param defaultValue the delivered value; for a {@code PROPERTY} the base {@code
+   *     application.yml} without environment, {@code ""} when empty
    */
   public record SettingEntry(
       @NotBlank String area,
@@ -316,13 +294,10 @@ public record ComplianceManifest(
   public record HelmValue(@NotBlank String values, @NotNull String defaultValue) {}
 
   /**
-   * A system prompt sent to a model, held either in code (classes, shipped resource files or both)
-   * or as a database default ("Fundstelle": exactly one of the two). {@code sha256} is {@link
-   * PromptChecksum#of(PromptEntry)}, so any change of its wording changes the checksum.
-   *
-   * @param classes the binary names of the classes holding the prompt text
-   * @param resources classpath paths of shipped files holding the prompt text
-   * @param databaseDefault {@code table.column} whose migration default is the prompt text
+   * A system prompt sent to a model, held in code ({@code classes}, {@code resources} or both) or
+   * as a migration default {@code databaseDefault} ({@code table.column}); exactly one of the two.
+   * {@code sha256} is {@link PromptChecksum#of(PromptEntry)}, so a changed wording changes the
+   * checksum.
    */
   public record PromptEntry(
       @NotBlank String area,
@@ -347,13 +322,9 @@ public record ComplianceManifest(
   /**
    * A kind of data leaving the installation ("ausgehender Datenfluss").
    *
-   * @param data the data transmitted
-   * @param trigger the occasion of the transmission
-   * @param switchOff whether and how the flow can be switched off
-   * @param settings keys of the settings that control it; empty when none does
-   * @param group the kind of counterpart, which groups the flow in the overview diagram
-   * @param viaOutboundProxy whether the connection takes the outbound proxy when one is configured
-   *     and the target is not excluded from it
+   * @param group the kind of counterpart, grouping the flow in the overview diagram
+   * @param viaOutboundProxy whether it takes the configured outbound proxy for a non-excluded
+   *     target
    */
   public record DataFlowEntry(
       @NotBlank String area,
@@ -368,15 +339,10 @@ public record ComplianceManifest(
       List<@NotBlank String> notes) {}
 
   /**
-   * A function in which a model produces output ("KI-Funktion"): the facts an authority needs for
-   * its own classification under the AI Act. The classification itself is the authority's call and
-   * has no field here.
+   * A function in which a model produces output ("KI-Funktion"): the facts an authority needs to
+   * classify it under the AI Act itself; the classification has no field here.
    *
-   * @param outputKind what the model produces
-   * @param interactsWithPersons whether a person interacts with the model directly
-   * @param assessesPersons whether the function evaluates or profiles persons
    * @param labelling how the output is marked as generated (Art. 50), or that it is not
-   * @param prompts ids of the {@link PromptEntry prompts} it sends
    */
   public record AiFunctionEntry(
       @NotBlank String area,

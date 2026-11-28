@@ -33,18 +33,11 @@ import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.common.PDStream;
 
 /**
- * What one PDF may cost to read, counted over every pass (table rulings, table text, flow text) and
- * every nested form: the characters it yields, the content-stream operators processed (each array
- * operand element counting as one more), the decoded content-stream bytes parsed - a form's bytes
- * each time it is drawn, since PDFBox parses it anew on every {@code Do} - and the wall-clock time
- * since the budget was created. A single content stream may decode to no more than its own limit,
- * measured by streaming before PDFBox, which decodes a stream into memory as a whole, gets to it. A
- * page is charged with its finished text; while a page is still being stripped, its glyph count is
- * checked against what is left and against {@link #MAX_PAGE_GLYPHS}. Every operator PDFBox fails on
- * counts against its own limit, again in every pass that meets it. The objects PDFBox registers
- * while it loads the file count against their own limit. An image the renderer draws is checked by
- * {@link #requireImage} before PDFBox decodes it. Not thread-safe: one budget belongs to one read
- * of one document or one rendered page.
+ * What one PDF may cost to read over all passes and nested forms: characters, content-stream
+ * operators (array elements count), decoded content bytes (forms per {@code Do}), wall-clock time,
+ * per-stream decode size (measured before PDFBox), glyphs per page ({@link #MAX_PAGE_GLYPHS}),
+ * failed operators and loaded objects; images via {@link #requireImage}. Not thread-safe: one
+ * budget per read or rendered page.
  */
 final class PdfReadBudget {
 

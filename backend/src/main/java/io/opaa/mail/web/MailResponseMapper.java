@@ -14,14 +14,10 @@ import io.opaa.mail.MailTemplateView;
 import io.opaa.mail.SendResult;
 
 /**
- * Maps the mail domain onto the generated DTOs (ADR-0006: API DTOs come from the specification,
- * never hand-written). Shared by {@link SystemMailSettingsController} and {@link
- * SystemMailTemplateController} so the two cannot drift apart in how they represent a send result.
- *
- * <p><b>The password is masked here and nowhere else.</b> {@link #toResponse(MailSettings,
- * boolean)} answers {@link MailSettingsService#PASSWORD_MASK} when one is stored and {@code null}
- * when none is - the ciphertext never reaches this class's output, and nothing else in the API
- * returns the field at all.
+ * Maps the mail domain onto the generated DTOs, shared by {@link SystemMailSettingsController} and
+ * {@link SystemMailTemplateController}. The password is masked here and nowhere else: {@link
+ * MailSettingsService#PASSWORD_MASK} when one is stored, {@code null} otherwise; the ciphertext
+ * never leaves.
  */
 final class MailResponseMapper {
 

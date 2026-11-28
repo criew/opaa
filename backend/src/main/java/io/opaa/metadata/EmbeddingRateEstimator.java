@@ -14,15 +14,10 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Component;
 
 /**
- * How long embedding one chunk takes on this installation - the rate behind "4.812 Chunks, rund 40
- * Minuten" (ADR-0024). Contract: the measured mean of the embedding calls every instance of the
- * installation has actually made with the configured model once {@link #MIN_MEASURED_CHUNKS} of
- * them exist, the configured {@code opaa.indexing.embedding-rate-estimate} before that - a fresh
- * installation must still be able to name a number.
- *
- * <p>The measurements are summed in {@link EmbeddingRateMeasurements} (ADR-0053, Entscheidung 12),
- * so every instance names the same duration. This process adds its own in portions of {@link
- * #FLUSH_CHUNKS} chunks and counts what it has not added yet into its own estimate.
+ * Duration of embedding one chunk on this installation (ADR-0024): the installation-wide measured
+ * mean with the configured model once {@link #MIN_MEASURED_CHUNKS} exist, else {@code
+ * opaa.indexing.embedding-rate-estimate}. Sums live in {@link EmbeddingRateMeasurements} (ADR-0053,
+ * Entscheidung 12); this process flushes per {@link #FLUSH_CHUNKS} and counts its unflushed share.
  */
 @PerInstance("the fallback until the installation has measured enough calls")
 @NoDataImpact("a cost estimate")

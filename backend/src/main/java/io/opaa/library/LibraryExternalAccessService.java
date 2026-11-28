@@ -25,20 +25,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Sets, takes back and reads a library's Freigabe für Fremdzugänge (ADR-0035).
- *
- * <p>Two rules this class exists for. <b>Who may set it:</b> whoever may hand out read access to
- * the library - {@link AssetRole#MANAGER} and above, which includes the system administration
- * through the ordinary administrative floor of {@link LibraryAccessService#requireRole}. A further
- * approval stage above that was decided against on 18.09.2026. <b>That it ends:</b> a release
- * carries a mandatory expiry of at most {@link ExternalAccessProperties#maxReleaseDays}; it stops
- * taking effect on its own ({@link LibraryExternalAccessExpiryService}), and renewing it is a
- * deliberate act. Nothing here consults the installation-wide channel switch: the release is an
- * attribute of the library, its enforcement is a separate question.
- *
- * <p>The write itself goes through {@link KnowledgeLibrary#updateExternalAccess}, which only this
- * class may call ({@code KnowledgeLibraryReachWriterTest}), and every change publishes {@link
- * LibraryChanged} so the history interval and the audit entry are written side by side.
+ * Sets, takes back and reads a library's Fremdzugangsfreigabe (ADR-0035). Requires {@link
+ * AssetRole#MANAGER} via {@link LibraryAccessService#requireRole}; a release carries a mandatory
+ * expiry of at most {@link ExternalAccessProperties#maxReleaseDays}. The channel switch is not
+ * consulted. Sole caller of {@link KnowledgeLibrary#updateExternalAccess}; publishes {@link
+ * LibraryChanged}.
  */
 @Service
 public class LibraryExternalAccessService {
@@ -141,12 +132,10 @@ public class LibraryExternalAccessService {
   }
 
   /**
-   * The release of one library, for the library detail response - carrying the state as it takes
-   * effect now ({@link KnowledgeLibrary#effectiveExternalAccessState}), not the state the row
-   * happens to still hold until the nightly run catches up.
+   * The release of one library as it takes effect now ({@link
+   * KnowledgeLibrary#effectiveExternalAccessState}).
    *
-   * @return {@code null} while the installation has switched the external access off (ADR-0044):
-   *     the release stays stored, the library detail just does not name it.
+   * @return {@code null} while external access is switched off (ADR-0044); the release stays stored
    */
   @Transactional(readOnly = true)
   public LibraryExternalAccess describe(KnowledgeLibrary library) {
@@ -165,10 +154,8 @@ public class LibraryExternalAccessService {
 
   /**
    * Every currently released library of the caller's organization, soonest expiry first
-   * (SYSTEM_ADMIN only). Deliberately the released ones alone: the list exists to make the Bestand
-   * of releases reviewable, and a list carrying every library that ever had one would bury it. A
-   * release whose Befristung has passed is already gone from here, whether or not the nightly run
-   * has written that down.
+   * (SYSTEM_ADMIN only). A release past its Befristung is already gone from here, whatever the
+   * nightly run recorded.
    */
   @Transactional(readOnly = true)
   public List<ExternalAccessLibrary> listReleasedLibraries(CurrentUser actor) {

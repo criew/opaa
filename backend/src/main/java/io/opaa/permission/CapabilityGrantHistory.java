@@ -13,12 +13,9 @@ import java.time.Instant;
 import java.util.UUID;
 
 /**
- * A half-open interval {@code [validFrom, validTo)} recording one period in which a subject held a
- * {@link Capability} (ADR-0036 Entscheidung 8). {@code validTo == null} means the subject holds it
- * right now. Written and closed exclusively by {@link PermissionHistoryService}.
- *
- * <p>Deliberately no {@code role} and no {@code expiresAt}: the state of a capability grant is its
- * existence, so an interval says everything there is to say about the period it covers.
+ * A half-open interval {@code [validFrom, validTo)} of one period a subject held a {@link
+ * Capability} (ADR-0036 Entscheidung 8); {@code validTo == null} means right now. Written only by
+ * {@link PermissionHistoryService}.
  */
 @Entity
 @Table(name = "capability_grant_history")

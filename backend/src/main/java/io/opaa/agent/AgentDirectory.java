@@ -6,12 +6,11 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * The agent directory of one organization: what every agent and document template is and does, for
- * the staff council. It describes objects, never people - no owner, no usage figure, no user, no
- * last use - and names libraries without their content.
+ * The agent directory of one organization for the staff council: objects, never people (no owner,
+ * usage, user or last use); libraries by name without content.
  *
- * @param templatesIncluded whether the switch "Vorlagen" is on; off, {@code templates} is empty and
- *     no agent names a template
+ * @param templatesIncluded switch "Vorlagen"; off, {@code templates} is empty and no agent names
+ *     one
  */
 public record AgentDirectory(
     List<AgentEntry> agents, boolean templatesIncluded, List<TemplateEntry> templates) {
@@ -26,11 +25,8 @@ public record AgentDirectory(
   /**
    * One agent.
    *
-   * @param libraryNames the assigned libraries that still exist, by name
-   * @param allReadableLibraries whether no library is assigned at all, so the agent searches what
-   *     the asking person may read; {@code false} with empty {@code libraryNames} means every
-   *     assigned library is gone and the agent searches nothing
-   * @param templateNames the assigned templates that still exist, by name
+   * @param allReadableLibraries no library assigned, so it searches what the asker may read; {@code
+   *     false} with empty {@code libraryNames} means every assigned library is gone
    * @param lockedSince {@code null} while the agent is not locked
    */
   public record AgentEntry(

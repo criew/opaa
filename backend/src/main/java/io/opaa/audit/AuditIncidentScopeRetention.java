@@ -5,15 +5,13 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 
 /**
- * How long a grant of the anlassbezogene Klärung is kept: until the end of the calendar year that
- * lies {@code incidentScopeRetentionYears} after the year its usability ended - for an approved
- * grant {@code usable_until}, for a request never approved its request time plus {@link
- * AuditIncidentScopeGrant#USABLE_WINDOW}. The factory default of one year follows § 76 Abs. 4 BDSG;
- * a Dienstvereinbarung can lengthen it within the bounds fixed here ({@link
- * AuditIncidentScopeRetentionSettings}).
+ * Retention of an incident scope grant: until the end of the calendar year {@code
+ * incidentScopeRetentionYears} after its usability ended ({@code usable_until}, or for a never
+ * approved request its request time plus {@link AuditIncidentScopeGrant#USABLE_WINDOW}). Default
+ * one year (§ 76 Abs. 4 BDSG), bounds in {@link AuditIncidentScopeRetentionSettings}.
  *
- * @param incidentScopeRetentionYears calendar years after the end of a grant's usability until it
- *     is deleted at the end of that year, between 1 and 10
+ * @param incidentScopeRetentionYears calendar years after the end of usability until deletion, 1 to
+ *     10
  */
 public record AuditIncidentScopeRetention(int incidentScopeRetentionYears) {
 

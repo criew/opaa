@@ -20,13 +20,10 @@ import javax.net.ssl.SSLSocket;
 import javax.net.ssl.SSLSocketFactory;
 
 /**
- * Delivers syslog messages over one TCP connection, by default with TLS (RFC 5425), each framed by
- * its octet count (RFC 6587). After the last message it closes its sending side and waits briefly
- * for the receiver to close as well; a receiver that went away meanwhile fails the delivery there.
- * There is no acknowledgement per message (that would take RELP): a delivery counts as done once
- * the bytes were accepted. The timeout bounds the whole delivery: when it runs out, the socket is
- * closed by a watchdog of its own (ADR-0053, je Instanz) and a blocked write fails. A plain socket:
- * the connection never goes through the outbound proxy.
+ * Delivers syslog messages over one TCP connection, by default TLS (RFC 5425), octet-count framed
+ * (RFC 6587), with no per-message acknowledgement. After the last message it half-closes and waits
+ * briefly for the receiver to close. The timeout bounds the whole delivery via a per-instance
+ * watchdog closing the socket (ADR-0053). Never goes through the outbound proxy.
  */
 @DataFlow("siem-export")
 class SyslogSender {

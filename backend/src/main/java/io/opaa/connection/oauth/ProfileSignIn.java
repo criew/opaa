@@ -1,6 +1,7 @@
 package io.opaa.connection.oauth;
 
 import io.opaa.api.types.ConnectionAuthMethod;
+import io.opaa.common.Sha256;
 import io.opaa.connection.profile.ClientRegistration;
 import io.opaa.connection.profile.ProfileRegistrations;
 import io.opaa.connection.token.SecretIssuer;
@@ -15,7 +16,6 @@ import io.opaa.indexing.spi.SourceCredentialsException;
 import io.opaa.security.TargetAddressValidator;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -141,25 +141,21 @@ public class ProfileSignIn {
 
   /** One value per registration: a changed secret, scope or tenant is another token. */
   private static String fingerprint(ClientRegistration registration) {
-    try {
-      MessageDigest digest = MessageDigest.getInstance("SHA-256");
-      for (String part :
-          new String[] {
-            registration.clientId(),
-            registration.secret(),
-            registration.tenant(),
-            registration.scopes(),
-            registration.subject()
-          }) {
-        digest.update((byte) 0);
-        if (part != null) {
-          digest.update(part.getBytes(StandardCharsets.UTF_8));
-        }
+    MessageDigest digest = Sha256.newDigest();
+    for (String part :
+        new String[] {
+          registration.clientId(),
+          registration.secret(),
+          registration.tenant(),
+          registration.scopes(),
+          registration.subject()
+        }) {
+      digest.update((byte) 0);
+      if (part != null) {
+        digest.update(part.getBytes(StandardCharsets.UTF_8));
       }
-      return HexFormat.of().formatHex(digest.digest());
-    } catch (NoSuchAlgorithmException e) {
-      throw new IllegalStateException(e);
     }
+    return HexFormat.of().formatHex(digest.digest());
   }
 
   /** The outcome of a sign-in test, with a German message that never carries the secret. */

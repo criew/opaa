@@ -9,22 +9,11 @@ import org.springframework.context.support.DefaultLifecycleProcessor;
 import org.springframework.scheduling.concurrent.ExecutorConfigurationSupport;
 
 /**
- * Replaces Spring Boot's own lifecycle processor so that {@code
- * spring.lifecycle.timeout-per-shutdown-phase} applies to the HTTP requests in flight only. Every
- * {@link ExecutorConfigurationSupport task executor and scheduler} stops in a phase after the web
- * server, and that phase's stop waits for the tasks currently running - with the configured window
- * it would be an indexing run, not a request, that holds a stop up. Two windows instead:
- *
- * <ul>
- *   <li>{@link ExecutorConfigurationSupport#DEFAULT_PHASE}: zero. An indexing or upload task is
- *       interrupted at once and its row recovered on the next start ({@code
- *       IndexingJobRecoveryScheduler.recoverOnStartup}, {@code UploadPendingRecoveryRunner}).
- *   <li>{@link #UNRECOVERABLE_BACKGROUND_PHASE}: a short window. What runs there has no recovery at
- *       all, so an interrupt loses the result for good.
- * </ul>
- *
- * <p>Note that the property is a window <em>per phase</em>, not a budget for the whole shutdown: a
- * stop can take the configured window plus {@link #UNRECOVERABLE_BACKGROUND_WINDOW}.
+ * Replaces Spring Boot's lifecycle processor so {@code spring.lifecycle.timeout-per-shutdown-phase}
+ * applies to HTTP requests in flight only. Executors stop in later phases: {@link
+ * ExecutorConfigurationSupport#DEFAULT_PHASE} with no wait (interrupted tasks are recovered at the
+ * next start), {@link #UNRECOVERABLE_BACKGROUND_PHASE} with a short window. The property is per
+ * phase, so a stop can take it plus {@link #UNRECOVERABLE_BACKGROUND_WINDOW}.
  */
 @Configuration
 public class ShutdownLifecycleConfiguration {

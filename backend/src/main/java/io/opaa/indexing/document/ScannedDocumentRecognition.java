@@ -28,11 +28,8 @@ public interface ScannedDocumentRecognition {
   /**
    * A scanned PDF.
    *
-   * @param checksum the file's checksum, which stored recognition and lock are bound to
-   * @param reference what the protocol names the document by, its {@code file_path}
-   * @param events the run protocol, {@code null} without one
-   * @param reindex a re-index of unchanged content: only a stored recognition is used, the service
-   *     is never called
+   * @param checksum the checksum stored recognition and lock are bound to
+   * @param reindex only a stored recognition is used, the service is never called
    */
   record Candidate(
       UUID documentId,

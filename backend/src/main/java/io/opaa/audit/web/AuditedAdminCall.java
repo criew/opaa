@@ -16,16 +16,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * The one audit mechanism of the administrative endpoints that change state: the triggering call is
- * the administrative decision and is recorded exactly once, whether it ran, was rejected or broke
- * off. {@code SUCCESS} carries {@code requested} plus the counters derived from the result. Any
- * {@code RuntimeException} from {@code call} yields {@code FAILURE} with {@code requested} alone as
- * {@code after} and the exception message - a German validation message for a rejected call, a
- * technical one for a run that broke off mid-batch - capped to {@code audit_log.reason}'s width as
- * reason; what a broken-off run already committed is not visible in that event. The exception is
- * rethrown unchanged, even if writing the event itself fails, in which case that failure is logged
- * and attached as suppressed. No transaction surrounds {@link #run}, so the event commits on its
- * own regardless of what {@code call} rolled back.
+ * Records a state-changing administrative call exactly once: {@code SUCCESS} with {@code requested}
+ * plus the counters of the result, or on any {@code RuntimeException} {@code FAILURE} with {@code
+ * requested} and the message capped to {@code audit_log.reason} (what a broken-off run already
+ * committed is not visible). The exception is rethrown unchanged; a failure writing the event is
+ * logged and attached as suppressed. No transaction surrounds {@link #run}.
  */
 public class AuditedAdminCall {
 

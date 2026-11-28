@@ -6,14 +6,11 @@ import io.opaa.auth.User;
 import java.util.Objects;
 
 /**
- * One account as the administration sees it: a local account with its {@link LocalUserOverview}
- * (state and activity class), or an identity-provider account with the provider row it belongs to -
- * {@code null} when that row has been deleted since, the account itself remains (ADR-0025). Never
- * both.
+ * One account as the administration sees it: a local account with its {@link LocalUserOverview}, or
+ * a provider account with its provider row ({@code null} once deleted, ADR-0025); never both.
  *
- * @param roleManagedByProvider an enabled provider with a roles claim is authoritative for the
- *     account's role (ADR-0025, Entscheidung 4) - the condition under which {@code
- *     UserService#updateRole} refuses a manual change
+ * @param roleManagedByProvider an enabled provider with a roles claim is authoritative for the role
+ *     (ADR-0025, Entscheidung 4), so {@code UserService#updateRole} refuses a manual change
  */
 public record AccountOverview(
     User user, OidcProvider provider, LocalUserOverview local, boolean roleManagedByProvider) {

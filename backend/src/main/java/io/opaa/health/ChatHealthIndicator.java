@@ -10,14 +10,10 @@ import org.springframework.boot.health.contributor.HealthIndicator;
 import org.springframework.stereotype.Component;
 
 /**
- * Reports the systemwide active chat model, not the static Spring AI OpenAI autoconfiguration - a
- * health check that names a different model than the one actually answering would be worse than
- * none at all. {@link ActiveChatModelResolver#resolveDescription()} reads {@code llm_models}
- * directly rather than building a full {@code ChatClient}, so this check stays cheap and never
- * requires the settings encryption key to be configured just to report a base URL and a model
- * identifier - it never contacts the model itself. Without an active model the state is {@code
- * UNKNOWN} with {@code chatModel: NOT_CONFIGURED}: an installation that has not set its chat model
- * yet is no outage.
+ * Reports the systemwide active chat model via {@link
+ * ActiveChatModelResolver#resolveDescription()}, without contacting the model or needing the
+ * settings encryption key. Without an active model: {@code UNKNOWN} with {@code chatModel:
+ * NOT_CONFIGURED}.
  */
 @Component
 @ConditionalOnProperty(name = "management.health.chat.enabled", matchIfMissing = true)

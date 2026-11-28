@@ -12,15 +12,11 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 /**
- * The bridge between Spring AI's tool execution and an {@link AgentTool} (ADR-0070). Before every
- * call it checks the run's limits - a call that would cross one does not run, the run is marked as
- * ended at that limit and the model is told to answer now. After the call it counts the step and
- * appends the reminder of the binding rules behind the result's data block, outside it, so the
- * reminder is the last thing the model reads before the next model call (Entscheidung 5, Teil 8).
- * The run comes from the {@link ToolContext}, never from an argument.
- *
- * <p>Without a tool it stands for a name the model invented: its definition carries the name {@code
- * unknown}, so the tool observation of Spring AI never takes an invented name as a tag value.
+ * Bridge between Spring AI's tool execution and an {@link AgentTool} (ADR-0070). A call that would
+ * cross a run limit does not run; the run ends at that limit. After the call the reminder of the
+ * binding rules is appended outside the data block (Entscheidung 5, Teil 8). The run comes from the
+ * {@link ToolContext}, never from an argument. Without a tool it stands for an invented name,
+ * defined as {@code unknown}.
  */
 final class AgentToolCallback implements ToolCallback {
 

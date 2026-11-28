@@ -22,21 +22,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
 /**
- * The one way OPAA sends mail (ADR-0033 Entscheidung 10).
- *
- * <p><b>{@link #send} never throws</b> - not for a missing encryption key, not for an unreadable
- * settings row, not for a mail server that refuses the connection. It returns a {@link SendResult},
- * and the caller decides what to tell the person waiting for it.
- *
- * <p><b>No address reaches a log line, {@code last_failure_reason} or an API response:</b> every
- * cause passes {@link MailRecipients#maskAddresses} first; a refusal of the mail server loses the
- * transport's password before that ({@link #maskedCauseOf}).
- *
- * <p>Two ways out (ADR-0053, Entscheidung 11). {@link #send} is synchronous and bounded by the
- * {@link SmtpProperties} timeouts, without retry - for the mail whose outcome the person asking
- * sees at once. {@link #enqueue} writes the mail to the outbox in the caller's transaction; {@link
- * MailOutboxWorker} delivers it after the commit, with retries, on any instance. A message with an
- * HTML part goes out as {@code multipart/alternative}.
+ * The one way OPAA sends mail (ADR-0033 Entscheidung 10). {@link #send} never throws; it returns a
+ * {@link SendResult}, synchronously, bounded by {@link SmtpProperties}, without retry. {@link
+ * #enqueue} writes to the outbox in the caller's transaction for {@link MailOutboxWorker}
+ * (ADR-0053, Entscheidung 11). No address reaches a log, {@code last_failure_reason} or API
+ * response ({@link MailRecipients#maskAddresses}, {@link #maskedCauseOf}).
  */
 @DataFlowCarrier
 @Service
@@ -71,12 +61,10 @@ public class MailService {
   }
 
   /**
-   * Renders {@code key} for {@code locale} with {@code variables} and writes it to the outbox for
-   * {@code recipient}, in the caller's transaction when there is one: a rollback discards it with
-   * the act it announced, and nothing leaves before the commit. Returns whether the mail was
-   * queued; a missing recipient, mail switched off, an unrenderable template or a missing settings
-   * key queue nothing and are logged like a refused {@link #send}. A failing insert propagates - it
-   * belongs to the caller's transaction.
+   * Renders {@code key} and writes it to the outbox for {@code recipient}, in the caller's
+   * transaction when there is one: nothing leaves before the commit. Returns whether it was queued;
+   * a missing recipient, mail switched off, an unrenderable template or missing settings key queue
+   * nothing and are logged. A failing insert propagates.
    */
   public boolean enqueue(
       MailTemplateKey key, Locale locale, String recipient, Map<String, Object> variables) {

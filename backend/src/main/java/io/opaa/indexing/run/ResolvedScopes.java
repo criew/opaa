@@ -56,13 +56,10 @@ public final class ResolvedScopes {
   }
 
   /**
-   * Notes {@code current} (scope key to shown name, {@code null} for none) in the protocol of
-   * {@code run} against the resolution {@code state} remembers, and remembers {@code current} in
-   * its place.
+   * Notes {@code current} (key to name) in {@code run}'s protocol against what {@code state}
+   * remembers, then remembers {@code current}.
    *
-   * @param outside the scopes the access sees but the library leaves out, key to German reason
-   * @param one the noun of one scope, as in "1 Space"
-   * @param many the noun of several, as in "3 Spaces"
+   * @param outside scopes seen but left out by the library, key to German reason
    */
   public static Change note(
       IndexingRun run,

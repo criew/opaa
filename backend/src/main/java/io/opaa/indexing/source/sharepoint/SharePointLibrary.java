@@ -10,12 +10,9 @@ import java.util.Set;
 import java.util.regex.Pattern;
 
 /**
- * One Graph drive of a library configuration - a SharePoint document library or a OneDrive -
- * optionally narrowed to folders with their subfolders. The container key is {@code
- * drive:<driveId>}; the folders are a filter within it, not containers of their own. {@code name}
- * and {@code folderNames} are only shown, never compared. A document library may carry the {@code
- * site} it was chosen in ({@code null} for none, always for a OneDrive); it is not part of {@link
- * #coverage()}.
+ * One Graph drive of a library configuration, optionally narrowed to folders (a filter, not
+ * containers); container key {@code drive:<driveId>}. Names are shown, never compared; {@code site}
+ * is not part of {@link #coverage()}.
  */
 record SharePointLibrary(
     String driveId,

@@ -82,12 +82,9 @@ public interface ChatRepository extends JpaRepository<Chat, UUID> {
   boolean existsByAuthorId(UUID authorId);
 
   /**
-   * Backs the overview card's "Chats" figure and the archived-space listing rule of {@code
-   * SpaceService#listSpaces} with one grouped query for the whole list instead of a lookup per
-   * space. Counts only the author's own chats: chats are private to their author, so no figure over
-   * another member's chats exists. Spaces without a chat of the author's have no row here - the
-   * caller defaults those to zero. Chats in the author's chat archive count too: archiving must
-   * never cost the author access to an archived space.
+   * Chat counts per space for the overview card and {@code SpaceService#listSpaces}, in one grouped
+   * query. Counts only the author's own chats, archived ones included; spaces without one have no
+   * row.
    */
   @Query(
       "select c.spaceId as spaceId, count(c) as chatCount from Chat c"
@@ -102,15 +99,10 @@ public interface ChatRepository extends JpaRepository<Chat, UUID> {
   }
 
   /**
-   * An atomic, DB-decided {@code UPDATE} instead of a load-mutate-{@code save()} cycle: the
-   * in-memory {@link Chat} instance is loaded before retrieval and LLM answer generation (which can
-   * take seconds), so a full merge {@code save()} would write back a stale snapshot of every other
-   * column too, clobbering a concurrent {@code PATCH} rename that landed in between. Only the true
-   * "never set" case ({@code title IS NULL}) falls back - a title explicitly set to blank by the
-   * author is left alone.
+   * Atomic title fallback: sets {@code title} only while it is {@code NULL}, so a concurrent rename
+   * is never clobbered and a blank title the author set stays.
    *
-   * @return the number of rows updated (0 or 1) - 0 means the chat already had a title (or no
-   *     longer exists)
+   * @return 0 or 1; 0 means the chat had a title or no longer exists
    */
   @Transactional
   @Modifying
@@ -119,10 +111,8 @@ public interface ChatRepository extends JpaRepository<Chat, UUID> {
       @Param("chatId") UUID chatId, @Param("title") String title);
 
   /**
-   * Same reasoning as {@link #deriveTitleFromFirstQuestionIfAbsent} for {@code chats.updated_at} -
-   * the chat list's "sorted by last use" ordering needs this bumped on every turn, even one that
-   * changes no other column - an atomic, targeted {@code UPDATE} rather than a field set on a
-   * possibly-stale in-memory {@link Chat} later merged back in full.
+   * Atomically bumps {@code chats.updated_at} on every turn for the "last use" ordering, like
+   * {@link #deriveTitleFromFirstQuestionIfAbsent}.
    */
   @Transactional
   @Modifying
@@ -130,20 +120,11 @@ public interface ChatRepository extends JpaRepository<Chat, UUID> {
   void touch(@Param("chatId") UUID chatId, @Param("updatedAt") Instant updatedAt);
 
   /**
-   * Applies an LLM-derived title only if the chat's title is still {@code GENERATED} at the moment
-   * this {@code UPDATE} actually executes - atomic and decided by the database itself, so a {@code
-   * CUSTOM} title (set at any point, including during the asynchronous LLM call this backs) can
-   * never be overwritten.
+   * Applies an LLM-derived title only while the title is still {@code GENERATED} when the update
+   * runs, so a {@code CUSTOM} title is never overwritten. Transactional on the repository itself,
+   * since the async caller calls it directly.
    *
-   * <p>{@code @Transactional} lives here, directly on the repository method, rather than on
-   * whichever service calls it (contrast {@code AuditActorPseudonymRepository#insertIfAbsent},
-   * whose caller supplies the transaction): {@link ChatTitleGenerationService#generateTitleAsync}
-   * calls this method directly on the injected {@code ChatRepository} bean, never through a
-   * self-invoked call on {@code this}, so putting it here means this method is atomic and
-   * transactional no matter which caller eventually invokes it.
-   *
-   * @return the number of rows updated (0 or 1) - 0 means the title was {@code CUSTOM} or the chat
-   *     no longer exists.
+   * @return 0 or 1; 0 means the title was {@code CUSTOM} or the chat no longer exists
    */
   @Transactional
   @Modifying

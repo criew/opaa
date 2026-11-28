@@ -8,19 +8,11 @@ import java.net.URI;
 import java.util.UUID;
 
 /**
- * Parameters for {@link KnowledgeLibraryService#createLibrary} - replaces the generated {@code
- * LibraryRequest} at the service boundary: domain services do not know {@code io.opaa.api.dto}
- * types, see AGENTS.md "API &amp; DTO-Konvention". Tests that need a fluent call site use {@code
- * LibraryCreationBuilder} (src/test).
+ * Parameters for {@link KnowledgeLibraryService#createLibrary}, the domain counterpart of {@code
+ * LibraryRequest}.
  *
- * @param ownerType {@code null} means {@code USER} (the creator) - the same default the service
- *     applied to a {@code null} {@code LibraryRequest.ownerType}.
- * @param sourceSettings the settings of the library's connector (ADR-0038), {@code null} for none
- * @param schedule the indexing rhythm to set together with the library; {@code null} leaves the
- *     library without one, and anything but {@code DISABLED} on an {@code UPLOAD} library is
- *     refused exactly as it is on an update
- * @param connectionProfileId the connection profile the library is created on, {@code null} for a
- *     library with its own address
+ * @param ownerType {@code null} means {@code USER} (the creator)
+ * @param schedule {@code null} for none; anything but {@code DISABLED} on {@code UPLOAD} is refused
  */
 public record LibraryCreation(
     String name,

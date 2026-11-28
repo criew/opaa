@@ -7,23 +7,10 @@ import jakarta.persistence.Table;
 import java.time.Instant;
 
 /**
- * The single, system-wide branding configuration row (docs/design/guidelines.md#7) - a singleton,
- * not one row per organization, for the same reason {@link io.opaa.audit.AuditRetentionSettings} is
- * one: OPAA is deployed once per Behörde (ADR-0015), and "das Branding" is what that one deployment
- * looks like.
- *
- * <p><b>Every field is nullable, and that is the point.</b> {@code null} means "never configured",
- * not "empty", and {@link BrandingSettingsService} resolves it to the {@link BrandingDefaults OPAA
- * default} at read time. Seeding the row with the defaults instead would freeze today's standard
- * into every deployment's database and make "back to the OPAA standard" indistinguishable from "the
- * operator happened to type the same value".
- *
- * <p>The images live in this same row as {@code bytea} rather than on disk: each is at most a few
- * hundred kilobytes ({@link BrandingImageKind#maxSizeBytes()}), they must survive a restart of a
- * container that has no persistent volume, and every replica must see the same ones the moment they
- * change - all three of which a database column gives for free and a filesystem path does not. The
- * stored content type is always the type detected in the bytes at upload time, never one the
- * uploader declared.
+ * The single, system-wide branding configuration row (docs/design/guidelines.md#7). Every field is
+ * nullable: {@code null} means "never configured" and {@link BrandingSettingsService} resolves it
+ * to {@link BrandingDefaults} at read time. Images are stored as {@code bytea} in this row (at most
+ * {@link BrandingImageKind#maxSizeBytes()}), with the content type detected at upload.
  */
 @Entity
 @Table(name = "branding_settings")

@@ -10,14 +10,9 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Decides what an administrator may put into a mail template (ADR-0033 Entscheidung 10): plain
- * variable tags from the key's declared set, comments, and nothing else.
- *
- * <p>The check runs when the text is saved, not when it is sent, because the send that would fail
- * is somebody's invitation - discovered by the person waiting for it. {@link #requireSupportedTags}
- * additionally closes the two holes a placeholder check alone leaves: an unescaped tag ({@code
- * {{{x}}}}, {@code {{&x}}}) would put raw HTML from a variable into the message, and a section,
- * partial or delimiter change would render nothing this subsystem can supply.
+ * Decides what a mail template may contain (ADR-0033 Entscheidung 10): plain variable tags from the
+ * key's declared set and comments, checked on save. {@link #requireSupportedTags} also rejects
+ * unescaped tags ({@code {{{x}}}}, {@code {{&x}}}) and sections, partials and delimiter changes.
  */
 public final class MailPlaceholderValidator {
 

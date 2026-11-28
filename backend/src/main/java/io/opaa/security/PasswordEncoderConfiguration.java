@@ -8,13 +8,10 @@ import org.springframework.security.crypto.password.DelegatingPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 /**
- * The one {@link PasswordEncoder} of the local account management (ADR-0033, Entscheidung 9):
- * BCrypt with cost {@value #BCRYPT_COST} behind a {@link DelegatingPasswordEncoder}, so every
- * stored hash carries its algorithm id ({@code {bcrypt}}) and a later switch to Argon2id is a new
- * entry here plus a re-hash on the next successful sign-in ({@link
- * PasswordEncoder#upgradeEncoding}). Comparison happens only through {@link
- * PasswordEncoder#matches} - never by string equality. BCrypt processes at most 72 bytes; the
- * password policy makes that limit visible to the user.
+ * The one {@link PasswordEncoder} of local accounts (ADR-0033, Entscheidung 9): BCrypt cost {@value
+ * #BCRYPT_COST} behind a {@link DelegatingPasswordEncoder} ({@code {bcrypt}} prefix, re-hash via
+ * {@link PasswordEncoder#upgradeEncoding}). Compare only through {@link PasswordEncoder#matches}.
+ * BCrypt processes at most 72 bytes; the password policy makes that visible.
  */
 @Configuration
 public class PasswordEncoderConfiguration {

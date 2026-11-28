@@ -7,15 +7,10 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * What the Gesprächsnotiz does with new candidates, independently of where the note is stored: the
- * persistent path applies it to database rows, the multi-turn evaluation harness to an in-memory
- * list, and both must behave identically or the harness measures a note production never builds.
- *
- * <p>Two rules, both from ADR-0031: a candidate equal to a point the note <em>currently</em> holds
- * - ignoring case and punctuation - is not appended again, and the note never grows past its cap,
- * the oldest point falling out first. Deliberately checked against the current list only, never
- * against removed points: a removed point is not blocked for the future (the decided
- * Löschsemantik), and the person removes it again.
+ * The Gesprächsnotiz rules on new candidates, shared by the persistent path and the evaluation
+ * harness (ADR-0031): a candidate equal to a <em>current</em> point (ignoring case and punctuation)
+ * is not appended, and the cap drops the oldest point first. Removed points do not block future
+ * candidates.
  */
 public final class ChatNoteList {
 

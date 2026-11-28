@@ -12,51 +12,11 @@ import org.springframework.ai.document.Document;
 import org.springframework.ai.vectorstore.filter.Filter;
 
 /**
- * What one stage hands the next: the search queries, the permission filter every search must apply,
- * the metadata filter a search AND-s to it, the candidate lists currently in flight, and the pool
- * of everything a search stage ever returned in this run.
- *
- * <p>{@code candidatePool} is the ceiling of the whole run: only a search stage may extend it, and
- * every other stage draws from it - the invariant that keeps document completion from reaching past
- * the permission filter the searches applied.
- *
- * <p>Immutable: a stage returns a new state rather than mutating this one, so a stage cannot alter
- * what an earlier stage recorded in the explanation protocol.
- *
- * @param searchQueries the queries the search stages run, one each; empty before {@link
- *     RetrievalStageName#SUB_QUERY_DECOMPOSITION} ran or when that stage is switched off.
- * @param libraryFilter the {@code library_id IN (...)} filter {@link
- *     RetrievalStageName#SEARCH_SCOPE} built; {@code null} only before that stage ran.
- * @param metadataFilter the core-field filter {@link RetrievalStageName#METADATA_FILTER} carried
- *     into the run; {@link MetadataFilter#NONE} before that stage ran, when it is switched off, or
- *     when the caller set none. Never a widening of the permission filter: every search stage AND-s
- *     it to {@link #libraryFilter}.
- * @param metadataFilterExpression the vector-path form of {@link #metadataFilter}; {@code null}
- *     exactly when that filter is empty.
- * @param metadataFilterVocabularyCodes the Dokumentart vocabulary snapshot both filter forms say
- *     "no value" over, read once by {@link RetrievalStageName#METADATA_FILTER} so every sub-query
- *     of the lexical path filters against the same set as the vector path; empty without a filter.
- * @param candidateLists the lists currently in flight - one per search query and search path until
- *     fusion collapses them to one.
- * @param candidatePool every candidate any search stage returned in this run, in the order the
- *     searches produced them.
- * @param halted {@code true} once a stage determined there is nothing left to do (an empty search
- *     scope); the remaining stages are then recorded as not run rather than executed.
- * @param searchNeeded {@code false} once {@link RetrievalStageName#SUB_QUERY_DECOMPOSITION} found
- *     nothing to search for in the message. The run searches all the same; the flag only tells the
- *     answer.
- * @param selectionScores the score each chunk of the selection was ranked by, keyed by chunk id:
- *     the fused score from {@link RetrievalStageName#RANK_FUSION} on, the rerank score once {@link
- *     RetrievalStageName#RERANK} scored it. Empty before the fusion; a chunk without an entry has
- *     no score on the current scale.
- * @param relevanceCut what {@link RetrievalStageName#RELEVANCE_CUTOFF} decided, or {@code null}
- *     when it did not run; a later stage stays within its budget and never brings a removed chunk
- *     back.
- * @param guaranteedChunkIds the chunks {@link RetrievalStageName#RANK_FUSION} took into the
- *     selection as top candidates of their list ({@link
- *     QueryProperties.Fusion#guaranteedPerList()}), in fused order; empty before the fusion and
- *     with the guarantee off. The relevance cutoff never removes them and document completion never
- *     evicts them - only the rerank model may.
+ * Immutable state one stage hands the next. {@code candidatePool} is the run's ceiling: only search
+ * stages extend it, so document completion never reaches past the permission filter. The metadata
+ * filter is always AND-ed to {@code libraryFilter}, never widening it; its vocabulary snapshot is
+ * read once per run. {@code relevanceCut} and {@code guaranteedChunkIds} bind later stages: nothing
+ * cut returns, guaranteed chunks are never cut or evicted, only the rerank model may drop them.
  */
 public record RetrievalState(
     List<String> searchQueries,
@@ -316,13 +276,8 @@ public record RetrievalState(
   }
 
   /**
-   * The run's current selection as a single list.
-   *
-   * <p>With one list in flight - the normal case from {@link RetrievalStageName#RANK_FUSION} on -
-   * that list <em>is</em> the selection. With several, they are collapsed by ordered concatenation
-   * deduplicated by chunk id: the deliberate fallback for a run whose fusion stage is switched off,
-   * which consequently also loses fusion's {@code top-k} cap and spans up to two lists per search
-   * query. A benchmark variant, never the shipped configuration, and not a second fusion rule.
+   * The current selection as one list: the single list in flight, or, with fusion switched off (a
+   * benchmark variant), the lists concatenated in order and deduplicated by chunk id, uncapped.
    */
   public List<Document> selection() {
     if (candidateLists.isEmpty()) {

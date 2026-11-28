@@ -18,12 +18,9 @@ import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Starts and reads tool checks of chat model entries: the tool-calling case base run against a
- * stored entry, so an installation measures its own combination. Only offered while agents are
- * switched on ({@link ToolCheckGate}); otherwise every path answers 404 like an unknown model. A
- * check measures and records; it never sets the model's tool capability.
- *
- * <p>Callers are system administrators only, guarded at the controller.
+ * Starts and reads tool checks of chat model entries. Only offered while agents are switched on
+ * ({@link ToolCheckGate}), otherwise 404. A check never sets the model's tool capability. System
+ * administrators only, guarded at the controller.
  */
 @Service
 public class ToolCheckService {

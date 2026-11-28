@@ -19,12 +19,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * The installation switch "Vorlagen", off as delivered. {@link #isEnabled()} is read on every
- * request that touches a template, without a cache: one primary-key lookup, and switching takes
- * effect on every instance at once without a restart (ADR-0053). An absent row is the delivered
- * state.
- *
- * <p>Every change is audited as {@link AuditEventType#DOCUMENT_TEMPLATE_SETTINGS_CHANGED}.
+ * The installation switch "Vorlagen", off as delivered (also without a row). {@link #isEnabled()}
+ * is an uncached primary-key lookup per request, so a switch takes effect on every instance at once
+ * (ADR-0053). Changes are audited as {@link AuditEventType#DOCUMENT_TEMPLATE_SETTINGS_CHANGED}.
  */
 @Service
 public class DocumentTemplateSettingsService {

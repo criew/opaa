@@ -32,17 +32,11 @@ import org.springframework.util.ClassUtils;
 
 /**
  * Last success, failures and expected interval of every {@code @Scheduled} run as {@code
- * opaa.scheduled.*} with the tag {@code scheduled_job} (ADR-0071): the name of its run lock, or for
- * a run without one {@code <class>.<method>} in kebab case. Hooks into the observation Spring opens
- * around every run, so no run needs code of its own. A run fails when it throws, or when it catches
- * a failure itself and says so through {@link ScheduledRunFailures#report()}.
- *
- * <p>Only a scheduled run has series: a job whose bean a property or feature flag leaves out, or
- * whose cron is {@code "-"}, has none. A locked run whose lock another instance holds neither
- * succeeds nor fails here. Per instance (ADR-0053): under the lock one instance runs each due time,
- * so a dashboard takes {@code max by (scheduled_job)} of the last success over the pods. Until a
- * run succeeds here its last success is the start of this instance, so a run that never succeeds
- * since the start becomes overdue like one that stopped succeeding.
+ * opaa.scheduled.*}, tag {@code scheduled_job} = run lock name or {@code <class>.<method>}
+ * (ADR-0071). A run fails when it throws or reports via {@link ScheduledRunFailures#report()}; a
+ * run skipped for a lock held elsewhere counts neither way. Per instance (ADR-0053): dashboards
+ * take {@code max by (scheduled_job)}; until a first success the instance start counts as last
+ * success.
  */
 @Component
 public class ScheduledJobMetrics implements ObservationHandler<ScheduledTaskObservationContext> {

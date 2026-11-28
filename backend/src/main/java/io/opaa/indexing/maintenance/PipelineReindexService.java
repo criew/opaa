@@ -36,17 +36,11 @@ import org.slf4j.LoggerFactory;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
- * The selective re-index by pipeline version (the format chapter of the Handbuch): every chunk
- * below version N of one pipeline, triggerable, resumable, with progress queryable per library.
- * Also the only repair path for a chunk whose {@code chunk_full_text} row is missing or older than
- * {@link FullTextChunkStore#CURRENT_TSV_VERSION}, at the price of re-embedding, and for a chunk cut
- * under another chunking configuration than its pipeline's current one ({@link
- * DocumentFormat#cutUnderOtherConfiguration}), such as a changed target size.
- *
- * <p>Resumable by construction - the remaining work is re-derived from the chunk metadata - and
- * every call terminates and makes progress: a candidate that cannot be advanced stays in the set
- * and is scanned past by {@link DocumentBatchLoop}'s offset rather than hidden by a write, and is
- * reported as skipped. Only an explicit admin call ever drives this, never a background tick.
+ * Selective re-index by pipeline version: every chunk below version N of one pipeline, or cut under
+ * another chunking configuration ({@link DocumentFormat#cutUnderOtherConfiguration}); also the only
+ * repair for a missing or outdated {@code chunk_full_text} row. Resumable; a candidate that cannot
+ * be advanced is scanned past by offset and reported skipped. Driven only by an explicit admin
+ * call.
  */
 public class PipelineReindexService {
 
@@ -83,10 +77,8 @@ public class PipelineReindexService {
   }
 
   /**
-   * The pipeline-version fill state of every library of {@code organizationId} that has at least
-   * one chunk, from a single grouped query over the chunk metadata rather than one query per
-   * library. Reads {@code vector_store} with a {@code metadata->>...} predicate that no expression
-   * index backs - an accepted cost at today's data volumes.
+   * Pipeline-version fill state of every library of {@code organizationId} with chunks, in one
+   * grouped query over chunk metadata (unindexed {@code metadata->>} predicate).
    */
   public List<PipelineVersionProgress> progressForOrganization(UUID organizationId) {
     Set<UUID> privateLibraries = libraryRepository.findPrivateIdsByOrganizationId(organizationId);
@@ -156,11 +148,9 @@ public class PipelineReindexService {
             + "FROM "
             + vectorStoreTable
             + " v "
-            // A text comparison, not d.id = (...)::uuid: the join is evaluated over every row this
-            // query touches before the WHERE below can exclude anything, so a single chunk whose
-            // document_id metadata is not a well-formed UUID (rather than merely null, which this
-            // comparison also tolerates - NULL never equals a non-null d.id::text) would otherwise
-            // fail the entire admin status page with "invalid input syntax for type uuid".
+            // Compared as text, not ::uuid: one chunk with a malformed document_id would otherwise
+            // fail the
+            // whole status page with "invalid input syntax for type uuid".
             + "LEFT JOIN documents d ON d.id::text = v.metadata->>'document_id' "
             + "LEFT JOIN chunk_full_text f ON f.chunk_id = v.id AND f.content_tsv_version = ? "
             + "WHERE v.metadata->>'library_id' IS NOT NULL "
@@ -237,17 +227,11 @@ public class PipelineReindexService {
   }
 
   /**
-   * Advances up to {@code batchSize} documents of {@code organizationId} that still hold chunks
-   * from {@code pipelineId} below {@code belowVersion} or cut under another chunking configuration
-   * than its current one; call repeatedly until the result is empty. A source that passes {@link
-   * StoredDocumentSourceAccess#withLocalSourceFile} is rewritten under its own id, a remote one
-   * marked for its next run, anything else skipped. Every remote document of a private library is
-   * marked in each call, whatever {@code batchSize}, and counted nowhere. Deliberately not
-   * {@code @Transactional}: one transaction would pin a connection for every embedding call.
-   *
-   * <p>An unavailable upload store ends the call early: that document is reported as skipped like
-   * any other failure, the candidates behind it are left untouched, and what the call had already
-   * done is returned as its ordinary result.
+   * Advances up to {@code batchSize} documents with chunks of {@code pipelineId} below {@code
+   * belowVersion} or under another chunking configuration: local sources are rewritten, remote ones
+   * marked, the rest skipped. Remote documents of private libraries are marked every call and
+   * counted nowhere. Not {@code @Transactional}. An unavailable upload store ends the call early
+   * with what was done.
    */
   public PipelineReindexResult reindexBatch(
       UUID organizationId, String pipelineId, int belowVersion, int batchSize) {
@@ -345,14 +329,9 @@ public class PipelineReindexService {
     if (!advanced) {
       return Advance.SKIPPED;
     }
-    // Loop protection for the file-name-approximation branch: such a candidate was picked purely
-    // on its file name, which content-based routing does not have to agree with. If the
-    // just-written chunks still name the fallback pipeline, re-selecting this document for the
-    // same pipelineId would never converge - counted as skipped so the offset scans past it. Not
-    // needed for the exact routing-key branches: DocumentFormatRegistry maps each extension to at
-    // most one pipeline, so a freshly written key never satisfies the selecting predicate again.
-    // Not applied to a document selected for its stale or missing lexical index either: that
-    // document was genuinely repaired, and reporting it as skipped would understate the call.
+    // Loop protection: a candidate picked by file name whose new chunks still name the fallback
+    // pipeline would be selected forever, so it counts as skipped. Not for exact routing keys or a
+    // repaired lexical-index gap.
     if (!hadFullTextGap && stillFallbackLabeledAfterReindex(documentId, pipelineId)) {
       return Advance.SKIPPED;
     }
@@ -375,10 +354,8 @@ public class PipelineReindexService {
   }
 
   /**
-   * Re-runs the current pipeline over {@code document}'s file {@code file} and replaces its chunks
-   * under the same row id, so citations survive. A document that cannot be re-chunked keeps its
-   * chunks and its {@code INDEXED} row (the format chapter of the Handbuch) - that is {@link
-   * DocumentIngest.Builder#reindex}'s contract, and a failure is reported as "not re-indexed".
+   * Re-runs the current pipeline over {@code file} and replaces the chunks under the same row id; a
+   * failure keeps chunks and row ({@link DocumentIngest.Builder#reindex}).
    *
    * @return whether the document was actually re-indexed
    */
@@ -573,13 +550,9 @@ public class PipelineReindexService {
             // naming that stored pipeline would select it.
             + "       OR "
             + misrouted.sql()
-            // The lexical-index gap: a chunk without a chunk_full_text row at the current
-            // FullTextChunkStore#CURRENT_TSV_VERSION lacks the current lexemes (a missing row is
-            // invisible to lexical search, an older row is searched without the newer lexemes,
-            // ADR-0028), and this re-index is the only thing that repairs it. Deliberately
-            // independent of pipelineId and belowVersion - raising CURRENT_TSV_VERSION raises no
-            // DocumentFormat#version(). It converges, because the rewritten rows carry the
-            // current version.
+            // Lexical-index gap (ADR-0028): no row at CURRENT_TSV_VERSION; independent of
+            // pipelineId and
+            // belowVersion, and converges because rewritten rows carry the current version.
             + "       OR NOT EXISTS ("
             + "            SELECT 1 FROM chunk_full_text f "
             + "            WHERE f.chunk_id = v.id AND f.content_tsv_version = ?)"
@@ -737,11 +710,9 @@ public class PipelineReindexService {
   }
 
   /**
-   * The id of the pipeline that would claim {@code fileName} today, purely by its extension - the
-   * Java counterpart of {@link #misroutedPredicateFor}'s heuristic branch, for a chunk without a
-   * routing key. A deliberately narrower approximation of routing, not a second implementation: an
-   * actual re-index always re-routes on re-detected content, so every gap left open here is
-   * read-only and merely leaves a chunk where it is.
+   * The pipeline that would claim {@code fileName} today by extension, the Java counterpart of
+   * {@link #misroutedPredicateFor}'s heuristic branch; an approximation, since a real re-index
+   * re-routes by content.
    */
   private String currentPipelineIdForFileName(String fileName) {
     String lowerCased = fileName.toLowerCase(Locale.ROOT);

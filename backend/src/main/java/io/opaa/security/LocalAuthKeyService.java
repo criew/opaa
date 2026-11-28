@@ -1,8 +1,8 @@
 package io.opaa.security;
 
+import io.opaa.common.Sha256;
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
-import java.security.MessageDigest;
 import java.util.EnumMap;
 import java.util.HexFormat;
 import java.util.Map;
@@ -12,14 +12,10 @@ import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 
 /**
- * The keys of the local token issuer (ADR-0033, Entscheidung 6), all derived from {@code
- * OPAA_AUTH_JWT_SECRET} with HKDF-SHA256 and one purpose label each, so the access-token signature,
- * the refresh-token lookup, the action-token lookup, the external-access token lookup and the
- * signature of a permission-transfer preview never share a key - and a rotation of the one secret
- * changes all of them at once, ending every local session, every open link, every personal access
- * token and every open preview. Constructed by {@code LocalAuthConfiguration}; without a secret
- * (only possible in the {@code dev} profile, where the startup guard is inert) every derivation
- * fails with the same message the guard would have given.
+ * The keys of the local token issuer (ADR-0033, Entscheidung 6), derived from {@code
+ * OPAA_AUTH_JWT_SECRET} with HKDF-SHA256 and one purpose label each, so no two uses share a key and
+ * rotating the secret ends all sessions, links, access tokens and previews at once. Without a
+ * secret (only in {@code dev}) every derivation fails with the startup guard's message.
  */
 public final class LocalAuthKeyService {
 
@@ -100,12 +96,7 @@ public final class LocalAuthKeyService {
    */
   public static String jtiHash(String jti) {
     Objects.requireNonNull(jti, "jti");
-    try {
-      return HEX.formatHex(
-          MessageDigest.getInstance("SHA-256").digest(jti.getBytes(StandardCharsets.UTF_8)));
-    } catch (GeneralSecurityException e) {
-      throw new IllegalStateException("SHA-256 is required but unavailable", e);
-    }
+    return Sha256.hex(jti);
   }
 
   private static Map<Purpose, SecretKey> deriveAll(String secret) {

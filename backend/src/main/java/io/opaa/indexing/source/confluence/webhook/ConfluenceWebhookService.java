@@ -22,15 +22,10 @@ import org.springframework.stereotype.Service;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * The adapter behind {@code POST /api/v1/libraries/{libraryId}/push}. Authentication is uniform: an
- * unknown library, a missing secret, a wrong source type and a bad signature all answer 401, since
- * the endpoint is reachable without a session and must not say which it hit.
- *
- * <p>The page ids the body names go back to the core, which queues them in the shared {@link
- * SourceEventIntake} for the library it loaded; its targeted run fetches exactly those pages under
- * {@link IndexingRunMode#INCREMENTAL}, an overflowed batch runs an ordinary run in the mode the
- * library's state calls for (ADR-0023, Entscheidung 4). The incremental anchor never moves for a
- * webhook.
+ * Adapter behind {@code POST /api/v1/libraries/{libraryId}/push}. Unknown library, missing secret,
+ * wrong source type and bad signature all answer 401 alike. Page ids are queued in {@link
+ * SourceEventIntake} for an {@link IndexingRunMode#INCREMENTAL} run (ADR-0023, Entscheidung 4); the
+ * incremental anchor never moves for a webhook.
  */
 @Service
 public class ConfluenceWebhookService implements ConfluencePushReceiver {

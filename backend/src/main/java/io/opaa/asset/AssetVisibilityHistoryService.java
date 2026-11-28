@@ -10,13 +10,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * The asset half of the permission history: the {@link AssetVisibilityHistory} intervals of the
- * release for Fremdzugaenge (ADR-0016). Who may read the asset is not here - that follows from the
- * grants alone and is historised with them (ADR-0037). Both tables take their interval boundaries
- * from the one {@link PermissionHistoryClock}, so the interval contract holds across them.
- *
- * <p>Every recording method runs inside the caller's own transaction (default propagation): a
- * change and its history row commit or roll back together.
+ * The {@link AssetVisibilityHistory} intervals of the release for Fremdzugaenge (ADR-0016); readers
+ * follow from the grants alone (ADR-0037). Boundaries come from the shared {@link
+ * PermissionHistoryClock}; every method runs in the caller's transaction.
  */
 @Service
 public class AssetVisibilityHistoryService {

@@ -28,18 +28,11 @@ import org.springframework.context.SmartLifecycle;
 import org.springframework.jdbc.core.JdbcOperations;
 
 /**
- * The {@link InvalidationBus} over Postgres {@code LISTEN}/{@code NOTIFY} (ADR-0053, Entscheidung
- * 5). It listens on a connection of its own outside the pool, held for the life of the instance,
- * and hands every announcement to the bound {@link InvalidationSubscriber}s on one dispatch thread,
- * in the order of the commits that sent them.
- *
- * <p>The connection is checked every {@code checkInterval}. Announcements sent while it is down are
- * lost; so on its loss, on every failed attempt to restore it and once more when it listens again,
- * every subscriber drops everything, and in between {@link #isListening()} tells the caches to read
- * past themselves. The listening connection needs a direct connection or session pooling; a
- * transaction-pooling proxy does not carry {@code LISTEN}.
- *
- * <p>Per instance by design (ADR-0053): every instance hears the bus itself.
+ * {@link InvalidationBus} over Postgres {@code LISTEN}/{@code NOTIFY} (ADR-0053, Entscheidung 5) on
+ * a dedicated connection outside the pool; one dispatch thread delivers in commit order. While the
+ * connection is lost, on each failed reconnect and once after it listens again, every subscriber
+ * drops everything, and {@link #isListening()} tells caches to read past themselves. Needs a direct
+ * connection or session pooling. Per instance by design (ADR-0053).
  */
 public class PostgresInvalidationBus implements InvalidationBus, SmartLifecycle {
 

@@ -29,12 +29,9 @@ import java.util.Optional;
 import javax.net.ssl.SSLException;
 
 /**
- * The WebDAV access of one run or one probe: {@code PROPFIND} and downloads against the files of
- * the technical user, under the shared target validation, {@code User-Agent} and {@code 429}
- * handling of {@code io.opaa.sourceaccess}, every request charged to the {@link RequestBudget}. A
- * redirect is never followed off the instance's origin, and no answer names a target. Every request
- * carries the {@code Authorization} its supplier answers then; a {@code 401} is retried once when
- * the supplier holds a renewed one.
+ * WebDAV access of one run or probe via {@code io.opaa.sourceaccess}, every request charged to the
+ * {@link RequestBudget}. Redirects never leave the instance's origin. Each request carries the
+ * supplier's current {@code Authorization}; a {@code 401} retries once with a renewed one.
  */
 @DataFlow("source-nextcloud")
 final class NextcloudDav implements AutoCloseable {

@@ -27,17 +27,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * A directory on the server (ADR-0018). The operator's {@link FilesystemPathAllowlist} is the
- * security boundary against path enumeration (ADR-0018 Entscheidung 6): an empty allowlist disables
- * the type, and both saving and testing check a path against it before anything on disk is touched.
- * A test only opens the directory itself - it reads nothing below it and reports neither a count
- * nor a file name.
- *
- * <p>An original is served only when its path resolves - symlinks included - underneath the
- * library's own {@code sourcePath}, and only while that path is still inside the allowlist: an
- * allowlist narrowed or emptied after indexing must not leave the files readable here.
- *
- * <p>The connector settings are {@link FilesystemSourceSettings}, applied by the run.
+ * A directory on the server (ADR-0018). {@link FilesystemPathAllowlist} is the security boundary
+ * (Entscheidung 6): empty disables the type; save and test check against it first, and a test only
+ * opens the directory. An original is served only while its real path lies under {@code sourcePath}
+ * and inside the current allowlist. Settings: {@link FilesystemSourceSettings}.
  */
 public class FilesystemSourceConnector implements SourceConnector, OriginalAccess {
 
@@ -153,10 +146,8 @@ public class FilesystemSourceConnector implements SourceConnector, OriginalAcces
   }
 
   /**
-   * Checks absoluteness with {@link Path#isAbsolute()} rather than {@link #validate}'s literal
-   * {@code "/"}: this method touches the filesystem, and a portable check keeps it testable against
-   * a real directory on every OS. Opening the directory is the whole test: no walk, no file read,
-   * no count - the indexing run reports the documents.
+   * Opens the directory only: no walk, no file read, no count. Checks absoluteness with {@link
+   * Path#isAbsolute()}.
    */
   @Override
   public SourceConnectionTestResult testConnection(SourceSettings settings, ConnectorData stored) {

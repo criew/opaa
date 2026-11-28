@@ -5,15 +5,10 @@ import java.util.Objects;
 import java.util.UUID;
 
 /**
- * Published inside the transaction of an act that takes a person's access away - the lock of an
- * account (by an administrator, by the daily inactivity run, or by the directory synchronisation)
- * and the redeemed handover to a provider identity. Every merkmal that outlives such an act would
- * be the most convenient way around the account lifecycle, so each one is ended by a listener of
- * this event instead of by a call the next such act could forget.
- *
- * <p>A plain {@code @EventListener} therefore runs in the publisher's transaction: the lock and the
- * end of the merkmale commit together or not at all. Exactly one of {@code actorUserId} and {@code
- * systemActor} is set - an administrator acted, or the daily run did.
+ * Published inside the transaction of an act that takes a person's access away (lock by admin,
+ * inactivity run or directory run; redeemed handover). Listeners end every merkmal that would
+ * outlive the act, in the publisher's transaction. Exactly one of {@code actorUserId} and {@code
+ * systemActor} is set.
  */
 public record LocalAccountAccessEndedEvent(User user, UUID actorUserId, String systemActor) {
 

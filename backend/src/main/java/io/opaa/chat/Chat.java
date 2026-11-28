@@ -23,21 +23,10 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 /**
- * A persistent, space-owned chat. Composition, not association: {@link #spaceId} is set once at
- * construction and never changes - a chat cannot be moved to another space. Visible only to {@link
- * #authorId}; not even a space or system admin may read it while {@link #status} is {@link
- * ChatStatus#PRIVATE} - the only value that currently exists, see that enum's Javadoc.
- *
- * <p><b>{@link #title}/{@link #titleSource}/{@link #updatedAt} are never mutated on an instance
- * loaded long before the write, then written back with a full {@code chatRepository.save(chat)}
- * merge</b> - only {@link #applyUpdate} does that, and only because the load and the save happen in
- * the same short {@code @Transactional} method ({@code ChatService#updateChat}), not across the
- * multi-second gap {@code QueryService#query} leaves between loading a chat and {@code
- * ChatService#appendTurn} eventually writing to it (during which a concurrent {@code PATCH} could
- * rename the chat). Both {@code appendTurn}'s prefix-fallback/{@code touch} and {@code
- * ChatTitleGenerationService}'s LLM-derived title instead go through {@link ChatRepository}'s
- * targeted, atomic {@code @Modifying} update methods, which read and write the current database row
- * in one statement rather than trusting a possibly-stale in-memory snapshot.
+ * A persistent, space-owned chat. {@link #spaceId} never changes. Visible only to {@link
+ * #authorId}, not even to an admin while {@link ChatStatus#PRIVATE}. Title, title source and {@code
+ * updatedAt} are written only by {@link #applyUpdate} within one short transaction or by {@link
+ * ChatRepository}'s atomic {@code @Modifying} updates, never via a stale full {@code save()} merge.
  */
 @Entity
 @Table(name = "chats")
@@ -74,28 +63,11 @@ public class Chat {
   private ChatStatus status;
 
   /**
-   * Sticky @-references. Used as the search scope when {@link #useKnowledge} is {@code false};
-   * ignored when it is {@code true}. Backed by the chat_library_references join table, not an array
-   * column, so both foreign keys are enforced at the database level.
-   *
-   * <p><b>Chat_library_references also carries organization_id, which this collection deliberately
-   * never sets.</b> A BEFORE INSERT trigger, {@code trg_chat_library_references_set_organization},
-   * derives it unconditionally from the row's own {@code chat_id} on every insert - the composite
-   * foreign keys {@code fk_chat_library_references_chat_organization}/{@code
-   * fk_chat_library_references_library_organization} then reject a chat_id/library_id pair whose
-   * organizations differ, at the database level, without the application ever naming an
-   * organization_id itself. Widening this {@code @ElementCollection<UUID>} to a {@code
-   * Set<Embeddable>} carrying organization_id was considered and rejected: it would make the column
-   * application-settable, and therefore application-misassignable, for a value whose entire point
-   * is to be derivable and unforgeable. If this collection ever needs a second attribute for an
-   * unrelated reason, keep organization_id out of the Java model and let the trigger keep owning
-   * it.
-   *
-   * <p>{@code EAGER} (under the read phase/LLM call/write phase pipeline - {@code
-   * QueryService#effectiveLibraryScope} still reads this collection on a detached {@link Chat} in
-   * the read phase, never inside the write phase's transaction): the default {@code LAZY} fetch
-   * would throw {@code LazyInitializationException} there. Safe to pay unconditionally - the
-   * collection is small and read on essentially every load.
+   * Sticky @-references, the search scope when {@link #useKnowledge} is {@code false}. The join
+   * table's {@code organization_id} is never set here: trigger {@code
+   * trg_chat_library_references_set_organization} derives it from {@code chat_id}, and composite
+   * foreign keys reject a cross-organization pair; keep it out of the Java model. {@code EAGER}
+   * because the read phase reads it on a detached chat.
    */
   @ElementCollection(fetch = FetchType.EAGER)
   @CollectionTable(name = "chat_library_references", joinColumns = @JoinColumn(name = "chat_id"))

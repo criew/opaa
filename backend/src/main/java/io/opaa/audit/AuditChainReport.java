@@ -5,15 +5,13 @@ import java.time.YearMonth;
 import java.util.UUID;
 
 /**
- * The result of verifying the checksum chain of one month (ADR-0059, Entscheidung 5): whether the
- * recomputed chain matches every checkpoint and the seal, how many entries the chain head covers
- * and how many lie above it, and, on a mismatch, the first segment that no longer fits. Carries no
+ * The result of verifying the checksum chain of one month (ADR-0059, Entscheidung 5); carries no
  * content of the log.
  *
  * @param headHash the chain head as the last checkpoint stored it, hex, SHA-256; for a sealed month
- *     without a checkpoint (no entries) the hash of the seal; {@code null} without either
- * @param sealEventId the {@code AUDIT_LOG_MONTH_SEALED} entry the seal was written with, or the one
- *     left behind by a removed seal; {@code null} without either
+ *     without a checkpoint the hash of the seal; {@code null} without either
+ * @param sealEventId the {@code AUDIT_LOG_MONTH_SEALED} entry of the seal, or the one left behind
+ *     by a removed seal; {@code null} without either
  * @param deviation the first mismatch, {@code null} unless the status is {@link Status#BROKEN}
  */
 public record AuditChainReport(

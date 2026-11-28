@@ -11,12 +11,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * The retention deletion of the succession records (ADR-0036, Entscheidung 8): they are
- * <b>protocol</b>, not rights history - they say nothing about who could read what - and therefore
- * follow the protocol's own window, the one {@code audit_retention_settings} carries.
- *
- * <p>Only a <b>closed</b> record is ever deleted, whatever its age: an open one still describes a
- * state that holds, and the list derives it anyway.
+ * The retention deletion of the succession records (ADR-0036, Entscheidung 8): they are protocol,
+ * so they follow {@code audit_retention_settings}. Only closed records are deleted.
  */
 @Service
 public class SuccessionRetentionService {

@@ -53,13 +53,10 @@ class PersonalSpaceProvisioner {
   }
 
   /**
-   * A failure is counted and logged, never rethrown: this runs on every sign-in, so a rethrow would
-   * turn a failing provisioning into a permanent lockout instead of a sign-in without (yet) a
-   * personal space - the next sign-in retries.
-   *
-   * <p>{@code createdHere} selects the fast path for an account this very sign-in created: it
-   * cannot already own a personal space, so {@link SpaceService#ensureDefaultSpaceForNewUser} skips
-   * the existence check that only {@link SpaceService#ensureDefaultSpace} is allowed to omit.
+   * A failure is counted and logged, never rethrown, so a failing provisioning never blocks
+   * sign-in; the next sign-in retries. {@code createdHere} selects {@link
+   * SpaceService#ensureDefaultSpaceForNewUser}, which skips the existence check for an account this
+   * sign-in created.
    */
   private void ensurePersonalSpace(UUID userId, UUID organizationId, boolean createdHere) {
     try {

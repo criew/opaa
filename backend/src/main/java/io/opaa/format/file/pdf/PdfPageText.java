@@ -26,12 +26,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * One page's text in reading order, every line - the last one included - ending in {@code \n}. A
- * ruled table ({@link PdfTableGrids}) whose text fills at least two rows and two columns is written
- * in the shared {@link TableText} form at the place of its first glyph; everything outside it is
- * extracted exactly as without tables. Whenever the table path fails or cannot place a table
- * unambiguously, the page falls back to plain extraction. A digit set raised in a smaller size is
- * separated by a space from a digit or letter directly after it ({@link #separateRaisedDigits}).
+ * One page's text in reading order, every line ending in {@code \n}. Ruled tables ({@link
+ * PdfTableGrids}) of at least 2x2 are written as {@link TableText} at their first glyph; on any
+ * table failure or ambiguity, plain extraction. Raised digits get a separating space ({@link
+ * #separateRaisedDigits}).
  */
 final class PdfPageText {
 

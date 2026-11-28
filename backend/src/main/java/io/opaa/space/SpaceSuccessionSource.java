@@ -16,13 +16,9 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Component;
 
 /**
- * A space without a capable {@code ADMIN} member (ADR-0036 Entscheidung 6). The rule is {@code
- * SpaceAccessPolicy#hasCapableAdmin} - the same one the protection of the last capable {@code
- * ADMIN} decides on, so the state and the guard can never disagree.
- *
- * <p><b>The personal space is left out</b>, as the permission history leaves it out: nobody decides
- * its ownership, it has no successor by construction, and listing one per locked account would bury
- * the list under entries nobody can act on.
+ * Spaces without a capable {@code ADMIN} member (ADR-0036 Entscheidung 6), decided by {@code
+ * SpaceAccessPolicy#hasCapableAdmin} like the last-ADMIN guard. The personal space is left out: it
+ * has no successor by construction.
  */
 @Component
 class SpaceSuccessionSource implements SuccessionFindingSource {

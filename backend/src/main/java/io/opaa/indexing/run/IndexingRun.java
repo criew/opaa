@@ -34,18 +34,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Everything one connector run shares across its items, handed to the run body by {@link
- * IndexingRunTemplate}: the job's progress and protocol, the result mapping, the change check, the
- * reconciliation set and the request cost. A connector body only adds what its source needs.
- *
- * <p>A run's own bound - a spent request budget or an exhausted wait on throttled answers - ends
- * the body with a {@link RequestBudgetExhaustedException}; the frame notes it with the {@link
- * #budgetContinuation continuation} the body registered and ends the run as truncated.
- *
- * <p>The reconciliation set carries the {@code file_path} of every item and attachment present this
- * run ({@link #markPresent}) and the subset whose own attachments were freshly enumerated ({@link
- * #markReprocessed}, ADR-0022, Entscheidung 3); the frame folds the preserved attachments of every
- * other present parent in from the database before it removes what vanished.
+ * What one connector run shares across its items, handed to the body by {@link
+ * IndexingRunTemplate}. A spent budget ends the body with {@link RequestBudgetExhaustedException},
+ * noted with the {@link #budgetContinuation continuation}. The reconciliation set holds every
+ * present {@code file_path} ({@link #markPresent}) and the freshly enumerated parents ({@link
+ * #markReprocessed}, ADR-0022, Entscheidung 3).
  */
 public final class IndexingRun {
 

@@ -17,34 +17,11 @@ import org.slf4j.LoggerFactory;
 import tools.jackson.databind.JsonNode;
 
 /**
- * The first productive directory connector (ADR-0036 Entscheidung 3): the Keycloak Admin REST API
- * read as a {@link DirectorySnapshot}.
- *
- * <p><b>Why Keycloak first.</b> A Keycloak user's id <em>is</em> the {@code sub} of the token it
- * issues, so {@link DirectoryGroup#memberSubjects()} needs no mapping rule at all and the mismatch
- * ADR-0025 warns about - an account of one provider receiving the memberships of a same-named
- * subject of another - cannot arise here structurally. LDAP follows with an explicit mapping rule.
- *
- * <p><b>Direct members, never transitive.</b> {@code /groups/{id}/members} reports exactly the
- * users attached to that group, not those of its subgroups, which is also how OPAA's own model
- * reads membership ("Mitgliedschaft vererbt nicht"). A Keycloak department that only holds
- * subgroups therefore becomes an <em>empty</em> group in OPAA; the diff report names every group's
- * member count so an operator sees that before applying.
- *
- * <p><b>The hierarchy is walked, not asked for in one go.</b> Since Keycloak 23 {@code /groups}
- * returns top-level groups with an empty {@code subGroups} array and a {@code subGroupCount}; the
- * children come from {@code /groups/{id}/children}. Only groups that report children are asked for
- * them.
- *
- * <p><b>The account status comes from the same read</b>: {@code /users} reports every account of
- * the realm with its {@code enabled} flag, and the id it carries is the same {@code sub} a
- * membership names - so the account status needs no mapping rule either.
- *
- * <p><b>A truncated read is a failure, not a smaller directory.</b> Every ceiling of {@link
- * KeycloakDirectoryProperties} raises {@link DirectoryUnavailableException} instead of returning
- * what was read so far: a truncated group list is indistinguishable from a reorganisation that
- * dissolved everything beyond it, a truncated account list from a mass departure, and the run would
- * apply the latter.
+ * The Keycloak Admin REST API read as a {@link DirectorySnapshot} (ADR-0036 Entscheidung 3). A
+ * user's id is the token {@code sub}, so no mapping rule is needed (ADR-0025). Members are direct,
+ * never transitive; the hierarchy is walked via {@code /groups/{id}/children}; account status comes
+ * from {@code /users}. Every ceiling of {@link KeycloakDirectoryProperties} raises {@link
+ * DirectoryUnavailableException}: a truncated read is a failure, not a smaller directory.
  */
 public class KeycloakDirectoryConnector {
 

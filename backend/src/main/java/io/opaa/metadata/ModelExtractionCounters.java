@@ -11,13 +11,9 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
 /**
- * Persists the Zählwerk of the model-backed extraction and the discarded values behind it. The
- * counting row is upserted with additive increments, so two concurrent ingests of the same library
- * cannot lose a call; the rejection log is capped per library ({@link #REJECTION_CAP}) and rotates,
- * because its purpose is the current confidence distribution, not a permanent archive of every
- * value the model ever proposed. A rejection keeps field, confidence and reason but never the
- * proposed value: {@code proposed_value} stays empty, so text taken from a document cannot outlive
- * the document's deletion in this log.
+ * Persists the Zählwerk of the model extraction (additive upserts, safe under concurrent ingests)
+ * and a rejection log capped and rotated per library ({@link #REJECTION_CAP}). A rejection keeps
+ * field, confidence and reason but never the proposed value.
  */
 @Component
 public class ModelExtractionCounters {

@@ -41,14 +41,10 @@ import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Reads the {@link ComplianceManifest} from the classpath and rejects it as a whole, with every
- * violation named, when an entry misses a mandatory field, carries an unknown key, repeats an id of
- * its kind, names a retention setting no {@code settings} entry describes or holds an unquoted flow
- * list value with unbalanced parentheses.
- *
- * <p>An entry is the {@code defaults} of its section in the same file, overridden key by key by the
- * entry itself; the mandatory check runs on that result. Keys of {@link #PER_ENTRY_KEYS} must be
- * decided by each entry and are rejected in {@code defaults}.
+ * Reads the {@link ComplianceManifest} from the classpath and rejects it as a whole, naming every
+ * violation: missing mandatory field, unknown key, repeated id, undescribed retention setting or an
+ * unquoted flow list value with unbalanced parentheses. An entry is its section's {@code defaults}
+ * overridden key by key; {@link #PER_ENTRY_KEYS} are rejected in {@code defaults}.
  */
 public final class ComplianceManifestLoader {
 

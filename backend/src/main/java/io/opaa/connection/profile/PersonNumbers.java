@@ -13,13 +13,10 @@ import org.springframework.stereotype.Component;
 
 /**
  * The one way a number about persons' connections reaches the administration (ADR-0036,
- * Mindestgruppengröße N): the total of a profile is exact from N on, else "fewer than N" - zero
- * included, so no answer tells whether anyone is connected; the expired part is exact only where
- * {@link PersonThreshold#disclosesPart} allows against the connected, else "fewer than N" if it is
- * below N and not told from N on - and not told at all on a total below 2N-1 - so on one total none
- * answers like a few on either side. The warning on the expired follows only from what is told: the
- * greatest number of expired the masked answer admits reaches the threshold - possibly many, never
- * more than the answer says.
+ * Mindestgruppengröße N): a profile's total is exact from N on, else "fewer than N" (zero
+ * included). The expired part is exact only where {@link PersonThreshold#disclosesPart} allows,
+ * else "fewer than N" below N, untold from N on, and untold on a total below 2N-1. The expiry
+ * warning follows only from what is told.
  */
 @Component
 public class PersonNumbers {

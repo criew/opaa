@@ -27,28 +27,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * The only three read paths into the diagnostic context protocol, and the shape of each is what
- * enforces Leitplanke (g):
- *
- * <ul>
- *   <li>{@link #findOwnEvents} - the Einsichtsrecht. Filters by the requesting person's own
- *       pseudonym, resolved here from their user id; no caller can name someone else.
- *   <li>{@link #findByTimeRange} - the Gesamtprotokoll, restricted to {@link SystemRole#AUDITOR}
- *       (Datenschutzbeauftragte, Personalvertretung; a Fachvorgesetzter is a {@code USER} or {@code
- *       SYSTEM_ADMIN} and reaches nothing here) and requiring a reason plus a time range of at most
- *       {@link #MAX_RANGE_DAYS} days. <b>It takes no target-person parameter at all</b>, so
- *       "Diagnosen zu Person X" cannot be asked - not restricted, not aggregated away, simply not
- *       expressible.
- *   <li>{@link #findSingleEvent} - one already-known entry, under the same AUDITOR bar, the same
- *       mandatory reason and its own audit_log record. It is the einzelfall- und anlassbezogene
- *       Auswertung Leitplanke (g) provides for, and the only path that publishes an entry's {@code
- *       permissionSnapshot}: as a list field it would be a per-person grouping key, one entry at a
- *       time it is not.
- * </ul>
- *
- * <p>There is deliberately no fourth method. No counting, grouping, sorting-by-target or export
- * variant exists in this class, and {@link DiagnosticContextLogRepository} offers nothing one could
- * be built on.
+ * The only three read paths into the diagnostic context protocol (Leitplanke (g)): {@link
+ * #findOwnEvents} (own pseudonym), {@link #findByTimeRange} (AUDITOR, reason, at most {@link
+ * #MAX_RANGE_DAYS} days, no target-person parameter) and {@link #findSingleEvent} (AUDITOR, reason,
+ * the only path showing {@code permissionSnapshot}). No counting, grouping, sorting-by-target or
+ * export exists.
  */
 @Service
 public class DiagnosticContextLogQueryService {
@@ -103,14 +86,10 @@ public class DiagnosticContextLogQueryService {
   }
 
   /**
-   * The Gesamtprotokoll for the named Stellen. Records its own invocation in the audit trail,
-   * including a rejected one - the role check happens here rather than as an annotation exactly so
-   * a denial is recordable, and it is recorded through {@link
-   * AuditEventRecorder#recordAuditLogAccess}, whose {@code Propagation.NOT_SUPPORTED} keeps the
-   * entry from being rolled back by the very exception that rejects the call. A rejected attempt is
-   * recorded as {@code DENIED}, a query that fails after the checks passed as {@code FAILURE} -
-   * {@link AuditAccessOutcome} draws the line for both classes. This method holds no transaction of
-   * its own: it issues one query and needs none.
+   * The Gesamtprotokoll. Records every invocation, a rejected one included (role check here, not as
+   * annotation), through {@link AuditEventRecorder#recordAuditLogAccess}, whose {@code
+   * NOT_SUPPORTED} keeps the entry from rollback: {@code DENIED} for a rejection, {@code FAILURE}
+   * after the checks ({@link AuditAccessOutcome}). Holds no transaction of its own.
    */
   public Page<DiagnosticContextLogEntry> findByTimeRange(
       CurrentUser caller, Instant from, Instant to, String reason, int page, int size) {
@@ -152,15 +131,12 @@ public class DiagnosticContextLogQueryService {
   }
 
   /**
-   * One entry by its own id, for an evaluation that already knows which entry it is about. Same
-   * bar, same recording and the same best-effort entry as {@link #findByTimeRange}, and it holds no
-   * transaction of its own for the same reason. An unknown, unreadable or organization-foreign id
-   * is a rejected attempt, not a malfunction, and is therefore recorded as {@code DENIED} - the id
-   * is taken as text and parsed here so that a malformed one reaches this method at all, the same
-   * reason {@code DiagnosticContextLogController} binds {@code reason} as optional.
+   * One entry by its id, with the bar and recording of {@link #findByTimeRange}. An unknown,
+   * malformed or organization-foreign id is recorded as {@code DENIED}; the id is taken as text so
+   * a malformed one reaches this method.
    *
    * @throws io.opaa.common.NotFoundException if no entry of the caller's organization carries this
-   *     id - an entry of a foreign organization is not distinguishable from an unknown one here
+   *     id
    */
   public DiagnosticContextLogEntry findSingleEvent(
       CurrentUser caller, String eventId, String reason) {

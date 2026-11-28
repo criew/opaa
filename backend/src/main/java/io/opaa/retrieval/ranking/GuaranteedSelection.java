@@ -4,12 +4,9 @@ import java.util.List;
 import java.util.function.Predicate;
 
 /**
- * The selection rule of the guaranteed top candidates ({@code
- * opaa.query.fusion.guaranteed-per-list}): every guaranteed candidate is taken, the remaining
- * places go to the others in the given order, and the budget stays the cap. Should the guaranteed
- * candidates alone exceed the budget, the earliest of them win. The selection keeps the given
- * order. Without a guaranteed candidate it is the head of the list - the rule is the identity when
- * the guarantee is off.
+ * Selection with guaranteed top candidates ({@code opaa.query.fusion.guaranteed-per-list}): all
+ * guaranteed ones (earliest first if they alone exceed the budget), then the rest in order, capped
+ * at the budget and keeping the given order. Identity on the list head when the guarantee is off.
  */
 final class GuaranteedSelection {
 

@@ -9,13 +9,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The connector settings of a {@code CONFLUENCE} library (ADR-0023, ADR-0038): the edition, the
- * space selection or {@code allSpaces} for every space the access sees (ADR-0023, Entscheidung 1),
- * and the library's own full-sync rhythm in days, stored as {@code {"edition", "spaces": [{"key",
- * "name"}], "allSpaces", "fullSyncIntervalDays"}} with {@code allSpaces} only when true. In a
- * request every part may be absent ({@code null}) - on a change that leaves the stored part alone;
- * an element of {@code spaces} without a key reads as {@code null} and is refused by the
- * connector's validation.
+ * Connector settings of a {@code CONFLUENCE} library (ADR-0023, ADR-0038): edition, space selection
+ * or {@code allSpaces} (Entscheidung 1), full-sync rhythm in days. In a request every part may be
+ * {@code null}, leaving the stored part alone; a space without key is refused by validation.
  */
 public record ConfluenceSourceSettings(
     ConfluenceEdition edition,

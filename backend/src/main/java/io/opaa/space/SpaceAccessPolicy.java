@@ -17,26 +17,11 @@ import java.util.UUID;
 import org.springframework.stereotype.Component;
 
 /**
- * The one place of the space-membership authorization decisions of {@code SpaceService} and {@code
- * SpaceAssetAssociationService}, with one owner semantics.
- *
- * <p><b>A membership names a subject, not a person</b> (ADR-0036 Entscheidung 6). {@link
- * #effectiveRole} is therefore the best of three sources: the caller's own membership row, the
- * memberships of the groups they belong to, and ownership. A right held through a group ends the
- * moment the membership does - the group resolution runs through {@link GroupMembershipResolver},
- * whose cache is invalidated after the writing transaction commits, so there is no rights cache
- * here that could outlive the withdrawal. This is also why the class is a bean rather than a static
- * utility: a caller that forgot to pass the group memberships in would silently under-grant, and
- * every call site would have to remember.
- *
- * <p><b>Owner ⇒ {@link SpaceRole#ADMIN}:</b> {@link #effectiveRole} always treats the space owner
- * as at least {@link SpaceRole#ADMIN}, regardless of their actual {@link SpaceMembership} role -
- * {@code SpaceService#transferOwnership} never raises the new owner's own membership role, making
- * "owner with a MEMBER or CURATOR membership" a legal and persistent state.
- *
- * <p>System-admin bypass is deliberately <em>not</em> folded into {@link #effectiveRole}: it is an
- * organization-wide privilege, orthogonal to a space's own membership, and each guard below states
- * whether it applies it.
+ * The space-membership authorization decisions of {@code SpaceService} and {@code
+ * SpaceAssetAssociationService}. {@link #effectiveRole} is the best of own membership, group
+ * memberships (via {@link GroupMembershipResolver}, invalidated after commit; ADR-0036 Entscheidung
+ * 6) and ownership, which always counts as at least {@link SpaceRole#ADMIN}. System-admin bypass is
+ * not part of {@link #effectiveRole}; each guard states whether it applies it.
  */
 @Component
 public class SpaceAccessPolicy {
@@ -63,14 +48,9 @@ public class SpaceAccessPolicy {
   }
 
   /**
-   * The caller's effective role in {@code space}: the best of their own membership row, the
-   * memberships of their groups, and {@link SpaceRole#ADMIN} if they own the space. {@code null} if
-   * none of the three applies.
-   *
-   * <p><b>Not to be confused with {@code LibraryAccessService#effectiveRole}</b>, which folds a
-   * system-admin bypass <em>into</em> its own return value. This method deliberately does the
-   * opposite - see the class Javadoc - so a system admin who is not a member of {@code space} still
-   * gets {@code null} here.
+   * The caller's effective role in {@code space}: the best of own membership, group memberships and
+   * {@link SpaceRole#ADMIN} for the owner; {@code null} if none applies. Unlike {@code
+   * LibraryAccessService#effectiveRole}, a system admin who is no member gets {@code null}.
    */
   public SpaceRole effectiveRole(Space space, UUID userId) {
     return effectiveRole(space, userId, groupMemberships.groupIdsForUser(userId));
@@ -142,14 +122,9 @@ public class SpaceAccessPolicy {
   }
 
   /**
-   * Requires ADMIN {@link #effectiveRole} - i.e. an ADMIN member, a member of an ADMIN group, or
-   * the owner. No system-admin bypass - a known gap: a system administrator who is not ADMIN of the
-   * space cannot manage its members; the callers ({@code addMember}, {@code updateMemberRole},
-   * {@code removeMember}) do not check {@code caller.isSystemAdmin()} either.
-   *
-   * <p>No {@link SpaceMembership} row of the caller's own is required, not even for the owner: a
-   * person who is ADMIN through a group has no row of their own, which is the entire point of a
-   * group membership.
+   * Requires ADMIN {@link #effectiveRole}: an ADMIN member, a member of an ADMIN group, or the
+   * owner; no own {@link SpaceMembership} row is needed. No system-admin bypass (a known gap shared
+   * by {@code addMember}, {@code updateMemberRole}, {@code removeMember}).
    */
   public void requireManager(Space space, CurrentUser caller) {
     requireAtLeast(space, caller, "Nur Administratoren können Mitglieder verwalten");
@@ -184,15 +159,9 @@ public class SpaceAccessPolicy {
   }
 
   /**
-   * Whether the space still has somebody who can act for it: the owner, an {@code ADMIN} person, or
-   * an {@code ADMIN} group that is capable of acting. Its negation is the derived state "Nachfolge
-   * offen" (ADR-0036, Entscheidung 6) - derived on every read, never stored, so no write path can
-   * forget to set or clear a flag.
-   *
-   * <p><b>Both halves count active accounts</b>: a person ranks as {@code ADMIN} only while their
-   * account can actually be used - the same measure {@code AccountActivityService} applies to every
-   * other question of "who can act", and the same one the group half applies. With it "Nachfolge
-   * offen" becomes reachable for a space at all, which is what the lifecycle needs.
+   * Whether the space has somebody who can act for it: the owner, an {@code ADMIN} person or a
+   * capable {@code ADMIN} group, counting active accounts only. Its negation is the derived, never
+   * stored state "Nachfolge offen" (ADR-0036, Entscheidung 6).
    */
   public boolean hasCapableAdmin(Space space) {
     return hasCapableAdminAfter(space, null, null);

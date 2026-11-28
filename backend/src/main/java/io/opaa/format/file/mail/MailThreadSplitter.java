@@ -5,15 +5,9 @@ import java.util.List;
 import java.util.regex.Pattern;
 
 /**
- * Splits an email body into its individual messages when it carries a quoted reply chain (a thread
- * is not one document but a sequence of documents).
- *
- * <p><b>Gesetzt, nicht gemessen</b> (the format chapter of the Handbuch): the three separator
- * patterns below cover the quoting conventions Outlook, Thunderbird and Gmail generate in German
- * and English plain-text replies - not every mail client's every locale. A body whose quoting style
- * this does not recognize is kept as a single message rather than mis-split; a false negative (an
- * unrecognized thread stays one chunk) is preferred over a false positive (ordinary body text
- * mis-cut mid-sentence on a line that happens to resemble a separator).
+ * Splits an email body with a quoted reply chain into its messages. The separator patterns (set,
+ * not measured) cover Outlook, Thunderbird and Gmail plain-text replies in German and English; an
+ * unrecognized style stays one message rather than being mis-split.
  */
 final class MailThreadSplitter {
 

@@ -8,23 +8,14 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 /**
- * The release of a knowledge library for external access (ADR-0035, Entscheidung 4), as this
- * package needs it: which of a set of libraries carry a release that is valid right now.
- *
- * <p>The release itself - a historicised, time-limited Reichweitenfeld - belongs to {@code
- * io.opaa.library}; {@link ReleasedExternalAccessLibraries} reads it. The seam keeps the
- * intersection in {@link ExternalAccessTokenScopeService} independent of how the release is stored
- * and lets it be driven in both directions in a test.
+ * The release of a knowledge library for external access (ADR-0035, Entscheidung 4) as this package
+ * needs it: which libraries carry a release valid right now. Stored in {@code io.opaa.library}.
  */
 public interface ExternalAccessLibraryRelease {
 
   /**
-   * The libraries among {@code libraryIds} whose release is in force at this moment. Asked per
-   * call, like every other factor of the effective view - a release that was withdrawn takes its
-   * library out of every token's view without any token being touched.
-   *
-   * <p>Returns the rows, not only their ids, so a caller that needs name and expiry - the selection
-   * dialogue - does not read them a second time.
+   * The libraries among {@code libraryIds} whose release is in force now, asked per call so a
+   * withdrawn release leaves every token's view at once. Returns the rows, not only ids.
    */
   List<KnowledgeLibrary> releasedLibrariesAmong(Collection<UUID> libraryIds);
 

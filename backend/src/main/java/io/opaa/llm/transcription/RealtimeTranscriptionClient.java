@@ -36,16 +36,11 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 /**
- * Opens the WebSocket of a live transcription upstream and runs one recording through the adapter
- * of its dialect (ADR-0072). Uses the JDK client like {@link TranscriptionClient}: the
- * installation-wide outbound proxy and the JVM truststore apply, and a redirect of the handshake is
- * never followed, so the key cannot be replayed elsewhere. The key goes as {@code Authorization:
- * Bearer} in the handshake only. Each handshake counts as one call of the {@code transcription}
- * target in {@code opaa.outbound.requests}; the session after it does not.
- *
- * <p><b>Nothing but the audio, the language and the vocabulary leaves this class.</b> No message of
- * an exception, a {@link Listener#failed} reason or a log line carries audio, recognised text or a
- * message body of the upstream.
+ * Runs one recording over a live upstream WebSocket via its dialect adapter (ADR-0072). JDK client:
+ * outbound proxy and truststore apply, handshake redirects are not followed; the key goes only as
+ * {@code Authorization: Bearer} in the handshake, which counts once in {@code
+ * opaa.outbound.requests}. Only audio, language and vocabulary leave; no message or log carries
+ * audio, text or upstream body.
  */
 @DataFlow("transcription-realtime")
 @Component

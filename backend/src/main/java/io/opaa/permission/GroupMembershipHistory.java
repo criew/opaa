@@ -66,12 +66,9 @@ public class GroupMembershipHistory {
   }
 
   /**
-   * A zero-length marker interval ({@code validFrom == validTo == at}) recording that the {@code
-   * userId}/{@code groupId} membership ended with {@code cause} - see {@code
-   * io.opaa.permission.AssetGrantHistory#terminal} for why a removal needs its own marker row
-   * rather than relying on the closed interval alone: the closed interval's own cause must stay
-   * whatever it originally was (ADDED or a directory-sync add), and the removal is a separate,
-   * actor-bearing event that has to be recorded.
+   * A zero-length marker interval ({@code validFrom == validTo == at}) recording that the
+   * membership ended with {@code cause}, with its actor; the closed interval keeps its original
+   * cause (as {@code io.opaa.permission.AssetGrantHistory#terminal}).
    */
   public static GroupMembershipHistory terminal(
       UUID groupId,

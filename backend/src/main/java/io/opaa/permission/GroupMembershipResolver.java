@@ -16,23 +16,11 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Component;
 
 /**
- * Resolves which groups a user belongs to, and which users a permission subject (see {@link
- * PermissionSubject}) reaches - asking {@link GroupMembershipSource} rather than a repository of
- * {@code io.opaa.group}, so the derivation lives with the permission model and not with the group
- * administration (ADR-0036, Entscheidung 12). This resolution sits on the hot path of every
- * permission check, so it is cached; the cache is invalidated only after the enclosing transaction
- * commits (or rolls back), which {@code GroupService} does on every add, remove, group deletion,
- * deactivation and reactivation via its {@code invalidateAfterCommit} helper - not inline, because
- * an inline invalidation can race a concurrent reader into repopulating the cache with the
- * pre-commit state (see {@code GroupService#invalidateAfterCommit} for the sequence).
- *
- * <p>Follows the same direct-Caffeine-cache pattern as {@link io.opaa.ratelimit.RateLimitService}
- * rather than the Spring Cache abstraction, to avoid introducing a second caching mechanism into
- * the codebase for a single use case.
- *
- * <p>Bound to the {@link InvalidationBus} (ADR-0053, Entscheidung 5): a change of {@code groups} or
- * {@code group_memberships} on any instance - a deactivation included - empties the cache on every
- * instance, and while the bus does not listen it is read past.
+ * Resolves the groups of a user and the users a {@link PermissionSubject} reaches, via {@link
+ * GroupMembershipSource} (ADR-0036, Entscheidung 12). Caffeine-cached; {@code GroupService}
+ * invalidates only after commit. Bound to the {@link InvalidationBus} (ADR-0053, Entscheidung 5): a
+ * change of {@code groups} or {@code group_memberships} empties it on every instance, and while the
+ * bus does not listen it is read past.
  */
 @Component
 public class GroupMembershipResolver implements InvalidationSubscriber {
@@ -92,16 +80,10 @@ public class GroupMembershipResolver implements InvalidationSubscriber {
   }
 
   /**
-   * The set of user ids that a grant to {@code subject} would reach, scoped to {@link
-   * PermissionSubject#organizationId()} in both branches: for a {@code GROUP} subject it is the
-   * group's current membership, filtered to that organization at the query in {@link
-   * GroupMembershipSource#findUserIdsByGroupIdAndOrganizationId} - membership is never inherited
-   * downward beyond what is recorded there. For a {@code USER} subject it is that one user, but
-   * only if the user actually belongs to the given organization; otherwise the empty set. A
-   * deactivated group reaches nobody (ADR-0036, Entscheidung 14). This is the one place every
-   * future caller goes through, so it is deliberately not left to each caller to re-check the
-   * boundary for the {@code USER} case - the extra lookup costs one indexed hit on the hot path,
-   * which is cheaper than an organization-boundary leak.
+   * The user ids a grant to {@code subject} reaches, always scoped to {@link
+   * PermissionSubject#organizationId()}: a group's current members in that organization, or the one
+   * user only if they belong to it (else empty). A deactivated group reaches nobody (ADR-0036,
+   * Entscheidung 14).
    */
   public Set<UUID> resolveUserIds(PermissionSubject subject) {
     return switch (subject.type()) {
@@ -113,19 +95,10 @@ public class GroupMembershipResolver implements InvalidationSubscriber {
   }
 
   /**
-   * How many <b>active</b> accounts a grant or a space membership to this group currently reaches -
-   * the figure ADR-0036, Entscheidung 9 stores at the moment of the grant and compares against
-   * "today", and the one ADR-0036, Entscheidung 7 measures a Rechteprofil against.
-   *
-   * <p><b>Counted are accounts, not membership rows</b>: the membership of a locked account stays
-   * in force, and it is this count - not the rights resolution - that leaves it out. What counts as
-   * active is {@link AccountActivityService}, the one place that joins the directory lock with the
-   * derived state of a local credential; no caller carries a notion of its own.
-   *
-   * <p>Counted in the database: a join of {@code group_memberships} with the accounts, carrying the
-   * same condition as {@link #activeMemberIds} - the figure sits on the list path of every space
-   * and every subject selection, where the member ids plus their accounts were paid for a single
-   * number. A parity test holds the two encodings of "active" together.
+   * How many <b>active</b> accounts a grant or space membership to this group reaches (ADR-0036,
+   * Entscheidungen 7 and 9). Locked accounts keep their membership but are not counted; "active" is
+   * defined by {@link AccountActivityService}. Counted in the database with the same condition as
+   * {@link #activeMemberIds}; a parity test holds both together.
    */
   public int activeMemberCount(UUID groupId, UUID organizationId) {
     return membershipSource.countActiveMembers(groupId, organizationId, accountActivity.now());

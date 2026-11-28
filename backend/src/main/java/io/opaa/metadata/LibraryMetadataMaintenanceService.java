@@ -14,15 +14,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * The Pflege-Anker per library and field (ADR-0024): "N Dokumente ohne Wert", absolute and as a
- * share of the library's indexed bestand, for the three core fields and for the library's own
- * fields alike. Reading it needs no more than the right to read the library ({@link
- * AssetRole#VIEWER}) - whoever knows the bestand should see its gaps, while correcting a value
- * keeps the editing right of {@link AssetRole#EDITOR}.
- *
- * <p>Every figure is counted when asked through {@link MetadataFillCounter}, over exactly the
- * library the caller may read, and nothing is stored or cached: an aggregate over documents only
- * ever exists in the rights context of the person asking (ADR-0024, Rechte-Invariante).
+ * The Pflege-Anker per library and field (ADR-0024): documents without value, absolute and as
+ * share, for core and library fields; needs {@link AssetRole#VIEWER}. Counted on every request via
+ * {@link MetadataFillCounter} over the readable library only, never stored or cached (ADR-0024,
+ * Rechte-Invariante).
  */
 @Service
 public class LibraryMetadataMaintenanceService {

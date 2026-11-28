@@ -3,12 +3,10 @@ package io.opaa.branding;
 import java.time.Instant;
 
 /**
- * The stored branding settings without any image bytes - the projection {@link
- * BrandingSettingsRepository#findSettingsWithoutImages()} returns, so the request path that renders
- * every page never loads a {@code bytea} column (see that method's Javadoc).
- *
- * <p>Still the raw, unresolved state: any field may be {@code null}, meaning "never configured".
- * {@link BrandingSettingsService} turns this into an {@link EffectiveBranding}.
+ * The stored branding settings without image bytes, as {@link
+ * BrandingSettingsRepository#findSettingsWithoutImages()} returns them; any field may be {@code
+ * null} ("never configured"). {@link BrandingSettingsService} turns this into an {@link
+ * EffectiveBranding}.
  */
 public record BrandingSettingsView(
     String productName,

@@ -52,33 +52,11 @@ import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 import software.amazon.awssdk.services.s3.model.S3Object;
 
 /**
- * Uploaded originals in an S3-compatible object store (ADR-0030, {@code opaa.upload.store=s3}): one
- * object per document under {@code <keyPrefix><organizationId>/<libraryId>/<uuid><extension>},
- * {@code s3://<bucket>/<key>} as the locator, one client for the whole lifetime of the application,
- * no request budget. The organization segment is what lets a walk over the whole bucket tell the
- * tenants apart without a database row (ADR-0030, Entscheidung 4), and it is the same structure the
- * filesystem adapter writes - that keeps the migration between the two a prefix replacement
- * (Entscheidung 5).
- *
- * <p>Accepting writes a working file under {@code tempDirectory}, in the subdirectory of this
- * instance ({@link WorkingDirectoryOwner}); only {@link AcceptedUpload#store()} puts it into the
- * bucket, so an upload the checks between the two reject never costs a {@code PutObject}. A caller
- * that needs a local file gets a copy that is removed on every exit of its action. Serving streams
- * the object body without a local copy, which is why HTTP range requests are not available for
- * these originals (Entscheidung 6).
- *
- * <p>Resolving a locator is the key prefix of the organization and library plus {@code HeadObject}:
- * a locator in another bucket, under another organization's or another library's prefix, or one
- * naming no object - an attachment row's synthetic one included - resolves to "not there" without
- * an error. A store that cannot be reached is the other case: reads and the one write raise {@link
- * UploadStoreUnavailableException}, a deletion logs and leaves the object for the orphan cleanup
- * (Entscheidung 9).
- *
- * <p>Deleting removes every version of the key and every delete marker by its {@code versionId}, so
- * a versioned bucket keeps no older copy of an erased original. A store without the version API, or
- * credentials without {@code s3:ListBucketVersions}, fall back to the plain {@code DeleteObject};
- * {@link #countRetainedVersions} then answers "none" only for a bucket that confirms it was never
- * versioned, and is unavailable otherwise.
+ * Uploaded originals in an S3-compatible store (ADR-0030, {@code opaa.upload.store=s3}), keyed like
+ * the filesystem. Working files lie in this instance's subdirectory ({@link
+ * WorkingDirectoryOwner}); only {@link AcceptedUpload#store()} uploads. A foreign or missing
+ * locator is "not there"; an unreachable store raises {@link UploadStoreUnavailableException}.
+ * Deletes remove every version.
  */
 @DataFlow("original-store")
 public class S3UploadedOriginalStore implements UploadedOriginalStore, AutoCloseable {
@@ -303,12 +281,11 @@ public class S3UploadedOriginalStore implements UploadedOriginalStore, AutoClose
   }
 
   /**
-   * Counts on the library's own level every object version that is not current and every delete
-   * marker: what a versioned bucket still holds of originals that are gone. A bucket that was never
-   * versioned holds none.
+   * Counts non-current versions and delete markers on the library's level; a never-versioned bucket
+   * holds none.
    *
-   * @throws UploadStoreUnavailableException when the versions cannot be listed and the bucket does
-   *     not confirm that it was never versioned - a refusal must never read as "none"
+   * @throws UploadStoreUnavailableException when versions cannot be listed and the bucket does not
+   *     confirm it was never versioned; a refusal never reads as "none"
    */
   @Override
   public long countRetainedVersions(UUID organizationId, UUID libraryId) {
@@ -316,11 +293,9 @@ public class S3UploadedOriginalStore implements UploadedOriginalStore, AutoClose
   }
 
   /**
-   * Deletes on the library's own level every object version that is not current and every delete
-   * marker by its {@code versionId}; current originals stay. The whole listing is taken before the
-   * first deletion: removing a delete marker would otherwise make an older version current on a
-   * later page. A version that cannot be deleted is logged and left for {@link
-   * #countRetainedVersions} to report.
+   * Deletes non-current versions and delete markers on the library's level by {@code versionId};
+   * the whole listing is taken first. An undeletable version is logged and left for {@link
+   * #countRetainedVersions}.
    *
    * @throws UploadStoreUnavailableException as {@link #countRetainedVersions}
    */
@@ -748,11 +723,9 @@ public class S3UploadedOriginalStore implements UploadedOriginalStore, AutoClose
   }
 
   /**
-   * The single containment check of this adapter: the key behind {@code ref}'s locator when it lies
-   * in this bucket under {@code ref}'s own organization and library prefix and names an object,
-   * empty otherwise. A {@code 403} on the {@code HeadObject} is "not there" too: without {@code
-   * s3:ListBucket}, AWS answers a missing key with {@code 403} instead of {@code 404}, and the two
-   * must stay indistinguishable to the caller - a rights gap shows in {@link #probe()}, not here.
+   * The single containment check: the key behind {@code ref}'s locator when it lies in this bucket
+   * under its own organization and library prefix and names an object, empty otherwise. A {@code
+   * 403} on {@code HeadObject} also reads as "not there", indistinguishable from {@code 404}.
    *
    * @throws UploadStoreUnavailableException when the store cannot answer
    */

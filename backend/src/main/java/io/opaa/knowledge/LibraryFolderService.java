@@ -61,10 +61,8 @@ public class LibraryFolderService {
     this.accessService = accessService;
     this.documentRepository = documentRepository;
     this.documentService = documentService;
-    // Concurrent, request-driven callers race on the folder insert: see materializeSingleFolder's
-    // own comment for why the insert attempt needs its own REQUIRES_NEW transaction rather than
-    // running inside the caller's ambient one - mirrors ChatService/SpaceService's identical
-    // constructor-built TransactionTemplate.
+    // Folder inserts run in their own REQUIRES_NEW transaction, since concurrent callers race on
+    // them (see materializeSingleFolder).
     this.requiresNewTransactionTemplate = new TransactionTemplate(transactionManager);
     this.requiresNewTransactionTemplate.setPropagationBehavior(
         TransactionDefinition.PROPAGATION_REQUIRES_NEW);
@@ -132,10 +130,9 @@ public class LibraryFolderService {
   }
 
   /**
-   * Runs without an ambient transaction: every document goes in its own transaction through {@link
-   * FolderDocumentDeleter}, so the per-document chunk locks are released document by document and a
-   * folder of any size stays within the lock table. A failure stops the walk with the documents
-   * already deleted gone and the rest, and their folders, kept; a repeated call finishes the job.
+   * Runs without an ambient transaction: each document is deleted in its own transaction ({@link
+   * FolderDocumentDeleter}), so chunk locks are released per document. A failure keeps the rest; a
+   * repeated call finishes the job.
    *
    * @throws ConflictException when a document or subfolder arrived in a folder while it was deleted
    */
@@ -176,16 +173,11 @@ public class LibraryFolderService {
   }
 
   /**
-   * Materializes the folder chain for {@code segments} idempotently, reusing existing folders. Name
-   * rules and {@link #MAX_DEPTH} do not apply: a mirrored tree is represented as-is, each run
-   * judges its segments through {@code SourceFolderPath}. Two overlapping runs can fail one
-   * document on {@code fk_documents_folder}; the next run heals it.
+   * Materializes the folder chain for {@code segments} idempotently, without name rules or {@link
+   * #MAX_DEPTH}; overlapping runs may fail one document on {@code fk_documents_folder}.
    *
-   * @param segments the path components between the library's {@code sourcePath} and the file
-   *     itself, outermost first; an empty list means the library's root
-   * @return the id of the deepest folder in {@code segments}, or {@code null} for an empty list
-   * @throws IllegalArgumentException for an {@code UPLOAD} library - the guard protects its
-   *     CRUD-managed folder tree from being written by an indexing run
+   * @return the id of the deepest folder, or {@code null} for an empty list (the library's root)
+   * @throws IllegalArgumentException for an {@code UPLOAD} library
    */
   @Transactional
   public UUID materializeFolderPath(KnowledgeLibrary library, List<String> segments) {
@@ -235,13 +227,10 @@ public class LibraryFolderService {
   }
 
   /**
-   * Resolves the folder chain {@code pathSegments} below {@code baseFolderId} in an upload library,
-   * creating missing folders and reusing existing ones, with every check of {@link #createFolder}.
+   * Resolves the folder chain {@code pathSegments} below {@code baseFolderId} ({@code null}: root)
+   * in an upload library, creating missing folders with every check of {@link #createFolder}.
    *
-   * @param baseFolderId the folder {@code pathSegments} is relative to; {@code null} means the
-   *     library's root, mirroring {@link #createFolder}'s own {@code parentFolderId}
-   * @return the id of the deepest folder in {@code pathSegments}, or {@code baseFolderId} unchanged
-   *     for an empty list
+   * @return the id of the deepest folder, or {@code baseFolderId} for an empty list
    */
   @Transactional
   public UUID resolveOrCreateFolderPath(
@@ -398,11 +387,8 @@ public class LibraryFolderService {
   }
 
   /**
-   * The nesting depth of {@code parentFolderId} (0 for the library's root, i.e. {@code null}) -
-   * used to reject a create that would push a new folder past {@link #MAX_DEPTH}. Bounded at {@code
-   * MAX_DEPTH + 1} iterations as a defensive guard against an unexpected cycle in stored data (this
-   * class's own create path can never produce one - a freshly created folder cannot become its own
-   * ancestor - but a corrupted/foreign write should fail loudly here rather than loop forever).
+   * The nesting depth of {@code parentFolderId} (0 for root), to reject a create past {@link
+   * #MAX_DEPTH}. Bounded at {@code MAX_DEPTH + 1} iterations, so a corrupted cycle fails loudly.
    */
   private int depthOfParentChain(UUID parentFolderId) {
     int depth = 0;

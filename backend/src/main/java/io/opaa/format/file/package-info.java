@@ -1,11 +1,7 @@
 /**
- * The file formats: one subpackage per format, each declaring the extensions and media types it
- * admits through {@link io.opaa.format.DocumentFormat#admittedFormats()} and reached over a
- * document's <em>detected</em> content, never over its file name alone.
- *
- * <p>A file format never knows which source delivered the bytes. {@code fallback} claims nothing
- * for routing and takes everything no other format claimed, which is why it is the only one whose
- * absence would change another format's routing - it admits {@code .txt} and {@code .doc} all the
- * same, the two formats accepted without one of their own.
+ * File formats, one subpackage each, admitted via {@link
+ * io.opaa.format.DocumentFormat#admittedFormats()} and routed by detected content, never by name
+ * alone; they never know the source. {@code fallback} takes everything unclaimed and admits {@code
+ * .txt} and {@code .doc}.
  */
 package io.opaa.format.file;

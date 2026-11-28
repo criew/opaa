@@ -4,12 +4,11 @@ import io.opaa.compliance.DataImpact;
 import java.util.Locale;
 
 /**
- * The installation-wide feature flags (ADR-0044). Each constant is switched by {@code
- * opaa.features.<propertyKey>.enabled}, is on unless the installation sets it to {@code false}, and
- * appears under its {@link #jsonName()} in the {@code features} object of {@code GET
- * /api/v1/auth/config}. A new flag is one constant here, one line in {@code application.yml} and
- * one property in the {@code FeaturesConfig} schema; {@code FeaturesSpecificationTest} holds the
- * spec in step with this enum.
+ * The installation-wide feature flags (ADR-0044), each switched by {@code
+ * opaa.features.<propertyKey>.enabled}, on unless set to {@code false}, and exposed under {@link
+ * #jsonName()} in {@code features} of {@code GET /api/v1/auth/config}. A new flag needs a constant
+ * here, a line in {@code application.yml} and a property in {@code FeaturesConfig}; {@code
+ * FeaturesSpecificationTest} keeps the spec in step.
  */
 @DataImpact
 public enum Feature {

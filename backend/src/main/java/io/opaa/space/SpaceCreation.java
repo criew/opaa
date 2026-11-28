@@ -4,10 +4,8 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Parameters for creating a space - domain counterpart of the generated {@code SpaceRequest} at the
- * {@link SpaceService#createSpace} boundary. {@code ownerId} may be {@code null} - {@link
- * SpaceService#createSpace} then defaults it to the caller. {@code chatAutoCleanup} {@code null}
- * leaves the automatic chat cleanup off.
+ * Parameters for {@link SpaceService#createSpace}. {@code ownerId} {@code null} defaults to the
+ * caller; {@code chatAutoCleanup} {@code null} leaves the automatic chat cleanup off.
  *
  * @param assets associated in the same transaction as the space; {@code null} means none
  */

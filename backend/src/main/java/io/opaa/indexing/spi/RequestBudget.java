@@ -13,14 +13,10 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
- * Bounds one run's requests on its {@link SourceRequestMeter}: at most {@code requestBudget}
- * requests ({@code 0}: unbounded), at most {@code maxThrottleWait} of waiting on throttled answers
- * in total ({@code null} or zero: unbounded) and at most {@code maxHosts} distinct host names
- * ({@code 0}: unbounded). Every request is charged before it leaves ({@link #charge}); as the
- * {@link RateLimitListener} of a fetch it charges every attempt and refuses a wait that would cross
- * the cap before that wait is slept - each with a {@link RequestBudgetExhaustedException} - and
- * refuses a hop to a further host with a {@link HostLimitExceededException}, which ends only that
- * fetch.
+ * Bounds one run's requests: {@code requestBudget}, total {@code maxThrottleWait} and {@code
+ * maxHosts} ({@code 0}/{@code null}: unbounded). Every attempt is charged before it leaves; a cap
+ * hit throws {@link RequestBudgetExhaustedException}, a further host {@link
+ * HostLimitExceededException}, which ends only that fetch.
  */
 public final class RequestBudget implements RateLimitListener {
 

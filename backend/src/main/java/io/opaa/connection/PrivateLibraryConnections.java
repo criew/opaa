@@ -106,10 +106,9 @@ public class PrivateLibraryConnections {
   }
 
   /**
-   * The configuration a private library of {@code ownerUserId} reaches its source with on {@code
-   * profileId} - a new one ({@code libraryId} {@code null}) or a stored one moving there - before
-   * anything is saved: the draft under the profile's frame, with the owner's secret where it is
-   * handed out now.
+   * The configuration a new or moving private library of {@code ownerUserId} reaches its source
+   * with on {@code profileId}, before anything is saved, with the owner's secret where it is handed
+   * out now.
    *
    * @throws ValidationException (German 400) for a secret in the draft and for a target other than
    *     the one the owner's connected account is issued for

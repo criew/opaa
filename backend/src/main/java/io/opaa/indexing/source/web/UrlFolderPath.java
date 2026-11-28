@@ -39,9 +39,7 @@ public final class UrlFolderPath {
       return SourceFolderPath.ROOT;
     }
     List<String> decoded = new ArrayList<>();
-    // Limit -1 so a trailing empty segment reaches the rejection below rather than being dropped
-    // by split's default behaviour - defensive only, since normalize() above already collapses a
-    // literal "//".
+    // Limit -1 keeps a trailing empty segment for the rejection below.
     for (String rawSegment : relative.substring(0, lastSlash).split("/", -1)) {
       String name = decodeSegment(rawSegment);
       // judged after decoding: "%2F", "%5C", "%00" or "%2E%2E" only turn into a separator, a NUL

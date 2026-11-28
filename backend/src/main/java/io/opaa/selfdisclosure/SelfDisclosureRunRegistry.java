@@ -16,13 +16,11 @@ import org.springframework.context.SmartLifecycle;
 import org.springframework.stereotype.Component;
 
 /**
- * The exports this instance streams right now (ADR-0053, Entscheidung 12: a bound per instance,
- * kept in memory on purpose). A slot is taken before the ticket is redeemed, so a refusal for load
- * reserves and consumes nothing. A watchdog thread checks every running export once a second,
- * independent of its output: it renews the reservation every {@link #LEASE_RENEWAL} and ends the
- * export when the reservation is lost or the maximum duration has passed. When the instance begins
- * to shut down, before the web server waits for its requests, every running export ends as {@code
- * SHUTDOWN}.
+ * The exports this instance streams right now, bounded per instance in memory (ADR-0053,
+ * Entscheidung 12). A slot is taken before the ticket is redeemed, so a load refusal consumes
+ * nothing. A watchdog checks every export once a second, renews its reservation every {@link
+ * #LEASE_RENEWAL} and ends it when the reservation is lost or the maximum duration passed. On
+ * shutdown, before the web server drains, every export ends as {@code SHUTDOWN}.
  */
 @Component
 public class SelfDisclosureRunRegistry implements SmartLifecycle {

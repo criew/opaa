@@ -25,17 +25,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * The settings of the local account management (ADR-0033, Entscheidungen 3, 4 and 10). The switch
- * itself is the LOCAL provider row and is flipped through {@link LocalAccountsSwitch}, which audits
- * it and ends the sessions of regular accounts; the policy values live in {@link LocalAuthSettings}
- * and are audited as {@code LOCAL_ACCOUNTS_SETTINGS_CHANGED} with before/after of the changed keys
- * only. The two link flows cannot be switched <em>on</em> without {@code OPAA_PUBLIC_BASE_URL}; a
- * value that is already on stays as stored (the effective value visitors see is computed with the
- * base URL anyway, see {@code AuthConfigController}).
- *
- * <p>The lockout after failed sign-ins stays within the limits of the operation (ADR-0060,
- * Entscheidung 17). A stored value beyond a since narrowed limit stays as stored, may be sent back
- * unchanged and reads as that limit; the audit names the stored value or the factory default.
+ * The settings of local account management (ADR-0033, Entscheidungen 3, 4, 10). The switch is the
+ * LOCAL provider row ({@link LocalAccountsSwitch}); policy values in {@link LocalAuthSettings} are
+ * audited as {@code LOCAL_ACCOUNTS_SETTINGS_CHANGED} (changed keys only). Link flows cannot be
+ * switched on without {@code OPAA_PUBLIC_BASE_URL}. A stored lockout beyond a narrowed limit stays
+ * stored and reads as that limit (ADR-0060, Entscheidung 17).
  */
 @Service
 public class LocalAuthSettingsService {
@@ -301,7 +295,7 @@ public class LocalAuthSettingsService {
     return new ConflictException(
         "Solange OPAA_PUBLIC_BASE_URL nicht gesetzt ist, kann "
             + flow
-            + " nicht eingeschaltet werden: OPAA könnte keinen Link bauen, den jemand sieht.",
+            + " nicht eingeschaltet werden: opaa könnte keinen Link bauen, den jemand sieht.",
         PUBLIC_BASE_URL_REQUIRED);
   }
 
