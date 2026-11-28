@@ -1,29 +1,32 @@
-import { useEffect, useRef, useState } from 'react'
-import { Link as RouterLink } from 'react-router'
+import { useEffect, useState } from 'react'
 import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
-import Button from '@mui/material/Button'
 import FormControlLabel from '@mui/material/FormControlLabel'
-import Link from '@mui/material/Link'
-import Stack from '@mui/material/Stack'
 import Switch from '@mui/material/Switch'
-import Tooltip from '@mui/material/Tooltip'
 import Typography from '@mui/material/Typography'
 import SectionHead from '@/shared/ui/SectionHead'
 import type { LocalAuthSettingsResponse, LocalAuthSettingsUpdateRequest } from '@/shared/api/types'
 import { confirmAction } from '@/shared/stores/confirmStore'
-import { useMailStore } from '@/features/mail'
 import { notify } from '@/shared/stores/notificationStore'
 import { useUserAdminStore } from '../stores/userAdminStore'
 import FormField from '@/shared/ui/form/FormField'
 import PageSection from '@/shared/ui/PageSection'
 import LoadError from '@/shared/ui/states/LoadError'
 import LoadingState from '@/shared/ui/states/LoadingState'
-import { mailStatusOf } from '@/features/mail'
 import { useRecentLoginGate } from '@/shared/session/useRecentLoginGate'
 import { LOCAL_AUTH_SETTINGS_CONFIRM_PURPOSE, localUserErrorMessage } from './localUserLabels'
 import { fontSize, formWidth } from '@/shared/theme/tokens'
 import SettingsForm from '@/shared/ui/settings/SettingsForm'
+import {
+  type RulesDraft,
+  draftOf,
+  parseDomains,
+  requestOf,
+  DOMAIN_REQUIRED_HINT,
+  ineffectiveReason,
+  limitsAreFactoryOnly,
+} from './localAuthRules'
+import { LockoutField, LinkFlowSwitch, SmtpStatusLine } from './LocalAuthFields'
 
 export const DISABLE_LOCAL_ACCOUNTS_CONSEQUENCE =
   'Reguläre lokale Konten können sich ab sofort nicht mehr anmelden, und ihre laufenden Sitzungen ' +
@@ -40,250 +43,6 @@ export const SELF_REGISTRATION_CONSEQUENCE =
 export const PUBLIC_BASE_URL_HINT =
   'Nicht einschaltbar, solange die Umgebungsvariable OPAA_PUBLIC_BASE_URL nicht gesetzt ist – ' +
   'ohne sie gibt es keinen Link, den jemand sehen könnte.'
-
-const DOMAIN_REQUIRED_HINT =
-  'Tragen Sie zuerst mindestens eine Adress-Domäne ein – ohne Domänenliste kann sich niemand registrieren.'
-
-interface RulesDraft {
-  domains: string
-  passwordMinLength: string
-  defaultExpiryDays: string
-  inactiveDays: string
-  invitationTokenTtlHours: string
-  resetTokenTtlMinutes: string
-  /** `null` while the factory default applies. */
-  lockoutMaxAttempts: string | null
-  /** `null` while the factory default applies. */
-  lockoutDurationMinutes: string | null
-}
-
-function storedText(value: number | null | undefined): string | null {
-  return value === null || value === undefined ? null : String(value)
-}
-
-function draftOf(settings: LocalAuthSettingsResponse): RulesDraft {
-  return {
-    domains: settings.selfRegistrationAllowedDomains.join(', '),
-    passwordMinLength: String(settings.passwordMinLength),
-    defaultExpiryDays: String(settings.defaultExpiryDays),
-    inactiveDays: String(settings.inactiveDays),
-    invitationTokenTtlHours: String(settings.invitationTokenTtlHours),
-    resetTokenTtlMinutes: String(settings.resetTokenTtlMinutes),
-    lockoutMaxAttempts: storedText(settings.storedLockoutMaxAttempts),
-    lockoutDurationMinutes: storedText(settings.storedLockoutDurationMinutes),
-  }
-}
-
-function parseDomains(value: string): string[] {
-  return value
-    .split(/[,\s;]+/)
-    .map((entry) => entry.trim().toLowerCase())
-    .filter((entry) => entry !== '')
-}
-
-/** The complete PUT body; the endpoint replaces the settings, so every value travels along. */
-function requestOf(
-  settings: LocalAuthSettingsResponse,
-  draft: RulesDraft,
-  overrides: Partial<LocalAuthSettingsUpdateRequest> = {},
-): LocalAuthSettingsUpdateRequest {
-  return {
-    enabled: settings.enabled,
-    selfRegistrationEnabled: settings.selfRegistrationEnabled,
-    selfRegistrationAllowedDomains: parseDomains(draft.domains),
-    passwordResetEnabled: settings.passwordResetEnabled,
-    passwordMinLength: Number(draft.passwordMinLength),
-    invitationTokenTtlHours: Number(draft.invitationTokenTtlHours),
-    resetTokenTtlMinutes: Number(draft.resetTokenTtlMinutes),
-    defaultExpiryDays: Number(draft.defaultExpiryDays),
-    inactiveDays: Number(draft.inactiveDays),
-    lockoutMaxAttempts: draft.lockoutMaxAttempts === null ? null : Number(draft.lockoutMaxAttempts),
-    lockoutDurationMinutes:
-      draft.lockoutDurationMinutes === null ? null : Number(draft.lockoutDurationMinutes),
-    ...overrides,
-  }
-}
-
-interface LockoutFieldProps {
-  id: string
-  label: string
-  /** The draft; `null` while the factory default applies. */
-  value: string | null
-  stored: number | null | undefined
-  inForce: number
-  factory: number
-  /** The factory default as it applies within the limits of the operation. */
-  factoryInForce: number
-  range: string
-  resetLabel: string
-  disabled: boolean
-  onChange: (value: string | null) => void
-}
-
-/** Whether the operation left the limits at the factory default: nothing looser can be set. */
-function limitsAreFactoryOnly(settings: LocalAuthSettingsResponse): boolean {
-  return (
-    settings.lockoutMaxAttemptsLimit <= settings.defaultLockoutMaxAttempts ||
-    settings.minLockoutDurationMinutes >= settings.defaultLockoutDurationMinutes
-  )
-}
-
-/** Why the field shows its value: factory default, own value, or a stored value the limit bounds. */
-function lockoutHint({ value, stored, inForce, factory, range }: LockoutFieldProps): string {
-  if (value === null) return `Werkseinstellung; ${range} (Grenze des Betriebs)`
-  if (stored != null && Number(value) === stored && stored !== inForce) {
-    return `Gespeichert, wirkt aber nur als ${inForce} (Grenze des Betriebs)`
-  }
-  return `Eigener Wert (Werkseinstellung: ${factory}); ${range} (Grenze des Betriebs)`
-}
-
-/**
- * One value of the lockout after failed sign-ins (ADR-0060, Entscheidung 17): the operation sets
- * its limits, the administration a value within them or the factory default.
- */
-function LockoutField(props: LockoutFieldProps) {
-  const { id, label, value, factoryInForce, resetLabel, disabled, onChange } = props
-  const inputRef = useRef<HTMLInputElement>(null)
-  // The reset button disappears with the own value; the focus goes to the field it reset.
-  function resetToFactory() {
-    onChange(null)
-    inputRef.current?.focus()
-  }
-  return (
-    <Box>
-      <FormField
-        label={label}
-        id={id}
-        inputRef={inputRef}
-        fullWidth
-        size="small"
-        type="number"
-        value={value ?? String(factoryInForce)}
-        onChange={(e) => onChange(e.target.value)}
-        helperText={lockoutHint(props)}
-      />
-      {value !== null && (
-        <Button
-          size="small"
-          sx={{ mt: 0.5 }}
-          aria-label={resetLabel}
-          disabled={disabled}
-          onClick={resetToFactory}
-        >
-          Werkseinstellung
-        </Button>
-      )}
-    </Box>
-  )
-}
-
-function SmtpStatusLine() {
-  const settings = useMailStore((s) => s.settings)
-  const loadSettings = useMailStore((s) => s.loadSettings)
-
-  useEffect(() => {
-    if (!settings) void loadSettings()
-  }, [settings, loadSettings])
-
-  const status = settings ? mailStatusOf(settings) : null
-  const usable = status?.kind === 'SUCCESS' || status?.kind === 'UNTESTED'
-
-  return (
-    <Stack direction="row" spacing={0.75} sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
-      <Box
-        aria-hidden="true"
-        sx={{
-          width: 8,
-          height: 8,
-          borderRadius: '50%',
-          flex: 'none',
-          bgcolor: !status ? 'text.disabled' : usable ? 'success.main' : 'warning.main',
-        }}
-      />
-      <Typography component="span" sx={{ fontSize: fontSize.meta }}>
-        E-Mail-Versand: {status ? status.headline : <LoadingState shape="inline" />}
-      </Typography>
-      <Typography component="span" sx={{ fontSize: fontSize.meta, color: 'text.secondary' }}>
-        ·{' '}
-        <Link component={RouterLink} to="/admin/mail/server">
-          E-Mail-Einstellungen
-        </Link>
-      </Typography>
-      {status && !usable && (
-        <Typography component="span" sx={{ fontSize: fontSize.meta, color: 'text.secondary' }}>
-          · Einladungen und Rücksetzlinks werden dann zur Übergabe angezeigt.
-        </Typography>
-      )}
-    </Stack>
-  )
-}
-
-interface LinkFlowSwitchProps {
-  label: string
-  checked: boolean
-  disabled: boolean
-  /** Set while the flow cannot be switched on at all - the switch is then locked with this hint. */
-  lockedHint: string | null
-  /** Set while the flow is switched on but has no effect - the switch says so instead of lying. */
-  ineffectiveHint: string | null
-  onChange: (next: boolean) => void
-}
-
-/**
- * One of the two switches that need a link: disabled without `OPAA_PUBLIC_BASE_URL`, with the
- * reason as tooltip (ADR-0033, Entscheidung 10); otherwise no tooltip, so no empty `aria-label`.
- */
-function LinkFlowSwitch({
-  label,
-  checked,
-  disabled,
-  lockedHint,
-  ineffectiveHint,
-  onChange,
-}: LinkFlowSwitchProps) {
-  const control = (
-    <FormControlLabel
-      control={
-        <Switch
-          checked={checked}
-          disabled={disabled || lockedHint !== null}
-          onChange={(e) => onChange(e.target.checked)}
-        />
-      }
-      label={label}
-    />
-  )
-  return (
-    <Box>
-      {lockedHint === null ? (
-        control
-      ) : (
-        <Tooltip title={lockedHint}>
-          <span>{control}</span>
-        </Tooltip>
-      )}
-      {ineffectiveHint !== null && (
-        <Typography sx={{ fontSize: fontSize.meta, color: 'text.secondary', ml: 6, mt: -0.5 }}>
-          {ineffectiveHint}
-        </Typography>
-      )}
-    </Box>
-  )
-}
-
-/** Why a switched-on flow is still not reachable; does not change the stored value. */
-function ineffectiveReason(settings: LocalAuthSettingsResponse, domains?: string[]): string | null {
-  if (!settings.publicBaseUrlConfigured) {
-    return 'Derzeit nicht erreichbar: ohne OPAA_PUBLIC_BASE_URL meldet das Backend den Fluss als abgeschaltet.'
-  }
-  if (!settings.enabled) {
-    return 'Derzeit nicht erreichbar, weil die lokale Anmeldung abgeschaltet ist.'
-  }
-  if (domains && domains.length === 0) {
-    return 'Derzeit nicht erreichbar, weil keine Adress-Domäne eingetragen ist.'
-  }
-  return null
-}
 
 /**
  * The head card of the user management (ADR-0033 Entscheidungen 4 and 10): the three switches of
