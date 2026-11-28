@@ -1,21 +1,16 @@
 package io.opaa.indexing.source.s3;
 
-import io.opaa.format.SupportedDocumentFormats;
-import io.opaa.indexing.document.DocumentIngestService;
 import io.opaa.indexing.filesync.FileEntry;
 import io.opaa.indexing.filesync.FileReference;
 import io.opaa.indexing.filesync.FileSync;
+import io.opaa.indexing.filesync.FileSyncServices;
 import io.opaa.indexing.filesync.FileSyncSettings;
 import io.opaa.indexing.filesync.FileSyncWording;
 import io.opaa.indexing.run.IndexingRun;
 import io.opaa.indexing.spi.ListingOutcome;
-import io.opaa.indexing.spi.ScanJournal;
 import io.opaa.indexing.spi.SourceSyncState;
-import io.opaa.knowledge.DocumentRepository;
-import io.opaa.knowledge.LibraryFolderService;
 import io.opaa.knowledge.SourceDocumentContext;
 import io.opaa.s3.S3AccessException;
-import java.time.Clock;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -50,17 +45,12 @@ final class S3FullSync implements AutoCloseable, FileSyncWording {
       S3FileStore store,
       S3SourceSettings settings,
       S3Properties properties,
-      DocumentIngestService documentIngestService,
-      DocumentRepository documentRepository,
-      LibraryFolderService folderService,
-      SourceSyncState state,
-      ScanJournal journal,
-      Clock clock,
-      SupportedDocumentFormats supportedFormats) {
+      FileSyncServices fileSync,
+      SourceSyncState state) {
     this.settings = settings;
     this.scopes = settings.scopes();
     this.sync =
-        new FileSync(
+        fileSync.open(
             frame,
             store,
             new FileSyncSettings(
@@ -69,13 +59,7 @@ final class S3FullSync implements AutoCloseable, FileSyncWording {
                 properties.downloadConcurrency(),
                 "s3-download-"),
             this,
-            documentIngestService,
-            documentRepository,
-            folderService,
-            state,
-            journal,
-            clock,
-            supportedFormats);
+            state);
   }
 
   ListingOutcome run() throws InterruptedException {

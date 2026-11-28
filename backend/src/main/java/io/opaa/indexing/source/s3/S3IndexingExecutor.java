@@ -3,6 +3,7 @@ package io.opaa.indexing.source.s3;
 import io.opaa.api.types.IndexingRunMode;
 import io.opaa.format.SupportedDocumentFormats;
 import io.opaa.indexing.document.DocumentIngestService;
+import io.opaa.indexing.filesync.FileSyncServices;
 import io.opaa.indexing.job.IndexingEventCategory;
 import io.opaa.indexing.run.IndexingRun;
 import io.opaa.indexing.run.IndexingRunTemplate;
@@ -53,13 +54,8 @@ public class S3IndexingExecutor implements SourceIndexingExecutor {
 
   private final S3ClientFactory clientFactory;
   private final S3Properties properties;
-  private final DocumentIngestService documentIngestService;
-  private final DocumentRepository documentRepository;
-  private final LibraryFolderService folderService;
-  private final ScanJournal journal;
-  private final Clock clock;
   private final IndexingRunTemplate runTemplate;
-  private final SupportedDocumentFormats supportedFormats;
+  private final FileSyncServices fileSync;
 
   public S3IndexingExecutor(
       S3ClientFactory clientFactory,
@@ -73,13 +69,15 @@ public class S3IndexingExecutor implements SourceIndexingExecutor {
       SupportedDocumentFormats supportedFormats) {
     this.clientFactory = clientFactory;
     this.properties = properties;
-    this.documentIngestService = documentIngestService;
-    this.documentRepository = documentRepository;
-    this.folderService = folderService;
-    this.journal = journal;
-    this.clock = clock;
     this.runTemplate = runTemplate;
-    this.supportedFormats = supportedFormats;
+    this.fileSync =
+        new FileSyncServices(
+            documentIngestService,
+            documentRepository,
+            folderService,
+            journal,
+            clock,
+            supportedFormats);
   }
 
   @Override
@@ -193,8 +191,7 @@ public class S3IndexingExecutor implements SourceIndexingExecutor {
       throw accessFailure(run, e);
     }
     run.recordRequestCost(store.meter());
-    UUID libraryId = library.getId();
-    SourceSyncState state = journal.load(libraryId);
+    SourceSyncState state = fileSync.journal().load(library.getId());
     Map<String, String> withheld = Map.of();
     if (settings.allBuckets()) {
       try {
@@ -204,7 +201,7 @@ public class S3IndexingExecutor implements SourceIndexingExecutor {
           Map<String, String> names = new LinkedHashMap<>();
           resolution.inScope().forEach(bucket -> names.put(bucket, bucket));
           ResolvedScopes.note(run, state, names, resolution.outside(), "Bucket", "Buckets");
-          state = journal.save(run.jobId(), state);
+          state = fileSync.journal().save(run.jobId(), state);
           withheld = new LinkedHashMap<>();
           for (Map.Entry<String, String> entry : resolution.withheld().entrySet()) {
             withheld.put(
@@ -225,19 +222,7 @@ public class S3IndexingExecutor implements SourceIndexingExecutor {
       }
     }
     try (S3FileStore fileStore = new S3FileStore(store, settings, withheld);
-        S3FullSync sync =
-            new S3FullSync(
-                run,
-                fileStore,
-                settings,
-                properties,
-                documentIngestService,
-                documentRepository,
-                folderService,
-                state,
-                journal,
-                clock,
-                supportedFormats)) {
+        S3FullSync sync = new S3FullSync(run, fileStore, settings, properties, fileSync, state)) {
       return body.run(sync);
     }
   }
@@ -276,7 +261,8 @@ public class S3IndexingExecutor implements SourceIndexingExecutor {
     // an event run reads only readable buckets, so it needs no stock
     Set<String> held =
         eventBuckets == null
-            ? validBuckets(documentRepository.findS3BucketsByLibraryId(run.library().getId()))
+            ? validBuckets(
+                fileSync.documentRepository().findS3BucketsByLibraryId(run.library().getId()))
             : Set.of();
     S3AllBuckets.Resolution resolution;
     try {

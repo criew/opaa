@@ -4,12 +4,12 @@ import io.opaa.api.types.IndexingRunMode;
 import io.opaa.format.SupportedDocumentFormats;
 import io.opaa.indexing.document.DocumentIngestService;
 import io.opaa.indexing.filesync.FileAccessException;
+import io.opaa.indexing.filesync.FileSyncServices;
 import io.opaa.indexing.run.IndexingRun;
 import io.opaa.indexing.run.IndexingRunTemplate;
 import io.opaa.indexing.run.ResolvedScopes;
 import io.opaa.indexing.spi.ConnectorData;
 import io.opaa.indexing.spi.FullSyncRhythm;
-import io.opaa.indexing.spi.IndexingRunFailedException;
 import io.opaa.indexing.spi.ListingOutcome;
 import io.opaa.indexing.spi.ScanJournal;
 import io.opaa.indexing.spi.SourceIndexingExecutor;
@@ -44,11 +44,9 @@ public class SharePointIndexingExecutor implements SourceIndexingExecutor {
       "Die gewählten Sites haben keine Dokumentbibliothek, die die Anwendung sieht. Der Bestand"
           + " bleibt unverändert.";
 
-  private final GraphConnections graphs;
-  private final ScanJournal journal;
   private final FullSyncRhythm rhythm;
-  private final Clock clock;
   private final IndexingRunTemplate runTemplate;
+  private final FileSyncServices fileSync;
   private final DriveRun driveRun;
 
   SharePointIndexingExecutor(
@@ -61,20 +59,17 @@ public class SharePointIndexingExecutor implements SourceIndexingExecutor {
       Clock clock,
       IndexingRunTemplate runTemplate,
       SupportedDocumentFormats supportedFormats) {
-    this.graphs = graphs;
-    this.journal = journal;
     this.rhythm = rhythm;
-    this.clock = clock;
     this.runTemplate = runTemplate;
-    this.driveRun =
-        new DriveRun(
-            graphs,
+    this.fileSync =
+        new FileSyncServices(
             documentIngestService,
             documentRepository,
             folderService,
             journal,
             clock,
             supportedFormats);
+    this.driveRun = new DriveRun(graphs, fileSync);
   }
 
   @Override
@@ -84,34 +79,18 @@ public class SharePointIndexingExecutor implements SourceIndexingExecutor {
 
   @Override
   public Map<IndexingRunMode, VanishedDocumentPolicy> runModes() {
-    return Map.of(
-        IndexingRunMode.FULL,
-        VanishedDocumentPolicy.REMOVE_ON_ABSENCE,
-        IndexingRunMode.INCREMENTAL,
-        VanishedDocumentPolicy.KEEP_ON_ABSENCE);
+    return FileSyncServices.FULL_OR_CHANGES;
   }
 
   @Override
   public IndexingRunMode defaultRunMode(KnowledgeLibrary library, ConnectorData settings) {
-    SharePointSettings sharePointSettings;
-    try {
-      sharePointSettings = SharePointSettings.stored(settings);
-    } catch (RuntimeException e) {
-      return IndexingRunMode.FULL;
-    }
+    SharePointSettings sharePointSettings =
+        FileSyncServices.storedOrNull(() -> SharePointSettings.stored(settings));
     if (sharePointSettings == null) {
       return IndexingRunMode.FULL;
     }
-    Duration interval = interval(sharePointSettings);
-    return journal
-        .find(library.getId())
-        .filter(
-            state -> {
-              Set<String> streams = streams(sharePointSettings, state);
-              return streams != null && state.canReadChanges(streams, interval, clock.instant());
-            })
-        .map(state -> IndexingRunMode.INCREMENTAL)
-        .orElse(IndexingRunMode.FULL);
+    return fileSync.changeRunWhileReadable(
+        library, interval(sharePointSettings), state -> streams(sharePointSettings, state));
   }
 
   @Override
@@ -121,15 +100,10 @@ public class SharePointIndexingExecutor implements SourceIndexingExecutor {
   }
 
   ListingOutcome sync(IndexingRun run, IndexingRunMode runMode) throws InterruptedException {
-    SharePointSettings settings;
-    try {
-      settings = SharePointSettings.stored(run.settings().connectorSettings());
-    } catch (RuntimeException e) {
-      throw new IndexingRunFailedException(e.getMessage());
-    }
-    if (settings == null) {
-      throw new IndexingRunFailedException("Die Bibliothek hat keine SharePoint-Bibliotheken.");
-    }
+    SharePointSettings settings =
+        FileSyncServices.requiredForRun(
+            () -> SharePointSettings.stored(run.settings().connectorSettings()),
+            "Die Bibliothek hat keine SharePoint-Bibliotheken.");
     if (!settings.hasWholeSites()) {
       return driveRun.sync(
           run,
@@ -139,12 +113,11 @@ public class SharePointIndexingExecutor implements SourceIndexingExecutor {
           new SharePointWording(),
           DriveRun.Admission.ANY);
     }
-    SharePointSettings chosen = settings;
     return driveRun.sync(
         run,
         runMode,
         DriveRule.SHAREPOINT,
-        (graph, state) -> resolve(run, graph, chosen, state),
+        (graph, state) -> resolve(run, graph, settings, state),
         new SharePointWording(),
         DriveRun.Admission.ANY);
   }

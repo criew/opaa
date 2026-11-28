@@ -3,11 +3,11 @@ package io.opaa.indexing.source.sharepoint;
 import io.opaa.api.types.IndexingRunMode;
 import io.opaa.format.SupportedDocumentFormats;
 import io.opaa.indexing.document.DocumentIngestService;
+import io.opaa.indexing.filesync.FileSyncServices;
 import io.opaa.indexing.run.IndexingRun;
 import io.opaa.indexing.run.IndexingRunTemplate;
 import io.opaa.indexing.spi.ConnectorData;
 import io.opaa.indexing.spi.FullSyncRhythm;
-import io.opaa.indexing.spi.IndexingRunFailedException;
 import io.opaa.indexing.spi.ListingOutcome;
 import io.opaa.indexing.spi.ScanJournal;
 import io.opaa.indexing.spi.SourceIndexingExecutor;
@@ -31,11 +31,9 @@ import org.springframework.scheduling.annotation.Async;
  */
 public class OneDriveIndexingExecutor implements SourceIndexingExecutor {
 
-  private final GraphConnections graphs;
-  private final ScanJournal journal;
   private final FullSyncRhythm rhythm;
-  private final Clock clock;
   private final IndexingRunTemplate runTemplate;
+  private final FileSyncServices fileSync;
   private final DriveRun driveRun;
 
   OneDriveIndexingExecutor(
@@ -48,20 +46,17 @@ public class OneDriveIndexingExecutor implements SourceIndexingExecutor {
       Clock clock,
       IndexingRunTemplate runTemplate,
       SupportedDocumentFormats supportedFormats) {
-    this.graphs = graphs;
-    this.journal = journal;
     this.rhythm = rhythm;
-    this.clock = clock;
     this.runTemplate = runTemplate;
-    this.driveRun =
-        new DriveRun(
-            graphs,
+    this.fileSync =
+        new FileSyncServices(
             documentIngestService,
             documentRepository,
             folderService,
             journal,
             clock,
             supportedFormats);
+    this.driveRun = new DriveRun(graphs, fileSync);
   }
 
   @Override
@@ -71,21 +66,13 @@ public class OneDriveIndexingExecutor implements SourceIndexingExecutor {
 
   @Override
   public Map<IndexingRunMode, VanishedDocumentPolicy> runModes() {
-    return Map.of(
-        IndexingRunMode.FULL,
-        VanishedDocumentPolicy.REMOVE_ON_ABSENCE,
-        IndexingRunMode.INCREMENTAL,
-        VanishedDocumentPolicy.KEEP_ON_ABSENCE);
+    return FileSyncServices.FULL_OR_CHANGES;
   }
 
   @Override
   public IndexingRunMode defaultRunMode(KnowledgeLibrary library, ConnectorData settings) {
-    OneDriveSettings oneDrive;
-    try {
-      oneDrive = OneDriveSettings.stored(settings);
-    } catch (RuntimeException e) {
-      return IndexingRunMode.FULL;
-    }
+    OneDriveSettings oneDrive =
+        FileSyncServices.storedOrNull(() -> OneDriveSettings.stored(settings));
     if (oneDrive == null) {
       return IndexingRunMode.FULL;
     }
@@ -94,13 +81,8 @@ public class OneDriveIndexingExecutor implements SourceIndexingExecutor {
             OneDriveSourceConnector.TYPE,
             OneDriveSourceConnector.FULL_SYNC_INTERVAL,
             oneDrive.fullSyncIntervalDays());
-    return journal
-        .find(library.getId())
-        .filter(
-            state ->
-                state.canReadChanges(Set.of(oneDrive.drive().key()), interval, clock.instant()))
-        .map(state -> IndexingRunMode.INCREMENTAL)
-        .orElse(IndexingRunMode.FULL);
+    return fileSync.changeRunWhileReadable(
+        library, interval, state -> Set.of(oneDrive.drive().key()));
   }
 
   @Override
@@ -110,15 +92,10 @@ public class OneDriveIndexingExecutor implements SourceIndexingExecutor {
   }
 
   ListingOutcome sync(IndexingRun run, IndexingRunMode runMode) throws InterruptedException {
-    OneDriveSettings settings;
-    try {
-      settings = OneDriveSettings.stored(run.settings().connectorSettings());
-    } catch (RuntimeException e) {
-      throw new IndexingRunFailedException(e.getMessage());
-    }
-    if (settings == null) {
-      throw new IndexingRunFailedException("Die Bibliothek hat kein OneDrive gewählt.");
-    }
+    OneDriveSettings settings =
+        FileSyncServices.requiredForRun(
+            () -> OneDriveSettings.stored(run.settings().connectorSettings()),
+            "Die Bibliothek hat kein OneDrive gewählt.");
     SharePointLibrary drive = settings.drive();
     return driveRun.sync(
         run,
