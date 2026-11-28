@@ -1,16 +1,11 @@
 import type { FullSyncRhythmRequest, FullSyncRhythmResponse } from '@/shared/api/types'
-import { apiClient as client, normalizeError } from '@/shared/api/api'
+import { apiClient as client, apiRequest, normalizeError } from '@/shared/api/api'
 
 const RHYTHMS = '/v1/admin/full-sync-rhythms'
 
 /** The installation-wide full-sync rhythm of every source type that has one (administration). */
 export async function listFullSyncRhythms(): Promise<FullSyncRhythmResponse[]> {
-  try {
-    const { data } = await client.get<FullSyncRhythmResponse[]>(RHYTHMS)
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() => client.get<FullSyncRhythmResponse[]>(RHYTHMS))
 }
 
 /** Sets the days of one source type; `null` returns to the factory default. */

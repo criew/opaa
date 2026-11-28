@@ -20,56 +20,31 @@ import type {
   DocumentTextResponse,
 } from '@/shared/api/types'
 import { isErrorResponse, type ErrorResponse } from '@/shared/api/types'
-import { apiClient as client, normalizeError } from '@/shared/api/api'
+import { apiClient as client, apiRequest, normalizeError } from '@/shared/api/api'
 
 export async function getLibraries(): Promise<LibraryListResponse[]> {
-  try {
-    const { data } = await client.get<LibraryListResponse[]>('/v1/libraries')
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() => client.get<LibraryListResponse[]>('/v1/libraries'))
 }
 
 export async function getLibrary(libraryId: string): Promise<LibraryResponse> {
-  try {
-    const { data } = await client.get<LibraryResponse>(`/v1/libraries/${libraryId}`)
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() => client.get<LibraryResponse>(`/v1/libraries/${libraryId}`))
 }
 
 export async function createLibrary(request: LibraryRequest): Promise<LibraryResponse> {
-  try {
-    const { data } = await client.post<LibraryResponse>('/v1/libraries', request)
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() => client.post<LibraryResponse>('/v1/libraries', request))
 }
 
 /** Ends a library's own source connection; it keeps its content and rests until connected anew. */
 export async function disconnectLibrarySource(libraryId: string): Promise<void> {
-  try {
-    await client.delete(`/v1/libraries/${libraryId}/source-connection`)
-  } catch (err) {
-    normalizeError(err)
-  }
+  await apiRequest(() => client.delete(`/v1/libraries/${libraryId}/source-connection`))
 }
 
 export async function testLibrarySource(
   request: SourceConnectionTestRequest,
 ): Promise<SourceConnectionTestResponse> {
-  try {
-    const { data } = await client.post<SourceConnectionTestResponse>(
-      '/v1/libraries/source-test',
-      request,
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() =>
+    client.post<SourceConnectionTestResponse>('/v1/libraries/source-test', request),
+  )
 }
 
 /**
@@ -80,27 +55,19 @@ export async function browseSource(
   sourceType: SourceTypeKey,
   request: SourceBrowseRequest,
 ): Promise<SourceBrowseResponse> {
-  try {
-    const { data } = await client.post<SourceBrowseResponse>(
+  return apiRequest(() =>
+    client.post<SourceBrowseResponse>(
       `/v1/source-types/${encodeURIComponent(sourceType)}/browse`,
       request,
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+    ),
+  )
 }
 
 export async function updateLibrary(
   libraryId: string,
   request: LibraryUpdateRequest,
 ): Promise<LibraryResponse> {
-  try {
-    const { data } = await client.put<LibraryResponse>(`/v1/libraries/${libraryId}`, request)
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() => client.put<LibraryResponse>(`/v1/libraries/${libraryId}`, request))
 }
 
 /**
@@ -128,14 +95,9 @@ export async function connectLibraryProfile(
 
 /** Releases the library from its profile; it keeps address and secret as its own. */
 export async function disconnectLibraryProfile(libraryId: string): Promise<LibraryResponse> {
-  try {
-    const { data } = await client.delete<LibraryResponse>(
-      `/v1/libraries/${libraryId}/connection-profile`,
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() =>
+    client.delete<LibraryResponse>(`/v1/libraries/${libraryId}/connection-profile`),
+  )
 }
 
 /**
@@ -165,34 +127,28 @@ export async function getLibraryDocuments(
     status?: DocumentStatus | DocumentStatus[] | null
   },
 ): Promise<LibraryDocumentPageResponse> {
-  try {
-    const { data } = await client.get<LibraryDocumentPageResponse>(
-      `/v1/libraries/${libraryId}/documents`,
-      {
-        params: {
-          page: options?.page,
-          size: options?.size,
-          // undefined/"" are both dropped by axios's default paramsSerializer, so an empty search
-          // field never sends q= at all - the backend's own "blank q means unfiltered" branch
-          // (KnowledgeLibraryService#listDocuments) would treat it identically either way, but
-          // omitting it keeps the request itself a plain, unfiltered "list this page" call.
-          q: options?.q || undefined,
-          // undefined/null both mean "the library's root" to the backend (GET .../documents,
-          // folderId param) - dropped here the same way q is above, rather than sent as the string
-          // "null".
-          folderId: options?.folderId || undefined,
-          // the Pflege-Anker's list - dropped when absent, like q above.
-          missingMetadataField: options?.missingMetadataField || undefined,
-          status: options?.status || undefined,
-        },
-        // `status=FAILED&status=PENDING`, as the specification declares the repeated parameter.
-        paramsSerializer: { indexes: null },
+  return apiRequest(() =>
+    client.get<LibraryDocumentPageResponse>(`/v1/libraries/${libraryId}/documents`, {
+      params: {
+        page: options?.page,
+        size: options?.size,
+        // undefined/"" are both dropped by axios's default paramsSerializer, so an empty search
+        // field never sends q= at all - the backend's own "blank q means unfiltered" branch
+        // (KnowledgeLibraryService#listDocuments) would treat it identically either way, but
+        // omitting it keeps the request itself a plain, unfiltered "list this page" call.
+        q: options?.q || undefined,
+        // undefined/null both mean "the library's root" to the backend (GET .../documents,
+        // folderId param) - dropped here the same way q is above, rather than sent as the string
+        // "null".
+        folderId: options?.folderId || undefined,
+        // the Pflege-Anker's list - dropped when absent, like q above.
+        missingMetadataField: options?.missingMetadataField || undefined,
+        status: options?.status || undefined,
       },
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+      // `status=FAILED&status=PENDING`, as the specification declares the repeated parameter.
+      paramsSerializer: { indexes: null },
+    }),
+  )
 }
 
 /** The number of a library's document rows in `status`, attachments counted on their own. */
@@ -242,29 +198,18 @@ export async function createLibraryFolder(
   libraryId: string,
   request: LibraryFolderRequest,
 ): Promise<LibraryFolderResponse> {
-  try {
-    const { data } = await client.post<LibraryFolderResponse>(
-      `/v1/libraries/${libraryId}/folders`,
-      request,
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() =>
+    client.post<LibraryFolderResponse>(`/v1/libraries/${libraryId}/folders`, request),
+  )
 }
 
 export async function getLibraryFolder(
   libraryId: string,
   folderId: string,
 ): Promise<LibraryFolderResponse> {
-  try {
-    const { data } = await client.get<LibraryFolderResponse>(
-      `/v1/libraries/${libraryId}/folders/${folderId}`,
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() =>
+    client.get<LibraryFolderResponse>(`/v1/libraries/${libraryId}/folders/${folderId}`),
+  )
 }
 
 export async function renameLibraryFolder(
@@ -272,23 +217,13 @@ export async function renameLibraryFolder(
   folderId: string,
   request: LibraryFolderRenameRequest,
 ): Promise<LibraryFolderResponse> {
-  try {
-    const { data } = await client.patch<LibraryFolderResponse>(
-      `/v1/libraries/${libraryId}/folders/${folderId}`,
-      request,
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() =>
+    client.patch<LibraryFolderResponse>(`/v1/libraries/${libraryId}/folders/${folderId}`, request),
+  )
 }
 
 export async function deleteLibraryFolder(libraryId: string, folderId: string): Promise<void> {
-  try {
-    await client.delete(`/v1/libraries/${libraryId}/folders/${folderId}`)
-  } catch (err) {
-    normalizeError(err)
-  }
+  await apiRequest(() => client.delete(`/v1/libraries/${libraryId}/folders/${folderId}`))
 }
 
 // extracts the RFC 6266/5987 filename from a Content-Disposition header value, e.g.
@@ -325,14 +260,11 @@ export async function getDocumentText(
   documentId: string,
   params: { from?: number; to?: number; sections?: boolean },
 ): Promise<DocumentTextResponse> {
-  try {
-    const { data } = await client.get<DocumentTextResponse>(`/v1/documents/${documentId}/text`, {
+  return apiRequest(() =>
+    client.get<DocumentTextResponse>(`/v1/documents/${documentId}/text`, {
       params,
-    })
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+    }),
+  )
 }
 
 export interface DocumentContent {
@@ -429,11 +361,7 @@ export async function getDocumentContent(documentId: string): Promise<DocumentCo
 }
 
 export async function deleteLibraryDocument(libraryId: string, documentId: string): Promise<void> {
-  try {
-    await client.delete(`/v1/libraries/${libraryId}/documents/${documentId}`)
-  } catch (err) {
-    normalizeError(err)
-  }
+  await apiRequest(() => client.delete(`/v1/libraries/${libraryId}/documents/${documentId}`))
 }
 
 /**
@@ -444,13 +372,9 @@ export async function bulkDeleteLibraryDocuments(
   libraryId: string,
   documentIds: string[],
 ): Promise<BulkDocumentDeleteResponse> {
-  try {
-    const { data } = await client.post<BulkDocumentDeleteResponse>(
-      `/v1/libraries/${libraryId}/documents/bulk-delete`,
-      { documentIds },
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() =>
+    client.post<BulkDocumentDeleteResponse>(`/v1/libraries/${libraryId}/documents/bulk-delete`, {
+      documentIds,
+    }),
+  )
 }

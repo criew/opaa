@@ -5,7 +5,7 @@ import type {
   SystemRole,
   UserInfo,
 } from '@/shared/api/types'
-import { apiClient, normalizeError } from '@/shared/api/api'
+import { apiClient, apiRequest } from '@/shared/api/api'
 import { LOCAL_USER_PAGE_SIZE } from './localUserApi'
 
 /**
@@ -58,14 +58,9 @@ function queryString(query: AccountQuery): string {
  * page of at most 50 rows: the guardrails of ADR-0033, Entscheidung 11, hold for this list too.
  */
 export async function listAccounts(query: AccountQuery): Promise<AccountPageResponse> {
-  try {
-    const { data } = await apiClient.get<AccountPageResponse>(
-      `/v1/admin/accounts?${queryString(query)}`,
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() =>
+    apiClient.get<AccountPageResponse>(`/v1/admin/accounts?${queryString(query)}`),
+  )
 }
 
 /**
@@ -74,12 +69,7 @@ export async function listAccounts(query: AccountQuery): Promise<AccountPageResp
  * administrator's role away answers 409 `LAST_LOGIN_CAPABLE_ADMIN`.
  */
 export async function changeUserRole(id: string, role: SystemRole): Promise<UserInfo> {
-  try {
-    const { data } = await apiClient.post<UserInfo>(`/v1/admin/users/${id}/role`, { role })
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() => apiClient.post<UserInfo>(`/v1/admin/users/${id}/role`, { role }))
 }
 
 /**
@@ -88,9 +78,5 @@ export async function changeUserRole(id: string, role: SystemRole): Promise<User
  * deletion is held or one an open incident scope names, and demands a recent sign-in.
  */
 export async function eraseAccount(id: string): Promise<void> {
-  try {
-    await apiClient.post(`/v1/admin/accounts/${id}/erasure`)
-  } catch (err) {
-    normalizeError(err)
-  }
+  await apiRequest(() => apiClient.post(`/v1/admin/accounts/${id}/erasure`))
 }

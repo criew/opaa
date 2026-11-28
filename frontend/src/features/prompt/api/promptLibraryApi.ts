@@ -6,7 +6,7 @@ import type {
   PromptRequest,
   PromptResponse,
 } from '@/shared/api/types'
-import { apiClient, normalizeError } from '@/shared/api/api'
+import { apiClient, apiRequest } from '@/shared/api/api'
 
 /**
  * The prompt library endpoints. Rights,
@@ -14,82 +14,47 @@ import { apiClient, normalizeError } from '@/shared/api/api'
  * `assetApi.ts` with `assetType = 'PROMPT_LIBRARY'` - there is no type-specific rights path.
  */
 export async function getPromptLibraries(): Promise<PromptLibraryResponse[]> {
-  try {
-    const { data } = await apiClient.get<PromptLibraryResponse[]>('/v1/prompt-libraries')
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() => apiClient.get<PromptLibraryResponse[]>('/v1/prompt-libraries'))
 }
 
 export async function getPromptLibrary(promptLibraryId: string): Promise<PromptLibraryResponse> {
-  try {
-    const { data } = await apiClient.get<PromptLibraryResponse>(
-      `/v1/prompt-libraries/${promptLibraryId}`,
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() =>
+    apiClient.get<PromptLibraryResponse>(`/v1/prompt-libraries/${promptLibraryId}`),
+  )
 }
 
 export async function createPromptLibrary(
   request: PromptLibraryRequest,
 ): Promise<PromptLibraryResponse> {
-  try {
-    const { data } = await apiClient.post<PromptLibraryResponse>('/v1/prompt-libraries', request)
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() => apiClient.post<PromptLibraryResponse>('/v1/prompt-libraries', request))
 }
 
 export async function updatePromptLibrary(
   promptLibraryId: string,
   request: PromptLibraryUpdateRequest,
 ): Promise<PromptLibraryResponse> {
-  try {
-    const { data } = await apiClient.put<PromptLibraryResponse>(
-      `/v1/prompt-libraries/${promptLibraryId}`,
-      request,
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() =>
+    apiClient.put<PromptLibraryResponse>(`/v1/prompt-libraries/${promptLibraryId}`, request),
+  )
 }
 
 export async function deletePromptLibrary(promptLibraryId: string): Promise<void> {
-  try {
-    await apiClient.delete(`/v1/prompt-libraries/${promptLibraryId}`)
-  } catch (err) {
-    normalizeError(err)
-  }
+  await apiRequest(() => apiClient.delete(`/v1/prompt-libraries/${promptLibraryId}`))
 }
 
 export async function getPrompts(promptLibraryId: string): Promise<PromptResponse[]> {
-  try {
-    const { data } = await apiClient.get<PromptResponse[]>(
-      `/v1/prompt-libraries/${promptLibraryId}/prompts`,
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() =>
+    apiClient.get<PromptResponse[]>(`/v1/prompt-libraries/${promptLibraryId}/prompts`),
+  )
 }
 
 export async function getPrompt(
   promptLibraryId: string,
   promptId: string,
 ): Promise<PromptResponse> {
-  try {
-    const { data } = await apiClient.get<PromptResponse>(
-      `/v1/prompt-libraries/${promptLibraryId}/prompts/${promptId}`,
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() =>
+    apiClient.get<PromptResponse>(`/v1/prompt-libraries/${promptLibraryId}/prompts/${promptId}`),
+  )
 }
 
 /**
@@ -98,29 +63,20 @@ export async function getPrompt(
  * come with the choice, through {@link getPrompt}.
  */
 export async function listAvailablePrompts(spaceId: string): Promise<AvailablePrompt[]> {
-  try {
-    const { data } = await apiClient.get<AvailablePrompt[]>('/v1/prompts/available', {
+  return apiRequest(() =>
+    apiClient.get<AvailablePrompt[]>('/v1/prompts/available', {
       params: { spaceId },
-    })
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+    }),
+  )
 }
 
 export async function createPrompt(
   promptLibraryId: string,
   request: PromptRequest,
 ): Promise<PromptResponse> {
-  try {
-    const { data } = await apiClient.post<PromptResponse>(
-      `/v1/prompt-libraries/${promptLibraryId}/prompts`,
-      request,
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() =>
+    apiClient.post<PromptResponse>(`/v1/prompt-libraries/${promptLibraryId}/prompts`, request),
+  )
 }
 
 export async function updatePrompt(
@@ -128,21 +84,16 @@ export async function updatePrompt(
   promptId: string,
   request: PromptRequest,
 ): Promise<PromptResponse> {
-  try {
-    const { data } = await apiClient.put<PromptResponse>(
+  return apiRequest(() =>
+    apiClient.put<PromptResponse>(
       `/v1/prompt-libraries/${promptLibraryId}/prompts/${promptId}`,
       request,
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+    ),
+  )
 }
 
 export async function deletePrompt(promptLibraryId: string, promptId: string): Promise<void> {
-  try {
-    await apiClient.delete(`/v1/prompt-libraries/${promptLibraryId}/prompts/${promptId}`)
-  } catch (err) {
-    normalizeError(err)
-  }
+  await apiRequest(() =>
+    apiClient.delete(`/v1/prompt-libraries/${promptLibraryId}/prompts/${promptId}`),
+  )
 }

@@ -11,7 +11,7 @@ import type {
   OidcProviderResponse,
   OidcProviderTestResponse,
 } from '@/shared/api/types'
-import { apiClient, normalizeError } from '@/shared/api/api'
+import { apiClient, apiRequest, normalizeError } from '@/shared/api/api'
 
 /**
  * The directory sync per provider (ADR-0036 Entscheidung 3). Its own file instead of
@@ -19,52 +19,39 @@ import { apiClient, normalizeError } from '@/shared/api/api'
  * administration.
  */
 export async function getDirectorySyncStatus(): Promise<DirectorySyncStatusResponse[]> {
-  try {
-    const { data } = await apiClient.get<DirectorySyncStatusResponse[]>(
-      '/v1/admin/directory-sync/status',
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() =>
+    apiClient.get<DirectorySyncStatusResponse[]>('/v1/admin/directory-sync/status'),
+  )
 }
 
 export async function setDirectorySync(
   providerId: string,
   request: OidcProviderDirectorySyncRequest,
 ): Promise<OidcProviderResponse> {
-  try {
-    const { data } = await apiClient.put<OidcProviderResponse>(
+  return apiRequest(() =>
+    apiClient.put<OidcProviderResponse>(
       `/v1/admin/oidc-providers/${providerId}/directory-sync`,
       request,
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+    ),
+  )
 }
 
 export async function saveDirectoryConnector(
   providerId: string,
   request: DirectoryConnectorRequest,
 ): Promise<DirectoryConnectorResponse> {
-  try {
-    const { data } = await apiClient.put<DirectoryConnectorResponse>(
+  return apiRequest(() =>
+    apiClient.put<DirectoryConnectorResponse>(
       `/v1/admin/oidc-providers/${providerId}/directory-connector`,
       request,
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+    ),
+  )
 }
 
 export async function deleteDirectoryConnector(providerId: string): Promise<void> {
-  try {
-    await apiClient.delete(`/v1/admin/oidc-providers/${providerId}/directory-connector`)
-  } catch (err) {
-    normalizeError(err)
-  }
+  await apiRequest(() =>
+    apiClient.delete(`/v1/admin/oidc-providers/${providerId}/directory-connector`),
+  )
 }
 
 /** Tries the connection without saving anything; the result is in the body, not in the status. */
@@ -72,39 +59,30 @@ export async function testDirectoryConnector(
   providerId: string,
   request: DirectoryConnectorTestRequest,
 ): Promise<OidcProviderTestResponse> {
-  try {
-    const { data } = await apiClient.post<OidcProviderTestResponse>(
+  return apiRequest(() =>
+    apiClient.post<OidcProviderTestResponse>(
       `/v1/admin/oidc-providers/${providerId}/directory-connector/test`,
       request,
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+    ),
+  )
 }
 
 export async function runDirectorySyncDryRun(
   providerId: string,
 ): Promise<DirectorySyncReportResponse> {
-  try {
-    const { data } = await apiClient.post<DirectorySyncReportResponse>(
+  return apiRequest(() =>
+    apiClient.post<DirectorySyncReportResponse>(
       `/v1/admin/oidc-providers/${providerId}/directory-sync/dry-run`,
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+    ),
+  )
 }
 
 export async function runDirectorySync(providerId: string): Promise<DirectorySyncReportResponse> {
-  try {
-    const { data } = await apiClient.post<DirectorySyncReportResponse>(
+  return apiRequest(() =>
+    apiClient.post<DirectorySyncReportResponse>(
       `/v1/admin/oidc-providers/${providerId}/directory-sync/run`,
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+    ),
+  )
 }
 
 /** The provider's pending plan; `null` when none is waiting (404 is the answer here). */
@@ -127,15 +105,12 @@ export async function confirmPendingPlan(
   planId: string,
   reason: string,
 ): Promise<DirectorySyncReportResponse> {
-  try {
-    const { data } = await apiClient.post<DirectorySyncReportResponse>(
+  return apiRequest(() =>
+    apiClient.post<DirectorySyncReportResponse>(
       `/v1/admin/oidc-providers/${providerId}/directory-sync/pending-plan/${planId}/confirm`,
       { reason },
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+    ),
+  )
 }
 
 export async function discardPendingPlan(
@@ -143,14 +118,12 @@ export async function discardPendingPlan(
   planId: string,
   reason: string,
 ): Promise<void> {
-  try {
-    await apiClient.post(
+  await apiRequest(() =>
+    apiClient.post(
       `/v1/admin/oidc-providers/${providerId}/directory-sync/pending-plan/${planId}/discard`,
       { reason },
-    )
-  } catch (err) {
-    normalizeError(err)
-  }
+    ),
+  )
 }
 
 function isNotFound(err: unknown): boolean {
@@ -160,14 +133,9 @@ function isNotFound(err: unknown): boolean {
 
 /** The installation-wide plausibility threshold, with factory default and bounds. */
 export async function getDirectorySyncSettings(): Promise<DirectorySyncSettingsResponse> {
-  try {
-    const { data } = await apiClient.get<DirectorySyncSettingsResponse>(
-      '/v1/admin/directory-sync/settings',
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() =>
+    apiClient.get<DirectorySyncSettingsResponse>('/v1/admin/directory-sync/settings'),
+  )
 }
 
 /** Sets the plausibility threshold in percent; `null` returns to the factory default. */

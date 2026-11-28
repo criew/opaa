@@ -11,7 +11,7 @@ import type {
   ConnectorTypeStateResponse,
   DormantSourceConnection,
 } from '@/shared/api/types'
-import { apiClient as client, normalizeError } from '@/shared/api/api'
+import { apiClient as client, apiRequest, normalizeError } from '@/shared/api/api'
 import { apiErrorCode } from '@/shared/api/apiErrorDetails'
 
 const ADMIN = '/v1/admin/connection-profiles'
@@ -35,56 +35,32 @@ export function changeRejected(err: unknown): boolean {
 // Connection profiles ("Zugänge") - SYSTEM_ADMIN only. The client secret is write-only:
 // a response carries clientSecretSet, never the value.
 export async function listConnectionProfiles(): Promise<ConnectionProfileResponse[]> {
-  try {
-    const { data } = await client.get<ConnectionProfileResponse[]>(ADMIN)
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() => client.get<ConnectionProfileResponse[]>(ADMIN))
 }
 
 export async function createConnectionProfile(
   request: ConnectionProfileCreateRequest,
 ): Promise<ConnectionProfileResponse> {
-  try {
-    const { data } = await client.post<ConnectionProfileResponse>(ADMIN, request)
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() => client.post<ConnectionProfileResponse>(ADMIN, request))
 }
 
 export async function updateConnectionProfile(
   profileId: string,
   request: ConnectionProfileUpdateRequest,
 ): Promise<ConnectionProfileResponse> {
-  try {
-    const { data } = await client.put<ConnectionProfileResponse>(`${ADMIN}/${profileId}`, request)
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() => client.put<ConnectionProfileResponse>(`${ADMIN}/${profileId}`, request))
 }
 
 export async function deleteConnectionProfile(profileId: string): Promise<void> {
-  try {
-    await client.delete(`${ADMIN}/${profileId}`)
-  } catch (err) {
-    normalizeError(err)
-  }
+  await apiRequest(() => client.delete(`${ADMIN}/${profileId}`))
 }
 
 export async function getConnectionProfileImpact(
   profileId: string,
 ): Promise<ConnectionProfileImpactResponse> {
-  try {
-    const { data } = await client.get<ConnectionProfileImpactResponse>(
-      `${ADMIN}/${profileId}/impact`,
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() =>
+    client.get<ConnectionProfileImpactResponse>(`${ADMIN}/${profileId}/impact`),
+  )
 }
 
 /**
@@ -95,28 +71,17 @@ export async function previewConnectionProfileChange(
   profileId: string,
   request: ConnectionProfileUpdateRequest,
 ): Promise<ConnectionProfileImpactResponse> {
-  try {
-    const { data } = await client.post<ConnectionProfileImpactResponse>(
-      `${ADMIN}/${profileId}/impact`,
-      request,
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() =>
+    client.post<ConnectionProfileImpactResponse>(`${ADMIN}/${profileId}/impact`, request),
+  )
 }
 
 export async function disconnectAllConnections(
   profileId: string,
 ): Promise<ConnectionProfileImpactResponse> {
-  try {
-    const { data } = await client.post<ConnectionProfileImpactResponse>(
-      `${ADMIN}/${profileId}/disconnect-all`,
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() =>
+    client.post<ConnectionProfileImpactResponse>(`${ADMIN}/${profileId}/disconnect-all`),
+  )
 }
 
 /**
@@ -135,27 +100,17 @@ export async function getConnectionRedirectUri(): Promise<string | null> {
 
 /** The shared libraries whose own source connection rests; never a private one. */
 export async function listDormantSourceConnections(): Promise<DormantSourceConnection[]> {
-  try {
-    const { data } = await client.get<DormantSourceConnection[]>(
-      '/v1/admin/source-connections/dormant',
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() =>
+    client.get<DormantSourceConnection[]>('/v1/admin/source-connections/dormant'),
+  )
 }
 
 export async function testConnectionProfileSignIn(
   profileId: string,
 ): Promise<ConnectionProfileSignInTestResponse> {
-  try {
-    const { data } = await client.post<ConnectionProfileSignInTestResponse>(
-      `${ADMIN}/${profileId}/test-sign-in`,
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() =>
+    client.post<ConnectionProfileSignInTestResponse>(`${ADMIN}/${profileId}/test-sign-in`),
+  )
 }
 
 /** Locks or unlocks a profile: no new library, no run; the content stays searchable. */
@@ -163,24 +118,16 @@ export async function lockConnectionProfile(
   profileId: string,
   locked: boolean,
 ): Promise<ConnectionProfileResponse> {
-  try {
-    const { data } = await client.put<ConnectionProfileResponse>(`${ADMIN}/${profileId}/lock`, {
+  return apiRequest(() =>
+    client.put<ConnectionProfileResponse>(`${ADMIN}/${profileId}/lock`, {
       locked,
-    })
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+    }),
+  )
 }
 
 /** Every connector type that reaches a source, with its lock. */
 export async function listConnectorTypeStates(): Promise<ConnectorTypeStateResponse[]> {
-  try {
-    const { data } = await client.get<ConnectorTypeStateResponse[]>('/v1/admin/connector-types')
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() => client.get<ConnectorTypeStateResponse[]>('/v1/admin/connector-types'))
 }
 
 /** Locks or unlocks a connector type, for every library of it. */
@@ -188,15 +135,11 @@ export async function lockConnectorType(
   sourceType: string,
   locked: boolean,
 ): Promise<ConnectorTypeStateResponse> {
-  try {
-    const { data } = await client.put<ConnectorTypeStateResponse>(
-      `/v1/admin/connector-types/${sourceType}/lock`,
-      { locked },
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() =>
+    client.put<ConnectorTypeStateResponse>(`/v1/admin/connector-types/${sourceType}/lock`, {
+      locked,
+    }),
+  )
 }
 
 /**
@@ -208,28 +151,22 @@ export async function listConnectionProfileOptions(
   sourceType: string,
   libraryId?: string,
 ): Promise<ConnectionProfileOption[]> {
-  try {
-    const { data } = await client.get<ConnectionProfileOption[]>('/v1/connection-profiles', {
+  return apiRequest(() =>
+    client.get<ConnectionProfileOption[]>('/v1/connection-profiles', {
       params: libraryId ? { sourceType, libraryId } : { sourceType },
-    })
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+    }),
+  )
 }
 
 /** Whether the type may be made usable only through profiles, and whom switching it on affects. */
 export async function getConnectorProfileRequirement(
   sourceType: string,
 ): Promise<ConnectorProfileRequirementResponse> {
-  try {
-    const { data } = await client.get<ConnectorProfileRequirementResponse>(
+  return apiRequest(() =>
+    client.get<ConnectorProfileRequirementResponse>(
       `/v1/admin/connector-types/${sourceType}/profile-requirement`,
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+    ),
+  )
 }
 
 /**
@@ -240,13 +177,10 @@ export async function setConnectorProfileRequirement(
   sourceType: string,
   request: ConnectorProfileRequirementRequest,
 ): Promise<ConnectorTypeStateResponse> {
-  try {
-    const { data } = await client.put<ConnectorTypeStateResponse>(
+  return apiRequest(() =>
+    client.put<ConnectorTypeStateResponse>(
       `/v1/admin/connector-types/${sourceType}/profile-requirement`,
       request,
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+    ),
+  )
 }

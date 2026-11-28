@@ -1,5 +1,5 @@
 import type { AccessAsOfObjectType, AccessAsOfPage } from '@/shared/api/types'
-import { apiClient, normalizeError } from '@/shared/api/api'
+import { apiClient, apiRequest } from '@/shared/api/api'
 
 /** The parameters of the point-in-time report — exactly one named object per query. */
 export interface AccessAsOfQuery {
@@ -17,8 +17,8 @@ export interface AccessAsOfQuery {
  * rejected one as well. The page size is set server-side; paging uses `page` (at most page 49).
  */
 export async function getAccessAsOf(query: AccessAsOfQuery): Promise<AccessAsOfPage> {
-  try {
-    const { data } = await apiClient.get<AccessAsOfPage>('/v1/audit/access-as-of', {
+  return apiRequest(() =>
+    apiClient.get<AccessAsOfPage>('/v1/audit/access-as-of', {
       params: {
         objectType: query.objectType,
         objectId: query.objectId,
@@ -27,9 +27,6 @@ export async function getAccessAsOf(query: AccessAsOfQuery): Promise<AccessAsOfP
         reason: query.reason,
         page: query.page ?? 0,
       },
-    })
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+    }),
+  )
 }

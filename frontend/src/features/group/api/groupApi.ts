@@ -5,24 +5,14 @@ import type {
   GroupResponse,
   GroupStewardResponse,
 } from '@/shared/api/types'
-import { apiClient as client, normalizeError } from '@/shared/api/api'
+import { apiClient as client, apiRequest } from '@/shared/api/api'
 
 export async function getGroups(): Promise<GroupListResponse[]> {
-  try {
-    const { data } = await client.get<GroupListResponse[]>('/v1/admin/groups')
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() => client.get<GroupListResponse[]>('/v1/admin/groups'))
 }
 
 export async function getGroup(groupId: string): Promise<GroupResponse> {
-  try {
-    const { data } = await client.get<GroupResponse>(`/v1/groups/${groupId}`)
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() => client.get<GroupResponse>(`/v1/groups/${groupId}`))
 }
 
 /** What a new group starts with besides its name - everything unset means the defaults. */
@@ -37,16 +27,13 @@ export async function createGroup(
   description: string,
   options: GroupCreationOptions = {},
 ): Promise<GroupResponse> {
-  try {
-    const { data } = await client.post<GroupResponse>('/v1/groups', {
+  return apiRequest(() =>
+    client.post<GroupResponse>('/v1/groups', {
       name,
       description,
       ...options,
-    })
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+    }),
+  )
 }
 
 export async function updateGroup(
@@ -54,23 +41,16 @@ export async function updateGroup(
   name: string,
   description: string,
 ): Promise<GroupResponse> {
-  try {
-    const { data } = await client.put<GroupResponse>(`/v1/groups/${groupId}`, {
+  return apiRequest(() =>
+    client.put<GroupResponse>(`/v1/groups/${groupId}`, {
       name,
       description,
-    })
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+    }),
+  )
 }
 
 export async function deleteGroup(groupId: string): Promise<void> {
-  try {
-    await client.delete(`/v1/groups/${groupId}`)
-  } catch (err) {
-    normalizeError(err)
-  }
+  await apiRequest(() => client.delete(`/v1/groups/${groupId}`))
 }
 
 /**
@@ -79,34 +59,22 @@ export async function deleteGroup(groupId: string): Promise<void> {
  * {@link getGroup} does not return the list to it.
  */
 export async function listGroupMembers(groupId: string): Promise<GroupMemberResponse[]> {
-  try {
-    const { data } = await client.get<GroupMemberResponse[]>(`/v1/groups/${groupId}/members`)
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() => client.get<GroupMemberResponse[]>(`/v1/groups/${groupId}/members`))
 }
 
 export async function addGroupMember(
   groupId: string,
   userId: string,
 ): Promise<GroupMemberResponse> {
-  try {
-    const { data } = await client.post<GroupMemberResponse>(`/v1/groups/${groupId}/members`, {
+  return apiRequest(() =>
+    client.post<GroupMemberResponse>(`/v1/groups/${groupId}/members`, {
       userId,
-    })
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+    }),
+  )
 }
 
 export async function removeGroupMember(groupId: string, userId: string): Promise<void> {
-  try {
-    await client.delete(`/v1/groups/${groupId}/members/${userId}`)
-  } catch (err) {
-    normalizeError(err)
-  }
+  await apiRequest(() => client.delete(`/v1/groups/${groupId}/members/${userId}`))
 }
 
 /**
@@ -115,48 +83,33 @@ export async function removeGroupMember(groupId: string, userId: string): Promis
  * responsible does not mean being a member.
  */
 export async function getMyStewardedGroups(): Promise<GroupListResponse[]> {
-  try {
-    const { data } = await client.get<GroupListResponse[]>('/v1/me/stewarded-groups')
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() => client.get<GroupListResponse[]>('/v1/me/stewarded-groups'))
 }
 
 export async function appointGroupSteward(
   groupId: string,
   userId: string,
 ): Promise<GroupStewardResponse> {
-  try {
-    const { data } = await client.post<GroupStewardResponse>(`/v1/groups/${groupId}/stewards`, {
+  return apiRequest(() =>
+    client.post<GroupStewardResponse>(`/v1/groups/${groupId}/stewards`, {
       userId,
-    })
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+    }),
+  )
 }
 
 export async function dismissGroupSteward(groupId: string, userId: string): Promise<void> {
-  try {
-    await client.delete(`/v1/groups/${groupId}/stewards/${userId}`)
-  } catch (err) {
-    normalizeError(err)
-  }
+  await apiRequest(() => client.delete(`/v1/groups/${groupId}/stewards/${userId}`))
 }
 
 export async function setGroupRelease(
   groupId: string,
   releasedForUse: boolean,
 ): Promise<GroupResponse> {
-  try {
-    const { data } = await client.put<GroupResponse>(`/v1/groups/${groupId}/release`, {
+  return apiRequest(() =>
+    client.put<GroupResponse>(`/v1/groups/${groupId}/release`, {
       releasedForUse,
-    })
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+    }),
+  )
 }
 
 /**
@@ -167,40 +120,29 @@ export async function setGroupRelease(
 export async function getGroupDeactivationPreview(
   groupId: string,
 ): Promise<GroupDeactivationPreviewResponse> {
-  try {
-    const { data } = await client.get<GroupDeactivationPreviewResponse>(
-      `/v1/groups/${groupId}/deactivation`,
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() =>
+    client.get<GroupDeactivationPreviewResponse>(`/v1/groups/${groupId}/deactivation`),
+  )
 }
 
 export async function setGroupDeactivation(
   groupId: string,
   deactivated: boolean,
 ): Promise<GroupResponse> {
-  try {
-    const { data } = await client.put<GroupResponse>(`/v1/groups/${groupId}/deactivation`, {
+  return apiRequest(() =>
+    client.put<GroupResponse>(`/v1/groups/${groupId}/deactivation`, {
       deactivated,
-    })
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+    }),
+  )
 }
 
 export async function setGroupProtection(
   groupId: string,
   protectedGroup: boolean,
 ): Promise<GroupResponse> {
-  try {
-    const { data } = await client.put<GroupResponse>(`/v1/groups/${groupId}/protection`, {
+  return apiRequest(() =>
+    client.put<GroupResponse>(`/v1/groups/${groupId}/protection`, {
       protectedGroup,
-    })
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+    }),
+  )
 }

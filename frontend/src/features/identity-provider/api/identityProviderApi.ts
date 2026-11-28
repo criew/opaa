@@ -6,43 +6,27 @@ import type {
   OidcProviderTestRequest,
   OidcProviderTestResponse,
 } from '@/shared/api/types'
-import { apiClient as client, normalizeError } from '@/shared/api/api'
+import { apiClient as client, apiRequest } from '@/shared/api/api'
 
 // identity providers (ADR-0025, admin API) - SYSTEM_ADMIN only. Public clients: there is
 // no secret anywhere in these payloads.
 export async function getOidcProviders(): Promise<OidcProviderResponse[]> {
-  try {
-    const { data } = await client.get<OidcProviderResponse[]>('/v1/admin/oidc-providers')
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() => client.get<OidcProviderResponse[]>('/v1/admin/oidc-providers'))
 }
 
 export async function createOidcProvider(
   request: OidcProviderRequest,
 ): Promise<OidcProviderResponse> {
-  try {
-    const { data } = await client.post<OidcProviderResponse>('/v1/admin/oidc-providers', request)
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() => client.post<OidcProviderResponse>('/v1/admin/oidc-providers', request))
 }
 
 export async function updateOidcProvider(
   providerId: string,
   request: OidcProviderRequest,
 ): Promise<OidcProviderResponse> {
-  try {
-    const { data } = await client.put<OidcProviderResponse>(
-      `/v1/admin/oidc-providers/${providerId}`,
-      request,
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() =>
+    client.put<OidcProviderResponse>(`/v1/admin/oidc-providers/${providerId}`, request),
+  )
 }
 
 /** The confirmations a switch-off or a deletion may need; only the set ones travel. */
@@ -68,14 +52,9 @@ function confirmationParams({
 export async function getOidcProviderImpact(
   providerId: string,
 ): Promise<OidcProviderImpactResponse> {
-  try {
-    const { data } = await client.get<OidcProviderImpactResponse>(
-      `/v1/admin/oidc-providers/${providerId}/impact`,
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() =>
+    client.get<OidcProviderImpactResponse>(`/v1/admin/oidc-providers/${providerId}/impact`),
+  )
 }
 
 /**
@@ -86,13 +65,11 @@ export async function deleteOidcProvider(
   providerId: string,
   confirmations: ProviderShutdownConfirmations = {},
 ): Promise<void> {
-  try {
-    await client.delete(`/v1/admin/oidc-providers/${providerId}`, {
+  await apiRequest(() =>
+    client.delete(`/v1/admin/oidc-providers/${providerId}`, {
       params: confirmationParams(confirmations),
-    })
-  } catch (err) {
-    normalizeError(err)
-  }
+    }),
+  )
 }
 
 /** Disabling needs the same confirmations as deleting; enabling none. */
@@ -101,50 +78,33 @@ export async function setOidcProviderEnabled(
   enabled: boolean,
   confirmations: ProviderShutdownConfirmations = {},
 ): Promise<OidcProviderResponse> {
-  try {
-    const { data } = await client.post<OidcProviderResponse>(
+  return apiRequest(() =>
+    client.post<OidcProviderResponse>(
       `/v1/admin/oidc-providers/${providerId}/${enabled ? 'enable' : 'disable'}`,
       null,
       { params: enabled ? undefined : confirmationParams(confirmations) },
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+    ),
+  )
 }
 
 export async function makeOidcProviderDefault(providerId: string): Promise<OidcProviderResponse> {
-  try {
-    const { data } = await client.post<OidcProviderResponse>(
-      `/v1/admin/oidc-providers/${providerId}/default`,
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() =>
+    client.post<OidcProviderResponse>(`/v1/admin/oidc-providers/${providerId}/default`),
+  )
 }
 
 export async function reorderOidcProviders(providerIds: string[]): Promise<OidcProviderResponse[]> {
-  try {
-    const { data } = await client.put<OidcProviderResponse[]>('/v1/admin/oidc-providers/order', {
+  return apiRequest(() =>
+    client.put<OidcProviderResponse[]>('/v1/admin/oidc-providers/order', {
       providerIds,
-    } satisfies OidcProviderOrderRequest)
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+    } satisfies OidcProviderOrderRequest),
+  )
 }
 
 export async function testOidcProvider(
   request: OidcProviderTestRequest,
 ): Promise<OidcProviderTestResponse> {
-  try {
-    const { data } = await client.post<OidcProviderTestResponse>(
-      '/v1/admin/oidc-providers/test',
-      request,
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() =>
+    client.post<OidcProviderTestResponse>('/v1/admin/oidc-providers/test', request),
+  )
 }

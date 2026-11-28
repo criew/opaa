@@ -7,7 +7,7 @@ import type {
   ServiceAccountRequest,
   ServiceAccountResponse,
 } from '@/shared/api/types'
-import { apiClient, normalizeError } from '@/shared/api/api'
+import { apiClient, apiRequest, normalizeError } from '@/shared/api/api'
 
 const ADMIN_PATH = '/v1/admin/service-accounts'
 
@@ -21,44 +21,24 @@ export async function listServiceAccounts(): Promise<ServiceAccountResponse[]> {
 }
 
 export async function getServiceAccount(id: string): Promise<ServiceAccountDetailResponse> {
-  try {
-    const { data } = await apiClient.get<ServiceAccountDetailResponse>(`${ADMIN_PATH}/${id}`)
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() => apiClient.get<ServiceAccountDetailResponse>(`${ADMIN_PATH}/${id}`))
 }
 
 export async function createServiceAccount(
   request: ServiceAccountRequest,
 ): Promise<ServiceAccountResponse> {
-  try {
-    const { data } = await apiClient.post<ServiceAccountResponse>(ADMIN_PATH, request)
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() => apiClient.post<ServiceAccountResponse>(ADMIN_PATH, request))
 }
 
 export async function updateServiceAccount(
   id: string,
   request: ServiceAccountRequest,
 ): Promise<ServiceAccountResponse> {
-  try {
-    const { data } = await apiClient.put<ServiceAccountResponse>(`${ADMIN_PATH}/${id}`, request)
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() => apiClient.put<ServiceAccountResponse>(`${ADMIN_PATH}/${id}`, request))
 }
 
 export async function deactivateServiceAccount(id: string): Promise<ServiceAccountResponse> {
-  try {
-    const { data } = await apiClient.post<ServiceAccountResponse>(`${ADMIN_PATH}/${id}/deactivate`)
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() => apiClient.post<ServiceAccountResponse>(`${ADMIN_PATH}/${id}/deactivate`))
 }
 
 export async function createServiceAccountToken(
@@ -66,36 +46,26 @@ export async function createServiceAccountToken(
   name: string,
   expiresAt: string,
 ): Promise<CreatedServiceAccountTokenResponse> {
-  try {
-    const { data } = await apiClient.post<CreatedServiceAccountTokenResponse>(
-      `${ADMIN_PATH}/${id}/tokens`,
-      { name, expiresAt },
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() =>
+    apiClient.post<CreatedServiceAccountTokenResponse>(`${ADMIN_PATH}/${id}/tokens`, {
+      name,
+      expiresAt,
+    }),
+  )
 }
 
 export async function revokeServiceAccountToken(id: string, tokenId: string): Promise<void> {
-  try {
-    await apiClient.delete(`${ADMIN_PATH}/${id}/tokens/${tokenId}`)
-  } catch (err) {
-    normalizeError(err)
-  }
+  await apiRequest(() => apiClient.delete(`${ADMIN_PATH}/${id}/tokens/${tokenId}`))
 }
 
 export async function listLibraryServiceAccountConsents(
   libraryId: string,
 ): Promise<LibraryServiceAccountConsentListResponse> {
-  try {
-    const { data } = await apiClient.get<LibraryServiceAccountConsentListResponse>(
+  return apiRequest(() =>
+    apiClient.get<LibraryServiceAccountConsentListResponse>(
       `/v1/libraries/${libraryId}/service-accounts`,
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+    ),
+  )
 }
 
 export async function setLibraryServiceAccountConsent(
@@ -103,26 +73,21 @@ export async function setLibraryServiceAccountConsent(
   serviceAccountId: string,
   expiresAt: string,
 ): Promise<LibraryServiceAccountConsentResponse> {
-  try {
-    const { data } = await apiClient.put<LibraryServiceAccountConsentResponse>(
+  return apiRequest(() =>
+    apiClient.put<LibraryServiceAccountConsentResponse>(
       `/v1/libraries/${libraryId}/service-accounts/${serviceAccountId}`,
       { expiresAt },
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+    ),
+  )
 }
 
 export async function revokeLibraryServiceAccountConsent(
   libraryId: string,
   serviceAccountId: string,
 ): Promise<void> {
-  try {
-    await apiClient.delete(`/v1/libraries/${libraryId}/service-accounts/${serviceAccountId}`)
-  } catch (err) {
-    normalizeError(err)
-  }
+  await apiRequest(() =>
+    apiClient.delete(`/v1/libraries/${libraryId}/service-accounts/${serviceAccountId}`),
+  )
 }
 
 export async function listServiceAccountChoices(

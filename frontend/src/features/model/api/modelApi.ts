@@ -24,56 +24,32 @@ import type {
   TranscriptionModelSettingsResponse,
 } from '@/shared/api/types'
 import { isAxiosError } from 'axios'
-import { apiClient as client, normalizeError } from '@/shared/api/api'
+import { apiClient as client, apiRequest, normalizeError } from '@/shared/api/api'
 
 // managed chat models ('s admin API) - SYSTEM_ADMIN only, same as the group/branding
 // admin endpoints. The API key is write-only: LlmModelResponse never carries it, only
 // apiKeySet (see LlmModelController's Javadoc).
 export async function getLlmModels(): Promise<LlmModelResponse[]> {
-  try {
-    const { data } = await client.get<LlmModelResponse[]>('/v1/admin/models')
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() => client.get<LlmModelResponse[]>('/v1/admin/models'))
 }
 
 export async function createLlmModel(request: LlmModelRequest): Promise<LlmModelResponse> {
-  try {
-    const { data } = await client.post<LlmModelResponse>('/v1/admin/models', request)
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() => client.post<LlmModelResponse>('/v1/admin/models', request))
 }
 
 export async function updateLlmModel(
   modelId: string,
   request: LlmModelRequest,
 ): Promise<LlmModelResponse> {
-  try {
-    const { data } = await client.put<LlmModelResponse>(`/v1/admin/models/${modelId}`, request)
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() => client.put<LlmModelResponse>(`/v1/admin/models/${modelId}`, request))
 }
 
 export async function deleteLlmModel(modelId: string): Promise<void> {
-  try {
-    await client.delete(`/v1/admin/models/${modelId}`)
-  } catch (err) {
-    normalizeError(err)
-  }
+  await apiRequest(() => client.delete(`/v1/admin/models/${modelId}`))
 }
 
 export async function activateLlmModel(modelId: string): Promise<LlmModelResponse> {
-  try {
-    const { data } = await client.post<LlmModelResponse>(`/v1/admin/models/${modelId}/activate`)
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() => client.post<LlmModelResponse>(`/v1/admin/models/${modelId}/activate`))
 }
 
 /** Records whether the model calls tools reliably; UNVERIFIED resets the statement. */
@@ -81,15 +57,9 @@ export async function setLlmModelToolCapability(
   modelId: string,
   request: LlmModelToolCapabilityRequest,
 ): Promise<LlmModelResponse> {
-  try {
-    const { data } = await client.put<LlmModelResponse>(
-      `/v1/admin/models/${modelId}/tool-capability`,
-      request,
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() =>
+    client.put<LlmModelResponse>(`/v1/admin/models/${modelId}/tool-capability`, request),
+  )
 }
 
 /** Starts a run of the tool-calling case base against the model; 409 while another check runs. */
@@ -97,15 +67,11 @@ export async function startLlmModelToolCheck(
   modelId: string,
   repetitions: number,
 ): Promise<LlmModelToolCheckResponse> {
-  try {
-    const { data } = await client.post<LlmModelToolCheckResponse>(
-      `/v1/admin/models/${modelId}/tool-checks`,
-      { repetitions },
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() =>
+    client.post<LlmModelToolCheckResponse>(`/v1/admin/models/${modelId}/tool-checks`, {
+      repetitions,
+    }),
+  )
 }
 
 /** The newest check of the model, `null` when there is none. */
@@ -128,24 +94,15 @@ export async function getLlmModelToolCheckReport(
   modelId: string,
   checkId: string,
 ): Promise<string> {
-  try {
-    const { data } = await client.get<string>(
-      `/v1/admin/models/${modelId}/tool-checks/${checkId}/report`,
-      { responseType: 'text' },
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() =>
+    client.get<string>(`/v1/admin/models/${modelId}/tool-checks/${checkId}/report`, {
+      responseType: 'text',
+    }),
+  )
 }
 
 export async function testLlmModel(request: LlmModelTestRequest): Promise<LlmModelTestResponse> {
-  try {
-    const { data } = await client.post<LlmModelTestResponse>('/v1/admin/models/test', request)
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() => client.post<LlmModelTestResponse>('/v1/admin/models/test', request))
 }
 
 /**
@@ -155,156 +112,88 @@ export async function testLlmModel(request: LlmModelTestRequest): Promise<LlmMod
 export async function discoverLlmModels(
   request: LlmModelDiscoveryRequest,
 ): Promise<LlmModelDiscoveryResponse> {
-  try {
-    const { data } = await client.post<LlmModelDiscoveryResponse>(
-      '/v1/admin/models/discover',
-      request,
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() =>
+    client.post<LlmModelDiscoveryResponse>('/v1/admin/models/discover', request),
+  )
 }
 
 // The rerank and transcription model roles: one stored entry each, SYSTEM_ADMIN only. apiKey
 // follows the same three-way convention as the chat models; a response carries apiKeySet only.
 export async function getRerankModelSettings(): Promise<RerankModelSettingsResponse> {
-  try {
-    const { data } = await client.get<RerankModelSettingsResponse>('/v1/admin/models/rerank')
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() => client.get<RerankModelSettingsResponse>('/v1/admin/models/rerank'))
 }
 
 export async function updateRerankModelSettings(
   request: RerankModelSettingsRequest,
 ): Promise<RerankModelSettingsResponse> {
-  try {
-    const { data } = await client.put<RerankModelSettingsResponse>(
-      '/v1/admin/models/rerank',
-      request,
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() =>
+    client.put<RerankModelSettingsResponse>('/v1/admin/models/rerank', request),
+  )
 }
 
 export async function testRerankModel(
   request: ModelRoleTestRequest,
 ): Promise<LlmModelTestResponse> {
-  try {
-    const { data } = await client.post<LlmModelTestResponse>(
-      '/v1/admin/models/rerank/test',
-      request,
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() =>
+    client.post<LlmModelTestResponse>('/v1/admin/models/rerank/test', request),
+  )
 }
 
 export async function getTranscriptionModelSettings(): Promise<TranscriptionModelSettingsResponse> {
-  try {
-    const { data } = await client.get<TranscriptionModelSettingsResponse>(
-      '/v1/admin/models/transcription',
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() =>
+    client.get<TranscriptionModelSettingsResponse>('/v1/admin/models/transcription'),
+  )
 }
 
 export async function updateTranscriptionModelSettings(
   request: TranscriptionModelSettingsRequest,
 ): Promise<TranscriptionModelSettingsResponse> {
-  try {
-    const { data } = await client.put<TranscriptionModelSettingsResponse>(
-      '/v1/admin/models/transcription',
-      request,
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() =>
+    client.put<TranscriptionModelSettingsResponse>('/v1/admin/models/transcription', request),
+  )
 }
 
 export async function testTranscriptionModel(
   request: ModelRoleTestRequest,
 ): Promise<LlmModelTestResponse> {
-  try {
-    const { data } = await client.post<LlmModelTestResponse>(
-      '/v1/admin/models/transcription/test',
-      request,
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() =>
+    client.post<LlmModelTestResponse>('/v1/admin/models/transcription/test', request),
+  )
 }
 
 /** Opens a session of the draft live service without audio and closes it again. */
 export async function testTranscriptionRealtimeModel(
   request: TranscriptionRealtimeTestRequest,
 ): Promise<LlmModelTestResponse> {
-  try {
-    const { data } = await client.post<LlmModelTestResponse>(
-      '/v1/admin/models/transcription/realtime/test',
-      request,
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() =>
+    client.post<LlmModelTestResponse>('/v1/admin/models/transcription/realtime/test', request),
+  )
 }
 
 export async function getTextRecognitionModelSettings(): Promise<TextRecognitionModelSettingsResponse> {
-  try {
-    const { data } = await client.get<TextRecognitionModelSettingsResponse>(
-      '/v1/admin/models/text-recognition',
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() =>
+    client.get<TextRecognitionModelSettingsResponse>('/v1/admin/models/text-recognition'),
+  )
 }
 
 export async function updateTextRecognitionModelSettings(
   request: TextRecognitionModelSettingsRequest,
 ): Promise<TextRecognitionModelSettingsResponse> {
-  try {
-    const { data } = await client.put<TextRecognitionModelSettingsResponse>(
-      '/v1/admin/models/text-recognition',
-      request,
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() =>
+    client.put<TextRecognitionModelSettingsResponse>('/v1/admin/models/text-recognition', request),
+  )
 }
 
 export async function testTextRecognitionModel(
   request: TextRecognitionTestRequest,
 ): Promise<TextRecognitionTestResponse> {
-  try {
-    const { data } = await client.post<TextRecognitionTestResponse>(
-      '/v1/admin/models/text-recognition/test',
-      request,
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() =>
+    client.post<TextRecognitionTestResponse>('/v1/admin/models/text-recognition/test', request),
+  )
 }
 
 export async function getEmbeddingInfo(): Promise<EmbeddingInfoResponse> {
-  try {
-    const { data } = await client.get<EmbeddingInfoResponse>('/v1/admin/models/embedding-info')
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() => client.get<EmbeddingInfoResponse>('/v1/admin/models/embedding-info'))
 }
 
 // The guided change of the embedding model (ADR-0061): probe and preview, confirmation, discard
@@ -312,52 +201,29 @@ export async function getEmbeddingInfo(): Promise<EmbeddingInfoResponse> {
 export async function probeEmbeddingModelChange(
   draft: EmbeddingModelDraft,
 ): Promise<EmbeddingModelProbeResponse> {
-  try {
-    const { data } = await client.post<EmbeddingModelProbeResponse>(
-      '/v1/admin/models/embedding/probe',
-      draft,
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() =>
+    client.post<EmbeddingModelProbeResponse>('/v1/admin/models/embedding/probe', draft),
+  )
 }
 
 export async function startEmbeddingModelChange(
   request: EmbeddingModelChangeRequest,
 ): Promise<EmbeddingReindexStatusResponse> {
-  try {
-    const { data } = await client.post<EmbeddingReindexStatusResponse>(
-      '/v1/admin/models/embedding/change',
-      request,
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() =>
+    client.post<EmbeddingReindexStatusResponse>('/v1/admin/models/embedding/change', request),
+  )
 }
 
 export async function discardEmbeddingModelChange(): Promise<EmbeddingReindexStatusResponse> {
-  try {
-    const { data } = await client.delete<EmbeddingReindexStatusResponse>(
-      '/v1/admin/models/embedding/change',
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() =>
+    client.delete<EmbeddingReindexStatusResponse>('/v1/admin/models/embedding/change'),
+  )
 }
 
 export async function changeEmbeddingModelEndpoint(
   draft: EmbeddingModelDraft,
 ): Promise<EmbeddingReindexStatusResponse> {
-  try {
-    const { data } = await client.put<EmbeddingReindexStatusResponse>(
-      '/v1/admin/models/embedding/endpoint',
-      draft,
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() =>
+    client.put<EmbeddingReindexStatusResponse>('/v1/admin/models/embedding/endpoint', draft),
+  )
 }

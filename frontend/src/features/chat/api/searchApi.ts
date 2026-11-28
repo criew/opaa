@@ -1,5 +1,5 @@
 import type { MetadataFilterOptionsResponse, SearchAvailabilityResponse } from '@/shared/api/types'
-import { apiClient as client, normalizeError } from '@/shared/api/api'
+import { apiClient as client, apiRequest, normalizeError } from '@/shared/api/api'
 
 /**
  * the Füllstand and the offered values of the filterable core fields in the caller's
@@ -31,10 +31,5 @@ export async function getMetadataFilterOptions(params: {
 
 /** whether the vector search answers right now; the chat shows a hint while it does not. */
 export async function getSearchAvailability(): Promise<SearchAvailabilityResponse> {
-  try {
-    const { data } = await client.get<SearchAvailabilityResponse>('/v1/search/availability')
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() => client.get<SearchAvailabilityResponse>('/v1/search/availability'))
 }

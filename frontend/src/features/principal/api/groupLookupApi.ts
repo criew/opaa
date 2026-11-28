@@ -1,14 +1,9 @@
 import type { GroupListResponse, SelectableGroupResponse } from '@/shared/api/types'
-import { apiClient as client, normalizeError } from '@/shared/api/api'
+import { apiClient as client, apiRequest } from '@/shared/api/api'
 
 /** The calling account's own groups. */
 export async function getMyGroups(): Promise<GroupListResponse[]> {
-  try {
-    const { data } = await client.get<GroupListResponse[]>('/v1/me/groups')
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() => client.get<GroupListResponse[]>('/v1/me/groups'))
 }
 
 /**
@@ -18,14 +13,11 @@ export async function getMyGroups(): Promise<GroupListResponse[]> {
  * group answers only to its complete name.
  */
 export async function searchSelectableGroups(query: string): Promise<SelectableGroupResponse[]> {
-  try {
-    const { data } = await client.get<SelectableGroupResponse[]>('/v1/groups/selectable', {
+  return apiRequest(() =>
+    client.get<SelectableGroupResponse[]>('/v1/groups/selectable', {
       params: { query },
-    })
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+    }),
+  )
 }
 
 /**
@@ -34,10 +26,5 @@ export async function searchSelectableGroups(query: string): Promise<SelectableG
  * interface there as well. Whatever cannot be resolved answers „nicht gefunden".
  */
 export async function resolveSelectableGroup(groupId: string): Promise<SelectableGroupResponse> {
-  try {
-    const { data } = await client.get<SelectableGroupResponse>(`/v1/groups/selectable/${groupId}`)
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() => client.get<SelectableGroupResponse>(`/v1/groups/selectable/${groupId}`))
 }

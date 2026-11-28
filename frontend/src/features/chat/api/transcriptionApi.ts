@@ -3,7 +3,7 @@ import type {
   TranscriptionResponse,
   TranscriptionVocabulary,
 } from '@/shared/api/types'
-import { apiClient as client, normalizeError } from '@/shared/api/api'
+import { apiClient as client, apiRequest, normalizeError } from '@/shared/api/api'
 import { useAuthStore } from '@/shared/session/authStore'
 import { getDevUser } from '@/shared/session/devAuth'
 
@@ -32,14 +32,9 @@ export async function openTranscriptionStream(): Promise<WebSocket> {
 
 /** Whether dictation works right now; answered from the role's last known state. */
 export async function getTranscriptionAvailability(): Promise<TranscriptionAvailabilityResponse> {
-  try {
-    const { data } = await client.get<TranscriptionAvailabilityResponse>(
-      '/v1/transcriptions/availability',
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() =>
+    client.get<TranscriptionAvailabilityResponse>('/v1/transcriptions/availability'),
+  )
 }
 
 /**

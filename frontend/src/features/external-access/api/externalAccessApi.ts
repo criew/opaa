@@ -11,31 +11,21 @@ import type {
   LibraryExternalAccessResponse,
   OwnExternalAccessTokenResponse,
 } from '@/shared/api/types'
-import { apiClient, normalizeError } from '@/shared/api/api'
+import { apiClient, apiRequest, normalizeError } from '@/shared/api/api'
 
 const PATH = '/v1/system/external-access'
 const TOKENS_PATH = '/v1/external-access/tokens'
 const ADMIN_TOKENS_PATH = '/v1/admin/external-access/tokens'
 
 export async function getExternalAccessSettings(): Promise<ExternalAccessSettingsResponse> {
-  try {
-    const { data } = await apiClient.get<ExternalAccessSettingsResponse>(PATH)
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() => apiClient.get<ExternalAccessSettingsResponse>(PATH))
 }
 
 /** The endpoint replaces the settings wholesale, so every value travels along. */
 export async function updateExternalAccessSettings(
   request: ExternalAccessSettingsUpdateRequest,
 ): Promise<ExternalAccessSettingsResponse> {
-  try {
-    const { data } = await apiClient.put<ExternalAccessSettingsResponse>(PATH, request)
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() => apiClient.put<ExternalAccessSettingsResponse>(PATH, request))
 }
 
 /**
@@ -44,14 +34,9 @@ export async function updateExternalAccessSettings(
  * system administration.
  */
 export async function getExternalAccessChannelInfo(): Promise<ExternalAccessChannelInfoResponse> {
-  try {
-    const { data } = await apiClient.get<ExternalAccessChannelInfoResponse>(
-      '/v1/external-access/settings',
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() =>
+    apiClient.get<ExternalAccessChannelInfoResponse>('/v1/external-access/settings'),
+  )
 }
 
 /**
@@ -84,20 +69,11 @@ export async function listOwnExternalAccessTokens(): Promise<OwnExternalAccessTo
 export async function createExternalAccessToken(
   request: CreateExternalAccessTokenRequest,
 ): Promise<CreatedExternalAccessTokenResponse> {
-  try {
-    const { data } = await apiClient.post<CreatedExternalAccessTokenResponse>(TOKENS_PATH, request)
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() => apiClient.post<CreatedExternalAccessTokenResponse>(TOKENS_PATH, request))
 }
 
 export async function revokeOwnExternalAccessToken(tokenId: string): Promise<void> {
-  try {
-    await apiClient.delete(`${TOKENS_PATH}/${tokenId}`)
-  } catch (err) {
-    normalizeError(err)
-  }
+  await apiRequest(() => apiClient.delete(`${TOKENS_PATH}/${tokenId}`))
 }
 
 /**
@@ -125,11 +101,7 @@ export async function listAllExternalAccessTokens(filter: {
 }
 
 export async function blockExternalAccessToken(tokenId: string): Promise<void> {
-  try {
-    await apiClient.post(`${ADMIN_TOKENS_PATH}/${tokenId}/block`)
-  } catch (err) {
-    normalizeError(err)
-  }
+  await apiRequest(() => apiClient.post(`${ADMIN_TOKENS_PATH}/${tokenId}/block`))
 }
 
 /** Revokes every still effective token of a person; returns how many that were. */
@@ -155,25 +127,17 @@ export async function updateLibraryExternalAccess(
   enabled: boolean,
   expiresAt: string | null,
 ): Promise<LibraryExternalAccessResponse> {
-  try {
-    const { data } = await apiClient.put<LibraryExternalAccessResponse>(
+  return apiRequest(() =>
+    apiClient.put<LibraryExternalAccessResponse>(
       `/v1/libraries/${libraryId}/external-access`,
       enabled ? { enabled, expiresAt } : { enabled },
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+    ),
+  )
 }
 
 /** The libraries currently released for external access (system administration only). */
 export async function getExternalAccessLibraries(): Promise<ExternalAccessLibraryResponse[]> {
-  try {
-    const { data } = await apiClient.get<ExternalAccessLibraryResponse[]>(
-      '/v1/admin/external-access/libraries',
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() =>
+    apiClient.get<ExternalAccessLibraryResponse[]>('/v1/admin/external-access/libraries'),
+  )
 }

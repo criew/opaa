@@ -7,26 +7,16 @@ import type {
   LockedAccountChatRetention,
   LockedAccountChatRetentionUpdate,
 } from '@/shared/api/types'
-import { apiClient as client, normalizeError } from '@/shared/api/api'
+import { apiClient as client, apiRequest } from '@/shared/api/api'
 
 const BASE = '/v1/admin/retention'
 
 async function read<T>(path: string): Promise<T> {
-  try {
-    const { data } = await client.get<T>(`${BASE}/${path}`)
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() => client.get<T>(`${BASE}/${path}`))
 }
 
 async function write<T>(path: string, body: object): Promise<T> {
-  try {
-    const { data } = await client.put<T>(`${BASE}/${path}`, body)
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() => client.put<T>(`${BASE}/${path}`, body))
 }
 
 /** The periods of the automatic chat cleanup (system administration only). */

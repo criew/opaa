@@ -1,5 +1,5 @@
 import type { UserSummary } from '@/shared/api/types'
-import { apiClient as client, normalizeError } from '@/shared/api/api'
+import { apiClient as client, apiRequest } from '@/shared/api/api'
 
 // Reachable for any authenticated organization member, unlike the administration's account list
 // (GET /v1/admin/users): the member/grant pickers (UserPicker, SubjectPicker) search here.
@@ -9,10 +9,5 @@ import { apiClient as client, normalizeError } from '@/shared/api/api'
 // passed straight through and yields an empty result (UserService#searchInOrganization), never a
 // fallback list, so a caller must always supply the person's typed input here.
 export async function getUserSummaries(query: string): Promise<UserSummary[]> {
-  try {
-    const { data } = await client.get<UserSummary[]>('/v1/users', { params: { query } })
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() => client.get<UserSummary[]>('/v1/users', { params: { query } }))
 }
