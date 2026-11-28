@@ -77,8 +77,8 @@ public class DetailPageExtractor {
 
   /**
    * Fetches {@code entryUrl} and extracts its main content per {@code extraction}; redirects only
-   * within its own origin ({@link RedirectFollowingFetcher.RedirectPolicy#REJECT_OFF_ORIGIN}), since
-   * the link is feed-operator content.
+   * within its own origin ({@link RedirectFollowingFetcher.RedirectPolicy#REJECT_OFF_ORIGIN}),
+   * since the link is feed-operator content.
    *
    * @throws RejectedByRemoteException on 403, 429 past the retries, an off-origin redirect or a
    *     protocol downgrade
@@ -166,7 +166,8 @@ public class DetailPageExtractor {
   /**
    * Sends the detail-page request, following up to {@link RedirectFollowingFetcher#MAX_REDIRECTS}
    * same-origin redirects; an off-origin one is rejected before contact and remapped to {@link
-   * RejectedByRemoteException}. {@code authHeader} therefore never leaves {@code entryUrl}'s origin.
+   * RejectedByRemoteException}. {@code authHeader} therefore never leaves {@code entryUrl}'s
+   * origin.
    */
   private HttpResponse<InputStream> sendDetailPageRequest(
       HttpClient httpClient,

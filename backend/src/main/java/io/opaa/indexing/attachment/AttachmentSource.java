@@ -30,7 +30,8 @@ public sealed interface AttachmentSource {
    * file and deletes it once {@code AttachmentIndexer#indexAll} returns.
    *
    * @param fileName display name for format detection, never identity
-   * @param filePathIdentity the unique {@code file_path} it is stored under (ADR-0022, Entscheidung 2)
+   * @param filePathIdentity the unique {@code file_path} it is stored under (ADR-0022, Entscheidung
+   *     2)
    * @param remoteVersion the source's change marker, or {@code null} for a source without one
    */
   record LocalFile(Path file, String fileName, String filePathIdentity, String remoteVersion)

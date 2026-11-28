@@ -5,9 +5,9 @@ import org.xml.sax.Attributes;
 import org.xml.sax.SAXException;
 
 /**
- * Tika body handler writing a form feed ({@link ChunkLocationResolver#PAGE_BREAK}) at every page start
- * after the first ({@code <div class="page">}), turned into "S. n" locations and stripped by {@link
- * ChunkingService} before embedding.
+ * Tika body handler writing a form feed ({@link ChunkLocationResolver#PAGE_BREAK}) at every page
+ * start after the first ({@code <div class="page">}), turned into "S. n" locations and stripped by
+ * {@link ChunkingService} before embedding.
  */
 public final class PageMarkingContentHandler extends BodyContentHandler {
 

@@ -108,10 +108,10 @@ public class PermissionHistoryService {
   }
 
   /**
-   * The target's side of {@link #recordGrantTransferredOut}: closes the target's interval on the asset
-   * and opens the one it holds from then on; {@code grant} must carry the post-transfer values. A
-   * second call for the same chain at the same boundary corrects the just-opened interval instead of
-   * leaving an empty one.
+   * The target's side of {@link #recordGrantTransferredOut}: closes the target's interval on the
+   * asset and opens the one it holds from then on; {@code grant} must carry the post-transfer
+   * values. A second call for the same chain at the same boundary corrects the just-opened interval
+   * instead of leaving an empty one.
    */
   public void recordGrantTransferredIn(
       AssetGrant grant, UUID actorUserId, UUID transferId, Instant at) {
@@ -182,9 +182,9 @@ public class PermissionHistoryService {
 
   /**
    * Closes the open membership interval (keeping its cause) and writes a {@link
-   * GroupMembershipHistory#terminal} marker with {@code cause}, which must be a closing cause ({@code
-   * REMOVED}, {@code DIRECTORY_SYNC_REMOVED}, {@code IDENTITY_PROVIDER_REMOVED}, {@code GROUP_DELETED}
-   * or {@code GROUP_DEACTIVATED}).
+   * GroupMembershipHistory#terminal} marker with {@code cause}, which must be a closing cause
+   * ({@code REMOVED}, {@code DIRECTORY_SYNC_REMOVED}, {@code IDENTITY_PROVIDER_REMOVED}, {@code
+   * GROUP_DELETED} or {@code GROUP_DEACTIVATED}).
    */
   public void recordMembershipRemoved(
       UUID groupId,
@@ -276,9 +276,9 @@ public class PermissionHistoryService {
 
   /**
    * Every asset id of {@code assetType} a grant covered at {@code asOf} for {@code userId} - the
-   * formula of {@link AssetAccessService#readableAssetIds} against the history tables. Before {@link
-   * PermissionHistoryRetentionService#retentionCutoff()} the answer is empty, indistinguishable from
-   * "no access"; callers must compare {@code asOf} with the cutoff first.
+   * formula of {@link AssetAccessService#readableAssetIds} against the history tables. Before
+   * {@link PermissionHistoryRetentionService#retentionCutoff()} the answer is empty,
+   * indistinguishable from "no access"; callers must compare {@code asOf} with the cutoff first.
    */
   @Transactional(readOnly = true)
   public Set<UUID> readableAssetIdsAsOf(

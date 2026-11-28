@@ -66,8 +66,8 @@ public interface SourceConnectionResolver {
   }
 
   /**
-   * Secret to retry with once the source rejected {@code rejected}; as {@link #currentSecret} unless
-   * the port can renew. Asked at most once per rejected value per run.
+   * Secret to retry with once the source rejected {@code rejected}; as {@link #currentSecret}
+   * unless the port can renew. Asked at most once per rejected value per run.
    *
    * @throws SourceConnectionBlockedException when the library may not be reached now
    */

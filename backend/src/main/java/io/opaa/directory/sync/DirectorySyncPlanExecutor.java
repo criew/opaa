@@ -44,9 +44,9 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * Computes and, when requested and plausible, applies the diff between the database and an
  * already-fetched {@link DirectorySnapshot}. A run sees only its provider's accounts and {@code
- * ORG_UNIT} groups (ADR-0036, Entscheidung 2), matches groups by {@link Group#getExternalId()}; flat
- * membership. {@link #buildPlan} mutates nothing; above the threshold a plan is stored and {@link
- * #confirmPlan} applies it only while its fingerprint matches (Entscheidung 3).
+ * ORG_UNIT} groups (ADR-0036, Entscheidung 2), matches groups by {@link Group#getExternalId()};
+ * flat membership. {@link #buildPlan} mutates nothing; above the threshold a plan is stored and
+ * {@link #confirmPlan} applies it only while its fingerprint matches (Entscheidung 3).
  */
 @Service
 class DirectorySyncPlanExecutor {
@@ -355,8 +355,9 @@ class DirectorySyncPlanExecutor {
 
   /**
    * Replaces this provider's pending plan (ADR-0036, Entscheidung 3) in this class's transaction
-   * ({@code uk_directory_sync_pending_plans_provider}). The new plan keeps the creation time of the one
-   * it replaces, as reported by {@code plan.pending.age}; a first plan takes the database clock.
+   * ({@code uk_directory_sync_pending_plans_provider}). The new plan keeps the creation time of the
+   * one it replaces, as reported by {@code plan.pending.age}; a first plan takes the database
+   * clock.
    */
   private void storePendingPlan(SyncTarget target, SyncReport report, SyncPlan plan) {
     Optional<DirectorySyncPendingPlan> replaced =
@@ -628,8 +629,8 @@ class DirectorySyncPlanExecutor {
   }
 
   /**
-   * Which accounts of this provider the run would lock or unlock: locked when reported disabled or no
-   * longer reported, active otherwise; no account status means no change. The last login-capable
+   * Which accounts of this provider the run would lock or unlock: locked when reported disabled or
+   * no longer reported, active otherwise; no account status means no change. The last login-capable
    * system administrator is never locked (ADR-0036, Entscheidung 6), via the ADR-0033 guard whose
    * advisory lock holds until the caller's transaction commits.
    */
@@ -920,8 +921,8 @@ class DirectorySyncPlanExecutor {
   /**
    * Applies the account half of the plan, each lock and unlock with its own audit entry; the
    * account-state history follows in the database. A lock is never refused for open succession
-   * (ADR-0036, Entscheidung 6); its {@code LocalAccountAccessEndedEvent} lapses access tokens in the
-   * same transaction (ADR-0035).
+   * (ADR-0036, Entscheidung 6); its {@code LocalAccountAccessEndedEvent} lapses access tokens in
+   * the same transaction (ADR-0035).
    */
   private void applyAccountStates(
       SyncTarget target, Instant now, SyncPlan plan, UUID correlationRef) {

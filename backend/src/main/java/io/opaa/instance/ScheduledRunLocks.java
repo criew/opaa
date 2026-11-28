@@ -3,8 +3,8 @@ package io.opaa.instance;
 /**
  * Lock periods of every {@code @SchedulerLock} (ADR-0053, Entscheidung 7). {@code lockAtLeastFor}
  * covers clock skew between instances firing the same cron and stays below the interval; a
- * fixed-delay run covers its interval minus a margin. {@code lockAtMostFor} only rescues a lock of a
- * dead instance and lies well above the longest expected run.
+ * fixed-delay run covers its interval minus a margin. {@code lockAtMostFor} only rescues a lock of
+ * a dead instance and lies well above the longest expected run.
  */
 public final class ScheduledRunLocks {
 

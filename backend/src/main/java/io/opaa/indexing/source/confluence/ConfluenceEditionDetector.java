@@ -12,10 +12,10 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Detects the edition without credentials (ADR-0023, Entscheidung 2): {@code _edge/tenant_info} with
- * a {@code cloudId} means Cloud, else {@code /status} or {@code /rest/api/space?limit=1} means Data
- * Center; the host name is never consulted. A connection-level failure counts as "signature not
- * met", except a target-validation rejection, which surfaces as a configuration problem.
+ * Detects the edition without credentials (ADR-0023, Entscheidung 2): {@code _edge/tenant_info}
+ * with a {@code cloudId} means Cloud, else {@code /status} or {@code /rest/api/space?limit=1} means
+ * Data Center; the host name is never consulted. A connection-level failure counts as "signature
+ * not met", except a target-validation rejection, which surfaces as a configuration problem.
  */
 @DataFlow("source-confluence")
 public final class ConfluenceEditionDetector {

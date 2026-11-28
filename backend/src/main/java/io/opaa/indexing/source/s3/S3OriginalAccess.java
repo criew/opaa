@@ -36,9 +36,10 @@ public class S3OriginalAccess {
   }
 
   /**
-   * Downloads the object {@code filePath} names into a temp file <b>the caller deletes</b>, or empty
-   * when it resolves to no object of this library: bad path or configuration, key outside the scopes,
-   * object gone, archived, oversize, or {@code 403} on the object (AWS without {@code s3:ListBucket}).
+   * Downloads the object {@code filePath} names into a temp file <b>the caller deletes</b>, or
+   * empty when it resolves to no object of this library: bad path or configuration, key outside the
+   * scopes, object gone, archived, oversize, or {@code 403} on the object (AWS without {@code
+   * s3:ListBucket}).
    *
    * @throws S3AccessException when the store is unreachable or refuses the request as a whole
    */

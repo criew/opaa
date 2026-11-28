@@ -29,9 +29,9 @@ import java.util.UUID;
 import org.springframework.stereotype.Component;
 
 /**
- * The model roles of this instance for the disclosure, with address and model, never the key. A role
- * sends data when switched on and bound. Stored roles carry their storage time; a role without a row
- * answers its factory default (off, no address) without one.
+ * The model roles of this instance for the disclosure, with address and model, never the key. A
+ * role sends data when switched on and bound. Stored roles carry their storage time; a role without
+ * a row answers its factory default (off, no address) without one.
  */
 @Component
 class LlmInstanceState implements InstanceStateSource {

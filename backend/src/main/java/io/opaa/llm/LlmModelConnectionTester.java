@@ -27,9 +27,10 @@ import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
 
 /**
- * Probes a managed chat model's endpoint with a bounded one-token completion and reports unreachable,
- * not authenticated and unknown model apart, in German. A foreign address passes {@link
- * ModelAddressPolicy} first; the stored key goes only to the stored {@code baseUrl}'s origin.
+ * Probes a managed chat model's endpoint with a bounded one-token completion and reports
+ * unreachable, not authenticated and unknown model apart, in German. A foreign address passes
+ * {@link ModelAddressPolicy} first; the stored key goes only to the stored {@code baseUrl}'s
+ * origin.
  */
 @DataFlow("model-endpoint")
 @Service
@@ -62,7 +63,8 @@ public class LlmModelConnectionTester {
    * the stored key, same-origin only.
    *
    * @throws NotFoundException 404 when {@code modelId} is set but no such model exists
-   * @throws ValidationException 400 for a foreign origin with stored key, or credentials in {@code baseUrl}
+   * @throws ValidationException 400 for a foreign origin with stored key, or credentials in {@code
+   *     baseUrl}
    */
   public TestOutcome test(
       String baseUrl, String modelIdentifier, String apiKey, UUID modelId, BigDecimal temperature) {

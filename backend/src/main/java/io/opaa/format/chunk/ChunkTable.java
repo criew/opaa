@@ -7,9 +7,9 @@ import java.util.Optional;
 import org.springframework.ai.document.Document;
 
 /**
- * The table a chunk belongs to and its total size, so the answer context can load small tables whole;
- * stored under {@link ChunkMetadataKeys#TABLE_METADATA_KEY} as {@code {"id": n, "characters": m}}.
- * {@code id} is the table's 1-based ordinal in its document.
+ * The table a chunk belongs to and its total size, so the answer context can load small tables
+ * whole; stored under {@link ChunkMetadataKeys#TABLE_METADATA_KEY} as {@code {"id": n,
+ * "characters": m}}. {@code id} is the table's 1-based ordinal in its document.
  */
 public record ChunkTable(int id, int characters) {
 

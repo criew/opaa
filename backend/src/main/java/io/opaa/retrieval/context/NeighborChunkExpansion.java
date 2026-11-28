@@ -18,10 +18,10 @@ import org.springframework.stereotype.Component;
 
 /**
  * Widens the answer's selection by neighbours ({@code chunk_index ± radius}) after the pipeline;
- * ranking and search hits stay unchanged. {@link NeighborChunkProperties#maxAddedCharacters} is spent
- * in rank order: one direct neighbour per chunk, then whole small tables, then nearest-first rest;
- * what does not fit is skipped. Output is ordered as continuous excerpts; each chunk keeps its own
- * citation target.
+ * ranking and search hits stay unchanged. {@link NeighborChunkProperties#maxAddedCharacters} is
+ * spent in rank order: one direct neighbour per chunk, then whole small tables, then nearest-first
+ * rest; what does not fit is skipped. Output is ordered as continuous excerpts; each chunk keeps
+ * its own citation target.
  */
 @Component
 public class NeighborChunkExpansion {

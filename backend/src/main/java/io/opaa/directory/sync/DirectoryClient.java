@@ -13,8 +13,8 @@ public interface DirectoryClient {
    * Reads the complete state of <b>one identity provider's</b> directory: its groups and, if
    * reported, its accounts' state.
    *
-   * @throws DirectoryUnavailableException if the directory cannot be reached or answers with an error;
-   *     never for "no groups", which is a valid, empty {@link DirectorySnapshot}.
+   * @throws DirectoryUnavailableException if the directory cannot be reached or answers with an
+   *     error; never for "no groups", which is a valid, empty {@link DirectorySnapshot}.
    */
   DirectorySnapshot fetchSnapshot(UUID organizationId, UUID providerId)
       throws DirectoryUnavailableException;

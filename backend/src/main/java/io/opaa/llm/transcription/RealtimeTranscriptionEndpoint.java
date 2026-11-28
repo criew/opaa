@@ -8,9 +8,9 @@ import java.net.URI;
 import java.util.Locale;
 
 /**
- * The stored live upstream (ADR-0072): dialect, WebSocket address, model, key to send (own, else the
- * batch key) and the installation's session cap. Unconfigured without protocol, address or model.
- * Storing it is its switch; the batch switch is {@link RealtimeTranscriptionRole}'s. {@link
+ * The stored live upstream (ADR-0072): dialect, WebSocket address, model, key to send (own, else
+ * the batch key) and the installation's session cap. Unconfigured without protocol, address or
+ * model. Storing it is its switch; the batch switch is {@link RealtimeTranscriptionRole}'s. {@link
  * #toString()} never names the key.
  */
 public record RealtimeTranscriptionEndpoint(

@@ -22,8 +22,8 @@ import org.springframework.stereotype.Component;
 /**
  * The lockout after failed sign-ins (ADR-0033, Entscheidungen 9, 13; ADR-0060, Entscheidung 17): at
  * the threshold of {@link LocalAuthSettingsService#lockoutPolicy()} the account is locked for the
- * duration in force ({@code FAILED_LOGINS}), audited once, metered, counter reset; never re-locked or
- * extended. Decided under {@code LocalLoginService}'s row lock. No mail or session revocation; a
+ * duration in force ({@code FAILED_LOGINS}), audited once, metered, counter reset; never re-locked
+ * or extended. Decided under {@code LocalLoginService}'s row lock. No mail or session revocation; a
  * changed rule moves no running lockout.
  */
 @Component

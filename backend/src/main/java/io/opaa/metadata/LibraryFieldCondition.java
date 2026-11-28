@@ -10,9 +10,9 @@ import java.util.UUID;
 
 /**
  * One {@link MetadataFilter} condition on a library field, identified by {@code (libraryId,
- * fieldKey)}, never the key alone. Exactly one shape is set by field type: {@code codes} for SELECT,
- * the inclusive window for DATE (span semantics as in {@link MetadataFilter}), {@code value} for
- * PATTERN, matched exactly, never as prefix or substring.
+ * fieldKey)}, never the key alone. Exactly one shape is set by field type: {@code codes} for
+ * SELECT, the inclusive window for DATE (span semantics as in {@link MetadataFilter}), {@code
+ * value} for PATTERN, matched exactly, never as prefix or substring.
  */
 public record LibraryFieldCondition(
     UUID libraryId,

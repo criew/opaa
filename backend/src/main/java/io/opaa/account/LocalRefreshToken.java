@@ -11,10 +11,10 @@ import java.util.Objects;
 import java.util.UUID;
 
 /**
- * One refresh token of a local session (ADR-0033, Entscheidung 7); only its HMAC is stored. Rotation
- * is atomic via {@link LocalRefreshTokenRepository#rotateIfActive}, never read-then-write here.
- * {@link #getExpiresAt()} is the idle limit, {@link #getFamilyExpiresAt()} the absolute end every
- * successor inherits.
+ * One refresh token of a local session (ADR-0033, Entscheidung 7); only its HMAC is stored.
+ * Rotation is atomic via {@link LocalRefreshTokenRepository#rotateIfActive}, never read-then-write
+ * here. {@link #getExpiresAt()} is the idle limit, {@link #getFamilyExpiresAt()} the absolute end
+ * every successor inherits.
  */
 @Entity
 @Table(name = "local_refresh_tokens")

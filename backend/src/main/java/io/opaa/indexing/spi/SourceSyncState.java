@@ -22,10 +22,10 @@ import org.hibernate.type.SqlTypes;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Resumption state of a library whose connector lists completely (ADR-0023, Entscheidung 4; ADR-0027,
- * Entscheidung 3): completed scopes of the running full sync, last full sync, incremental cursors.
- * Absent or deleted means the next run is a full one from scratch; a state written under another
- * {@code SyncStateBasis} is discarded ({@link #adoptSettingsBasis}).
+ * Resumption state of a library whose connector lists completely (ADR-0023, Entscheidung 4;
+ * ADR-0027, Entscheidung 3): completed scopes of the running full sync, last full sync, incremental
+ * cursors. Absent or deleted means the next run is a full one from scratch; a state written under
+ * another {@code SyncStateBasis} is discarded ({@link #adoptSettingsBasis}).
  */
 @Entity
 @Table(name = "source_sync_state")

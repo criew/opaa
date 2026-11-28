@@ -12,8 +12,8 @@ import java.util.Set;
 import java.util.regex.Pattern;
 
 /**
- * Connector settings of a Dropbox library: 1-50 {@code folders} (with {@code teamSpace}) or, under a
- * profile marked {@code teamApp}, 1-50 {@code teamFolders} by namespace, plus {@code
+ * Connector settings of a Dropbox library: 1-50 {@code folders} (with {@code teamSpace}) or, under
+ * a profile marked {@code teamApp}, 1-50 {@code teamFolders} by namespace, plus {@code
  * fullSyncIntervalDays}. No secret.
  *
  * @param folders normalised absolute paths, none inside another (case-insensitive)

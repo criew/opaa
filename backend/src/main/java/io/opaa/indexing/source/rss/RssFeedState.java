@@ -1,6 +1,5 @@
 package io.opaa.indexing.source.rss;
 
-import io.opaa.knowledge.Document;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -11,8 +10,8 @@ import java.util.UUID;
 
 /**
  * {@code ETag}/{@code Last-Modified} last seen per {@code (libraryId, feedUrl)} (ADR-0017), for the
- * conditional GET. Keyed per library and cascaded on its deletion, so a new library on the same feed
- * never inherits a stale row and a {@code 304} on its first run.
+ * conditional GET. Keyed per library and cascaded on its deletion, so a new library on the same
+ * feed never inherits a stale row and a {@code 304} on its first run.
  */
 @Entity
 @Table(

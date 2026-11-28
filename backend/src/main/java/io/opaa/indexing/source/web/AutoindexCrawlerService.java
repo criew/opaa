@@ -407,8 +407,8 @@ public class AutoindexCrawlerService {
   }
 
   /**
-   * Fixed upper bound on one directory page, far above a listing of {@link CrawlProperties#maxEntries}
-   * entries.
+   * Fixed upper bound on one directory page, far above a listing of {@link
+   * CrawlProperties#maxEntries} entries.
    */
   static final int MAX_LISTING_BYTES = 8 * 1024 * 1024;
 
@@ -786,8 +786,8 @@ public class AutoindexCrawlerService {
   }
 
   /**
-   * Whether the absolute link {@code absoluteHref} on the page from {@code baseUrl} targets the same
-   * origin, like {@link RedirectFollowingFetcher#sameOrigin}.
+   * Whether the absolute link {@code absoluteHref} on the page from {@code baseUrl} targets the
+   * same origin, like {@link RedirectFollowingFetcher#sameOrigin}.
    */
   private static boolean isSameOriginAsBase(String baseUrl, String absoluteHref) {
     try {

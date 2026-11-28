@@ -18,8 +18,8 @@ import org.springframework.web.filter.OncePerRequestFilter;
 /**
  * Authenticates every request as a configured development user via a synthetic {@link Jwt}; no
  * token is parsed or verified. Downstream code sees the same principal as under {@code oidc}. The
- * user is chosen per request by {@value #DEV_USER_HEADER}, else the default; an unknown subject gets
- * 401. Every request counts as a recent sign-in for {@link RecentLoginPolicy}.
+ * user is chosen per request by {@value #DEV_USER_HEADER}, else the default; an unknown subject
+ * gets 401. Every request counts as a recent sign-in for {@link RecentLoginPolicy}.
  */
 public class DevAuthFilter extends OncePerRequestFilter {
 

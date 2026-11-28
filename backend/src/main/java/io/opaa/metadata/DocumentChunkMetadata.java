@@ -6,10 +6,11 @@ import java.util.Set;
 
 /**
  * The metadata a document lends to its chunks (ADR-0024, Entscheidung 5). A key of {@link
- * #managedKeys()} absent from {@link #values()} is removed from the chunks, so the managed set lists
- * the library's fields even without values; keys outside it are never touched.
+ * #managedKeys()} absent from {@link #values()} is removed from the chunks, so the managed set
+ * lists the library's fields even without values; keys outside it are never touched.
  *
- * @param contextTitle the Kernfeld Titel for the prefix; {@code null} lets the caller's fallback apply
+ * @param contextTitle the Kernfeld Titel for the prefix; {@code null} lets the caller's fallback
+ *     apply
  */
 public record DocumentChunkMetadata(
     Map<String, Object> values,

@@ -36,9 +36,9 @@ import org.springframework.ai.document.Document;
 
 /**
  * The PDF pipeline via PDFBox: with an outline every entry is a heading at its level (no depth cap;
- * several entries split a page), else one chunk per non-blank page; anchors name pages. Each page is
- * extracted once; ruled tables one line per row ({@link PdfPageText}). All-blank text, or over half
- * the pages image-only, is {@code NO_EXTRACTABLE_TEXT}. Bounded by {@link
+ * several entries split a page), else one chunk per non-blank page; anchors name pages. Each page
+ * is extracted once; ruled tables one line per row ({@link PdfPageText}). All-blank text, or over
+ * half the pages image-only, is {@code NO_EXTRACTABLE_TEXT}. Bounded by {@link
  * ParserLimitProperties#maxTextCharacters()}, {@link ParserLimitProperties#maxPdfPages()}, {@link
  * PdfLoading}, {@link #MAX_OUTLINE_DEPTH} and {@link #MAX_OUTLINE_ITEMS}, each item visited once.
  */
@@ -312,9 +312,9 @@ public class PdfDocumentFormat extends FileDocumentFormat<PdfDocumentFormat.PdfC
   private record Attribution(String head, List<String> bodies) {}
 
   /**
-   * Splits {@code rangeText} among the entries of {@code run} and the run's head by locating each title
-   * in order, also for a single entry. If any title is not found verbatim, the whole range goes to the
-   * last entry without head.
+   * Splits {@code rangeText} among the entries of {@code run} and the run's head by locating each
+   * title in order, also for a single entry. If any title is not found verbatim, the whole range
+   * goes to the last entry without head.
    */
   private static Attribution splitAmongSiblingTitles(String rangeText, List<OutlineEntry> run) {
     List<Integer> starts = new ArrayList<>(run.size());

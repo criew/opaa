@@ -26,10 +26,10 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 /**
- * {@code opaa.model.role.available} (1/0 per {@code role}) from state the roles already keep: optional
- * roles {@link OptionalRoleState#READY} 1, {@code UNREACHABLE} 0; chat and embedding 1 while
- * configured unless the last real call or probe failed to reach ({@link ModelCallOutcomes}). Off or
- * unconfigured roles have no series. {@link #refresh} runs on every instance (ADR-0053).
+ * {@code opaa.model.role.available} (1/0 per {@code role}) from state the roles already keep:
+ * optional roles {@link OptionalRoleState#READY} 1, {@code UNREACHABLE} 0; chat and embedding 1
+ * while configured unless the last real call or probe failed to reach ({@link ModelCallOutcomes}).
+ * Off or unconfigured roles have no series. {@link #refresh} runs on every instance (ADR-0053).
  */
 @Component
 public class ModelRoleAvailability {

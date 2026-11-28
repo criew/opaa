@@ -20,9 +20,9 @@ import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
  * Gauges read outside the scrape (ADR-0071) by {@link PolledGaugeRefresher} every {@link
- * #interval()} on a thread of its own. A failed read is {@code NaN} and warns once until it succeeds;
- * before the first read every gauge is {@code NaN}. Per instance (ADR-0053): every instance reports
- * the same installation-wide value, so dashboards take {@code max by (...)}.
+ * #interval()} on a thread of its own. A failed read is {@code NaN} and warns once until it
+ * succeeds; before the first read every gauge is {@code NaN}. Per instance (ADR-0053): every
+ * instance reports the same installation-wide value, so dashboards take {@code max by (...)}.
  */
 public final class PolledGauges {
 

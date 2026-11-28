@@ -14,9 +14,9 @@ import java.util.function.Supplier;
 
 /**
  * Everything one RSS run shares across entries and attachments. {@link #authHeaderFor} withholds
- * {@code Authorization} outside the feed's origin; {@link #authHeader} is asked before every request.
- * {@link #requestBudget} bounds every request of the run. {@link #anyEntryDeferred} is the only
- * mutable field, never reset, and decides whether the conditional-GET state may be saved.
+ * {@code Authorization} outside the feed's origin; {@link #authHeader} is asked before every
+ * request. {@link #requestBudget} bounds every request of the run. {@link #anyEntryDeferred} is the
+ * only mutable field, never reset, and decides whether the conditional-GET state may be saved.
  */
 public record RssFeedRunContext(
     HttpClient httpClient,

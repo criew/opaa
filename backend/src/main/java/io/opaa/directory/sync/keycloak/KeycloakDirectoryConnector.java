@@ -17,10 +17,10 @@ import org.slf4j.LoggerFactory;
 import tools.jackson.databind.JsonNode;
 
 /**
- * The Keycloak Admin REST API read as a {@link DirectorySnapshot} (ADR-0036 Entscheidung 3). A user's
- * id is the token {@code sub}, so no mapping rule is needed (ADR-0025). Members are direct, never
- * transitive; the hierarchy is walked via {@code /groups/{id}/children}; account status comes from
- * {@code /users}. Every ceiling of {@link KeycloakDirectoryProperties} raises {@link
+ * The Keycloak Admin REST API read as a {@link DirectorySnapshot} (ADR-0036 Entscheidung 3). A
+ * user's id is the token {@code sub}, so no mapping rule is needed (ADR-0025). Members are direct,
+ * never transitive; the hierarchy is walked via {@code /groups/{id}/children}; account status comes
+ * from {@code /users}. Every ceiling of {@link KeycloakDirectoryProperties} raises {@link
  * DirectoryUnavailableException}: a truncated read is a failure, not a smaller directory.
  */
 public class KeycloakDirectoryConnector {

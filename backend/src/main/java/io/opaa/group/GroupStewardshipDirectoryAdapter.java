@@ -15,8 +15,8 @@ import org.springframework.stereotype.Component;
 
 /**
  * Answers {@link GroupStewardshipDirectory} from this package's repository (ADR-0036, Entscheidung
- * 12). A hand-over writes an appointment and a dismissal audit event per group, naming the transfer,
- * and no history rows (Entscheidung 8).
+ * 12). A hand-over writes an appointment and a dismissal audit event per group, naming the
+ * transfer, and no history rows (Entscheidung 8).
  */
 @Component
 class GroupStewardshipDirectoryAdapter implements GroupStewardshipDirectory {

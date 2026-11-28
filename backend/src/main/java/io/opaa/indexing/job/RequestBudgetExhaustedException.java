@@ -3,9 +3,9 @@ package io.opaa.indexing.job;
 import java.time.Duration;
 
 /**
- * A run's own bound is reached (request budget or {@code 429} wait time). {@code IndexingRunTemplate}
- * ends the run as incomplete; unchecked so it passes per-item catches, or via {@link
- * RunEndingFailures#rethrow}. {@link #getMessage()} is the German head of the protocol note.
+ * A run's own bound is reached (request budget or {@code 429} wait time). {@code
+ * IndexingRunTemplate} ends the run as incomplete; unchecked so it passes per-item catches, or via
+ * {@link RunEndingFailures#rethrow}. {@link #getMessage()} is the German head of the protocol note.
  */
 public final class RequestBudgetExhaustedException extends RuntimeException {
 

@@ -16,8 +16,9 @@ import org.springframework.stereotype.Component;
 /**
  * The one rule whether an account may be used right now (ADR-0041, Entscheidung 4): directory lock
  * first, a local account by {@link LocalAccountAccess} and the management switch, others by their
- * issuer's provider. Inactivity counts only where a caller asks with a threshold. Mirrored by {@code
- * account_state_reconcile} ({@code AccountStateParityIntegrationTest}); change both together.
+ * issuer's provider. Inactivity counts only where a caller asks with a threshold. Mirrored by
+ * {@code account_state_reconcile} ({@code AccountStateParityIntegrationTest}); change both
+ * together.
  */
 @Component
 public class AccountUsability {

@@ -25,9 +25,9 @@ import org.springframework.transaction.PlatformTransactionManager;
 
 /**
  * The self-disclosure category {@code rights}: owned or created assets (type and name only), grants
- * and capabilities held or given. Group and "Alle Konten" grants only if she gave them; others appear
- * as "andere Person", grants without granter as "System". No longer readable objects appear unnamed
- * ({@link ReadableAssetNames}).
+ * and capabilities held or given. Group and "Alle Konten" grants only if she gave them; others
+ * appear as "andere Person", grants without granter as "System". No longer readable objects appear
+ * unnamed ({@link ReadableAssetNames}).
  */
 @Component
 public class RightsSelfDisclosureExporter implements SelfDisclosureExporter {

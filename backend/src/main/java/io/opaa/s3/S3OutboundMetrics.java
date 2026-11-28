@@ -14,8 +14,8 @@ import software.amazon.awssdk.metrics.MetricPublisher;
 /**
  * Hands the SDK's per-attempt metrics to {@link OutboundMetrics} (ADR-0071, Entscheidung 8): one
  * {@code opaa.outbound.requests} per attempt, retries included. A failed TLS handshake counts as
- * {@code io_error}. An attempt refused by {@link S3RequestGuard} never left the process and does not
- * count; the guard marks it on the calling thread.
+ * {@code io_error}. An attempt refused by {@link S3RequestGuard} never left the process and does
+ * not count; the guard marks it on the calling thread.
  */
 final class S3OutboundMetrics implements MetricPublisher {
 

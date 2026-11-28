@@ -39,9 +39,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * The handover account writes (ADR-0033, Entscheidung 12), one transaction each: starting it and
- * redeeming it; a write path besides {@link LocalUserService}, removing both {@code users}-issuer and
- * credentials sides at once. No mail or token verification here ({@link LocalHandoverService}). The
- * last-admin guard (Entscheidung 4) runs at request and, binding, at redemption.
+ * redeeming it; a write path besides {@link LocalUserService}, removing both {@code users}-issuer
+ * and credentials sides at once. No mail or token verification here ({@link LocalHandoverService}).
+ * The last-admin guard (Entscheidung 4) runs at request and, binding, at redemption.
  */
 @Service
 public class LocalHandoverAccountService {
@@ -273,9 +273,9 @@ public class LocalHandoverAccountService {
   }
 
   /**
-   * The account's credentials, if it may still redeem a link ({@link LocalAccountAccess#mayRedeemLink});
-   * otherwise a handover would lift a lock or expiry by deleting the row. A running failed-login
-   * lockout does not block.
+   * The account's credentials, if it may still redeem a link ({@link
+   * LocalAccountAccess#mayRedeemLink}); otherwise a handover would lift a lock or expiry by
+   * deleting the row. A running failed-login lockout does not block.
    */
   private LocalCredentials redeemableCredentials(UUID userId) {
     Instant now = clock.instant();

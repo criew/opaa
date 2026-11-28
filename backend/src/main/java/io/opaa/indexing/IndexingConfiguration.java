@@ -518,9 +518,9 @@ public class IndexingConfiguration {
   }
 
   /**
-   * Fixed pool for {@link DocumentIngestService}'s concurrent embedding sub-batches, shared by all runs
-   * in the process (ADR-0053); a document fitting one sub-batch embeds on its caller's thread. The
-   * queue is unbounded: only one document's sub-batches and input-check calls are queued here.
+   * Fixed pool for {@link DocumentIngestService}'s concurrent embedding sub-batches, shared by all
+   * runs in the process (ADR-0053); a document fitting one sub-batch embeds on its caller's thread.
+   * The queue is unbounded: only one document's sub-batches and input-check calls are queued here.
    */
   @Bean
   TaskExecutor embeddingTaskExecutor(IndexingProperties properties) {
@@ -557,8 +557,8 @@ public class IndexingConfiguration {
   /**
    * Pool of {@code DocumentIngestService#processUploadedFileAsync}, separate from {@link
    * #indexingTaskExecutor} (ADR-0053). {@code AbortPolicy}: a full queue throws synchronously; an
-   * upload reserves its slot beforehand ({@code io.opaa.library.UploadProcessingSlots}) and answers a
-   * full pool with {@code 429}.
+   * upload reserves its slot beforehand ({@code io.opaa.library.UploadProcessingSlots}) and answers
+   * a full pool with {@code 429}.
    */
   @Bean
   TaskExecutor uploadTaskExecutor(UploadProperties properties) {

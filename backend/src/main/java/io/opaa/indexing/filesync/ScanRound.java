@@ -137,7 +137,8 @@ final class ScanRound {
   /**
    * The resumable round {@code state} holds, or {@code null}: dropped when it no longer fits the
    * containers, was begun under another absence proof, is complete under {@link
-   * AbsenceProof#SINGLE_RUN}, or lacks a start cursor per stream under {@link AbsenceProof#CHANGE_FEED}.
+   * AbsenceProof#SINGLE_RUN}, or lacks a start cursor per stream under {@link
+   * AbsenceProof#CHANGE_FEED}.
    */
   private static ScanProgress resumable(
       SourceSyncState state, List<FileContainer> stores, AbsenceProof proof, boolean cursorsHeld) {

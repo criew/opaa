@@ -7,11 +7,12 @@ import java.util.List;
 import org.springframework.ai.document.Document;
 
 /**
- * What one stage did to one candidate and why, the smallest unit of the explanation protocol, joinable
- * across stages by {@code chunkId}. {@code listLabel} is {@code null} after fusion; {@code rank} is
- * 1-based (output position if kept, input position if dropped, {@code null} if the stage does not
- * rank); {@code value} is stage-internal and not comparable across stages or search methods. For
- * {@link RetrievalStageName#RANK_FUSION}, {@code contributions} add up to {@code value}, else empty.
+ * What one stage did to one candidate and why, the smallest unit of the explanation protocol,
+ * joinable across stages by {@code chunkId}. {@code listLabel} is {@code null} after fusion; {@code
+ * rank} is 1-based (output position if kept, input position if dropped, {@code null} if the stage
+ * does not rank); {@code value} is stage-internal and not comparable across stages or search
+ * methods. For {@link RetrievalStageName#RANK_FUSION}, {@code contributions} add up to {@code
+ * value}, else empty.
  */
 public record CandidateVerdict(
     String chunkId,

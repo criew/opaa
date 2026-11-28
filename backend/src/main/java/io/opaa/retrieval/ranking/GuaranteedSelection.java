@@ -5,8 +5,8 @@ import java.util.function.Predicate;
 
 /**
  * Selection with guaranteed top candidates ({@code opaa.query.fusion.guaranteed-per-list}): all
- * guaranteed ones (earliest first if they alone exceed the budget), then the rest in order, capped at
- * the budget and keeping the given order. Identity on the list head when the guarantee is off.
+ * guaranteed ones (earliest first if they alone exceed the budget), then the rest in order, capped
+ * at the budget and keeping the given order. Identity on the list head when the guarantee is off.
  */
 final class GuaranteedSelection {
 

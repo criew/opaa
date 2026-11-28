@@ -7,9 +7,9 @@ import org.springframework.stereotype.Component;
 
 /**
  * Decides whether a newly provisioned account is the initial system administrator: only in {@code
- * dev} mode, for {@code opaa.auth.dev.system-admin-email} (blank: the default dev user's; ADR-0005).
- * In {@code oidc} mode never - the first admin is the installation's local account (ADR-0060,
- * Entscheidung 8). Consulted only on account creation.
+ * dev} mode, for {@code opaa.auth.dev.system-admin-email} (blank: the default dev user's;
+ * ADR-0005). In {@code oidc} mode never - the first admin is the installation's local account
+ * (ADR-0060, Entscheidung 8). Consulted only on account creation.
  */
 @Component
 public class InitialAdminPolicy {

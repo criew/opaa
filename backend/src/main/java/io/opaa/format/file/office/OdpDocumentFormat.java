@@ -25,10 +25,11 @@ import org.xml.sax.SAXException;
 import org.xml.sax.helpers.DefaultHandler;
 
 /**
- * The ODP pipeline via {@link OdfPackage} ({@code content.xml}): one chunk per {@code draw:page} with
- * text, a {@code "title"} class as leading line and location, notes as final labeled paragraph. Master
- * page text becomes one deduplicated leading chunk ({@link RepeatingHeaderChunk}), forfeited if
- * malformed; slides without text stay {@code NO_EXTRACTABLE_TEXT} regardless.
+ * The ODP pipeline via {@link OdfPackage} ({@code content.xml}): one chunk per {@code draw:page}
+ * with text, a {@code "title"} class as leading line and location, notes as final labeled
+ * paragraph. Master page text becomes one deduplicated leading chunk ({@link
+ * RepeatingHeaderChunk}), forfeited if malformed; slides without text stay {@code
+ * NO_EXTRACTABLE_TEXT} regardless.
  */
 public class OdpDocumentFormat extends FileDocumentFormat<OdpDocumentFormat.OdpContent> {
 

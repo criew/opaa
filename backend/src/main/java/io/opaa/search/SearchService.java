@@ -17,8 +17,8 @@ import org.springframework.stereotype.Service;
 /**
  * Hits instead of an answer (ADR-0035): the retrieval {@code QueryService} answers from, as
  * passages. Resolves no scope ({@link SearchScopeSource}), ranks nothing ({@link
- * KnowledgeRetrieval}), never touches {@code vector_store}, generates nothing. Not
- * transactional, as the retrieval includes a model round trip.
+ * KnowledgeRetrieval}), never touches {@code vector_store}, generates nothing. Not transactional,
+ * as the retrieval includes a model round trip.
  */
 @Service
 public class SearchService {

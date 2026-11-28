@@ -10,8 +10,8 @@ import java.net.URISyntaxException;
  * baseUrlOverride} can point at another installation but cannot move memberships: members resolve
  * only among this issuer's accounts. The address passes the issuer's allowlist.
  *
- * @param baseUrl the admin API base without trailing slash: the override, or the issuer minus {@code
- *     /realms/<realm>} (a legacy {@code /auth} prefix survives)
+ * @param baseUrl the admin API base without trailing slash: the override, or the issuer minus
+ *     {@code /realms/<realm>} (a legacy {@code /auth} prefix survives)
  * @param realm the issuer's realm segment, even when {@code baseUrl} was overridden
  */
 public record KeycloakRealmAddress(String baseUrl, String realm) {

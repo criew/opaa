@@ -48,11 +48,11 @@ import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Async;
 
 /**
- * Runs for {@link RssFeedSourceConnector#TYPE} (ADR-0017): fetches the feed and ingests each entry's
- * main detail-page content as HTML. Change detection: conditional {@code GET}, stored {@code pubDate},
- * checksum; the first two are skipped while the feed state names other extraction settings. <b>No
- * deletion by absence</b> (Entscheidung 5). A failed entry never aborts the run; a spent {@link
- * RequestBudget} ends it truncated with the feed state unsaved.
+ * Runs for {@link RssFeedSourceConnector#TYPE} (ADR-0017): fetches the feed and ingests each
+ * entry's main detail-page content as HTML. Change detection: conditional {@code GET}, stored
+ * {@code pubDate}, checksum; the first two are skipped while the feed state names other extraction
+ * settings. <b>No deletion by absence</b> (Entscheidung 5). A failed entry never aborts the run; a
+ * spent {@link RequestBudget} ends it truncated with the feed state unsaved.
  */
 @DataFlow("source-rss")
 public class RssFeedIndexingExecutor implements SourceIndexingExecutor {

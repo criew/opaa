@@ -123,8 +123,8 @@ public class AssetGrantHistory {
 
   /**
    * A zero-length marker interval ({@code validFrom == validTo == at}) recording the revocation of
-   * {@code grant} with its actor; the closed previous interval keeps its own cause. Never matched by
-   * {@link PermissionHistoryService#readableAssetIdsAsOf}'s {@code validFrom <= asOf < validTo}.
+   * {@code grant} with its actor; the closed previous interval keeps its own cause. Never matched
+   * by {@link PermissionHistoryService#readableAssetIdsAsOf}'s {@code validFrom <= asOf < validTo}.
    */
   static AssetGrantHistory terminal(
       AssetGrant grant, AssetGrantHistoryCause cause, UUID actorUserId, Instant at) {

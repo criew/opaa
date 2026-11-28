@@ -9,8 +9,8 @@ import io.opaa.knowledge.SourceDocumentContext;
 /**
  * {@link AttachmentAccess} of a run reconciling by absence (ADR-0022, Entscheidung 8): reported
  * attachments enter the reconciliation set and inherit {@code context}. {@link #markDeferred()}
- * suppresses nothing; a quota-rejected attachment counted on {@link #progress()} leaves the parent's
- * change marker unset.
+ * suppresses nothing; a quota-rejected attachment counted on {@link #progress()} leaves the
+ * parent's change marker unset.
  */
 public final class ReconcilingAttachmentAccess implements AttachmentAccess {
 

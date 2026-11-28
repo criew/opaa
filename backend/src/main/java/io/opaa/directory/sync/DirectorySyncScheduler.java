@@ -23,8 +23,9 @@ import org.springframework.stereotype.Component;
  * Triggers due providers' directory runs (ADR-0036, Entscheidung 3): a per-minute tick on one
  * instance under the scheduled-run lock (ADR-0053, Entscheidung 7), runs on {@code
  * directorySyncExecutor}; due is re-checked under {@link DirectorySyncRunLock}. Due means the last
- * run is at least one interval ago by the database clock (Entscheidung 9); never-run is due at once;
- * missed times are not caught up. Each provider is ticked in its own {@code try}; a failed run counts.
+ * run is at least one interval ago by the database clock (Entscheidung 9); never-run is due at
+ * once; missed times are not caught up. Each provider is ticked in its own {@code try}; a failed
+ * run counts.
  */
 @Component
 @ConditionalOnProperty(

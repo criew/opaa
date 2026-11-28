@@ -16,10 +16,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Hands one asset to another owner - the per-asset counterpart of {@code PermissionTransferService}.
- * Only {@link AssetRole#OWNER}, within their organization. Decides who may hand over and take over
- * and closes the asset's open Nachfolge record naming the caller; the move itself is {@link
- * AssetShellOwnershipDirectory}'s.
+ * Hands one asset to another owner - the per-asset counterpart of {@code
+ * PermissionTransferService}. Only {@link AssetRole#OWNER}, within their organization. Decides who
+ * may hand over and take over and closes the asset's open Nachfolge record naming the caller; the
+ * move itself is {@link AssetShellOwnershipDirectory}'s.
  */
 @Service
 public class AssetOwnershipTransferService {

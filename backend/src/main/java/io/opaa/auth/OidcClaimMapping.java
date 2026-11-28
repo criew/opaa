@@ -5,8 +5,8 @@ import jakarta.persistence.Embeddable;
 
 /**
  * Which token claims a provider's users are read from (ADR-0025, Entscheidung 4). {@code null}
- * {@code rolesClaim}/{@code groupsClaim} means no roles / no groups from tokens; the two role values
- * name the token role granting each system role.
+ * {@code rolesClaim}/{@code groupsClaim} means no roles / no groups from tokens; the two role
+ * values name the token role granting each system role.
  *
  * @param emailClaim source of {@code users.email}; {@code email} for every OIDC-conformant provider
  * @param displayNameClaim source of {@code users.display_name}; falls back to {@code

@@ -6,9 +6,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * {@link AttachmentAccess} for a caller without a run (an upload, the pipeline re-index): events are
- * only logged, progress and {@link #markDeferred()} are no-ops; a lost attachment is retried when its
- * parent is processed again.
+ * {@link AttachmentAccess} for a caller without a run (an upload, the pipeline re-index): events
+ * are only logged, progress and {@link #markDeferred()} are no-ops; a lost attachment is retried
+ * when its parent is processed again.
  */
 public record StandaloneAttachmentAccess(KnowledgeLibrary targetLibrary, String logContext)
     implements AttachmentAccess {

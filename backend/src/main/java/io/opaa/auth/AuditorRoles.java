@@ -30,7 +30,8 @@ import org.springframework.transaction.annotation.Transactional;
  * Separation of system administration and revision for the AUDITOR role: open requests and who
  * learns of every grant, withdrawal and mail-channel change. Neither an administrator nor a roles
  * claim grants it alone; with an existing auditor a grant becomes a request, otherwise only the
- * account {@link AuditorRoleProperties} names may become the first. Runs in the caller's transaction.
+ * account {@link AuditorRoleProperties} names may become the first. Runs in the caller's
+ * transaction.
  */
 @Component
 public class AuditorRoles {

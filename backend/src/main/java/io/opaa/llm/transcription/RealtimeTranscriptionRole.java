@@ -16,11 +16,11 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 /**
- * The live upstream of the transcription role (ADR-0072). {@link #available()} needs the role {@link
- * OptionalRoleState#READY}, a live upstream whose last probe succeeded and a free slot ({@link
- * RealtimeTranscriptionSlots}). State is installation-wide ({@link
- * ModelRoleObservations#TRANSCRIPTION_REALTIME}, ADR-0053, Entscheidung 12); probes at startup, after
- * changes and every minute under the probe lock, opening a session without audio.
+ * The live upstream of the transcription role (ADR-0072). {@link #available()} needs the role
+ * {@link OptionalRoleState#READY}, a live upstream whose last probe succeeded and a free slot
+ * ({@link RealtimeTranscriptionSlots}). State is installation-wide ({@link
+ * ModelRoleObservations#TRANSCRIPTION_REALTIME}, ADR-0053, Entscheidung 12); probes at startup,
+ * after changes and every minute under the probe lock, opening a session without audio.
  */
 @Service
 public class RealtimeTranscriptionRole extends OptionalModelRole<RealtimeTranscriptionEndpoint>
@@ -142,8 +142,9 @@ public class RealtimeTranscriptionRole extends OptionalModelRole<RealtimeTranscr
   }
 
   /**
-   * Opens a live session for {@code person} (slot, connect, dialect opening with vocabularies); blocks
-   * for the handshake. Unreachable upstream moves live to {@link OptionalRoleState#UNREACHABLE}.
+   * Opens a live session for {@code person} (slot, connect, dialect opening with vocabularies);
+   * blocks for the handshake. Unreachable upstream moves live to {@link
+   * OptionalRoleState#UNREACHABLE}.
    *
    * @throws RealtimeUnusableException when live is not available or a limit is reached
    * @throws RealtimeTranscriptionClient.RealtimeUnavailableException when the upstream failed

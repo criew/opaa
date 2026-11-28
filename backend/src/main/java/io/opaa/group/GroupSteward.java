@@ -11,8 +11,8 @@ import java.util.UUID;
 /**
  * A person responsible for an internal group (ADR-0036, Entscheidung 4): maintains members, name,
  * release and protection mark. Always a natural person, never a member by stewardship. No history
- * table (Entscheidungen 4 and 8); appointment and dismissal are audit events. A plain {@code groupId}
- * keeps stewards out of every group fetch.
+ * table (Entscheidungen 4 and 8); appointment and dismissal are audit events. A plain {@code
+ * groupId} keeps stewards out of every group fetch.
  */
 @Entity
 @Table(name = "group_stewards")

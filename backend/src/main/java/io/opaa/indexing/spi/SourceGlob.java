@@ -5,9 +5,9 @@ import java.util.List;
 
 /**
  * A connector path pattern: {@code **} any number of levels, {@code *} within one level, {@code ?},
- * classes {@code [a-z]}/{@code [!abc]}, alternatives {@code {a,b}}. Greedy with one resumption point,
- * so cost is at most pattern times path length; case-sensitive, no escape. A trailing {@code **}
- * matches its directory only as a directory.
+ * classes {@code [a-z]}/{@code [!abc]}, alternatives {@code {a,b}}. Greedy with one resumption
+ * point, so cost is at most pattern times path length; case-sensitive, no escape. A trailing {@code
+ * **} matches its directory only as a directory.
  */
 public final class SourceGlob {
 

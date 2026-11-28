@@ -43,8 +43,8 @@ import tools.jackson.databind.ObjectMapper;
  * Lists an OpenAI-compatible endpoint's models ({@code GET {baseUrl}/models}); for a {@code /v1}
  * address with Ollama on the same origin, enriched via {@code /api/tags} and {@code /api/show}
  * (optional, degrading to the bare list). Same rules as {@link LlmModelConnectionTester} via {@link
- * ModelEndpointAccess}; all calls stay on the origin, bodies are byte- and deadline-bounded, and the
- * detail calls share one budget.
+ * ModelEndpointAccess}; all calls stay on the origin, bodies are byte- and deadline-bounded, and
+ * the detail calls share one budget.
  */
 @DataFlow("model-endpoint")
 @Service
@@ -111,7 +111,8 @@ public class LlmModelDiscoverer {
   /**
    * Lists the models at {@code baseUrl}; key rules as {@link LlmModelConnectionTester#test}.
    *
-   * @throws ValidationException 400 for credentials in {@code baseUrl} or a stored key leaving its origin
+   * @throws ValidationException 400 for credentials in {@code baseUrl} or a stored key leaving its
+   *     origin
    * @throws NotFoundException 404 when {@code modelId} is set but no such model exists
    */
   public ModelDiscovery discover(String baseUrl, String apiKey, UUID modelId) {

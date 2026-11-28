@@ -14,10 +14,10 @@ import java.util.regex.Pattern;
 import tools.jackson.databind.JsonNode;
 
 /**
- * Reads a {@link RecognizedPdf} as headings, paragraphs and table rows in reading order with pages and
- * normalized frames (top left). Docling: along {@code body}, furniture and page headers/footers left
- * out, else {@code texts}/{@code tables} in order; both box origins converted. Vision Markdown per
- * page: {@code #} lines are headings, blank lines separate paragraphs.
+ * Reads a {@link RecognizedPdf} as headings, paragraphs and table rows in reading order with pages
+ * and normalized frames (top left). Docling: along {@code body}, furniture and page headers/footers
+ * left out, else {@code texts}/{@code tables} in order; both box origins converted. Vision Markdown
+ * per page: {@code #} lines are headings, blank lines separate paragraphs.
  */
 final class RecognizedPdfBlocks {
 

@@ -2,8 +2,9 @@ package io.opaa.llm.embedding;
 
 /**
  * The installed embedding model as {@code embedding_model} holds it; changes go through {@link
- * EmbeddingModelAdministration}. {@code provider} is always {@code openai}. {@code baseUrl} is {@code
- * null} when it carries credentials. {@link #NOT_INSTALLED}: no model, no address, size {@code 0}.
+ * EmbeddingModelAdministration}. {@code provider} is always {@code openai}. {@code baseUrl} is
+ * {@code null} when it carries credentials. {@link #NOT_INSTALLED}: no model, no address, size
+ * {@code 0}.
  */
 public record EmbeddingInfo(
     String provider, String model, int dimensions, String baseUrl, long generation) {

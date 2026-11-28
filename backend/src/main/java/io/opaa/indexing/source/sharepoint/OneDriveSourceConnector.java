@@ -55,8 +55,8 @@ import org.slf4j.LoggerFactory;
 
 /**
  * A person's OneDrive for Business as source of her private library (ADR-0058), signed in only by
- * her delegated {@code Files.Read} consent. Settings: {@link OneDriveSettings}; every request naming
- * the drive waits for {@link OwnDrive#require}, so another account's token never reads it.
+ * her delegated {@code Files.Read} consent. Settings: {@link OneDriveSettings}; every request
+ * naming the drive waits for {@link OwnDrive#require}, so another account's token never reads it.
  */
 @DataFlow("source-onedrive")
 public class OneDriveSourceConnector implements SourceConnector, SourceBrowser, OriginalAccess {

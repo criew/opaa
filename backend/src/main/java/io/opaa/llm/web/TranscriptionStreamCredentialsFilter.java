@@ -19,9 +19,9 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
  * Turns the subprotocols {@code opaa-bearer.<token>} (and in {@code dev} {@code
- * opaa-dev-user.<subject>}) of a WebSocket upgrade into {@code Authorization} and the dev user header,
- * never overriding existing ones, and strips them from {@code Sec-WebSocket-Protocol}, so only {@link
- * #PROTOCOL} is answered and the token is never echoed.
+ * opaa-dev-user.<subject>}) of a WebSocket upgrade into {@code Authorization} and the dev user
+ * header, never overriding existing ones, and strips them from {@code Sec-WebSocket-Protocol}, so
+ * only {@link #PROTOCOL} is answered and the token is never echoed.
  */
 class TranscriptionStreamCredentialsFilter extends OncePerRequestFilter {
 

@@ -28,8 +28,8 @@ import tools.jackson.databind.json.JsonMapper;
 /**
  * The raw Keycloak Admin REST calls of one run: service-account sign-in and paginated {@code
  * /groups}, {@code /groups/{id}/children}, {@code /groups/{id}/members}; redirects are never
- * followed. Every failure, including 401/403 (missing roles or the {@code kc-admin-api} scope), is a
- * {@link DirectoryUnavailableException}, never "no groups". The token is re-fetched within {@link
+ * followed. Every failure, including 401/403 (missing roles or the {@code kc-admin-api} scope), is
+ * a {@link DirectoryUnavailableException}, never "no groups". The token is re-fetched within {@link
  * #TOKEN_REFRESH_MARGIN} of expiry.
  */
 @DataFlow("directory-sync")

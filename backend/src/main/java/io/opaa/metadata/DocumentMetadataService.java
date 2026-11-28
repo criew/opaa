@@ -36,8 +36,8 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * Owns the core-field rows of a document (ADR-0024); a system process without rights context.
- * {@link #applyDeterministicExtraction} never touches {@code MANUAL} rows, lets {@code DERIVED} rows
- * yield only to a real result, replaces or removes {@code DETERMINISTIC} rows and sets {@code
+ * {@link #applyDeterministicExtraction} never touches {@code MANUAL} rows, lets {@code DERIVED}
+ * rows yield only to a real result, replaces or removes {@code DETERMINISTIC} rows and sets {@code
  * metadata_extraction_version}. Writes use a {@link TransactionTemplate}, so {@link
  * #reextractFromFile} parses outside and writes values and chunk propagation in one transaction.
  */

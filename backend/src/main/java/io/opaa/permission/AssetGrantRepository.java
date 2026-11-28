@@ -34,9 +34,10 @@ public interface AssetGrantRepository extends JpaRepository<AssetGrant, UUID> {
 
   /**
    * Acquires a transaction-scoped Postgres advisory lock on the asset (namespace {@link
-   * #ASSET_GRANT_MUTATION_LOCK_NAMESPACE}, asset type mixed in), serializing every grant mutation on
-   * it across instances; must precede {@link #countOtherActiveOwnerGrants}. One advisory lock instead
-   * of {@code FOR UPDATE} on all grant rows avoids deadlocks; released at commit or rollback.
+   * #ASSET_GRANT_MUTATION_LOCK_NAMESPACE}, asset type mixed in), serializing every grant mutation
+   * on it across instances; must precede {@link #countOtherActiveOwnerGrants}. One advisory lock
+   * instead of {@code FOR UPDATE} on all grant rows avoids deadlocks; released at commit or
+   * rollback.
    */
   @Query(
       value =
@@ -48,10 +49,10 @@ public interface AssetGrantRepository extends JpaRepository<AssetGrant, UUID> {
       @Param("assetType") String assetType, @Param("assetId") UUID assetId);
 
   /**
-   * The number of active {@code OWNER} grants on the asset, excluding {@code excludingGrantId}; call
-   * only after {@link #lockAssetGrantsForMutation} for the same asset. A grant to all accounts never
-   * counts. A scalar query on purpose: an entity read could return stale managed instances from the
-   * first-level cache.
+   * The number of active {@code OWNER} grants on the asset, excluding {@code excludingGrantId};
+   * call only after {@link #lockAssetGrantsForMutation} for the same asset. A grant to all accounts
+   * never counts. A scalar query on purpose: an entity read could return stale managed instances
+   * from the first-level cache.
    */
   @Query(
       value =
@@ -179,9 +180,9 @@ public interface AssetGrantRepository extends JpaRepository<AssetGrant, UUID> {
       @Param("now") Instant now);
 
   /**
-   * Whether the group is the subject of any grant, on any asset; lets {@code GroupService#deleteGroup}
-   * name the reason instead of hitting the RESTRICT foreign key. Independent of the ownership check
-   * in {@link AssetOwnershipDirectory}.
+   * Whether the group is the subject of any grant, on any asset; lets {@code
+   * GroupService#deleteGroup} name the reason instead of hitting the RESTRICT foreign key.
+   * Independent of the ownership check in {@link AssetOwnershipDirectory}.
    */
   boolean existsBySubjectGroupId(UUID subjectGroupId);
 

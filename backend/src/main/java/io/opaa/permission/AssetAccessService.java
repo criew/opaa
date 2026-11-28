@@ -28,8 +28,9 @@ import org.springframework.stereotype.Component;
  * The one rights formula for an asset of any {@link AssetType}: the highest role a user reaches and
  * the asset ids they may read - via direct grant, group grant or grant to "Alle Konten" (ADR-0037).
  * {@link #effectiveRole} is cached per asset, invalidated after commit and on every instance when
- * {@code asset_grants} changes (ADR-0053, Entscheidung 5); {@link #readableAssetIds} (search filter)
- * is never cached. No system-admin bypass anywhere in this class (ADR-0036, Entscheidung 1).
+ * {@code asset_grants} changes (ADR-0053, Entscheidung 5); {@link #readableAssetIds} (search
+ * filter) is never cached. No system-admin bypass anywhere in this class (ADR-0036, Entscheidung
+ * 1).
  */
 @Component
 public class AssetAccessService implements InvalidationSubscriber, MeteredCaches {
@@ -102,8 +103,9 @@ public class AssetAccessService implements InvalidationSubscriber, MeteredCaches
   }
 
   /**
-   * The effective {@link AssetRole} for every one of {@code assetIds}, for {@code userId}, read in one
-   * uncached query - as fresh as {@link #readableAssetIds}, unlike the cached {@link #effectiveRole}.
+   * The effective {@link AssetRole} for every one of {@code assetIds}, for {@code userId}, read in
+   * one uncached query - as fresh as {@link #readableAssetIds}, unlike the cached {@link
+   * #effectiveRole}.
    *
    * @return one entry per requested id; {@code null} value where nothing reaches the user.
    */
@@ -199,8 +201,8 @@ public class AssetAccessService implements InvalidationSubscriber, MeteredCaches
   }
 
   /**
-   * Whether {@code userId} holds {@link AssetRole#OWNER} on a basis they did not create themselves: an
-   * unexpired {@code OWNER} grant somebody else issued (changers count as issuers, {@link
+   * Whether {@code userId} holds {@link AssetRole#OWNER} on a basis they did not create themselves:
+   * an unexpired {@code OWNER} grant somebody else issued (changers count as issuers, {@link
    * AssetGrant#updateRole}), or a self-issued one while being the named owner - never via the
    * administrative floor.
    *

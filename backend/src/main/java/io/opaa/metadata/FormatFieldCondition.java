@@ -8,8 +8,8 @@ import java.util.Set;
 
 /**
  * One {@link MetadataFilter} condition on a format field: the values a document's identifier may
- * take, matched exactly. A field not declared filterable is a caller error (400). A document without
- * a value is never excluded (Leerwert-Regel), so the field is global, not library-scoped.
+ * take, matched exactly. A field not declared filterable is a caller error (400). A document
+ * without a value is never excluded (Leerwert-Regel), so the field is global, not library-scoped.
  */
 public record FormatFieldCondition(FormatMetadataField field, Set<String> values) {
 

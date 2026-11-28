@@ -50,9 +50,9 @@ import org.springframework.web.util.WebUtils;
 
 /**
  * The local token issuer's endpoints (ADR-0033, Entscheidungen 6-9), {@code oidc} profile only.
- * Access tokens travel in the body, the refresh token only as HttpOnly cookie. Every refused sign-in
- * is the same {@link UnauthorizedException}; a refused refresh clears the cookie and looks the same
- * whether the token was unknown, expired or replayed.
+ * Access tokens travel in the body, the refresh token only as HttpOnly cookie. Every refused
+ * sign-in is the same {@link UnauthorizedException}; a refused refresh clears the cookie and looks
+ * the same whether the token was unknown, expired or replayed.
  */
 @RestController
 @RequestMapping("/api/v1/auth/local")

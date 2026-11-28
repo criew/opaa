@@ -35,12 +35,12 @@ import org.springframework.transaction.event.TransactionalEventListener;
 
 /**
  * Process-local registry of one {@link JwtDecoder} per enabled provider, keyed by normalized issuer
- * (ADR-0025 Entscheidung 1); unknown issuers are refused with {@code unknown_issuer}. Refreshed after
- * commit of every {@link OidcProvidersChangedEvent} and lazily, keeping unchanged decoders. A failing
- * row is skipped as {@link Failure} and retried at most once per {@link #RETRY_INTERVAL}. Bound to the
- * {@link InvalidationBus} (ADR-0053, Entscheidung 5): a change on any instance marks it stale; while
- * the bus does not listen, every lookup rebuilds. The LOCAL row only supplies {@link
- * #localAccountsEnabled()}.
+ * (ADR-0025 Entscheidung 1); unknown issuers are refused with {@code unknown_issuer}. Refreshed
+ * after commit of every {@link OidcProvidersChangedEvent} and lazily, keeping unchanged decoders. A
+ * failing row is skipped as {@link Failure} and retried at most once per {@link #RETRY_INTERVAL}.
+ * Bound to the {@link InvalidationBus} (ADR-0053, Entscheidung 5): a change on any instance marks
+ * it stale; while the bus does not listen, every lookup rebuilds. The LOCAL row only supplies
+ * {@link #localAccountsEnabled()}.
  */
 public class OidcProviderRegistry
     implements AuthenticationManagerResolver<String>, InvalidationSubscriber {

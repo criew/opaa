@@ -18,16 +18,17 @@ public interface FileStore extends AutoCloseable {
   List<FileContainer> containers();
 
   /**
-   * Folder markers of the last complete full sync for {@code container}, handed over before its first
-   * page; ignored by default. Contract: a folder's marker changes whenever anything in or below it
-   * changes, and a folder may be reported unchanged only when its marker equals the one handed over
-   * for exactly its path.
+   * Folder markers of the last complete full sync for {@code container}, handed over before its
+   * first page; ignored by default. Contract: a folder's marker changes whenever anything in or
+   * below it changes, and a folder may be reported unchanged only when its marker equals the one
+   * handed over for exactly its path.
    */
   default void recall(FileContainer container, Map<String, String> subtreeMarkers) {}
 
   /**
-   * One page of {@code container}'s files from {@code continuation} ({@code null} first). Every file
-   * appears on exactly one page unless it lies in a {@link FilePage#unchangedSubtrees()} folder.
+   * One page of {@code container}'s files from {@code continuation} ({@code null} first). Every
+   * file appears on exactly one page unless it lies in a {@link FilePage#unchangedSubtrees()}
+   * folder.
    *
    * @throws FileAccessException.ContainerUnlistable when the container cannot be listed completely
    */
@@ -35,8 +36,8 @@ public interface FileStore extends AutoCloseable {
       throws FileAccessException, InterruptedException;
 
   /**
-   * The first page after an earlier run's {@code checkpoint}; later pages follow via {@link #list}. It
-   * holds every file not delivered up to the checkpoint; {@link #recall} is called before.
+   * The first page after an earlier run's {@code checkpoint}; later pages follow via {@link #list}.
+   * It holds every file not delivered up to the checkpoint; {@link #recall} is called before.
    *
    * @throws FileAccessException.CheckpointExpired when the checkpoint no longer applies
    */

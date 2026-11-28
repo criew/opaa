@@ -33,11 +33,12 @@ import org.springframework.transaction.support.TransactionTemplate;
 /**
  * Refresh-token families of local sessions (ADR-0033, Entscheidung 7); only the HMAC of a 256-bit
  * token is stored. Rotation revokes the token as {@code ROTATED} and issues a successor bounded by
- * the family end. Re-presenting a rotated token within {@code refresh-grace-period} with an untouched
- * successor renews once; anything else is a replay: all families {@code REUSE_DETECTED}, all access
- * tokens invalid, audited, WARN with account id only. Writers lock the credentials row before any
- * token row (no deadlock); rotation runs under a share lock on the session generation. A lost
- * rotation rolls back; the replay handling has its own transaction. Non-login-capable: unknown token.
+ * the family end. Re-presenting a rotated token within {@code refresh-grace-period} with an
+ * untouched successor renews once; anything else is a replay: all families {@code REUSE_DETECTED},
+ * all access tokens invalid, audited, WARN with account id only. Writers lock the credentials row
+ * before any token row (no deadlock); rotation runs under a share lock on the session generation. A
+ * lost rotation rolls back; the replay handling has its own transaction. Non-login-capable: unknown
+ * token.
  */
 @Service
 public class LocalRefreshTokenService {
@@ -320,9 +321,9 @@ public class LocalRefreshTokenService {
 
   /**
    * The replay response in its own transaction: revoke the family, end every session ({@link
-   * LocalAccountSessionsEndedEvent}), audit and warn - only if the family still had an active member,
-   * so a stale token cannot end sessions repeatedly. Locks the credentials row first, so an in-flight
-   * rotation's successor is counted and revoked.
+   * LocalAccountSessionsEndedEvent}), audit and warn - only if the family still had an active
+   * member, so a stale token cannot end sessions repeatedly. Locks the credentials row first, so an
+   * in-flight rotation's successor is counted and revoked.
    */
   private void handleReuse(LocalRefreshToken presented, Instant now) {
     UUID userId = presented.getUserId();

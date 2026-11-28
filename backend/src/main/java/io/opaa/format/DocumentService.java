@@ -52,8 +52,9 @@ public class DocumentService {
           + " Texterkennung nötig, die derzeit nicht eingerichtet ist";
 
   /**
-   * Everything below the document directory: indexed, rejected by format, and indexed with mismatching
-   * extension. {@code unreadable} names entries the walk could not inspect; non-empty means incomplete.
+   * Everything below the document directory: indexed, rejected by format, and indexed with
+   * mismatching extension. {@code unreadable} names entries the walk could not inspect; non-empty
+   * means incomplete.
    */
   public record DiscoveredFiles(
       List<Path> supported,

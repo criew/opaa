@@ -8,8 +8,9 @@ import java.util.UUID;
  * Published inside the transaction of an act that ends every session of a local account (own or
  * admin password change/reset, refresh replay; {@code cause}); the account stays usable. Listeners
  * run in that transaction and end what a session created. The publisher flushes {@code
- * local_credentials} first, serialising against {@link LocalTokenRevocationService#sessionEndedSince}.
- * Exactly one of {@code actorUserId} and {@code systemActor} is set.
+ * local_credentials} first, serialising against {@link
+ * LocalTokenRevocationService#sessionEndedSince}. Exactly one of {@code actorUserId} and {@code
+ * systemActor} is set.
  */
 public record LocalAccountSessionsEndedEvent(
     User user, RevocationReason cause, UUID actorUserId, String systemActor) {

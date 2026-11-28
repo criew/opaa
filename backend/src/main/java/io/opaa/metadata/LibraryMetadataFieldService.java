@@ -29,9 +29,10 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * Schema of a library's own fields (ADR-0024). Aufnahmeregel: a field must serve filter or
  * Kontextpräfix, at most {@link #MAX_FIELDS} per library. Abbildungsregel: a list value is removed
- * only with a confirmed mapping, affected count known beforehand ({@code ON DELETE RESTRICT} below).
- * Changing needs {@link AssetRole#MANAGER}, reading {@link AssetRole#VIEWER}. A prefix-effective
- * change raises the context-prefix version for the Nachlauf; {@link #changeImpact} names the cost.
+ * only with a confirmed mapping, affected count known beforehand ({@code ON DELETE RESTRICT}
+ * below). Changing needs {@link AssetRole#MANAGER}, reading {@link AssetRole#VIEWER}. A
+ * prefix-effective change raises the context-prefix version for the Nachlauf; {@link #changeImpact}
+ * names the cost.
  */
 @Service
 public class LibraryMetadataFieldService {
@@ -253,9 +254,9 @@ public class LibraryMetadataFieldService {
   }
 
   /**
-   * Retires a field and starts emptying every document with a value of it; field, list and values are
-   * gone after the last document. Not {@code @Transactional}: the retirement commits alone, each
-   * document is emptied in its own transaction with an audit event of its old value under one
+   * Retires a field and starts emptying every document with a value of it; field, list and values
+   * are gone after the last document. Not {@code @Transactional}: the retirement commits alone,
+   * each document is emptied in its own transaction with an audit event of its old value under one
    * correlationRef. A retired field's chunk keys stay owned by rewrites; no value can be set.
    */
   public LibraryMetadataSchemaRunResult deleteField(
@@ -315,7 +316,8 @@ public class LibraryMetadataFieldService {
   /**
    * Every document carrying a value of {@code field}, in pages of {@link #REMAP_BATCH_SIZE}.
    *
-   * @param rowsSurvive whether {@code action} keeps the value row; if not, every page is the first one
+   * @param rowsSurvive whether {@code action} keeps the value row; if not, every page is the first
+   *     one
    */
   private void forEachDocumentWithAValue(
       LibraryMetadataField field, boolean rowsSurvive, java.util.function.Consumer<UUID> action) {
@@ -395,9 +397,10 @@ public class LibraryMetadataFieldService {
 
   /**
    * Retires {@code code} and starts mapping its documents onto {@code targetCode} ({@code null}:
-   * "leer"); the entry is removed after the last document. Not {@code @Transactional}: the retirement
-   * commits alone, each document is rewritten and audited in its own transaction under one
-   * correlationRef, so the run is resumable. Repeating it resumes; a different target is a conflict.
+   * "leer"); the entry is removed after the last document. Not {@code @Transactional}: the
+   * retirement commits alone, each document is rewritten and audited in its own transaction under
+   * one correlationRef, so the run is resumable. Repeating it resumes; a different target is a
+   * conflict.
    */
   public LibraryFieldValueRemapResult remapValue(
       UUID libraryId, String fieldKey, String code, String targetCode, CurrentUser caller) {

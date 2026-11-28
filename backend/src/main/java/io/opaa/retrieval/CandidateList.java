@@ -4,10 +4,10 @@ import java.util.List;
 import org.springframework.ai.document.Document;
 
 /**
- * One ranked candidate list of the pipeline, best first. {@code label} (e.g. {@code "vector search ·
- * sub-query 1"}) is technical English for the explanation protocol only; no stage may branch on it,
- * only on {@code searchPath} and {@code subQuery}. Both are {@code null}/{@code 0} for a derived list
- * (the fused list and everything after); {@code subQuery} is 1-based otherwise.
+ * One ranked candidate list of the pipeline, best first. {@code label} (e.g. {@code "vector search
+ * · sub-query 1"}) is technical English for the explanation protocol only; no stage may branch on
+ * it, only on {@code searchPath} and {@code subQuery}. Both are {@code null}/{@code 0} for a
+ * derived list (the fused list and everything after); {@code subQuery} is 1-based otherwise.
  */
 public record CandidateList(
     String label, List<Document> documents, SearchPath searchPath, int subQuery) {

@@ -49,9 +49,9 @@ public class FullTextChunkStore {
 
   /**
    * Upserts one row per chunk under its {@code vector_store.id}: German analysis plus {@link
-   * FullTextIdentifiers} lexemes at {@link #IDENTIFIER_LEXEME_WEIGHT}, built with {@code to_tsvector}
-   * so {@code setweight} applies. Indexes the chunk's {@code EMBED} form, prefix included (ADR-0024);
-   * a chunk with Spring AI's default formatter is indexed by its raw text.
+   * FullTextIdentifiers} lexemes at {@link #IDENTIFIER_LEXEME_WEIGHT}, built with {@code
+   * to_tsvector} so {@code setweight} applies. Indexes the chunk's {@code EMBED} form, prefix
+   * included (ADR-0024); a chunk with Spring AI's default formatter is indexed by its raw text.
    */
   void indexChunks(List<org.springframework.ai.document.Document> chunks) {
     if (chunks.isEmpty()) {

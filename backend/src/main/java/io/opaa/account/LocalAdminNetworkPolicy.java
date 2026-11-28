@@ -8,10 +8,10 @@ import org.springframework.stereotype.Component;
 
 /**
  * The network restriction of local system administrators (ADR-0033, Entscheidung 9): with {@code
- * OPAA_LOCAL_ADMIN_ALLOWED_CIDRS} set, a local {@code SYSTEM_ADMIN} signs in only from those networks;
- * regular accounts are never restricted. Fails closed: a missing or non-numeric client address is
- * refused before {@link IpAddressMatcher}, which would resolve host names via DNS. The list is
- * validated when {@link LocalAuthProperties} binds, so a typo stops the start.
+ * OPAA_LOCAL_ADMIN_ALLOWED_CIDRS} set, a local {@code SYSTEM_ADMIN} signs in only from those
+ * networks; regular accounts are never restricted. Fails closed: a missing or non-numeric client
+ * address is refused before {@link IpAddressMatcher}, which would resolve host names via DNS. The
+ * list is validated when {@link LocalAuthProperties} binds, so a typo stops the start.
  */
 @Component
 public class LocalAdminNetworkPolicy {

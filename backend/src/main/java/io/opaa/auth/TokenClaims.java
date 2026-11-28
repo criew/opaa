@@ -5,9 +5,9 @@ import org.springframework.security.oauth2.jwt.Jwt;
 
 /**
  * What a token says about its bearer via the provider's {@link OidcClaimMapping} (ADR-0025,
- * Entscheidung 4): address, display name (claim, then {@code preferred_username}, never the subject),
- * roles and groups. {@link TokenRoles} and {@link TokenGroups} keep a missing claim ({@code
- * CLAIM_MISSING}) apart from an empty one, which would demote or revoke everything.
+ * Entscheidung 4): address, display name (claim, then {@code preferred_username}, never the
+ * subject), roles and groups. {@link TokenRoles} and {@link TokenGroups} keep a missing claim
+ * ({@code CLAIM_MISSING}) apart from an empty one, which would demote or revoke everything.
  */
 public record TokenClaims(
     String subject,

@@ -6,9 +6,9 @@ import java.util.UUID;
 
 /**
  * Published inside the transaction of an act that takes a person's access away (lock by admin,
- * inactivity run or directory run; redeemed handover). Listeners end every merkmal that would outlive
- * the act, in the publisher's transaction. Exactly one of {@code actorUserId} and {@code systemActor}
- * is set.
+ * inactivity run or directory run; redeemed handover). Listeners end every merkmal that would
+ * outlive the act, in the publisher's transaction. Exactly one of {@code actorUserId} and {@code
+ * systemActor} is set.
  */
 public record LocalAccountAccessEndedEvent(User user, UUID actorUserId, String systemActor) {
 

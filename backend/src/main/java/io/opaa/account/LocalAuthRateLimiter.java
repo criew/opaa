@@ -20,8 +20,8 @@ import org.springframework.stereotype.Component;
  * Local-auth limits beyond the request path (ADR-0033, Entscheidung 9): password change and sign-in
  * confirmation per account (one shared budget), registration and reset per address ({@link
  * #requireAddressAllowance}, asked first). Refuses with {@link TooManyRequestsException} (429 with
- * {@code Retry-After}). Addresses are keyed by a hash of their lower-cased form, never held as text;
- * {@code opaa.rate-limit.enabled = false} refuses nothing.
+ * {@code Retry-After}). Addresses are keyed by a hash of their lower-cased form, never held as
+ * text; {@code opaa.rate-limit.enabled = false} refuses nothing.
  */
 @Component
 public class LocalAuthRateLimiter {

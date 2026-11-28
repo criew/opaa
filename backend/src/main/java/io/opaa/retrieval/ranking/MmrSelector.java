@@ -8,8 +8,8 @@ import org.springframework.ai.document.Document;
 /**
  * MMR within one list: first the most relevant, then maximizing {@code mmrLambda * relevance - (1 -
  * mmrLambda) * maxSimilarityToAlreadySelected}, with cosine similarity of stored embeddings ({@link
- * ChunkEmbeddingLookup}, no API call); a missing embedding counts {@code 0.0}. Below {@code 1.0} the
- * diversity term dominates, as relevance scores are not normalized per path.
+ * ChunkEmbeddingLookup}, no API call); a missing embedding counts {@code 0.0}. Below {@code 1.0}
+ * the diversity term dominates, as relevance scores are not normalized per path.
  */
 final class MmrSelector {
 

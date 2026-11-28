@@ -14,7 +14,8 @@ import java.util.Set;
  * A filter on the filterable schema fields (ADR-0024): Dokumentart codes, an inclusive Datum/Stand
  * window ({@code null} bounds are open), library field and format field conditions; {@link #NONE}
  * has none. A stored date covers its {@link DatePrecision} span and matches when it overlaps the
- * window: {@code value <= to} and {@code value >= lowerBound(precision)} via {@link #dateFromBound}.
+ * window: {@code value <= to} and {@code value >= lowerBound(precision)} via {@link
+ * #dateFromBound}.
  */
 public record MetadataFilter(
     Set<String> documentTypes,

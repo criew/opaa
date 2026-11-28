@@ -8,9 +8,9 @@ import org.springframework.stereotype.Component;
 
 /**
  * Whether the vector index matches the configured embedding model, held in the process (ADR-0053);
- * while {@link #isStale()} vector search is suspended. The target column is decided by generation in
- * the database ({@link EmbeddingIndexStore#lockGenerations}, ADR-0061, Entscheidung 6). Writers run
- * under {@link #whileWriting}, the column switch under {@link #exclusively}.
+ * while {@link #isStale()} vector search is suspended. The target column is decided by generation
+ * in the database ({@link EmbeddingIndexStore#lockGenerations}, ADR-0061, Entscheidung 6). Writers
+ * run under {@link #whileWriting}, the column switch under {@link #exclusively}.
  */
 @Component
 public class EmbeddingIndexState {

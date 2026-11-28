@@ -70,9 +70,9 @@ public class RetrievalPipeline {
 
   /**
    * Runs every stage in order and returns selection and complete protocol. {@code
-   * context.searchScope()} becomes the {@code library_id} filter of every search; no permissions are
-   * resolved here. After a halt the remaining stages are recorded as not reached. Each called, enabled
-   * stage gets its wall-clock duration stamped, per-sub-query stages summed.
+   * context.searchScope()} becomes the {@code library_id} filter of every search; no permissions
+   * are resolved here. After a halt the remaining stages are recorded as not reached. Each called,
+   * enabled stage gets its wall-clock duration stamped, per-sub-query stages summed.
    */
   public RetrievalPipelineResult run(RetrievalContext rawContext) {
     // Without the rerank stage nothing would restore the top-k cap, so the fusion must

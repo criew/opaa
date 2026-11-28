@@ -8,7 +8,8 @@ import java.util.Set;
 /**
  * One self-disclosure category with its positive list: the manifest data entry {@code id} (also the
  * JSON file name), a German title and the sections in export order. Records are flat; a sub-list is
- * its own section referring back by a field. {@code SelfDisclosureCoverageTest} checks the manifest.
+ * its own section referring back by a field. {@code SelfDisclosureCoverageTest} checks the
+ * manifest.
  */
 public record SelfDisclosureCategory(String id, String title, List<Section> sections) {
 

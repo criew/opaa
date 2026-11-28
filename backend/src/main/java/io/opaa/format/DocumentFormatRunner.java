@@ -19,8 +19,8 @@ import org.springframework.ai.document.Document;
 
 /**
  * The single choke point for {@link DocumentFormat#run} (ADR-0022): maps a {@link RuntimeException}
- * or recoverable {@link Error} to {@link DocumentFormatResult#parseFailed()}, logged once, and deletes
- * every discovered attachment's temp file before returning, never throwing. With the {@link
+ * or recoverable {@link Error} to {@link DocumentFormatResult#parseFailed()}, logged once, and
+ * deletes every discovered attachment's temp file before returning, never throwing. With the {@link
  * #run(DocumentFormat, DocumentFormatSource, Consumer)} overload the handler sees the files first.
  */
 public final class DocumentFormatRunner {
@@ -65,8 +65,9 @@ public final class DocumentFormatRunner {
   }
 
   /**
-   * Maps anything a pipeline throws, including parser {@link Error}s such as {@link StackOverflowError},
-   * to {@link DocumentFormatResult#parseFailed()} and logs it once; only {@link FatalErrors} pass through.
+   * Maps anything a pipeline throws, including parser {@link Error}s such as {@link
+   * StackOverflowError}, to {@link DocumentFormatResult#parseFailed()} and logs it once; only
+   * {@link FatalErrors} pass through.
    */
   private static DocumentFormatResult runPipeline(
       DocumentFormat pipeline, DocumentFormatSource source) {
@@ -84,10 +85,10 @@ public final class DocumentFormatRunner {
   }
 
   /**
-   * Cleans chunk texts, Fundort and title properties with {@link IngestTextSanitizer} (labels cut to
-   * {@link IngestTextSanitizer#LABEL_MAX_LENGTH}) for every format and connector; blank chunks are
-   * dropped, none left means no extractable text. Findings travel as counts per class; anchors take
-   * their quotes from the cleaned text ({@link ChunkAnchors#completed}).
+   * Cleans chunk texts, Fundort and title properties with {@link IngestTextSanitizer} (labels cut
+   * to {@link IngestTextSanitizer#LABEL_MAX_LENGTH}) for every format and connector; blank chunks
+   * are dropped, none left means no extractable text. Findings travel as counts per class; anchors
+   * take their quotes from the cleaned text ({@link ChunkAnchors#completed}).
    */
   private static DocumentFormatResult sanitized(DocumentFormatResult result) {
     Map<IngestTextSanitizer.Finding, Integer> findings =

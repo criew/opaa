@@ -18,8 +18,9 @@ import org.springframework.ai.document.Document;
 /**
  * Builds the Kontextpräfix of every chunk in embedding and full-text index (ADR-0026), e.g. {@code
  * Titel › Fassung 2026 › § 7 Gebühren}: title, prefix-effective values in schema order, the chunk's
- * Strukturkontext; blank segments are omitted. Never part of the stored chunk text. {@link #applyTo}
- * is the single gate of ingest and Nachlauf; {@link #stampOf} fingerprints the document-level part.
+ * Strukturkontext; blank segments are omitted. Never part of the stored chunk text. {@link
+ * #applyTo} is the single gate of ingest and Nachlauf; {@link #stampOf} fingerprints the
+ * document-level part.
  */
 public final class ChunkContextPrefix {
 
@@ -103,9 +104,9 @@ public final class ChunkContextPrefix {
   }
 
   /**
-   * The title of a document's prefix: none when not {@code eligible}, otherwise the Kernfeld Titel or,
-   * without one, the title the ingest used ({@code documents.context_prefix_title}), so the Nachlauf
-   * reproduces the ingest's choice.
+   * The title of a document's prefix: none when not {@code eligible}, otherwise the Kernfeld Titel
+   * or, without one, the title the ingest used ({@code documents.context_prefix_title}), so the
+   * Nachlauf reproduces the ingest's choice.
    */
   public static String titleAtRest(boolean eligible, String coreTitle, String ingestTitle) {
     if (!eligible) {
@@ -171,10 +172,11 @@ public final class ChunkContextPrefix {
   }
 
   /**
-   * The Strukturkontext of a section Fundort: its heading path without the {@code "Abschn. "} marker
-   * and leading headings equal to {@code title} (ignoring case and whitespace). {@code null} for page,
-   * slide or row Fundorte, when only the title remains, or when the chunk text already opens with the
-   * path or remainder (plain, behind a Markdown heading marker, or as its last opening heading line).
+   * The Strukturkontext of a section Fundort: its heading path without the {@code "Abschn. "}
+   * marker and leading headings equal to {@code title} (ignoring case and whitespace). {@code null}
+   * for page, slide or row Fundorte, when only the title remains, or when the chunk text already
+   * opens with the path or remainder (plain, behind a Markdown heading marker, or as its last
+   * opening heading line).
    */
   public static String structureContextFrom(String title, Object location, String chunkText) {
     if (!(location instanceof String text) || !text.startsWith(SECTION_LOCATION_MARKER)) {

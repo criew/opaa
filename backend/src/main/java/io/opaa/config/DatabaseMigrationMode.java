@@ -24,10 +24,11 @@ import org.springframework.core.env.SimpleCommandLinePropertySource;
 import org.springframework.core.env.StandardEnvironment;
 
 /**
- * Start modes of {@code OPAA_MODE} besides serving: {@code migrate} applies the Flyway migrations and
- * exits 0 without web server, scheduler, seed or model client; {@code await-migration} only reads and
- * exits 0 once every migration of this version is recorded. Read from command line, system
- * properties and environment only, since it is decided before any configuration file is read.
+ * Start modes of {@code OPAA_MODE} besides serving: {@code migrate} applies the Flyway migrations
+ * and exits 0 without web server, scheduler, seed or model client; {@code await-migration} only
+ * reads and exits 0 once every migration of this version is recorded. Read from command line,
+ * system properties and environment only, since it is decided before any configuration file is
+ * read.
  */
 public final class DatabaseMigrationMode {
 

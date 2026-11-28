@@ -41,8 +41,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Async;
 
 /**
- * Runs for {@link ConfluenceSourceConnector#TYPE} (ADR-0023): a full sync lists every selected space
- * and reports a complete listing; incremental (CQL since the anchor) and webhook runs never
+ * Runs for {@link ConfluenceSourceConnector#TYPE} (ADR-0023): a full sync lists every selected
+ * space and reports a complete listing; incremental (CQL since the anchor) and webhook runs never
  * reconcile. Deletion is narrow (Entscheidung 4): credentials are verified first, an unlistable
  * space removes nothing, only {@code trashed} or a move removes a page outside reconciliation. An
  * interrupted full sync resumes from {@link SourceSyncState}.
@@ -441,9 +441,9 @@ public class ConfluenceIndexingExecutor implements SourceIndexingExecutor {
 
   /**
    * The page visit of every run mode: the version decides before the body is fetched (ADR-0017,
-   * Entscheidung 2); attachments of an unchanged page are still listed, except in a resumed full sync.
-   * A trashed page goes with its attachments, an unreadable one stays, an unstored one stays present
-   * without being reprocessed.
+   * Entscheidung 2); attachments of an unchanged page are still listed, except in a resumed full
+   * sync. A trashed page goes with its attachments, an unreadable one stays, an unstored one stays
+   * present without being reprocessed.
    */
   void visitPage(ConfluenceRun run, ConfluencePageSummary summary, PageVisitPolicy policy)
       throws InterruptedException {

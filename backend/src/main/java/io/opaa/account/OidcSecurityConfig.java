@@ -85,8 +85,9 @@ public class OidcSecurityConfig {
   }
 
   /**
-   * ADR-0033, Entscheidung 11: a switched-off self-service flow is not permitted here and falls through
-   * to the {@code /api/**} rule, answered exactly like an unknown route. The path check comes first.
+   * ADR-0033, Entscheidung 11: a switched-off self-service flow is not permitted here and falls
+   * through to the {@code /api/**} rule, answered exactly like an unknown route. The path check
+   * comes first.
    */
   private RequestMatcher servedFlow(String path, Predicate<LocalSelfServiceAvailability> flow) {
     RequestMatcher route = PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, path);

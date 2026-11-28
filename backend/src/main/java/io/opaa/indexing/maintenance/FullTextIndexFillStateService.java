@@ -14,8 +14,8 @@ import org.springframework.stereotype.Component;
 
 /**
  * Queryable full-text fill state (ADR-0065, Entscheidung 8), read-only counterpart of {@link
- * FullTextChunkStore}: a row counts as indexed only at {@link FullTextChunkStore#CURRENT_TSV_VERSION};
- * search itself does not filter on it (ADR-0028).
+ * FullTextChunkStore}: a row counts as indexed only at {@link
+ * FullTextChunkStore#CURRENT_TSV_VERSION}; search itself does not filter on it (ADR-0028).
  */
 @Component
 public class FullTextIndexFillStateService {
@@ -72,8 +72,8 @@ public class FullTextIndexFillStateService {
 
   /**
    * Fill state of each of {@code libraryIds} with a chunk on either side ({@code FULL OUTER JOIN});
-   * libraries without chunks are absent. The caller must pass only libraries it may display, since the
-   * query is not scoped to an organization.
+   * libraries without chunks are absent. The caller must pass only libraries it may display, since
+   * the query is not scoped to an organization.
    */
   public List<FullTextIndexFillState> fillStateForLibraries(Collection<UUID> libraryIds) {
     Set<UUID> distinct = new LinkedHashSet<>(libraryIds);
@@ -124,8 +124,8 @@ public class FullTextIndexFillStateService {
   }
 
   /**
-   * Counts only rows whose chunk still exists, so a {@code chunk_full_text} row left by a half-failed
-   * delete does not create a backlog the re-index cannot clear.
+   * Counts only rows whose chunk still exists, so a {@code chunk_full_text} row left by a
+   * half-failed delete does not create a backlog the re-index cannot clear.
    */
   private static String chunkStillPresent(String vectorStoreTable) {
     return " AND EXISTS (SELECT 1 FROM " + vectorStoreTable + " v WHERE v.id = f.chunk_id)";

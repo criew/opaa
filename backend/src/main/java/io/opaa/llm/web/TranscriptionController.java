@@ -28,9 +28,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * Dictation for the chat input; exists only with speech input on. The recording arrives as raw body
- * (multipart is refused by {@link TranscriptionMultipartGuard}), stays in one array overwritten after
- * the call and is never logged; no answer, exception or log carries audio or text, and no person is
- * named to the endpoint. At most {@code opaa.transcription.max-concurrent} per instance (ADR-0053).
+ * (multipart is refused by {@link TranscriptionMultipartGuard}), stays in one array overwritten
+ * after the call and is never logged; no answer, exception or log carries audio or text, and no
+ * person is named to the endpoint. At most {@code opaa.transcription.max-concurrent} per instance
+ * (ADR-0053).
  */
 @RestController
 @RequestMapping("/api/v1/transcriptions")

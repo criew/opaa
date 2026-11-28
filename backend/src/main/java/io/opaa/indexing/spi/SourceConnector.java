@@ -6,10 +6,11 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * One kind of library source as a Spring bean, reached only via {@code SourceConnectorRegistry}. Owns
- * validation, connector settings (ADR-0038) and connection test; the administration owns permissions,
- * persistence and audit. A parameter {@code stored} is always the effective configuration (own merged
- * with profile defaults). Refused input throws {@link io.opaa.common.ValidationException} (German).
+ * One kind of library source as a Spring bean, reached only via {@code SourceConnectorRegistry}.
+ * Owns validation, connector settings (ADR-0038) and connection test; the administration owns
+ * permissions, persistence and audit. A parameter {@code stored} is always the effective
+ * configuration (own merged with profile defaults). Refused input throws {@link
+ * io.opaa.common.ValidationException} (German).
  */
 public interface SourceConnector {
 
@@ -98,9 +99,10 @@ public interface SourceConnector {
   SourceSettings validate(SourceSettings requested);
 
   /**
-   * Validates a configuration change against {@code stored}; connection fields matter only when {@code
-   * replacesConnection}, absent settings stay as stored. Returns what {@link #applyChange} applies. By
-   * default a new connection passes {@link #validate}, settings alone pass {@link #readSettings}.
+   * Validates a configuration change against {@code stored}; connection fields matter only when
+   * {@code replacesConnection}, absent settings stay as stored. Returns what {@link #applyChange}
+   * applies. By default a new connection passes {@link #validate}, settings alone pass {@link
+   * #readSettings}.
    */
   default SourceSettings validateChange(
       SourceSettings stored, SourceSettings requested, boolean replacesConnection) {

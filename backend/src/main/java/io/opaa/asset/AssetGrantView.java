@@ -8,10 +8,10 @@ import io.opaa.permission.AssetGrant;
  *
  * @param subjectDisplayName {@code null} if the subject no longer exists or is a protected group
  *     (ADR-0036, Entscheidung 9); {@code protectedGroup} tells the two apart.
- * @param grantedByDisplayName who conferred the current role ({@link AssetGrant#updateRole}); {@code
- *     null} without {@code grantedByUserId} or if that user no longer exists.
- * @param activeMemberCount the group's active accounts; {@code null} for a person, "Alle Konten" and a
- *     protected group.
+ * @param grantedByDisplayName who conferred the current role ({@link AssetGrant#updateRole});
+ *     {@code null} without {@code grantedByUserId} or if that user no longer exists.
+ * @param activeMemberCount the group's active accounts; {@code null} for a person, "Alle Konten"
+ *     and a protected group.
  */
 public record AssetGrantView(
     AssetGrant grant,

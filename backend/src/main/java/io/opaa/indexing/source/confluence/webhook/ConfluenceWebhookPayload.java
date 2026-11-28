@@ -11,8 +11,8 @@ import tools.jackson.databind.json.JsonMapper;
 /**
  * Reads the page ids a notification names; a hint which pages to look at, never what happened
  * (ADR-0023, Entscheidung 4). Accepts {@code page.id}, {@code attachment.pageId}/{@code
- * attachment.container.id}, {@code content.id}, {@code pageId} and {@code pageIds}. A body naming no
- * page is no error; nothing is queued.
+ * attachment.container.id}, {@code content.id}, {@code pageId} and {@code pageIds}. A body naming
+ * no page is no error; nothing is queued.
  */
 public final class ConfluenceWebhookPayload {
 

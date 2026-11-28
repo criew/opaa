@@ -12,10 +12,10 @@ import java.util.Objects;
 import java.util.UUID;
 
 /**
- * The single settings row of local account management (ADR-0033, Entscheidung 3); the main switch is
- * the {@code LOCAL} provider row's {@code enabled}. Values are bounded by {@link Values} and table
- * CHECKs. An empty registration domain list means nobody can register. The lockout is empty while
- * its factory default applies (ADR-0060, Entscheidung 17; {@link LocalLockoutProperties}).
+ * The single settings row of local account management (ADR-0033, Entscheidung 3); the main switch
+ * is the {@code LOCAL} provider row's {@code enabled}. Values are bounded by {@link Values} and
+ * table CHECKs. An empty registration domain list means nobody can register. The lockout is empty
+ * while its factory default applies (ADR-0060, Entscheidung 17; {@link LocalLockoutProperties}).
  */
 @Entity
 @Table(name = "local_auth_settings")

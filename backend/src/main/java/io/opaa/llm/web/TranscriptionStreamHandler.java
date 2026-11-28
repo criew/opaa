@@ -37,10 +37,11 @@ import tools.jackson.databind.node.ObjectNode;
 
 /**
  * Live dictation of one person (ADR-0072): server {@code ready}, browser PCM16 frames and {@code
- * commit}, server {@code delta}, {@code done}, {@code error}; any error ends the session (the browser
- * falls back to batch). Audio and text are never stored or logged. Ends after {@link #HARD_LIMIT},
- * {@link #IDLE_LIMIT} idle, too much audio or pace beyond {@link #PACE_FACTOR}/{@link #PACE_ALLOWANCE};
- * after commit only {@link #DONE_LIMIT}, below the slot's {@code STALE_AFTER}. Timers are per process (ADR-0053).
+ * commit}, server {@code delta}, {@code done}, {@code error}; any error ends the session (the
+ * browser falls back to batch). Audio and text are never stored or logged. Ends after {@link
+ * #HARD_LIMIT}, {@link #IDLE_LIMIT} idle, too much audio or pace beyond {@link #PACE_FACTOR}/{@link
+ * #PACE_ALLOWANCE}; after commit only {@link #DONE_LIMIT}, below the slot's {@code STALE_AFTER}.
+ * Timers are per process (ADR-0053).
  */
 class TranscriptionStreamHandler extends BinaryWebSocketHandler {
 

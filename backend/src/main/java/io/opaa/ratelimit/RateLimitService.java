@@ -9,9 +9,9 @@ import java.util.Deque;
 
 /**
  * Sliding-window limiter over one kind of key; each instance is one scope. Idle keys expire and the
- * key space is capped; beyond the cap it fails open by forgetting the least valuable keys. The window
- * lives in this process (ADR-0053): a per-key budget is the installation's budget divided by N
- * (ADR-0053, Entscheidung 12).
+ * key space is capped; beyond the cap it fails open by forgetting the least valuable keys. The
+ * window lives in this process (ADR-0053): a per-key budget is the installation's budget divided by
+ * N (ADR-0053, Entscheidung 12).
  */
 public class RateLimitService implements RequestLimiter {
 

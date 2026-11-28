@@ -10,11 +10,12 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * The one check for "never without a login-capable system administrator" (ADR-0033, Entscheidung 4):
- * a {@code SYSTEM_ADMIN} whose account {@link AccountUsability} reports usable. Every path that could
- * remove the last one runs here under the advisory lock {@link UserRepository#lockRoleChanges}, with
- * a conditional {@code UPDATE}; the lock lasts for the caller's transaction, so {@code require…}
- * demands one ({@code MANDATORY}). Refusals carry {@value #ERROR_CODE}.
+ * The one check for "never without a login-capable system administrator" (ADR-0033, Entscheidung
+ * 4): a {@code SYSTEM_ADMIN} whose account {@link AccountUsability} reports usable. Every path that
+ * could remove the last one runs here under the advisory lock {@link
+ * UserRepository#lockRoleChanges}, with a conditional {@code UPDATE}; the lock lasts for the
+ * caller's transaction, so {@code require…} demands one ({@code MANDATORY}). Refusals carry {@value
+ * #ERROR_CODE}.
  */
 @Component
 public class LocalAdminAvailabilityGuard {

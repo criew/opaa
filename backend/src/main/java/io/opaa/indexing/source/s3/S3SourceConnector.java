@@ -53,9 +53,9 @@ import org.springframework.http.HttpHeaders;
 
 /**
  * An S3-compatible object store (ADR-0027): {@code sourceUrl} is the normalised endpoint,
- * credentials {@code accessKey:secretKey[:sessionToken]}, settings {@link S3SourceSettings}. Endpoint
- * and bucket hosts pass target validation before storing (Entscheidung 8); a changed endpoint or
- * settings discard the resumption state (Entscheidung 3).
+ * credentials {@code accessKey:secretKey[:sessionToken]}, settings {@link S3SourceSettings}.
+ * Endpoint and bucket hosts pass target validation before storing (Entscheidung 8); a changed
+ * endpoint or settings discard the resumption state (Entscheidung 3).
  */
 public class S3SourceConnector
     implements SourceConnector, SourceBrowser, OriginalAccess, PushIntakeHandler {

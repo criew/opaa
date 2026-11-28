@@ -15,7 +15,8 @@ import org.springframework.ai.document.Document;
  *
  * @param searchQueries the queries run, in order: one without decomposition, up to {@link
  *     QueryProperties#maxSubQueries} with it; empty when the run halted before any search
- * @param searchNeeded {@code false} when decomposition found nothing to search; the run searched anyway
+ * @param searchNeeded {@code false} when decomposition found nothing to search; the run searched
+ *     anyway
  */
 public record RetrievalPipelineResult(
     List<Document> chunks,

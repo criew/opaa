@@ -12,17 +12,17 @@ import org.springframework.ai.chat.messages.UserMessage;
 /**
  * What one decomposition call hands the model besides its instruction (ADR-0031). {@link
  * #withContextBlock(String, List)} adds a block to model text and anchor space in one step; {@link
- * #contextTexts()} (the belt's anchor space) is always a subset of the model text, without headings.
- * {@link #promptMessages()} renders window and question as one labelled user message; {@link
- * PromptText} keeps labels from being forged.
+ * #contextTexts()} (the belt's anchor space) is always a subset of the model text, without
+ * headings. {@link #promptMessages()} renders window and question as one labelled user message;
+ * {@link PromptText} keeps labels from being forged.
  */
 public record DecompositionContext(
     String question, List<Message> searchWindow, List<ContextBlock> contextBlocks) {
 
   /**
    * One rendered block: {@code modelText} for the system prompt, {@code anchorTexts} for the safety
-   * belt (see {@code io.opaa.retrieval.ConversationNoteBlock}). Every anchor text must occur verbatim in
-   * {@code modelText}; this is checked.
+   * belt (see {@code io.opaa.retrieval.ConversationNoteBlock}). Every anchor text must occur
+   * verbatim in {@code modelText}; this is checked.
    */
   public record ContextBlock(String modelText, List<String> anchorTexts) {
     public ContextBlock {

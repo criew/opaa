@@ -88,9 +88,9 @@ public class LocalSelfServiceAccountService {
   /**
    * Creates an account for a validated address: no password, address as display name, role {@code
    * USER}, mandatory expiry, unconfirmed. A taken address throws {@link ConflictException} ({@code
-   * EMAIL_TAKEN}), a lost race the unique index's {@code DataIntegrityViolationException}; the caller
-   * treats both silently. A still unconfirmed self-registration gets a fresh verification link instead.
-   * No personal space is provisioned here.
+   * EMAIL_TAKEN}), a lost race the unique index's {@code DataIntegrityViolationException}; the
+   * caller treats both silently. A still unconfirmed self-registration gets a fresh verification
+   * link instead. No personal space is provisioned here.
    */
   @Transactional
   public Registered register(String email) {

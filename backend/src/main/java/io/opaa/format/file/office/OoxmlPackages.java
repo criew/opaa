@@ -13,11 +13,11 @@ import org.apache.poi.openxml4j.opc.OPCPackage;
 import org.apache.poi.openxml4j.opc.PackageAccess;
 
 /**
- * Opens a DOCX/PPTX/XLSX package for POI only after measuring its XML parts: every entry is inflated
- * and counted against {@link ParserLimitProperties#maxOoxmlPartBytes()} and, summed, {@link
- * ParserLimitProperties#maxOoxmlTotalBytes()} (actual bytes, regardless of name or content type).
- * Only entries that cannot start XML in any encoding ({@link #mayBeXml}) stay uncounted. Public only
- * for {@code io.opaa.format.file.tabular}.
+ * Opens a DOCX/PPTX/XLSX package for POI only after measuring its XML parts: every entry is
+ * inflated and counted against {@link ParserLimitProperties#maxOoxmlPartBytes()} and, summed,
+ * {@link ParserLimitProperties#maxOoxmlTotalBytes()} (actual bytes, regardless of name or content
+ * type). Only entries that cannot start XML in any encoding ({@link #mayBeXml}) stay uncounted.
+ * Public only for {@code io.opaa.format.file.tabular}.
  */
 public final class OoxmlPackages {
 
@@ -109,11 +109,11 @@ public final class OoxmlPackages {
   }
 
   /**
-   * Whether the head can open an XML document: whitespace or {@code <} (ASCII-compatible, incl. BOM-less
-   * UTF-16LE/UCS-4LE), a UTF-8/16 or UCS-4 BOM, {@code <}/{@code <?} in UTF-16BE or UCS-4, or {@code
-   * <?xm} in EBCDIC. Leading zeros count only in these patterns (so MP4 and TrueType stay uncounted);
-   * ASCII whitespace must lead to {@code <} plus {@code ?}, {@code !}, a name start or zero, unless it
-   * fills the head. Fewer than four bytes count.
+   * Whether the head can open an XML document: whitespace or {@code <} (ASCII-compatible, incl.
+   * BOM-less UTF-16LE/UCS-4LE), a UTF-8/16 or UCS-4 BOM, {@code <}/{@code <?} in UTF-16BE or UCS-4,
+   * or {@code <?xm} in EBCDIC. Leading zeros count only in these patterns (so MP4 and TrueType stay
+   * uncounted); ASCII whitespace must lead to {@code <} plus {@code ?}, {@code !}, a name start or
+   * zero, unless it fills the head. Fewer than four bytes count.
    */
   static boolean mayBeXml(byte[] head, int length) {
     if (length < 4) {

@@ -39,10 +39,10 @@ import org.slf4j.LoggerFactory;
 import tools.jackson.databind.JsonNode;
 
 /**
- * {@link FileStore} and {@link ChangeFeed} of a library's Graph drives for one run (ADR-0047). Every
- * drive is a container followed via {@code /root/delta}: a page token is continuation and checkpoint,
- * a delta token the cursor. The folder chain follows parent ids, each unknown folder read once per
- * run. Identity is {@link DriveRule#filePath}.
+ * {@link FileStore} and {@link ChangeFeed} of a library's Graph drives for one run (ADR-0047).
+ * Every drive is a container followed via {@code /root/delta}: a page token is continuation and
+ * checkpoint, a delta token the cursor. The folder chain follows parent ids, each unknown folder
+ * read once per run. Identity is {@link DriveRule#filePath}.
  */
 @DataFlow({"source-sharepoint", "source-onedrive"})
 final class DriveFileStore implements FileStore, ChangeFeed {

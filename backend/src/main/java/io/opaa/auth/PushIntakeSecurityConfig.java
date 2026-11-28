@@ -14,8 +14,9 @@ import org.springframework.security.web.servlet.util.matcher.PathPatternRequestM
 
 /**
  * The push intake's security chain (ADR-0027, Entscheidung 6; ADR-0038) in every profile, ordered
- * first and matching only {@code POST /api/v1/libraries/*}/push}. No resource server, session or CSRF:
- * the push secret arrives as Bearer and is checked by the connector; nothing is readable here.
+ * first and matching only {@code POST /api/v1/libraries/*}/push}. No resource server, session or
+ * CSRF: the push secret arrives as Bearer and is checked by the connector; nothing is readable
+ * here.
  */
 @Configuration
 public class PushIntakeSecurityConfig {

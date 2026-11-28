@@ -32,10 +32,11 @@ import org.springframework.util.ClassUtils;
 
 /**
  * Last success, failures and expected interval of every {@code @Scheduled} run as {@code
- * opaa.scheduled.*}, tag {@code scheduled_job} = run lock name or {@code <class>.<method>} (ADR-0071).
- * A run fails when it throws or reports via {@link ScheduledRunFailures#report()}; a run skipped for a
- * lock held elsewhere counts neither way. Per instance (ADR-0053): dashboards take {@code max by
- * (scheduled_job)}; until a first success the instance start counts as last success.
+ * opaa.scheduled.*}, tag {@code scheduled_job} = run lock name or {@code <class>.<method>}
+ * (ADR-0071). A run fails when it throws or reports via {@link ScheduledRunFailures#report()}; a
+ * run skipped for a lock held elsewhere counts neither way. Per instance (ADR-0053): dashboards
+ * take {@code max by (scheduled_job)}; until a first success the instance start counts as last
+ * success.
  */
 @Component
 public class ScheduledJobMetrics implements ObservationHandler<ScheduledTaskObservationContext> {

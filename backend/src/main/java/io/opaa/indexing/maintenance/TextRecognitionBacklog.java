@@ -31,9 +31,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
 
 /**
- * Catches up text recognition (ADR-0069) of uploaded scans rejected as without text, in passes of at
- * most {@link io.opaa.llm.textrecognition.TextRecognitionProperties#maxPagesPerRun()} pages. Runs
- * under a cluster-wide lock on its own scheduler (ADR-0053, Entscheidung 7) and stops once the
+ * Catches up text recognition (ADR-0069) of uploaded scans rejected as without text, in passes of
+ * at most {@link io.opaa.llm.textrecognition.TextRecognitionProperties#maxPagesPerRun()} pages.
+ * Runs under a cluster-wide lock on its own scheduler (ADR-0053, Entscheidung 7) and stops once the
  * operation or role is off, the budget is spent or {@link #PASS_DURATION} passed. Locked scans are
  * not selected again.
  */

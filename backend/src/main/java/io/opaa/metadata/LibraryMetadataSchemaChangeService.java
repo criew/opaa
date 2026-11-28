@@ -32,11 +32,12 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * The Nachlauf of a retired list value or field (ADR-0024) on {@link DocumentBatchLoop}: selection is
- * the {@link LibraryMetadataSchemaChange} row, one document per transaction with its audit event. A
- * subject is dropped only in the transaction that finds no carrier, under a row lock concurrent writes
- * also take; field values reference their field with {@code ON DELETE CASCADE}, so that lock is the
- * only guard there. Resumable and idempotent: unadvanceable documents stay pending unchanged.
+ * The Nachlauf of a retired list value or field (ADR-0024) on {@link DocumentBatchLoop}: selection
+ * is the {@link LibraryMetadataSchemaChange} row, one document per transaction with its audit
+ * event. A subject is dropped only in the transaction that finds no carrier, under a row lock
+ * concurrent writes also take; field values reference their field with {@code ON DELETE CASCADE},
+ * so that lock is the only guard there. Resumable and idempotent: unadvanceable documents stay
+ * pending unchanged.
  */
 @Service
 public class LibraryMetadataSchemaChangeService {
@@ -345,8 +346,8 @@ public class LibraryMetadataSchemaChangeService {
 
   /**
    * Removes the retired entry or field once no document carries it and reports whether it did. The
-   * subject row is locked before counting, so a concurrent write of that value either lands before the
-   * count or fails on the foreign key afterwards.
+   * subject row is locked before counting, so a concurrent write of that value either lands before
+   * the count or fails on the foreign key afterwards.
    */
   private boolean completeIfDrained(LibraryMetadataSchemaChange change) {
     return Boolean.TRUE.equals(

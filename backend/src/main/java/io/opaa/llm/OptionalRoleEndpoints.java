@@ -15,8 +15,8 @@ import org.slf4j.LoggerFactory;
 
 /**
  * The stored endpoint of one optional role (ADR-0060, Entscheidung 10), factory default without a
- * row; cached, dropped on every instance via the {@link InvalidationBus} (ADR-0053, Entscheidung 5).
- * An undecryptable key is passed on as no key and logged.
+ * row; cached, dropped on every instance via the {@link InvalidationBus} (ADR-0053, Entscheidung
+ * 5). An undecryptable key is passed on as no key and logged.
  */
 public abstract class OptionalRoleEndpoints<E extends OptionalRoleEndpoint>
     implements InvalidationSubscriber, MeteredCaches {

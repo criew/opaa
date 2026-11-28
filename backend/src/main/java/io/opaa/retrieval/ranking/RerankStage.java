@@ -27,9 +27,9 @@ import org.springframework.stereotype.Component;
 
 /**
  * The {@link RetrievalStageName#RERANK} stage: re-scores the fused window with the rerank role and
- * cuts to {@link QueryProperties#topK}; unscored chunks keep fused order behind scored ones. No path
- * passes on more than {@code top-k}. On failure the fused order capped at {@code top-k} with the
- * guaranteed candidates is used; a successful rerank ignores the guarantee.
+ * cuts to {@link QueryProperties#topK}; unscored chunks keep fused order behind scored ones. No
+ * path passes on more than {@code top-k}. On failure the fused order capped at {@code top-k} with
+ * the guaranteed candidates is used; a successful rerank ignores the guarantee.
  */
 @Component
 public class RerankStage implements RetrievalStage {

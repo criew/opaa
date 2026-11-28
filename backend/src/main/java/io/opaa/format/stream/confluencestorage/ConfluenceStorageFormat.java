@@ -18,8 +18,8 @@ import org.springframework.ai.document.Document;
 /**
  * Turns a Confluence storage-format body into heading-section chunks (ADR-0023); admits nothing, is
  * called by {@code DocumentIngestService#ingest}. {@link XhtmlEventBuilder} plus {@link
- * ConfluenceElementRule}/{@link ConfluenceMacroRules}; h1-h3 cut ({@link #MAX_CUTTING_LEVEL}), path as
- * first line and location. Space key and hierarchy path are written by the ingest.
+ * ConfluenceElementRule}/{@link ConfluenceMacroRules}; h1-h3 cut ({@link #MAX_CUTTING_LEVEL}), path
+ * as first line and location. Space key and hierarchy path are written by the ingest.
  */
 public class ConfluenceStorageFormat implements DocumentFormat {
 

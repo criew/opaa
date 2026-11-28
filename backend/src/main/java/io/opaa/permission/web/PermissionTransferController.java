@@ -18,8 +18,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * The transfer of rights from one subject to another (ADR-0036 Entscheidung 10). No {@code
- * @PreAuthorize}: who may transfer what depends on source and scope and is decided by {@code
+ * The transfer of rights from one subject to another (ADR-0036 Entscheidung 10). No
+ * {@code @PreAuthorize}: who may transfer what depends on source and scope and is decided by {@code
  * PermissionTransferService} alone.
  */
 @RestController

@@ -6,11 +6,11 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Machine-readable position of a chunk in its original: structural unit (pages, heading path, slide,
- * sheet/rows, thread message; 1-based, ranges inclusive) and two excerpts ({@code quoteStart}, up to
- * {@link ChunkAnchors#QUOTE_LENGTH}, on every chunk with text; {@code quoteEnd}). All optional. Stored
- * sparse under {@link ChunkMetadataKeys#ANCHOR_METADATA_KEY}; {@code regions} (normalized, top-left)
- * and {@code textOrigin} only from text recognition.
+ * Machine-readable position of a chunk in its original: structural unit (pages, heading path,
+ * slide, sheet/rows, thread message; 1-based, ranges inclusive) and two excerpts ({@code
+ * quoteStart}, up to {@link ChunkAnchors#QUOTE_LENGTH}, on every chunk with text; {@code
+ * quoteEnd}). All optional. Stored sparse under {@link ChunkMetadataKeys#ANCHOR_METADATA_KEY};
+ * {@code regions} (normalized, top-left) and {@code textOrigin} only from text recognition.
  */
 public record ChunkAnchor(
     Integer pageFrom,

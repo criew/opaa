@@ -38,9 +38,9 @@ import tools.jackson.databind.ObjectMapper;
 
 /**
  * Nachlauf bringing a library's chunks onto their current Kontextpräfix (ADR-0026). Selects
- * documents with a cleared {@code context_prefix_stamp}, the same set the Folgekosten preview counts.
- * Chunks are re-embedded in place under their ids, nothing is destroyed before its replacement
- * exists. Resumable, idempotent, driven only by an explicit admin call.
+ * documents with a cleared {@code context_prefix_stamp}, the same set the Folgekosten preview
+ * counts. Chunks are re-embedded in place under their ids, nothing is destroyed before its
+ * replacement exists. Resumable, idempotent, driven only by an explicit admin call.
  */
 @Service
 public class ContextPrefixRerunService implements ContextPrefixBacklog {
@@ -89,8 +89,8 @@ public class ContextPrefixRerunService implements ContextPrefixBacklog {
   }
 
   /**
-   * Advances up to {@code batchSize} pending documents of {@code libraryId} (a foreign library is 404).
-   * Call until the result {@link ContextPrefixRerunResult#isEmpty() is empty}. Not
+   * Advances up to {@code batchSize} pending documents of {@code libraryId} (a foreign library is
+   * 404). Call until the result {@link ContextPrefixRerunResult#isEmpty() is empty}. Not
    * {@code @Transactional}, so no connection is pinned during embedding. With the metadata feature
    * off (ADR-0044) nothing is re-embedded.
    */
@@ -145,9 +145,9 @@ public class ContextPrefixRerunService implements ContextPrefixBacklog {
 
   /**
    * Re-embeds every chunk of {@code document} in place with its current Kontextpräfix, vector and
-   * full-text row together; records the stamp only when every chunk was rewritten. Throws on failure,
-   * the document keeps what it had. Holds no lock: a chunk replaced or deleted meanwhile is not written
-   * back, and a prefix changed meanwhile is not recorded.
+   * full-text row together; records the stamp only when every chunk was rewritten. Throws on
+   * failure, the document keeps what it had. Holds no lock: a chunk replaced or deleted meanwhile
+   * is not written back, and a prefix changed meanwhile is not recorded.
    */
   public void reembedInPlace(Document document) {
     UUID documentId = document.getId();

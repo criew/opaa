@@ -10,8 +10,8 @@ import java.util.Objects;
  *
  * @param remote whether {@code filePath} names a remote only the connector run can read again
  * @param uploads whether the library is curated by uploads; only {@link SourceType#UPLOAD} may
- * @param fullSyncInterval factory default of the full-reconciliation rhythm; {@code null} when every
- *     run reconciles in full
+ * @param fullSyncInterval factory default of the full-reconciliation rhythm; {@code null} when
+ *     every run reconciles in full
  * @param dataFlow id of the compliance manifest's {@code dataFlows} entry; {@code null} for none
  */
 public record SourceConnectorDescriptor(

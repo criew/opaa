@@ -8,8 +8,8 @@ import java.util.UUID;
 
 /**
  * One package's answer to one of the three findings (ADR-0036 Entscheidung 6): asset owner, capable
- * space {@code ADMIN}, active group steward. Implementations derive from the current state and store
- * nothing, so a resolved object leaves the list on the next read.
+ * space {@code ADMIN}, active group steward. Implementations derive from the current state and
+ * store nothing, so a resolved object leaves the list on the next read.
  */
 public interface SuccessionFindingSource {
 

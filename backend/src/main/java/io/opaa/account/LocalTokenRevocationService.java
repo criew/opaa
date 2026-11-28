@@ -83,10 +83,10 @@ public class LocalTokenRevocationService {
   }
 
   /**
-   * Whether every session of {@code userId} ended after {@code session} was minted, read under a share
-   * lock on {@code local_credentials} until the caller's transaction ends, so what the caller writes
-   * next is refused here or seen by {@link LocalAccountSessionsEndedEvent} listeners. {@code false}
-   * without local credentials or session; {@code true} without the session generation claim.
+   * Whether every session of {@code userId} ended after {@code session} was minted, read under a
+   * share lock on {@code local_credentials} until the caller's transaction ends, so what the caller
+   * writes next is refused here or seen by {@link LocalAccountSessionsEndedEvent} listeners. {@code
+   * false} without local credentials or session; {@code true} without the session generation claim.
    */
   @Transactional(propagation = Propagation.MANDATORY)
   public boolean sessionEndedSince(UUID userId, Jwt session) {

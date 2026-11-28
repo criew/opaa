@@ -24,8 +24,8 @@ public class DirectorySyncStatusRecorder {
   }
 
   /**
-   * Not {@code @Transactional}: each repository call runs in its own transaction, so the failed insert
-   * in {@link #insertOrUpdateOnRaceLost} does not poison a shared one (as {@code
+   * Not {@code @Transactional}: each repository call runs in its own transaction, so the failed
+   * insert in {@link #insertOrUpdateOnRaceLost} does not poison a shared one (as {@code
    * UserService#findOrCreateUser}). Concurrent updates of an existing row are last-writer-wins.
    */
   public void record(
@@ -45,9 +45,9 @@ public class DirectorySyncStatusRecorder {
   }
 
   /**
-   * Creates the provider's status row; the loser of two concurrent first runs catches the
-   * {@link DataIntegrityViolationException} on {@code uk_directory_sync_status_organization_provider}
-   * and updates the winner's row instead.
+   * Creates the provider's status row; the loser of two concurrent first runs catches the {@link
+   * DataIntegrityViolationException} on {@code uk_directory_sync_status_organization_provider} and
+   * updates the winner's row instead.
    */
   private void insertOrUpdateOnRaceLost(
       UUID organizationId,

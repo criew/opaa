@@ -138,8 +138,9 @@ public final class FullTextIdentifiers {
               + "(\\d{1,6}\\s*[-/]\\s*\\d{1,6}(?:\\s*[-/]\\s*\\d{1,6})?)");
 
   /**
-   * An email address, which question-side tokenisation would split. ASCII-only, so an umlaut ends the
-   * match early (symmetric on both sides); runs are capped near RFC 5321 limits for linear time.
+   * An email address, which question-side tokenisation would split. ASCII-only, so an umlaut ends
+   * the match early (symmetric on both sides); runs are capped near RFC 5321 limits for linear
+   * time.
    */
   private static final Pattern EMAIL_ADDRESS =
       Pattern.compile(
@@ -148,8 +149,8 @@ public final class FullTextIdentifiers {
   /**
    * A letter-digit code in any spelling ({@code AB08}, {@code AB-08}, {@code ab_08}, {@code AB 08},
    * {@code AB.08}), reduced to one lexeme. Space- or dot-joined only for 2-6 uppercase letters (not
-   * {@link #SPACED_CODE_STOPWORDS}) and 1-3 digits, not before "Uhr"; neither block may continue, so
-   * {@code AB-08-15}, {@code v2.1} or {@code AB 18:00} is never shortened to a code.
+   * {@link #SPACED_CODE_STOPWORDS}) and 1-3 digits, not before "Uhr"; neither block may continue,
+   * so {@code AB-08-15}, {@code v2.1} or {@code AB 18:00} is never shortened to a code.
    */
   private static final Pattern LETTER_DIGIT_CODE =
       Pattern.compile(
@@ -193,8 +194,8 @@ public final class FullTextIdentifiers {
       Pattern.compile("[A-Za-zÄÖÜẞäöüß0-9]*[a-zäöüß][A-ZÄÖÜẞ][A-Za-zÄÖÜẞäöüß0-9]*");
 
   /**
-   * An all-uppercase word of at least five letters ({@code VORORT}, {@code ELSTER}), without exception
-   * list; the query path searches it at weight {@code A} only where it is rare enough.
+   * An all-uppercase word of at least five letters ({@code VORORT}, {@code ELSTER}), without
+   * exception list; the query path searches it at weight {@code A} only where it is rare enough.
    */
   private static final Pattern UPPERCASE_WORD = Pattern.compile("[A-ZÄÖÜẞ]{5,}");
 

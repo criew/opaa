@@ -58,8 +58,9 @@ public class TikaFallbackFormat implements DocumentFormat {
   }
 
   /**
-   * {@code .txt} (text-tolerant) and {@code .doc}, admitted without a pipeline of their own. {@code .doc}
-   * matches only {@code application/msword}, not the generic OLE2 {@code application/x-tika-msoffice}.
+   * {@code .txt} (text-tolerant) and {@code .doc}, admitted without a pipeline of their own. {@code
+   * .doc} matches only {@code application/msword}, not the generic OLE2 {@code
+   * application/x-tika-msoffice}.
    */
   @Override
   public Set<FormatAdmission> admittedFormats() {

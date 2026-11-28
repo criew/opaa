@@ -17,8 +17,9 @@ import java.util.regex.Pattern;
 /**
  * Deterministic core-field extraction (ADR-0024) from a file name and the declared {@link
  * DocumentProperties}; per field the sources are tried in fixed order, first hit wins. A title is
- * always found (falling back to the humanized file name); an ambiguous source yields nothing but the
- * next is still asked; a {@link DocumentProperties#syntheticName() synthetic name} gives only a title.
+ * always found (falling back to the humanized file name); an ambiguous source yields nothing but
+ * the next is still asked; a {@link DocumentProperties#syntheticName() synthetic name} gives only a
+ * title.
  */
 public final class CoreMetadataExtractor {
 

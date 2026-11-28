@@ -34,8 +34,8 @@ import org.springframework.scheduling.annotation.Async;
 
 /**
  * Runs for {@link FilesystemSourceConnector#TYPE} (ADR-0017) over {@link
- * KnowledgeLibrary#getSourcePath()} (ADR-0018), mirroring folders (ADR-0020). Excluded paths are not
- * part of the source. Every found file is present; folders are pruned after reconciliation. An
+ * KnowledgeLibrary#getSourcePath()} (ADR-0018), mirroring folders (ADR-0020). Excluded paths are
+ * not part of the source. Every found file is present; folders are pruned after reconciliation. An
  * unreadable entry keeps its documents ({@link ListingOutcome.CompleteExcept}); a missing or
  * unlistable {@code sourcePath} fails the run.
  */
@@ -205,7 +205,8 @@ public class AsyncIndexingExecutor implements SourceIndexingExecutor {
    * SourceFolderMirror} (cached per directory). Both paths are absolute and normalised and the walk
    * never follows links, so a {@link Path#startsWith} guard suffices.
    *
-   * @return {@code null} for the root, a file outside {@code documentDir}, or a rejected directory name
+   * @return {@code null} for the root, a file outside {@code documentDir}, or a rejected directory
+   *     name
    */
   private UUID materializeFolder(
       Path documentDir, Path file, SourceFolderMirror folderMirror, LoggedName names) {

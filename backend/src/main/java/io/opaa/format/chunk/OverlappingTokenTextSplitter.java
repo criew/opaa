@@ -13,9 +13,9 @@ import org.springframework.ai.transformer.splitter.TextSplitter;
 import org.springframework.ai.transformer.splitter.TokenTextSplitter;
 
 /**
- * {@link TokenTextSplitter} with overlap: every chunk after the first is prefixed with the last {@code
- * overlapTokens} tokens of its predecessor, counted in {@link EncodingType#CL100K_BASE} like {@code
- * chunkSize}.
+ * {@link TokenTextSplitter} with overlap: every chunk after the first is prefixed with the last
+ * {@code overlapTokens} tokens of its predecessor, counted in {@link EncodingType#CL100K_BASE} like
+ * {@code chunkSize}.
  */
 class OverlappingTokenTextSplitter extends TextSplitter {
 
@@ -34,9 +34,9 @@ class OverlappingTokenTextSplitter extends TextSplitter {
   private static final int PROBE_LENGTH = 80;
 
   /**
-   * Splits and stamps each chunk with {@link ChunkMetadataKeys#LOCATION_METADATA_KEY} and its anchor
-   * (overlap marked as lead), located from the chunk's own text without overlap; page-break markers are
-   * stripped afterwards. A chunk not found again carries no location.
+   * Splits and stamps each chunk with {@link ChunkMetadataKeys#LOCATION_METADATA_KEY} and its
+   * anchor (overlap marked as lead), located from the chunk's own text without overlap; page-break
+   * markers are stripped afterwards. A chunk not found again carries no location.
    */
   @Override
   public List<Document> apply(List<Document> documents) {

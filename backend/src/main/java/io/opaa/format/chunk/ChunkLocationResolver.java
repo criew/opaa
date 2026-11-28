@@ -8,8 +8,8 @@ import java.util.regex.Pattern;
 /**
  * Derives the German Fundort ("S. 2–4", "Abschn. 4.2 ‚Fristsetzung'") and {@link #anchor} from form
  * feeds ({@link PageMarkingContentHandler}) and Markdown headings in effect at the chunk start;
- * neither yields {@code null}. Scanned once per document ({@link #forText}), queried per chunk ({@link
- * #locate}).
+ * neither yields {@code null}. Scanned once per document ({@link #forText}), queried per chunk
+ * ({@link #locate}).
  */
 final class ChunkLocationResolver {
 

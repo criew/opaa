@@ -8,9 +8,10 @@ import java.util.UUID;
 /**
  * Snapshot of the caller's identity, populated once by {@link UserProvisioningFilter}; not the
  * {@link User} entity (load that via {@link UserService} when needed). Not a record and without
- * usable constructor: if the resolver chain were misconfigured, Spring's data binding could otherwise
- * construct an attacker-chosen identity from request parameters. The private no-arg constructor
- * always throws, defeating {@code BeanUtils.getResolvableConstructor}; tests use {@link #of}.
+ * usable constructor: if the resolver chain were misconfigured, Spring's data binding could
+ * otherwise construct an attacker-chosen identity from request parameters. The private no-arg
+ * constructor always throws, defeating {@code BeanUtils.getResolvableConstructor}; tests use {@link
+ * #of}.
  */
 public final class CurrentUser {
 
@@ -92,9 +93,10 @@ public final class CurrentUser {
   }
 
   /**
-   * The caller of an external-access token call (ADR-0035): the person's identity, never their system
-   * role, so authorisation out of this snapshot cannot widen {@code ExternalAccessPathAllowlist}. The
-   * token id is mandatory, so a token call is never mistaken for a signed-in person.
+   * The caller of an external-access token call (ADR-0035): the person's identity, never their
+   * system role, so authorisation out of this snapshot cannot widen {@code
+   * ExternalAccessPathAllowlist}. The token id is mandatory, so a token call is never mistaken for
+   * a signed-in person.
    */
   static CurrentUser forExternalAccess(User user, UUID accessTokenId) {
     Objects.requireNonNull(accessTokenId, "An access-token caller needs the id of its token");

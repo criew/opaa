@@ -1,6 +1,5 @@
 package io.opaa.diagnosticaccess;
 
-import io.opaa.api.types.AssetRole;
 import io.opaa.api.types.AuditEventType;
 import io.opaa.api.types.AuditObjectType;
 import io.opaa.api.types.AuditOutcome;

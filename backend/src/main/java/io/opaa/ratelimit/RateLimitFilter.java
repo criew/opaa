@@ -34,13 +34,14 @@ import org.springframework.web.util.UrlPathHelper;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Path-keyed rate limits: the first matching {@link Rule} applies, the client budget first, then the
- * global ceiling; a refusal is {@code 429} with {@code Retry-After}. Rules match the decoded path
- * within the application ({@link UrlPathHelper#getPathWithinApplication}), the path the handler
- * mapping sees, so no encoding or {@code X-Forwarded-Prefix} slips past a rule. The client address
- * comes from {@link ClientIpResolver} (ADR-0033, Entscheidung 9); IPv6 clients are keyed by their
- * /64. CORS preflights are not counted. Runs before the security firewall, so a path with a control
- * character is refused here with {@code 400}, and a logged path goes through {@link LogText}.
+ * Path-keyed rate limits: the first matching {@link Rule} applies, the client budget first, then
+ * the global ceiling; a refusal is {@code 429} with {@code Retry-After}. Rules match the decoded
+ * path within the application ({@link UrlPathHelper#getPathWithinApplication}), the path the
+ * handler mapping sees, so no encoding or {@code X-Forwarded-Prefix} slips past a rule. The client
+ * address comes from {@link ClientIpResolver} (ADR-0033, Entscheidung 9); IPv6 clients are keyed by
+ * their /64. CORS preflights are not counted. Runs before the security firewall, so a path with a
+ * control character is refused here with {@code 400}, and a logged path goes through {@link
+ * LogText}.
  */
 public class RateLimitFilter extends OncePerRequestFilter {
 

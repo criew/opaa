@@ -5,11 +5,11 @@ import java.nio.file.Path;
 import java.util.Locale;
 
 /**
- * What a {@link DocumentFormat} is handed: exactly one of {@link #file()} and {@link #extractedText()}.
- * A multi-format pipeline dispatches on {@code detectedExtension} (the routed one, {@code null} if
- * unresolved or never routed), never on {@code fileName}'s suffix. With {@code attachmentIndex} set,
- * attachments are numbered as in an unfiltered run but only that one is materialized and reported
- * (empty list if none there).
+ * What a {@link DocumentFormat} is handed: exactly one of {@link #file()} and {@link
+ * #extractedText()}. A multi-format pipeline dispatches on {@code detectedExtension} (the routed
+ * one, {@code null} if unresolved or never routed), never on {@code fileName}'s suffix. With {@code
+ * attachmentIndex} set, attachments are numbered as in an unfiltered run but only that one is
+ * materialized and reported (empty list if none there).
  */
 public record DocumentFormatSource(
     String fileName,

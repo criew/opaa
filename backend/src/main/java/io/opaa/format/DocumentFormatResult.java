@@ -10,10 +10,11 @@ import org.springframework.ai.document.Document;
 
 /**
  * What a {@link DocumentFormat} produced for one document. {@link Outcome#PARSE_FAILED} ("not
- * readable": re-indexing keeps old chunks) vs. {@code NO_CONTENT}/{@code NO_EXTRACTABLE_TEXT} ("read,
- * empty": old chunks go); when unsure, {@code PARSE_FAILED}. {@code chunks} is non-empty only for
- * {@code CHUNKED}, also with attachments (ADR-0022). {@code contentByteSizeOverride} replaces the file
- * size (ADR-0022, Entscheidung 6); only {@link DocumentFormatRunner} sets {@code sanitizerFindings}.
+ * readable": re-indexing keeps old chunks) vs. {@code NO_CONTENT}/{@code NO_EXTRACTABLE_TEXT}
+ * ("read, empty": old chunks go); when unsure, {@code PARSE_FAILED}. {@code chunks} is non-empty
+ * only for {@code CHUNKED}, also with attachments (ADR-0022). {@code contentByteSizeOverride}
+ * replaces the file size (ADR-0022, Entscheidung 6); only {@link DocumentFormatRunner} sets {@code
+ * sanitizerFindings}.
  */
 public record DocumentFormatResult(
     Outcome outcome,

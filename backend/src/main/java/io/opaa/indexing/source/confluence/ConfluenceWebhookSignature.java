@@ -11,8 +11,8 @@ import javax.crypto.spec.SecretKeySpec;
 /**
  * Authenticates a webhook against the library's secret: Data Center's HMAC-SHA256 {@code
  * X-Hub-Signature: sha256=<hex>} over the raw body as received, or Cloud Automation's secret in
- * {@value #SHARED_SECRET_HEADER}. Both comparisons are constant-time; no or an unparseable header is
- * not authenticated.
+ * {@value #SHARED_SECRET_HEADER}. Both comparisons are constant-time; no or an unparseable header
+ * is not authenticated.
  */
 public final class ConfluenceWebhookSignature {
 

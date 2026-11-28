@@ -33,10 +33,11 @@ import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 
 /**
- * Assembles the {@link InstanceDisclosure} of this instance. Allowlist: a configuration value is read
- * only for a manifest {@code settings} key (ADR-0052, Entscheidung 9), and every value passes {@link
- * #exportable(String)}. A {@code PROPERTY} value is shown only when equal on all running instances
- * (ADR-0053, Entscheidung 4), so every instance answers the same. Reads the manifest on every call.
+ * Assembles the {@link InstanceDisclosure} of this instance. Allowlist: a configuration value is
+ * read only for a manifest {@code settings} key (ADR-0052, Entscheidung 9), and every value passes
+ * {@link #exportable(String)}. A {@code PROPERTY} value is shown only when equal on all running
+ * instances (ADR-0053, Entscheidung 4), so every instance answers the same. Reads the manifest on
+ * every call.
  */
 @PerInstance("the commit of this image, new with every release")
 @NoDataImpact("the commit the image was built from, named in the disclosure")

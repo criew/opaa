@@ -18,8 +18,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * The operational list of the lifecycle (ADR-0036 Entscheidung 6). No parameter by previous owner
- * or acting person and no sort parameter (Personalrat E1, Z7); the order is fixed, oldest first. The
- * addressee is shown per line, never a filter.
+ * or acting person and no sort parameter (Personalrat E1, Z7); the order is fixed, oldest first.
+ * The addressee is shown per line, never a filter.
  */
 @RestController
 @RequestMapping("/api/v1/admin/succession")

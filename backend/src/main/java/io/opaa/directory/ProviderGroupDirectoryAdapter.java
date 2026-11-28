@@ -28,10 +28,10 @@ import java.util.UUID;
 import org.springframework.stereotype.Component;
 
 /**
- * Answers {@link ProviderGroupDirectory} from the repositories of {@code io.opaa.group}. An "effect"
- * is every reason a group must not silently disappear with its provider: a grant, an owned asset, a
- * still-conferring diagnostic authorisation scoped to it (would cascade without revocation event,
- * ADR-0016), and a space membership ({@code ON DELETE RESTRICT}).
+ * Answers {@link ProviderGroupDirectory} from the repositories of {@code io.opaa.group}. An
+ * "effect" is every reason a group must not silently disappear with its provider: a grant, an owned
+ * asset, a still-conferring diagnostic authorisation scoped to it (would cascade without revocation
+ * event, ADR-0016), and a space membership ({@code ON DELETE RESTRICT}).
  */
 @Component
 class ProviderGroupDirectoryAdapter implements ProviderGroupDirectory {

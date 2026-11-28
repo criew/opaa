@@ -4,9 +4,9 @@ import java.util.Map;
 import java.util.regex.Pattern;
 
 /**
- * Writes ({@link #write}) and completes the {@link ChunkAnchor} on chunk metadata; a leading text not
- * part of the passage is marked via {@link #markLead}. {@code DocumentFormatRunner} derives the quotes
- * without the lead ({@link #completed}) and drops the lead key before storage.
+ * Writes ({@link #write}) and completes the {@link ChunkAnchor} on chunk metadata; a leading text
+ * not part of the passage is marked via {@link #markLead}. {@code DocumentFormatRunner} derives the
+ * quotes without the lead ({@link #completed}) and drops the lead key before storage.
  */
 public final class ChunkAnchors {
 

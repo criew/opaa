@@ -3,9 +3,9 @@ package io.opaa.format.stream.confluencestorage;
 import java.util.Set;
 
 /**
- * The rule per macro class (ADR-0023), each tested in {@code ConfluenceStorageFormatTest}: content the
- * author typed into the page (note, panel, expand, code) stays; view-time content from elsewhere does
- * not. An unknown macro is static: only its rich-text body counts.
+ * The rule per macro class (ADR-0023), each tested in {@code ConfluenceStorageFormatTest}: content
+ * the author typed into the page (note, panel, expand, code) stays; view-time content from
+ * elsewhere does not. An unknown macro is static: only its rich-text body counts.
  */
 final class ConfluenceMacroRules {
 

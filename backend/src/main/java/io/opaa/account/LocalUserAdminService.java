@@ -16,10 +16,10 @@ import org.springframework.stereotype.Service;
 
 /**
  * The administration of local accounts (ADR-0033, Entscheidung 11): list, counts and acts - each a
- * transaction in {@link LocalUserService}, then the mail via {@link LocalAccountMailer} after commit
- * and, for a link, the delivery audit in a second transaction (on failure the admin repeats the
- * delivery). Not {@code @Transactional}: SMTP must hold no connection. The list is filtered, sorted
- * and paged in memory over the organization's local accounts.
+ * transaction in {@link LocalUserService}, then the mail via {@link LocalAccountMailer} after
+ * commit and, for a link, the delivery audit in a second transaction (on failure the admin repeats
+ * the delivery). Not {@code @Transactional}: SMTP must hold no connection. The list is filtered,
+ * sorted and paged in memory over the organization's local accounts.
  */
 @Service
 public class LocalUserAdminService {

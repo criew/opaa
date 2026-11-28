@@ -27,8 +27,8 @@ import org.springframework.stereotype.Component;
 /**
  * The {@link RetrievalStageName#RANK_FUSION} stage: merges all lists via {@link CandidateFusion}
  * (identity for a single list), deduplicating by chunk id, and caps at {@link
- * RetrievalContext#candidateBudget()} (wider while reranking). Guaranteed top candidates are taken via
- * {@link GuaranteedSelection}, reported as {@link VerdictReason#GUARANTEED_LIST_TOP} beyond the
+ * RetrievalContext#candidateBudget()} (wider while reranking). Guaranteed top candidates are taken
+ * via {@link GuaranteedSelection}, reported as {@link VerdictReason#GUARANTEED_LIST_TOP} beyond the
  * budget, the displaced ones as {@link VerdictReason#DISPLACED_BY_GUARANTEED_LIST_TOP}.
  */
 @Component

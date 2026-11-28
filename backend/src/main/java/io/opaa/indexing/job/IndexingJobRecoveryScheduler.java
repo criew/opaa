@@ -10,9 +10,9 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 /**
- * Reclaims {@code indexing_jobs} rows stuck at {@link JobStatus#RUNNING}, which would otherwise lock
- * their library out of every trigger. A run is given up once its owning instance is dead, at startup
- * and every {@value #DEAD_OWNER_SWEEP_MILLIS} ms (ADR-0053, Entscheidung 8); {@link
+ * Reclaims {@code indexing_jobs} rows stuck at {@link JobStatus#RUNNING}, which would otherwise
+ * lock their library out of every trigger. A run is given up once its owning instance is dead, at
+ * startup and every {@value #DEAD_OWNER_SWEEP_MILLIS} ms (ADR-0053, Entscheidung 8); {@link
  * #recoverStaleRunningJobs()} covers hung runs. Each sweep runs under its scheduler lock.
  */
 @Component

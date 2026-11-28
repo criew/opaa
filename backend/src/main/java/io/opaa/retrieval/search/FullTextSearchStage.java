@@ -12,7 +12,6 @@ import io.opaa.retrieval.RetrievalState;
 import io.opaa.retrieval.SearchPath;
 import io.opaa.retrieval.StageExplanation;
 import io.opaa.retrieval.StageOutcome;
-import io.opaa.retrieval.ranking.RankFusionStage;
 import io.opaa.retrieval.scope.MetadataFilterExpressions;
 import java.util.ArrayList;
 import java.util.List;

@@ -39,10 +39,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 /**
- * Writes chunks to the {@link VectorStore} and {@code chunk_full_text} in one transaction via {@link
- * VectorStoreWriter}, embedding before it opens, and deletes them by document or library (each
- * delete atomic and idempotent, no shared transaction). An input that could reach the model's limit
- * is embedded alone and kept only if the endpoint's token count stays below it ({@link
+ * Writes chunks to the {@link VectorStore} and {@code chunk_full_text} in one transaction via
+ * {@link VectorStoreWriter}, embedding before it opens, and deletes them by document or library
+ * (each delete atomic and idempotent, no shared transaction). An input that could reach the model's
+ * limit is embedded alone and kept only if the endpoint's token count stays below it ({@link
  * #checkInputs}). Each write pins one client ({@link EmbeddingClients#pin}); a generation change in
  * between re-embeds, at most {@value #GENERATION_ATTEMPTS} times (ADR-0061, Entscheidung 6).
  */
@@ -123,11 +123,11 @@ public class VectorChunkStore implements ChunkMetadataStore {
   }
 
   /**
-   * Embeds {@code chunks} on the calling thread, outside any transaction, then writes both stores via
-   * {@link VectorStoreWriter#writeEmbeddedChunks}.
+   * Embeds {@code chunks} on the calling thread, outside any transaction, then writes both stores
+   * via {@link VectorStoreWriter#writeEmbeddedChunks}.
    *
-   * @throws ChunkNotEmbeddableException when one chunk alone exceeds the token budget or the endpoint
-   *     proves it too long; nothing is written then
+   * @throws ChunkNotEmbeddableException when one chunk alone exceeds the token budget or the
+   *     endpoint proves it too long; nothing is written then
    */
   public void addChunks(List<Document> chunks) {
     addChunks(chunks, Map.of(), 0);
@@ -189,8 +189,8 @@ public class VectorChunkStore implements ChunkMetadataStore {
 
   /**
    * Re-embeds stored chunks under their ids and text, writing only those still stored ({@link
-   * VectorStoreWriter#rewriteEmbeddedChunks}). Cannot split: a silently cut chunk keeps its vector and
-   * its document gets pipeline version 0, so the pipeline re-index splits it later.
+   * VectorStoreWriter#rewriteEmbeddedChunks}). Cannot split: a silently cut chunk keeps its vector
+   * and its document gets pipeline version 0, so the pipeline re-index splits it later.
    *
    * @throws ChunkNotEmbeddableException when the endpoint refuses a chunk or it exceeds the token
    *     budget; nothing is written then
@@ -297,9 +297,9 @@ public class VectorChunkStore implements ChunkMetadataStore {
   }
 
   /**
-   * Embeds alone every chunk whose input could reach the limit and is not in {@code known}, on {@code
-   * executor}. Too long means refused as such or a token count at the limit (a silently cutting
-   * endpoint counts exactly the kept tokens).
+   * Embeds alone every chunk whose input could reach the limit and is not in {@code known}, on
+   * {@code executor}. Too long means refused as such or a token count at the limit (a silently
+   * cutting endpoint counts exactly the kept tokens).
    *
    * @throws RuntimeException the endpoint's own failure when it is not a length refusal
    */

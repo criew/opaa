@@ -25,8 +25,8 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * The operational list and the state at one object (ADR-0036 Entscheidung 6). Entries are derived
  * from the {@link SuccessionFindingSource}s on every read; only the age comes from {@code
- * succession_cases} (none yet for an unseen entry). Object-bound (Personalrat E1, Z7): no query, sort
- * or parameter by previous owner or acting person; the order is fixed, oldest first.
+ * succession_cases} (none yet for an unseen entry). Object-bound (Personalrat E1, Z7): no query,
+ * sort or parameter by previous owner or acting person; the order is fixed, oldest first.
  */
 @Service
 public class SuccessionService implements SuccessionReachGuard, SuccessionCaseCloser {

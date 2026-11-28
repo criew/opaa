@@ -13,8 +13,8 @@ import java.util.Set;
 /**
  * In-memory snapshot of the Dokumentart vocabulary (ADR-0024). {@link #resolve} matches code, label
  * or seeded synonym exactly (case- and umlaut-insensitive), never by similarity; {@link
- * #resolveToken} adds the Kompositum rule for file-name or Dokumentkopf tokens only, not for declared
- * or manual values. No match yields {@link Optional#empty()}.
+ * #resolveToken} adds the Kompositum rule for file-name or Dokumentkopf tokens only, not for
+ * declared or manual values. No match yields {@link Optional#empty()}.
  */
 public final class DocumentTypeVocabulary {
 

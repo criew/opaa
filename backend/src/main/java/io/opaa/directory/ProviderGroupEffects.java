@@ -13,8 +13,8 @@ import java.util.List;
  * @param owningGroups how many of those groups own an asset themselves
  * @param spaceMemberships how many space memberships those groups hold ({@code ON DELETE RESTRICT})
  * @param spaces across how many distinct spaces those memberships run
- * @param scopedAuthorizations how many still-conferring diagnostic authorisations (ADR-0016) name one
- *     of those groups as scope; they would cascade away without the required revocation event
+ * @param scopedAuthorizations how many still-conferring diagnostic authorisations (ADR-0016) name
+ *     one of those groups as scope; they would cascade away without the required revocation event
  * @param capabilityGroups how many of those groups hold an Anlegerecht
  */
 public record ProviderGroupEffects(

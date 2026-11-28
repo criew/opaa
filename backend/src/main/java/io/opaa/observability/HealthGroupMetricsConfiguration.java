@@ -28,10 +28,11 @@ import org.springframework.context.annotation.Configuration;
 
 /**
  * Status of every health group as {@code opaa.health.group.status}, tag {@code health_group}
- * (ADR-0071): {@code 1} up, {@code 0} down or out of service, {@code -1} unknown; each read on its own
- * thread within {@link #TIME_LIMIT}, else {@code NaN}. Probe groups and {@link LocalHealthGroup}s are
- * read every {@link #LOCAL_INTERVAL}, others every {@link #INTERVAL}; a {@link PassiveHealthGroup} is
- * not probed and shows its last result up to {@link #PASSIVE_MAX_AGE}, else {@code -1}.
+ * (ADR-0071): {@code 1} up, {@code 0} down or out of service, {@code -1} unknown; each read on its
+ * own thread within {@link #TIME_LIMIT}, else {@code NaN}. Probe groups and {@link
+ * LocalHealthGroup}s are read every {@link #LOCAL_INTERVAL}, others every {@link #INTERVAL}; a
+ * {@link PassiveHealthGroup} is not probed and shows its last result up to {@link
+ * #PASSIVE_MAX_AGE}, else {@code -1}.
  */
 @Configuration(proxyBeanMethods = false)
 public class HealthGroupMetricsConfiguration {

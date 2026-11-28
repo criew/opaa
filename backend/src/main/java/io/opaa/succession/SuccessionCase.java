@@ -14,9 +14,9 @@ import java.time.Instant;
 import java.util.UUID;
 
 /**
- * The record behind one list entry (ADR-0036 Entscheidung 6): only when the state was first seen and
- * when it ended; the state stays derived. After the insert, written only through the conditional
- * updates of {@link SuccessionCaseRepository}, so a concurrent close is never reverted.
+ * The record behind one list entry (ADR-0036 Entscheidung 6): only when the state was first seen
+ * and when it ended; the state stays derived. After the insert, written only through the
+ * conditional updates of {@link SuccessionCaseRepository}, so a concurrent close is never reverted.
  */
 @Entity
 @Table(name = "succession_cases")

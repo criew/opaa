@@ -10,8 +10,8 @@ import java.util.UUID;
 /**
  * A request for the AUDITOR role of one account, by a system administrator or a provider's roles
  * claim; effective only once an auditor confirms. A decided admin request is deleted; a declined
- * provider request keeps {@code declinedAt} so the claim does not reopen it. At most one per account,
- * written only via {@link AuditorRoleRequestRepository#insertIfAbsent}.
+ * provider request keeps {@code declinedAt} so the claim does not reopen it. At most one per
+ * account, written only via {@link AuditorRoleRequestRepository#insertIfAbsent}.
  */
 @Entity
 @Table(name = "auditor_role_requests")

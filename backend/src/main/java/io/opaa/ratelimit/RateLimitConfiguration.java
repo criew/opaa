@@ -28,10 +28,10 @@ import org.springframework.context.annotation.Configuration;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Wires the rate limits. Client-address resolution and metrics exist in every profile, the resolution
- * also serves the network restriction of local system administrators (ADR-0033, Entscheidung 9); only
- * the filter honours {@code opaa.rate-limit.enabled}. Global ceilings count installation-wide, client
- * budgets per instance (ADR-0053, Entscheidung 12).
+ * Wires the rate limits. Client-address resolution and metrics exist in every profile, the
+ * resolution also serves the network restriction of local system administrators (ADR-0033,
+ * Entscheidung 9); only the filter honours {@code opaa.rate-limit.enabled}. Global ceilings count
+ * installation-wide, client budgets per instance (ADR-0053, Entscheidung 12).
  */
 @Configuration
 @EnableConfigurationProperties(RateLimitProperties.class)

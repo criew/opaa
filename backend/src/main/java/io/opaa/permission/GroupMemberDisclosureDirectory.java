@@ -6,10 +6,11 @@ import java.util.UUID;
 
 /**
  * The members of a group for whoever granted it a right on an object (ADR-0036 Entscheidung 9),
- * implemented by {@code io.opaa.group}. Only (a) while the group holds a right at the caller's object
- * (checked by the caller), (b) if released for use (provider groups need no release), and never (d)
- * for a protected group, which yields {@link GroupMemberDisclosure#responsible()} only. Withheld means
- * empty (callers answer 404); a retrieval via the system role writes {@code GROUP_MEMBERS_READ}.
+ * implemented by {@code io.opaa.group}. Only (a) while the group holds a right at the caller's
+ * object (checked by the caller), (b) if released for use (provider groups need no release), and
+ * never (d) for a protected group, which yields {@link GroupMemberDisclosure#responsible()} only.
+ * Withheld means empty (callers answer 404); a retrieval via the system role writes {@code
+ * GROUP_MEMBERS_READ}.
  */
 public interface GroupMemberDisclosureDirectory {
 

@@ -33,9 +33,9 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Drive REST API v3 as the connector uses it (ADR-0040, Entscheidung 11), via {@link
- * RedirectFollowingFetcher} with {@code REJECT_OFF_ORIGIN}; token asked per request, attempts charged
- * to the {@link RequestBudget}. Throttles are retried with backoff (Entscheidung 10); a {@code 401}
- * retries once with a renewed token, other failures become {@link DriveApiException}.
+ * RedirectFollowingFetcher} with {@code REJECT_OFF_ORIGIN}; token asked per request, attempts
+ * charged to the {@link RequestBudget}. Throttles are retried with backoff (Entscheidung 10); a
+ * {@code 401} retries once with a renewed token, other failures become {@link DriveApiException}.
  */
 @DataFlow("source-google-drive")
 final class DriveApi {

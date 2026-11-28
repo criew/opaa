@@ -206,9 +206,9 @@ class AssetShellOwnershipDirectory implements AssetOwnershipDirectory {
   }
 
   /**
-   * Hands one asset to {@code newOwner} outside a {@link io.opaa.permission.PermissionTransfer}: the
-   * moves of {@link #transferOwnership} with the ordinary grant causes. Handing it to its current owner
-   * is a no-op.
+   * Hands one asset to {@code newOwner} outside a {@link io.opaa.permission.PermissionTransfer}:
+   * the moves of {@link #transferOwnership} with the ordinary grant causes. Handing it to its
+   * current owner is a no-op.
    *
    * @return whether the owner actually changed.
    */

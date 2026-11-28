@@ -8,8 +8,8 @@ import java.util.Locale;
 /**
  * The one place an issuer URI is normalized and checked for shape (ADR-0025, Entscheidung 2). The
  * issuer is stored exactly as minted and compared byte for byte; {@link #normalize} is the lookup
- * key only (registry, {@code ux_oidc_providers_issuer_uri_normalized}, default comparisons), so rows
- * differing only by a trailing slash cannot coexist.
+ * key only (registry, {@code ux_oidc_providers_issuer_uri_normalized}, default comparisons), so
+ * rows differing only by a trailing slash cannot coexist.
  */
 public final class OidcIssuerUris {
 

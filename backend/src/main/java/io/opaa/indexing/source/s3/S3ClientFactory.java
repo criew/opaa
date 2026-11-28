@@ -47,7 +47,8 @@ public class S3ClientFactory {
   /**
    * A store for wizard probes and the connection test, without request budget.
    *
-   * @param scopes the buckets addressed, for the per-bucket host check under virtual-host addressing
+   * @param scopes the buckets addressed, for the per-bucket host check under virtual-host
+   *     addressing
    * @throws S3AccessException.TargetBlocked when the endpoint or a bucket host is rejected
    * @throws S3AccessException.Unreachable when one of them does not resolve
    */

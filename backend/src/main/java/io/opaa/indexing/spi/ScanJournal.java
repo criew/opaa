@@ -15,8 +15,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Persists what a file sync keeps across runs: sync state, round presence and revisits; a state and
- * its presence commit together. Every write names the writing run's job and happens only while it is
- * {@code RUNNING}, its row locked, so a taken-over run cannot overwrite its successor's state
+ * its presence commit together. Every write names the writing run's job and happens only while it
+ * is {@code RUNNING}, its row locked, so a taken-over run cannot overwrite its successor's state
  * (ADR-0053, Entscheidung 8).
  */
 public class ScanJournal {

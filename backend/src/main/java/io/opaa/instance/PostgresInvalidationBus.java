@@ -28,8 +28,8 @@ import org.springframework.context.SmartLifecycle;
 import org.springframework.jdbc.core.JdbcOperations;
 
 /**
- * {@link InvalidationBus} over Postgres {@code LISTEN}/{@code NOTIFY} (ADR-0053, Entscheidung 5) on a
- * dedicated connection outside the pool; one dispatch thread delivers in commit order. While the
+ * {@link InvalidationBus} over Postgres {@code LISTEN}/{@code NOTIFY} (ADR-0053, Entscheidung 5) on
+ * a dedicated connection outside the pool; one dispatch thread delivers in commit order. While the
  * connection is lost, on each failed reconnect and once after it listens again, every subscriber
  * drops everything, and {@link #isListening()} tells caches to read past themselves. Needs a direct
  * connection or session pooling. Per instance by design (ADR-0053).

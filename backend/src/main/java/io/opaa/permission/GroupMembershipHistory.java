@@ -66,9 +66,9 @@ public class GroupMembershipHistory {
   }
 
   /**
-   * A zero-length marker interval ({@code validFrom == validTo == at}) recording that the membership
-   * ended with {@code cause}, with its actor; the closed interval keeps its original cause (as {@code
-   * io.opaa.permission.AssetGrantHistory#terminal}).
+   * A zero-length marker interval ({@code validFrom == validTo == at}) recording that the
+   * membership ended with {@code cause}, with its actor; the closed interval keeps its original
+   * cause (as {@code io.opaa.permission.AssetGrantHistory#terminal}).
    */
   public static GroupMembershipHistory terminal(
       UUID groupId,

@@ -4,8 +4,8 @@ import io.opaa.knowledge.LibraryFolderService;
 import java.util.List;
 
 /**
- * Folder chain of a source item: a segment no {@code library_folders} row can carry rejects the whole
- * path (the item lands at the root); a capped chain is cut at {@link #MAX_DEPTH}.
+ * Folder chain of a source item: a segment no {@code library_folders} row can carry rejects the
+ * whole path (the item lands at the root); a capped chain is cut at {@link #MAX_DEPTH}.
  *
  * @param rejectedSegment the offending segment or {@code null}; a rejected path has no segments
  */

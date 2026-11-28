@@ -18,9 +18,9 @@ import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * The instance register in {@code backend_instances} (ADR-0053, Entscheidung 3). All times are taken
- * and compared by the database clock. Registration is serialised by a transaction-scoped advisory
- * lock, so two instances starting at once never skip each other's fingerprint check.
+ * The instance register in {@code backend_instances} (ADR-0053, Entscheidung 3). All times are
+ * taken and compared by the database clock. Registration is serialised by a transaction-scoped
+ * advisory lock, so two instances starting at once never skip each other's fingerprint check.
  */
 public class InstanceRegistry {
 

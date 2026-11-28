@@ -5,7 +5,6 @@ import io.opaa.indexing.chunk.FullTextIdentifiers;
 import io.opaa.knowledge.VectorTable;
 import io.opaa.metadata.MetadataFilter;
 import io.opaa.retrieval.scope.MetadataFilterExpressions;
-import io.opaa.retrieval.scope.MetadataFilterStage;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -26,9 +25,10 @@ import tools.jackson.databind.ObjectMapper;
 /**
  * The lexical half of the hybrid search: one full-text query on {@code chunk_full_text} ranked by
  * {@code ts_rank}, permission filter in the {@code WHERE} clause. Mirrors {@link
- * FullTextChunkStore#indexChunks}: OR-ed German words plus weight-{@code A} {@link FullTextIdentifiers}
- * (uppercase forms only while in at most {@code limit} chunks); tokens are sanitized for {@code
- * to_tsquery}. Older {@code content_tsv_version} rows are searched unfiltered (ADR-0028).
+ * FullTextChunkStore#indexChunks}: OR-ed German words plus weight-{@code A} {@link
+ * FullTextIdentifiers} (uppercase forms only while in at most {@code limit} chunks); tokens are
+ * sanitized for {@code to_tsquery}. Older {@code content_tsv_version} rows are searched unfiltered
+ * (ADR-0028).
  */
 @Component
 public class FullTextChunkSearch {
@@ -58,11 +58,12 @@ public class FullTextChunkSearch {
   }
 
   /**
-   * The best {@code limit} chunks for {@code question} in {@code libraryIds}, with the metadata filter
-   * ({@link MetadataFilterExpressions#sqlPredicate}) after the permission filter. Uppercase word forms
-   * in more than {@code limit} scoped chunks are demoted ({@link FullTextSearchResult#demotedIdentifiers()}).
-   * Returns empty without a query for no libraries, no limit or nothing matchable; never "all libraries".
-   * {@code vocabularyCodes} is the run's Dokumentart snapshot for the "no value" condition.
+   * The best {@code limit} chunks for {@code question} in {@code libraryIds}, with the metadata
+   * filter ({@link MetadataFilterExpressions#sqlPredicate}) after the permission filter. Uppercase
+   * word forms in more than {@code limit} scoped chunks are demoted ({@link
+   * FullTextSearchResult#demotedIdentifiers()}). Returns empty without a query for no libraries, no
+   * limit or nothing matchable; never "all libraries". {@code vocabularyCodes} is the run's
+   * Dokumentart snapshot for the "no value" condition.
    */
   public FullTextSearchResult search(
       String question,

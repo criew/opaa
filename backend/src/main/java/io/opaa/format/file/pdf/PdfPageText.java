@@ -27,8 +27,8 @@ import org.slf4j.LoggerFactory;
 
 /**
  * One page's text in reading order, every line ending in {@code \n}. Ruled tables ({@link
- * PdfTableGrids}) of at least 2x2 are written as {@link TableText} at their first glyph; on any table
- * failure or ambiguity, plain extraction. Raised digits get a separating space ({@link
+ * PdfTableGrids}) of at least 2x2 are written as {@link TableText} at their first glyph; on any
+ * table failure or ambiguity, plain extraction. Raised digits get a separating space ({@link
  * #separateRaisedDigits}).
  */
 final class PdfPageText {

@@ -36,8 +36,9 @@ import org.springframework.transaction.event.TransactionalEventListener;
  * Resolves the {@link ChatClient} of the active {@link LlmModel} per call, wrapped in {@link
  * ReasoningTextStrippingChatModel} with the application's observation and meter registries. Cached
  * until {@link ActiveChatModelChangedEvent} after commit or an {@link InvalidationBus} change of
- * {@code llm_models} (ADR-0053, Entscheidung 5); uncached while the bus is down; {@link #generation}
- * keeps a build racing an invalidation out of the cache. The client follows no redirect.
+ * {@code llm_models} (ADR-0053, Entscheidung 5); uncached while the bus is down; {@link
+ * #generation} keeps a build racing an invalidation out of the cache. The client follows no
+ * redirect.
  */
 @DataFlow("chat-model")
 @Component

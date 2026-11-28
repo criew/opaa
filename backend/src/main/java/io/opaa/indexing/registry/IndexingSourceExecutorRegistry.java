@@ -12,9 +12,9 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * Resolves the {@link SourceIndexingExecutor} of a {@link SourceType} (ADR-0017, Entscheidung 3) from
- * the executor beans. Startup fails unless exactly the types whose connector declares an indexing
- * run are served.
+ * Resolves the {@link SourceIndexingExecutor} of a {@link SourceType} (ADR-0017, Entscheidung 3)
+ * from the executor beans. Startup fails unless exactly the types whose connector declares an
+ * indexing run are served.
  */
 public class IndexingSourceExecutorRegistry {
 

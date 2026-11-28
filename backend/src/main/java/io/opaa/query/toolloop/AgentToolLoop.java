@@ -74,11 +74,11 @@ import org.springframework.stereotype.Service;
 import tools.jackson.databind.ObjectMapper;
 
 /**
- * The tool loop of an agent turn (ADR-0070). A run holds a place in the {@link AgentWorkspace}
- * from before the first model call to its end (a full workspace refuses the request). Tool calls
- * go through a {@link ToolCallingManager}, counted against the limits before running; a limit ends
- * the run with what it has, never an error. Citations are validated against all steps' passages;
- * {@link RunResource}s hand over their files before the answer is kept, then close.
+ * The tool loop of an agent turn (ADR-0070). A run holds a place in the {@link AgentWorkspace} from
+ * before the first model call to its end (a full workspace refuses the request). Tool calls go
+ * through a {@link ToolCallingManager}, counted against the limits before running; a limit ends the
+ * run with what it has, never an error. Citations are validated against all steps' passages; {@link
+ * RunResource}s hand over their files before the answer is kept, then close.
  */
 @DataFlow("chat-model")
 @Service

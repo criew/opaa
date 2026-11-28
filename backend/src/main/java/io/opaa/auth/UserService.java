@@ -298,10 +298,11 @@ public class UserService {
 
   /**
    * Changes the system role and audits it in the same transaction (object and subject the same
-   * pseudonym, no label); another organization's user is a 404. AUDITOR becomes an open request while
-   * the organization has an auditor ({@link AuditorRoles}, {@link #confirmAuditorRequest}); otherwise
-   * only {@link AuditorRoleProperties}' account (409 {@value AuditorRoles#AUDITOR_CONFIRMATION_UNAVAILABLE}),
-   * whose renewed password link goes to the server log after commit. Any other role ends a request.
+   * pseudonym, no label); another organization's user is a 404. AUDITOR becomes an open request
+   * while the organization has an auditor ({@link AuditorRoles}, {@link #confirmAuditorRequest});
+   * otherwise only {@link AuditorRoleProperties}' account (409 {@value
+   * AuditorRoles#AUDITOR_CONFIRMATION_UNAVAILABLE}), whose renewed password link goes to the server
+   * log after commit. Any other role ends a request.
    */
   @Transactional
   public User updateRole(UUID userId, SystemRole role, CurrentUser actor) {
@@ -367,10 +368,10 @@ public class UserService {
   }
 
   /**
-   * Grants a requested AUDITOR role under the confirming auditor; the request is row-locked, so of two
-   * concurrent decisions exactly one acts. {@link #updateRole}'s checks apply again (a provider request
-   * is not refused for provider-managed roles). A local account's password link is returned to the
-   * auditor and sent nowhere else.
+   * Grants a requested AUDITOR role under the confirming auditor; the request is row-locked, so of
+   * two concurrent decisions exactly one acts. {@link #updateRole}'s checks apply again (a provider
+   * request is not refused for provider-managed roles). A local account's password link is returned
+   * to the auditor and sent nowhere else.
    */
   @Transactional
   public AuditorConfirmation confirmAuditorRequest(UUID requestId, CurrentUser auditor) {

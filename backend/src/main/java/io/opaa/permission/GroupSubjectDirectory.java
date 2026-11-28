@@ -19,7 +19,8 @@ public interface GroupSubjectDirectory {
   /**
    * Whether {@code userId} may name this group as a grant subject (ADR-0036, Entscheidung 9). An
    * unreleased internal group is visible only to its members, stewards and a system administrator,
-   * and answers like a nonexistent group otherwise. Asked on <b>every</b> path accepting a group id.
+   * and answers like a nonexistent group otherwise. Asked on <b>every</b> path accepting a group
+   * id.
    */
   boolean isSelectableBy(UUID groupId, UUID userId, boolean systemAdmin);
 

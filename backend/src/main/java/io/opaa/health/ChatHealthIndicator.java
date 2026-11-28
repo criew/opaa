@@ -10,9 +10,10 @@ import org.springframework.boot.health.contributor.HealthIndicator;
 import org.springframework.stereotype.Component;
 
 /**
- * Reports the systemwide active chat model via {@link ActiveChatModelResolver#resolveDescription()},
- * without contacting the model or needing the settings encryption key. Without an active model:
- * {@code UNKNOWN} with {@code chatModel: NOT_CONFIGURED}.
+ * Reports the systemwide active chat model via {@link
+ * ActiveChatModelResolver#resolveDescription()}, without contacting the model or needing the
+ * settings encryption key. Without an active model: {@code UNKNOWN} with {@code chatModel:
+ * NOT_CONFIGURED}.
  */
 @Component
 @ConditionalOnProperty(name = "management.health.chat.enabled", matchIfMissing = true)

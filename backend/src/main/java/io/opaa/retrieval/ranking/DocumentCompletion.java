@@ -29,7 +29,8 @@ final class DocumentCompletion {
    * One completion step for the explanation protocol.
    *
    * @param evicted {@code null} when the selection still had free budget
-   * @param evictionTier {@code 0} when nothing was evicted, otherwise the tier that chose the victim
+   * @param evictionTier {@code 0} when nothing was evicted, otherwise the tier that chose the
+   *     victim
    */
   record CompletionEvent(
       Document added, String completedDocumentKey, Document evicted, int evictionTier) {}
@@ -186,9 +187,9 @@ final class DocumentCompletion {
   }
 
   /**
-   * Tier 1: removes the weakest chunk of a document other than {@code excludeDocumentKey} and {@code
-   * protectedDocumentKeys} that holds at least two chunks in {@code result}. Returns it, or {@code
-   * null} with {@code result} unchanged.
+   * Tier 1: removes the weakest chunk of a document other than {@code excludeDocumentKey} and
+   * {@code protectedDocumentKeys} that holds at least two chunks in {@code result}. Returns it, or
+   * {@code null} with {@code result} unchanged.
    */
   private static Document evictWeakestFromAnOverrepresentedDocument(
       List<Document> result,
@@ -229,8 +230,9 @@ final class DocumentCompletion {
 
   /**
    * Tier 2: evicts the lowest-ranked chunk outside {@code documentKey} if its best rank is strictly
-   * better; only chunks with an {@code originalRankByChunkId} entry qualify, never ones added this call.
-   * Returns it, or {@code null} with {@code result} unchanged. The caller enforces the tier-2 cap.
+   * better; only chunks with an {@code originalRankByChunkId} entry qualify, never ones added this
+   * call. Returns it, or {@code null} with {@code result} unchanged. The caller enforces the tier-2
+   * cap.
    */
   private static Document evictLastRankedChunkOfSelection(
       List<Document> result,

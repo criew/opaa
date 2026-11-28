@@ -14,7 +14,6 @@ import io.opaa.audit.web.AuditedAdminCall;
 import io.opaa.auth.Caller;
 import io.opaa.auth.CurrentUser;
 import io.opaa.common.ValidationException;
-import io.opaa.indexing.web.IndexingAdminController;
 import io.opaa.library.OrphanedOriginalCleanupService;
 import io.opaa.library.OrphanedOriginalDeletion;
 import java.util.LinkedHashMap;

@@ -29,11 +29,11 @@ import org.springframework.stereotype.Service;
 
 /**
  * Directory synchronisation of one identity provider (ADR-0036, Entscheidung 2, 3). Fetches the
- * snapshot outside any transaction and plans/applies it in {@link DirectorySyncPlanExecutor}. Refuses
- * with {@link ConflictException} when the provider or its run is disabled, or a run of the same
- * provider holds {@link DirectorySyncRunLock}; {@link #dryRun} takes the same lock. A stale row rolls
- * the apply back and re-plans, at most {@value #STALE_ROW_ATTEMPTS} times; an admin edit between
- * fetch and apply may be reverted.
+ * snapshot outside any transaction and plans/applies it in {@link DirectorySyncPlanExecutor}.
+ * Refuses with {@link ConflictException} when the provider or its run is disabled, or a run of the
+ * same provider holds {@link DirectorySyncRunLock}; {@link #dryRun} takes the same lock. A stale
+ * row rolls the apply back and re-plans, at most {@value #STALE_ROW_ATTEMPTS} times; an admin edit
+ * between fetch and apply may be reverted.
  */
 @Service
 public class DirectorySyncService {
@@ -148,9 +148,9 @@ public class DirectorySyncService {
   }
 
   /**
-   * Applies a pending plan against a snapshot read now. A result differing from what was shown becomes
-   * the new pending plan and is refused with {@link #PLAN_CHANGED_CODE} (ADR-0036, Entscheidung 3); an
-   * unreachable directory keeps the plan and reports {@code UNREACHABLE}.
+   * Applies a pending plan against a snapshot read now. A result differing from what was shown
+   * becomes the new pending plan and is refused with {@link #PLAN_CHANGED_CODE} (ADR-0036,
+   * Entscheidung 3); an unreachable directory keeps the plan and reports {@code UNREACHABLE}.
    *
    * @throws NotFoundException if {@code planId} is not this provider's pending plan (replaced)
    */
@@ -280,9 +280,9 @@ public class DirectorySyncService {
   }
 
   /**
-   * Reads the provider's directory and hands the snapshot to {@code plan}; writes the header entry of
-   * unreachable and failed runs, each write committing on its own after the executor rolled back. The
-   * run's start is stamped by the database clock.
+   * Reads the provider's directory and hands the snapshot to {@code plan}; writes the header entry
+   * of unreachable and failed runs, each write committing on its own after the executor rolled
+   * back. The run's start is stamped by the database clock.
    */
   private SyncReport execute(
       SyncTarget target, BiFunction<DirectorySnapshot, Instant, SyncReport> plan) {
@@ -422,8 +422,8 @@ public class DirectorySyncService {
   }
 
   /**
-   * Records the status without letting its failure turn a committed run or an unreachable report into
-   * an error response; a stale status line is the safer failure mode.
+   * Records the status without letting its failure turn a committed run or an unreachable report
+   * into an error response; a stale status line is the safer failure mode.
    *
    * @return the failure, so a caller rethrowing a run's own error can attach it
    */

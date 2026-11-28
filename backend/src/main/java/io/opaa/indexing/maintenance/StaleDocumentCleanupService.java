@@ -30,8 +30,9 @@ import org.slf4j.LoggerFactory;
 /**
  * Removes documents a source no longer contains: by absence after a run ({@link #reconcile}, {@link
  * #cleanupVanished}, per library and source type) or on a positive finding ({@link
- * #removeWithAttachments}); children before parents. Callers guarantee a successful, uncapped run in
- * {@link VanishedDocumentPolicy#REMOVE_ON_ABSENCE} mode; an empty set of current paths deletes nothing.
+ * #removeWithAttachments}); children before parents. Callers guarantee a successful, uncapped run
+ * in {@link VanishedDocumentPolicy#REMOVE_ON_ABSENCE} mode; an empty set of current paths deletes
+ * nothing.
  */
 public class StaleDocumentCleanupService implements VanishedDocumentReconciler {
 
@@ -84,9 +85,9 @@ public class StaleDocumentCleanupService implements VanishedDocumentReconciler {
   }
 
   /**
-   * Deletes every {@code sourceType} document of {@code library} not in {@code currentFilePaths}, and
-   * nothing when that set is empty; chunks before the row, one {@link IndexingEventCategory#REMOVED}
-   * event each.
+   * Deletes every {@code sourceType} document of {@code library} not in {@code currentFilePaths},
+   * and nothing when that set is empty; chunks before the row, one {@link
+   * IndexingEventCategory#REMOVED} event each.
    *
    * @return the number of documents removed
    */
@@ -137,8 +138,8 @@ public class StaleDocumentCleanupService implements VanishedDocumentReconciler {
 
   /**
    * Deletes {@code document} and every attachment below it, children read from the repository,
-   * deepest first ({@link #sortedDeepestFirst}); one {@link IndexingEventCategory#REMOVED} event each.
-   * A cyclic {@code parent_document_id} chain is walked once.
+   * deepest first ({@link #sortedDeepestFirst}); one {@link IndexingEventCategory#REMOVED} event
+   * each. A cyclic {@code parent_document_id} chain is walked once.
    */
   @Override
   public void removeWithAttachments(

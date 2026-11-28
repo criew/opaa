@@ -35,10 +35,10 @@ import tools.jackson.databind.ObjectMapper;
 
 /**
  * Calls {@code POST {baseUrl}/audio/transcriptions} (multipart {@code file}, {@code model}, {@code
- * language}, {@code prompt} with vocabulary, {@code response_format=json}); probe {@code GET /models}.
- * Only audio and vocabulary prompt leave; no message or cause carries audio, text or response body.
- * Whole call within {@link TranscriptionProperties#timeout()}, bounded read; JDK client, proxy and
- * truststore apply, no redirects.
+ * language}, {@code prompt} with vocabulary, {@code response_format=json}); probe {@code GET
+ * /models}. Only audio and vocabulary prompt leave; no message or cause carries audio, text or
+ * response body. Whole call within {@link TranscriptionProperties#timeout()}, bounded read; JDK
+ * client, proxy and truststore apply, no redirects.
  */
 @DataFlow("transcription-model")
 @Component

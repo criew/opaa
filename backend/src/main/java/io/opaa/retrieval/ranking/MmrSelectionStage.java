@@ -22,8 +22,8 @@ import org.springframework.stereotype.Component;
 /**
  * The {@link RetrievalStageName#MMR_SELECTION} stage: reorders each candidate list on its own by
  * {@link MmrSelector}, never narrowing; fusion enforces the budget. At {@link
- * QueryProperties#mmrLambda} {@code >= 1.0} it reports {@link StageStatus#DISABLED} and does not call
- * {@link ChunkEmbeddingLookup}. Below that, relevance scales differ between the two paths.
+ * QueryProperties#mmrLambda} {@code >= 1.0} it reports {@link StageStatus#DISABLED} and does not
+ * call {@link ChunkEmbeddingLookup}. Below that, relevance scales differ between the two paths.
  */
 @Component
 public class MmrSelectionStage implements RetrievalStage {

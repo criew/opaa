@@ -17,10 +17,10 @@ import org.hibernate.annotations.DynamicUpdate;
 
 /**
  * One identity provider (ADR-0025); {@link #getIssuerUri()} is its identity and the required {@code
- * iss}; public clients only. {@link #getJwkSetUri()} optionally overrides the JWK set address; at most
- * one default. The {@link ProviderType#LOCAL} row (ADR-0033) is the local management's switch with
- * issuer {@link LocalIssuer#URN}. Optimistically locked ({@link #version}) with {@code
- * @DynamicUpdate}, so a stale write fails and an unversioned writer's columns survive.
+ * iss}; public clients only. {@link #getJwkSetUri()} optionally overrides the JWK set address; at
+ * most one default. The {@link ProviderType#LOCAL} row (ADR-0033) is the local management's switch
+ * with issuer {@link LocalIssuer#URN}. Optimistically locked ({@link #version}) with
+ * {@code @DynamicUpdate}, so a stale write fails and an unversioned writer's columns survive.
  */
 @DynamicUpdate
 @Entity

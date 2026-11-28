@@ -9,8 +9,8 @@ import java.util.Set;
  * @param externalId the directory's stable identifier (objectGUID or SCIM {@code externalId}),
  *     matched on instead of {@code name} so a rename never orphans a grant
  * @param name the group's current display name in the directory
- * @param parentExternalId the parent unit's {@code externalId}, or {@code null} at the top; recorded
- *     as reported, membership is never resolved transitively through it
+ * @param parentExternalId the parent unit's {@code externalId}, or {@code null} at the top;
+ *     recorded as reported, membership is never resolved transitively through it
  * @param sourcePath the reported path ("/Haus/Referat 50") or {@code null}; display only, never
  *     matched on
  * @param memberSubjects the OIDC {@code subject} of every direct member, matched against {@code

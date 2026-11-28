@@ -10,9 +10,9 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 /**
  * Shared core of the optional model roles (rerank, transcription, live, OCR): state, probe and
  * outcome record. Endpoint settings come from {@link OptionalRoleEndpoints} per call (ADR-0060,
- * Entscheidung 10). {@link #currentStatus()} and {@link #statusFor} never probe; never fatal. State is
- * installation-wide ({@link ModelRoleObservations}, ADR-0053, Entscheidung 12), valid only for its
- * endpoint and {@link OptionalRoleEndpoint#observedModel()}.
+ * Entscheidung 10). {@link #currentStatus()} and {@link #statusFor} never probe; never fatal. State
+ * is installation-wide ({@link ModelRoleObservations}, ADR-0053, Entscheidung 12), valid only for
+ * its endpoint and {@link OptionalRoleEndpoint#observedModel()}.
  */
 public abstract class OptionalModelRole<E extends OptionalRoleEndpoint>
     implements OptionalRoleStatusProvider, OptionalRoleStatusResolver<E> {

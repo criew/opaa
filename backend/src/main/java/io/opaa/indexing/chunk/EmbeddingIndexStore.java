@@ -68,9 +68,9 @@ public class EmbeddingIndexStore {
   }
 
   /**
-   * Generations of both columns, read under the schema lock in shared mode until the transaction ends;
-   * changes take it exclusively, and the lock queues fairly. A target generation without target model
-   * counts as none; empty without a row. Call inside a transaction only.
+   * Generations of both columns, read under the schema lock in shared mode until the transaction
+   * ends; changes take it exclusively, and the lock queues fairly. A target generation without
+   * target model counts as none; empty without a row. Call inside a transaction only.
    */
   public Optional<Generations> lockGenerations() {
     jdbcTemplate.query(

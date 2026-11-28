@@ -343,7 +343,8 @@ public class ModelRoleAdministration {
 
   /**
    * Switches the rerank role on with the installation's checked step, in the caller's transaction,
-   * audited as {@code systemActor}; {@code apiKey} clear text or {@code null}. Same values write nothing.
+   * audited as {@code systemActor}; {@code apiKey} clear text or {@code null}. Same values write
+   * nothing.
    *
    * @throws FieldValidationException for an endpoint the rules of the role refuse
    */
@@ -394,8 +395,8 @@ public class ModelRoleAdministration {
   }
 
   /**
-   * The write path of every role, under the table lock. Refuses to switch on a role the operation does
-   * not allow unless already on; same values write nothing.
+   * The write path of every role, under the table lock. Refuses to switch on a role the operation
+   * does not allow unless already on; same values write nothing.
    *
    * @return the row as stored, {@code null} for an unchanged factory default
    */
@@ -807,7 +808,8 @@ public class ModelRoleAdministration {
    * Opens and closes a draft live session without audio, outside any transaction. {@code apiKey}
    * {@code null} uses the stored live key, or without one the batch key to the batch origin.
    *
-   * @throws FieldValidationException for a draft the rules refuse, under {@code transcription.realtime.}
+   * @throws FieldValidationException for a draft the rules refuse, under {@code
+   *     transcription.realtime.}
    */
   public TestOutcome testTranscriptionRealtime(
       RealtimeTranscriptionProtocol protocol, String url, String model, String apiKey) {
@@ -907,8 +909,8 @@ public class ModelRoleAdministration {
   }
 
   /**
-   * Like {@link #installRerank} for text recognition (ADR-0060, Entscheidung 18); refuses while {@code
-   * opaa.ocr.enabled} is off.
+   * Like {@link #installRerank} for text recognition (ADR-0060, Entscheidung 18); refuses while
+   * {@code opaa.ocr.enabled} is off.
    *
    * @throws FieldValidationException for an endpoint the rules of the role refuse
    */

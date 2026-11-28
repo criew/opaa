@@ -91,8 +91,8 @@ public class IndexingJobService {
   }
 
   /**
-   * Starts a run for {@code libraryId} in an explicit {@link IndexingRunMode} (ADR-0023, Entscheidung
-   * 4); a second running job per library fails with 409.
+   * Starts a run for {@code libraryId} in an explicit {@link IndexingRunMode} (ADR-0023,
+   * Entscheidung 4); a second running job per library fails with 409.
    *
    * @throws io.opaa.llm.embedding.EmbeddingModelNotInstalledException before an embedding model is
    *     installed; nothing is written then
@@ -104,8 +104,8 @@ public class IndexingJobService {
   }
 
   /**
-   * Shared work of both {@code startJob} overloads; a private helper because a self-call would bypass
-   * the {@code @Transactional} proxy.
+   * Shared work of both {@code startJob} overloads; a private helper because a self-call would
+   * bypass the {@code @Transactional} proxy.
    */
   private IndexingJob doStartJob(
       UUID libraryId, UUID organizationId, JobTriggerSource triggeredBy, IndexingRunMode runMode) {
@@ -156,8 +156,8 @@ public class IndexingJobService {
   }
 
   /**
-   * Completes {@code jobId} unless it is no longer {@link JobStatus#RUNNING}, so a recovered job stays
-   * {@code FAILED}.
+   * Completes {@code jobId} unless it is no longer {@link JobStatus#RUNNING}, so a recovered job
+   * stays {@code FAILED}.
    *
    * @return whether this call completed the run
    */

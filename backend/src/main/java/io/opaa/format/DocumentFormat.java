@@ -25,9 +25,9 @@ public interface DocumentFormat {
   short version();
 
   /**
-   * One {@link FormatAdmission} per admitted extension; empty for a format named by its source ({@code
-   * io.opaa.format.stream}). Two formats declaring the same extension or media type fail at context
-   * startup ({@link SupportedDocumentFormats}).
+   * One {@link FormatAdmission} per admitted extension; empty for a format named by its source
+   * ({@code io.opaa.format.stream}). Two formats declaring the same extension or media type fail at
+   * context startup ({@link SupportedDocumentFormats}).
    */
   default Set<FormatAdmission> admittedFormats() {
     return Set.of();
@@ -35,9 +35,9 @@ public interface DocumentFormat {
 
   /**
    * The configured values this format's cut depends on, as a stable string on every chunk ({@link
-   * ChunkFormatMetadata#CHUNKING_FINGERPRINT_METADATA_KEY}), so a changed setting selects the chunks
-   * for re-index without a version raise; {@code null} if no setting matters. Adding a setting must map
-   * existing values onto the new form, or the whole corpus becomes stale once.
+   * ChunkFormatMetadata#CHUNKING_FINGERPRINT_METADATA_KEY}), so a changed setting selects the
+   * chunks for re-index without a version raise; {@code null} if no setting matters. Adding a
+   * setting must map existing values onto the new form, or the whole corpus becomes stale once.
    */
   default String chunkingFingerprint() {
     return null;
@@ -81,9 +81,10 @@ public interface DocumentFormat {
 
   /**
    * Parses and splits {@code source}. A parse failure is reported by throwing; {@link
-   * DocumentFormatRunner} maps it to {@link DocumentFormatResult.Outcome#PARSE_FAILED}. Embedded objects
-   * not chunked go to {@link DocumentFormatResult#discoveredAttachments()} (ADR-0022), honouring {@link
-   * DocumentFormatSource#attachmentIndex()}; {@link DocumentFormatRunner} owns the temp files.
+   * DocumentFormatRunner} maps it to {@link DocumentFormatResult.Outcome#PARSE_FAILED}. Embedded
+   * objects not chunked go to {@link DocumentFormatResult#discoveredAttachments()} (ADR-0022),
+   * honouring {@link DocumentFormatSource#attachmentIndex()}; {@link DocumentFormatRunner} owns the
+   * temp files.
    */
   DocumentFormatResult run(DocumentFormatSource source);
 

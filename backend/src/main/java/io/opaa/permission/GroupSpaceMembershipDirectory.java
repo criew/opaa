@@ -6,10 +6,10 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Where a group is a space member, so {@code io.opaa.group} and {@code io.opaa.directory} can refuse
- * a deletion with a countable 409 and {@link PermissionTransferService} can move those memberships
- * without knowing {@code io.opaa.space} (ADR-0036, Entscheidung 12). Implemented by {@code
- * GroupSpaceMembershipDirectoryAdapter}.
+ * Where a group is a space member, so {@code io.opaa.group} and {@code io.opaa.directory} can
+ * refuse a deletion with a countable 409 and {@link PermissionTransferService} can move those
+ * memberships without knowing {@code io.opaa.space} (ADR-0036, Entscheidung 12). Implemented by
+ * {@code GroupSpaceMembershipDirectoryAdapter}.
  */
 public interface GroupSpaceMembershipDirectory {
 

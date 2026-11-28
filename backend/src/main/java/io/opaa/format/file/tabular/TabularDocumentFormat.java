@@ -54,9 +54,10 @@ import org.xml.sax.SAXException;
 import org.xml.sax.helpers.DefaultHandler;
 
 /**
- * The XLSX/CSV/ODS pipeline, keeping the table structure: POI (XLSX), direct ODF XML ({@link #readOds})
- * or a delimiter-detecting CSV parser, cut along row groups. Every chunk repeats the column headers
- * and a "Blatt: … · Tabelle: …" line in its text and carries the table's {@link ChunkTable}.
+ * The XLSX/CSV/ODS pipeline, keeping the table structure: POI (XLSX), direct ODF XML ({@link
+ * #readOds}) or a delimiter-detecting CSV parser, cut along row groups. Every chunk repeats the
+ * column headers and a "Blatt: … · Tabelle: …" line in its text and carries the table's {@link
+ * ChunkTable}.
  */
 public class TabularDocumentFormat implements DocumentFormat {
 
@@ -484,8 +485,8 @@ public class TabularDocumentFormat implements DocumentFormat {
   // --- ODS -------------------------------------------------------------------------------------
 
   /**
-   * Reads ODS {@code content.xml} via {@link OdfPackage}, bounded by {@link #maxOdsContentXmlBytes} and
-   * {@link #maxOdsRows}; either aborts with an {@link IOException} naming the limit.
+   * Reads ODS {@code content.xml} via {@link OdfPackage}, bounded by {@link #maxOdsContentXmlBytes}
+   * and {@link #maxOdsRows}; either aborts with an {@link IOException} naming the limit.
    */
   private List<Document> readOds(DocumentFormatSource source) throws IOException {
     if (source.file() == null) {
@@ -680,10 +681,10 @@ public class TabularDocumentFormat implements DocumentFormat {
   }
 
   /**
-   * Shared detection: leading title rows ({@link #titleRowCount}) name the table, the next non-blank row
-   * is the header, the rest is data; a single non-blank row is content in its own chunk, none yields no
-   * chunk. {@code sheetName} is {@code null} for CSV; {@code tableName} is replaced by title rows;
-   * {@code tableId} is 1-based.
+   * Shared detection: leading title rows ({@link #titleRowCount}) name the table, the next
+   * non-blank row is the header, the rest is data; a single non-blank row is content in its own
+   * chunk, none yields no chunk. {@code sheetName} is {@code null} for CSV; {@code tableName} is
+   * replaced by title rows; {@code tableId} is 1-based.
    */
   private List<Document> chunksFromRawRows(
       String sheetName, String tableName, List<RawRow> rows, int tableId) {
@@ -776,10 +777,10 @@ public class TabularDocumentFormat implements DocumentFormat {
   }
 
   /**
-   * Cuts {@code dataRows} into chunks of at most {@link #MAX_ROWS_PER_CHUNK} rows, closing early before
-   * the target size ({@link #splitter}). {@code sheetName} is {@code null} for CSV (no "Blatt" line);
-   * {@code tableName} is the sheet (XLSX) or file title (CSV); {@code headerRowNumber} serves a header
-   * too wide to repeat.
+   * Cuts {@code dataRows} into chunks of at most {@link #MAX_ROWS_PER_CHUNK} rows, closing early
+   * before the target size ({@link #splitter}). {@code sheetName} is {@code null} for CSV (no
+   * "Blatt" line); {@code tableName} is the sheet (XLSX) or file title (CSV); {@code
+   * headerRowNumber} serves a header too wide to repeat.
    */
   private List<Document> buildChunks(
       String sheetName,

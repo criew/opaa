@@ -42,11 +42,12 @@ import tools.jackson.databind.node.ObjectNode;
 /**
  * Calls the OCR service: {@link TextRecognitionConnectionType#DOCLING_SERVE} ({@code POST
  * /v1/convert/file} with {@link #DOCLING_OPTIONS}, {@code X-Api-Key}; probe {@code /health} plus a
- * poll of a nonexistent task, 404 = key accepted) or {@link TextRecognitionConnectionType#OPENAI_VISION}
- * ({@code /chat/completions} per page with {@link TextRecognitionVisionPrompt}, bearer; probe {@code
- * /models}). Sends only document or page and fixed options; no message carries content or response
- * body. Failures: {@link TextRecognitionUnavailableException} (service) or {@link
- * TextRecognitionRejectedException} (this document). JDK client, proxy applies, no redirects.
+ * poll of a nonexistent task, 404 = key accepted) or {@link
+ * TextRecognitionConnectionType#OPENAI_VISION} ({@code /chat/completions} per page with {@link
+ * TextRecognitionVisionPrompt}, bearer; probe {@code /models}). Sends only document or page and
+ * fixed options; no message carries content or response body. Failures: {@link
+ * TextRecognitionUnavailableException} (service) or {@link TextRecognitionRejectedException} (this
+ * document). JDK client, proxy applies, no redirects.
  */
 @DataFlow("text-recognition-model")
 @Component

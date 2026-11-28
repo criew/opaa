@@ -27,9 +27,9 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Forces the password change (ADR-0033, Entscheidung 8): a local token with {@code pcr = true}
- * reaches only {@code /api/v1/auth/local/}, everything else gets 403 {@value #CODE} with the reason.
- * Runs after {@code AuthorizationFilter}; the flag is read from the token, which every flipping act
- * invalidates. The reason is read from the database only on refusal.
+ * reaches only {@code /api/v1/auth/local/}, everything else gets 403 {@value #CODE} with the
+ * reason. Runs after {@code AuthorizationFilter}; the flag is read from the token, which every
+ * flipping act invalidates. The reason is read from the database only on refusal.
  */
 public class PasswordChangeRequiredFilter extends OncePerRequestFilter {
 

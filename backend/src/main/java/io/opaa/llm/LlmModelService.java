@@ -28,9 +28,9 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * Reads and changes the managed chat models (ADR-0067). The API key is write-only: stored only as
- * {@link SettingsEncryptor#encrypt}, never returned decrypted. Every change, tool capability included,
- * is audited ({@code LLM_MODEL_*}) with before/after maps that only say whether a key is set. New
- * addresses pass {@link ModelAddressPolicy} before the transaction opens.
+ * {@link SettingsEncryptor#encrypt}, never returned decrypted. Every change, tool capability
+ * included, is audited ({@code LLM_MODEL_*}) with before/after maps that only say whether a key is
+ * set. New addresses pass {@link ModelAddressPolicy} before the transaction opens.
  */
 @Service
 public class LlmModelService {
@@ -132,8 +132,8 @@ public class LlmModelService {
   /**
    * Replaces every editable field. {@code apiKey}: {@code null} keeps the stored key (same endpoint
    * only, else 400), blank clears it, any other value replaces it. Invalidates {@link
-   * ActiveChatModelResolver}'s cache when {@code id} is active. A changed base URL or model identifier
-   * resets the tool capability to {@link ToolCapability#UNVERIFIED}.
+   * ActiveChatModelResolver}'s cache when {@code id} is active. A changed base URL or model
+   * identifier resets the tool capability to {@link ToolCapability#UNVERIFIED}.
    */
   public LlmModel updateModel(
       UUID organizationId,
@@ -196,9 +196,9 @@ public class LlmModelService {
 
   /**
    * Records the tool capability of {@code id}, dated now. {@link ToolCapability#UNVERIFIED} clears
-   * basis and run; others need a basis, with {@code measurementRun} required for {@code MEASURED} and
-   * refused for {@code MANUAL}. {@code baseUrl} and {@code modelIdentifier} must equal the stored
-   * values under row lock, else {@link ConflictException}.
+   * basis and run; others need a basis, with {@code measurementRun} required for {@code MEASURED}
+   * and refused for {@code MANUAL}. {@code baseUrl} and {@code modelIdentifier} must equal the
+   * stored values under row lock, else {@link ConflictException}.
    */
   @Transactional
   public LlmModel setToolCapability(
@@ -288,8 +288,8 @@ public class LlmModelService {
   }
 
   /**
-   * Makes {@code id} the one active model, deactivating every active row; the deactivation is flushed
-   * first because {@code ux_llm_models_single_active} is not deferrable. Publishes {@link
+   * Makes {@code id} the one active model, deactivating every active row; the deactivation is
+   * flushed first because {@code ux_llm_models_single_active} is not deferrable. Publishes {@link
    * ActiveChatModelChangedEvent} (handled after commit) unless {@code id} was already active.
    */
   @Transactional

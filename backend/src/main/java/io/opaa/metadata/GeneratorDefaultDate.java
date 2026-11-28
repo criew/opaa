@@ -5,8 +5,8 @@ import java.util.Set;
 
 /**
  * Whether a self-declared file date can be the document's Datum/Stand: generator template dates
- * ({@code python-docx} 2013-12-23, {@code python-pptx} 2013-01-27, ReportLab 2000-01-01) are
- * "keine Angabe".
+ * ({@code python-docx} 2013-12-23, {@code python-pptx} 2013-01-27, ReportLab 2000-01-01) are "keine
+ * Angabe".
  */
 final class GeneratorDefaultDate {
 

@@ -17,7 +17,8 @@ import org.xml.sax.helpers.DefaultHandler;
 /**
  * One opening of an ODF ZIP package whose entries are parsed with a hardened {@link SAXParser} (no
  * DOCTYPE, no external entities, byte ceiling per decompressed entry), shared by ODT, ODP and ODS.
- * Open once per ingest; entries fail independently. Public only for {@code io.opaa.format.file.tabular}.
+ * Open once per ingest; entries fail independently. Public only for {@code
+ * io.opaa.format.file.tabular}.
  */
 public final class OdfPackage implements Closeable {
 
@@ -61,9 +62,10 @@ public final class OdfPackage implements Closeable {
   }
 
   /**
-   * @return {@code false} when the package has no {@code entryName}; {@code handler} is then untouched
-   * @throws IOException the entry exceeds {@code maxEntryBytes}, the XML is malformed or rejected, or
-   *     {@code handler} raised a limit as {@code SAXException}
+   * @return {@code false} when the package has no {@code entryName}; {@code handler} is then
+   *     untouched
+   * @throws IOException the entry exceeds {@code maxEntryBytes}, the XML is malformed or rejected,
+   *     or {@code handler} raised a limit as {@code SAXException}
    */
   public boolean parse(String entryName, long maxEntryBytes, DefaultHandler handler)
       throws IOException {

@@ -103,10 +103,11 @@ public class LocalPasswordService {
   }
 
   /**
-   * Redeems a {@code SET_PASSWORD} (invitation) or {@code RESET_PASSWORD} link exactly once and sets
-   * the password. Every refusal is the same {@link LocalActionTokenService#invalidToken}, including an
-   * account that may no longer redeem ({@link LocalAccountAccess#mayRedeemLink}). An invitation link
-   * confirms the address, a reset link does not. Audited as {@code LOCAL_PASSWORD_SET}.
+   * Redeems a {@code SET_PASSWORD} (invitation) or {@code RESET_PASSWORD} link exactly once and
+   * sets the password. Every refusal is the same {@link LocalActionTokenService#invalidToken},
+   * including an account that may no longer redeem ({@link LocalAccountAccess#mayRedeemLink}). An
+   * invitation link confirms the address, a reset link does not. Audited as {@code
+   * LOCAL_PASSWORD_SET}.
    */
   @Transactional
   public User setPasswordByLink(String rawToken, String newPassword) {
@@ -169,10 +170,10 @@ public class LocalPasswordService {
 
   /**
    * The password write of a redeemed link, after every check (a refusal throws before, keeping the
-   * link open): replaces the hash, clears a forced change, confirms the address unless reset, lifts a
-   * failed-login lockout, consumes other password links and ends every session ({@link
-   * LocalAccountSessionsEndedEvent}). The verification link is consumed only once the address counts
-   * as confirmed.
+   * link open): replaces the hash, clears a forced change, confirms the address unless reset, lifts
+   * a failed-login lockout, consumes other password links and ends every session ({@link
+   * LocalAccountSessionsEndedEvent}). The verification link is consumed only once the address
+   * counts as confirmed.
    */
   private void writePassword(
       User user,

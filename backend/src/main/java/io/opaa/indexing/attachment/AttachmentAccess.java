@@ -8,8 +8,8 @@ import io.opaa.sourceaccess.RateLimitListener;
 /**
  * The source-agnostic slice of a connector run {@code AttachmentIndexer} needs (ADR-0022,
  * Entscheidung 8). Declared against the narrow {@link IndexingEventSink} and {@link
- * AttachmentProgressSink}, so a caller without a run of its own (an upload) can supply a lightweight
- * implementation.
+ * AttachmentProgressSink}, so a caller without a run of its own (an upload) can supply a
+ * lightweight implementation.
  */
 public interface AttachmentAccess {
 
@@ -27,10 +27,11 @@ public interface AttachmentAccess {
   void markDeferred();
 
   /**
-   * Called once per attachment encountered in the parent at any depth - created, unchanged or failed -
-   * so a caller reconciling by path keeps it (ADR-0022, Entscheidung 3); only an attachment removed
-   * from its parent goes unreported. {@code reprocessed} is {@code false} when its content was not
-   * re-parsed, so its existing children must be preserved from the database. Default no-op.
+   * Called once per attachment encountered in the parent at any depth - created, unchanged or
+   * failed - so a caller reconciling by path keeps it (ADR-0022, Entscheidung 3); only an
+   * attachment removed from its parent goes unreported. {@code reprocessed} is {@code false} when
+   * its content was not re-parsed, so its existing children must be preserved from the database.
+   * Default no-op.
    */
   default void recordIndexedAttachment(String filePath, boolean reprocessed) {}
 

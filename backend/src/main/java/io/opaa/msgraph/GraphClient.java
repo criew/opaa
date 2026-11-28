@@ -86,8 +86,8 @@ public final class GraphClient {
 
   /**
    * @param origin scheme, host and port of Graph, such as {@code https://graph.microsoft.com}
-   * @param renewedAfterRejection whether a newer token than the rejected one exists; {@code null} for
-   *     never
+   * @param renewedAfterRejection whether a newer token than the rejected one exists; {@code null}
+   *     for never
    * @param timeout bounds each attempt, reading a JSON answer included
    * @param downloadTimeout bounds one {@link #download} to its last byte; must be positive
    */

@@ -22,8 +22,8 @@ import org.springframework.web.client.RestTemplate;
  * The production {@link OidcJwtDecoderFactory} (ADR-0025 Entscheidung 1 and 3): a {@link
  * NimbusJwtDecoder} on the JWK set override or the address-checked {@code jwks_uri} of discovery,
  * validating expiry, issuer (byte for byte) and {@link AuthorizedPartyValidator}. The JWK set is
- * read without following redirects and with the discovery client's timeouts, as it runs on a request
- * thread. With an override no discovery happens (the Compose split).
+ * read without following redirects and with the discovery client's timeouts, as it runs on a
+ * request thread. With an override no discovery happens (the Compose split).
  */
 @DataFlow("oidc-provider")
 public class NimbusOidcJwtDecoderFactory implements OidcJwtDecoderFactory {

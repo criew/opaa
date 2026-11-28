@@ -89,9 +89,9 @@ public interface GroupRepository extends JpaRepository<Group, UUID> {
       Pageable pageable);
 
   /**
-   * The protected groups of one organization with exactly this name, case-insensitively. Separate from
-   * the substring search (ADR-0036, Entscheidung 9) so the exact hit cannot be pushed out of its
-   * bounded window.
+   * The protected groups of one organization with exactly this name, case-insensitively. Separate
+   * from the substring search (ADR-0036, Entscheidung 9) so the exact hit cannot be pushed out of
+   * its bounded window.
    */
   @Query(
       "select g from Group g where g.organizationId = :organizationId"

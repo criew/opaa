@@ -34,10 +34,10 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Dropbox API v2 as the connector uses it: RPC and content calls via {@link
- * RedirectFollowingFetcher#sendWithBody}, target-validated, no redirect followed. The token is asked
- * per request, every attempt charged to the {@link RequestBudget}, {@code 429} waited out; a {@code
- * 401} retries once with a renewed token, other failures become {@link DropboxApiException}. A team
- * token reads a team folder via {@link #asAdminIn}.
+ * RedirectFollowingFetcher#sendWithBody}, target-validated, no redirect followed. The token is
+ * asked per request, every attempt charged to the {@link RequestBudget}, {@code 429} waited out; a
+ * {@code 401} retries once with a renewed token, other failures become {@link DropboxApiException}.
+ * A team token reads a team folder via {@link #asAdminIn}.
  */
 @DataFlow("source-dropbox")
 final class DropboxApi {

@@ -27,11 +27,11 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Mirrors a provider's groups claim into {@link GroupKind#IDENTITY_PROVIDER} groups on every sign-in
- * (ADR-0025, Entscheidung 4; scoped by {@code groups.provider_id}); names over {@link
- * #MAX_NAME_LENGTH} are skipped. Writes only on change, serialized per provider by an advisory lock,
- * historised, audited as {@value #IDENTITY_PROVIDER_ACTOR}, cache evicted after commit. An absent,
- * malformed or overage claim keeps the memberships and is logged at most once per {@link
+ * Mirrors a provider's groups claim into {@link GroupKind#IDENTITY_PROVIDER} groups on every
+ * sign-in (ADR-0025, Entscheidung 4; scoped by {@code groups.provider_id}); names over {@link
+ * #MAX_NAME_LENGTH} are skipped. Writes only on change, serialized per provider by an advisory
+ * lock, historised, audited as {@value #IDENTITY_PROVIDER_ACTOR}, cache evicted after commit. An
+ * absent, malformed or overage claim keeps the memberships and is logged at most once per {@link
  * #INCIDENT_WINDOW_SECONDS} per provider/cause; only an actually carried claim is authoritative.
  */
 @Component

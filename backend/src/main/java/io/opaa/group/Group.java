@@ -2,7 +2,6 @@ package io.opaa.group;
 
 import io.opaa.api.types.GroupKind;
 import io.opaa.permission.GroupMembershipResolver;
-import io.opaa.permission.PermissionSubject;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -23,10 +22,10 @@ import org.hibernate.annotations.DynamicUpdate;
 
 /**
  * A permission subject grouping users of exactly one organization; resolution goes through {@link
- * GroupMembershipResolver}. Optimistically locked ({@link #version}), so a stale write fails instead
- * of reverting a deactivation, dissolution, release or protection; membership rows own the link and
- * never raise the version. {@code @DynamicUpdate} keeps columns changed meanwhile by an unversioned
- * writer, such as the predecessor version during a rolling update.
+ * GroupMembershipResolver}. Optimistically locked ({@link #version}), so a stale write fails
+ * instead of reverting a deactivation, dissolution, release or protection; membership rows own the
+ * link and never raise the version. {@code @DynamicUpdate} keeps columns changed meanwhile by an
+ * unversioned writer, such as the predecessor version during a rolling update.
  */
 @DynamicUpdate
 @Entity
@@ -51,8 +50,8 @@ public class Group {
   /**
    * The provider this group originates from ({@code oidc_providers}), null for an internal group
    * (ADR-0036, Entscheidung 2). Never set for {@link GroupKind#AD_HOC}, always for {@link
-   * GroupKind#IDENTITY_PROVIDER} ({@code chk_groups_provider_kind}); for {@link GroupKind#ORG_UNIT} the
-   * provider of the directory run, absent while no default provider exists.
+   * GroupKind#IDENTITY_PROVIDER} ({@code chk_groups_provider_kind}); for {@link GroupKind#ORG_UNIT}
+   * the provider of the directory run, absent while no default provider exists.
    */
   @Column(name = "provider_id")
   private UUID providerId;

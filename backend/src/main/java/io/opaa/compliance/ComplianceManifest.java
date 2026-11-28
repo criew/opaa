@@ -10,10 +10,11 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The compliance fact manifest (ADR-0052), one YAML file per area under {@code compliance/manifest/},
- * merged by {@link ComplianceManifestLoader}. The nested records are the schema: {@code @NotBlank},
- * {@code @NotNull}, {@code @NotEmpty} mark mandatory fields, unknown keys are rejected. Keys are code
- * identifiers, values German text; {@code area} is the file name, set by the loader.
+ * The compliance fact manifest (ADR-0052), one YAML file per area under {@code
+ * compliance/manifest/}, merged by {@link ComplianceManifestLoader}. The nested records are the
+ * schema: {@code @NotBlank}, {@code @NotNull}, {@code @NotEmpty} mark mandatory fields, unknown
+ * keys are rejected. Keys are code identifiers, values German text; {@code area} is the file name,
+ * set by the loader.
  */
 public record ComplianceManifest(
     Map<String, String> areas,
@@ -147,7 +148,8 @@ public record ComplianceManifest(
    * A table of the schema with every one of its columns, split by whether it points at a person.
    *
    * @param nonPersonalColumns the remaining columns; absent when every column points at a person
-   * @param person how a row reaches a person ("Weg zur Person"), or why the table is left out; mandatory
+   * @param person how a row reaches a person ("Weg zur Person"), or why the table is left out;
+   *     mandatory
    */
   public record TableRef(
       @NotBlank String name,
@@ -197,7 +199,8 @@ public record ComplianceManifest(
    * A category of stored data ("Datum"); {@code tables} is empty for data outside the database. A
    * datum with a table reaching the person is a self-disclosure category named by its {@code id}.
    *
-   * @param personExcluded why a datum without table is left out; only and always when tables is empty
+   * @param personExcluded why a datum without table is left out; only and always when tables is
+   *     empty
    */
   public record DataEntry(
       @NotBlank String area,
@@ -265,11 +268,11 @@ public record ComplianceManifest(
       List<@NotBlank String> notes) {}
 
   /**
-   * A default with effect on data, visibility, evaluation or data flows ("Voreinstellung"), including
-   * retention periods ({@link Retention#settings()}) and standard models.
+   * A default with effect on data, visibility, evaluation or data flows ("Voreinstellung"),
+   * including retention periods ({@link Retention#settings()}) and standard models.
    *
-   * @param defaultValue the delivered value; for a {@code PROPERTY} the base {@code application.yml}
-   *     without environment, {@code ""} when empty
+   * @param defaultValue the delivered value; for a {@code PROPERTY} the base {@code
+   *     application.yml} without environment, {@code ""} when empty
    */
   public record SettingEntry(
       @NotBlank String area,
@@ -291,9 +294,10 @@ public record ComplianceManifest(
   public record HelmValue(@NotBlank String values, @NotNull String defaultValue) {}
 
   /**
-   * A system prompt sent to a model, held in code ({@code classes}, {@code resources} or both) or as a
-   * migration default {@code databaseDefault} ({@code table.column}); exactly one of the two. {@code
-   * sha256} is {@link PromptChecksum#of(PromptEntry)}, so a changed wording changes the checksum.
+   * A system prompt sent to a model, held in code ({@code classes}, {@code resources} or both) or
+   * as a migration default {@code databaseDefault} ({@code table.column}); exactly one of the two.
+   * {@code sha256} is {@link PromptChecksum#of(PromptEntry)}, so a changed wording changes the
+   * checksum.
    */
   public record PromptEntry(
       @NotBlank String area,
@@ -319,7 +323,8 @@ public record ComplianceManifest(
    * A kind of data leaving the installation ("ausgehender Datenfluss").
    *
    * @param group the kind of counterpart, grouping the flow in the overview diagram
-   * @param viaOutboundProxy whether it takes the configured outbound proxy for a non-excluded target
+   * @param viaOutboundProxy whether it takes the configured outbound proxy for a non-excluded
+   *     target
    */
   public record DataFlowEntry(
       @NotBlank String area,

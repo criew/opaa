@@ -17,8 +17,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 /**
- * Tells every <em>other</em> system administrator of the organization that the bootstrap account was
- * used (ADR-0033, Entscheidung 5, {@code BOOTSTRAP_ACCOUNT_USED}) via the outbox ({@link
+ * Tells every <em>other</em> system administrator of the organization that the bootstrap account
+ * was used (ADR-0033, Entscheidung 5, {@code BOOTSTRAP_ACCOUNT_USED}) via the outbox ({@link
  * MailService#enqueue}), and logs one WARN with the account id, never the address.
  */
 @DataFlow("mail")

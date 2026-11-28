@@ -16,9 +16,9 @@ import java.util.Map;
 import org.springframework.stereotype.Component;
 
 /**
- * Every mail of the local account management (ADR-0033, Entscheidung 11; ADR-0053, Entscheidung 11).
- * Link mails with fallback (invitation, admin reset, handover) are sent synchronously, never inside a
- * transaction, and answer with a {@link LinkDelivery}; all others go to the outbox ({@link
+ * Every mail of the local account management (ADR-0033, Entscheidung 11; ADR-0053, Entscheidung
+ * 11). Link mails with fallback (invitation, admin reset, handover) are sent synchronously, never
+ * inside a transaction, and answer with a {@link LinkDelivery}; all others go to the outbox ({@link
  * MailService#enqueue}) and leave after the caller's commit.
  */
 @DataFlow("mail")

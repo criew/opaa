@@ -42,7 +42,8 @@ import org.springframework.ai.document.Document;
  * The DOCX pipeline via POI {@link XWPFDocument}: heading levels from built-in heading styles or
  * {@code w:outlineLvl}, cut up to {@link #MAX_CUTTING_LEVEL}; a table is one text block. Header and
  * footer parts become one deduplicated leading chunk ({@link RepeatingHeaderChunk}) without field
- * values, which never rescues a body-less document from {@code NO_CONTENT}/{@code NO_EXTRACTABLE_TEXT}.
+ * values, which never rescues a body-less document from {@code NO_CONTENT}/{@code
+ * NO_EXTRACTABLE_TEXT}.
  */
 public class DocxDocumentFormat extends FileDocumentFormat<DocxDocumentFormat.DocxContent> {
 
@@ -198,9 +199,9 @@ public class DocxDocumentFormat extends FileDocumentFormat<DocxDocumentFormat.Do
   }
 
   /**
-   * Paragraph text without cached complex-field values (nested fields via a stack; unbalanced markers
-   * are no-ops), {@code w:fldSimple} results or {@code w:delText}. Uses {@link XWPFRun#text()}, since
-   * {@link XWPFRun#getText(int)} returns only a run's first {@code w:t}.
+   * Paragraph text without cached complex-field values (nested fields via a stack; unbalanced
+   * markers are no-ops), {@code w:fldSimple} results or {@code w:delText}. Uses {@link
+   * XWPFRun#text()}, since {@link XWPFRun#getText(int)} returns only a run's first {@code w:t}.
    */
   private static String paragraphTextExcludingFieldValues(XWPFParagraph paragraph) {
     StringBuilder text = new StringBuilder();

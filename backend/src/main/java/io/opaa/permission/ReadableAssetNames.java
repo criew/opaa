@@ -13,10 +13,10 @@ import org.springframework.stereotype.Component;
 
 /**
  * The name of an asset, space or group in a person's own data: today's name only while the person
- * may see the object today (asset: {@link AssetAccessService}; space: {@link SpaceVisibility}; group:
- * membership in effect, or selectable and not protected), else {@link #UNREADABLE}. No system-admin
- * floor. {@link #mark} names a field, {@link #apply} replaces names; a mark without id or type, or a
- * {@code null} name, keeps its value.
+ * may see the object today (asset: {@link AssetAccessService}; space: {@link SpaceVisibility};
+ * group: membership in effect, or selectable and not protected), else {@link #UNREADABLE}. No
+ * system-admin floor. {@link #mark} names a field, {@link #apply} replaces names; a mark without id
+ * or type, or a {@code null} name, keeps its value.
  */
 @Component
 public class ReadableAssetNames {

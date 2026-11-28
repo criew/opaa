@@ -1,8 +1,5 @@
 package io.opaa.indexing.attachment;
 
-import io.opaa.format.SupportedDocumentFormats;
-import io.opaa.knowledge.DocumentRepository;
-
 /**
  * An attachment link an {@link AttachmentProfile} found on an RSS detail page.
  *

@@ -23,9 +23,10 @@ import org.xml.sax.helpers.DefaultHandler;
 
 /**
  * The ODT pipeline via {@link OdfPackage} ({@code content.xml}): levels from {@code
- * text:outline-level}, cut up to {@link #MAX_CUTTING_LEVEL}; a table is one block, nested tables and
- * {@code text:tracked-changes} are skipped. Header/footer variants become one deduplicated leading
- * chunk, forfeited if malformed, never rescuing a body-less document from {@code NO_EXTRACTABLE_TEXT}.
+ * text:outline-level}, cut up to {@link #MAX_CUTTING_LEVEL}; a table is one block, nested tables
+ * and {@code text:tracked-changes} are skipped. Header/footer variants become one deduplicated
+ * leading chunk, forfeited if malformed, never rescuing a body-less document from {@code
+ * NO_EXTRACTABLE_TEXT}.
  */
 public class OdtDocumentFormat extends FileDocumentFormat<OdtDocumentFormat.OdtContent> {
 
@@ -296,8 +297,8 @@ public class OdtDocumentFormat extends FileDocumentFormat<OdtDocumentFormat.OdtC
 
   /**
    * Collects deduplicated header/footer text of every master-page variant ({@code style:header},
-   * {@code -left}, {@code -first} and footers) via {@link OdfParagraphTextCollector}; each role stays
-   * one {@link DeduplicatedLines deduplicated} block.
+   * {@code -left}, {@code -first} and footers) via {@link OdfParagraphTextCollector}; each role
+   * stays one {@link DeduplicatedLines deduplicated} block.
    */
   static final class OdtStylesHandler extends DefaultHandler {
 

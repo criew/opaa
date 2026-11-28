@@ -23,8 +23,8 @@ import org.springframework.transaction.annotation.Transactional;
  * Resolves a bearer value into person or service account plus token id, or a named refusal
  * (ADR-0035, Entscheidung 2, 7). The whole chain (switch, row, expiry, revocation, {@link
  * AccountUsability}) runs uncached on every call. A provider account counts only while its last
- * sign-in is within {@link ExternalAccessProperties#providerSignInMaxAgeDays}. Nothing here or in
- * a caller logs the value or its prefix.
+ * sign-in is within {@link ExternalAccessProperties#providerSignInMaxAgeDays}. Nothing here or in a
+ * caller logs the value or its prefix.
  */
 @Service
 public class ExternalAccessTokenAuthenticator {

@@ -9,8 +9,8 @@ import java.time.Instant;
 /**
  * Who may use the local sign-in right now (ADR-0033, Entscheidungen 3 and 4), shared by login,
  * refresh, token validator and {@link AccountUsability}: {@code ACTIVE} by {@link
- * LocalCredentials#isLoginCapable} (never by {@code locked_at}), and with management off only a local
- * {@code SYSTEM_ADMIN}. The caller must already have established that the account is local.
+ * LocalCredentials#isLoginCapable} (never by {@code locked_at}), and with management off only a
+ * local {@code SYSTEM_ADMIN}. The caller must already have established that the account is local.
  */
 public final class LocalAccountAccess {
 
@@ -21,9 +21,10 @@ public final class LocalAccountAccess {
   }
 
   /**
-   * Whether a single-use link of the account may still be redeemed (ADR-0033, Entscheidungen 9, 11):
-   * not after an admin or inactivity lock nor after expiry; a failed-login lockout does not block. The
-   * expiry is checked before the derived state, which lets a lockout outrank {@code EXPIRED}.
+   * Whether a single-use link of the account may still be redeemed (ADR-0033, Entscheidungen 9,
+   * 11): not after an admin or inactivity lock nor after expiry; a failed-login lockout does not
+   * block. The expiry is checked before the derived state, which lets a lockout outrank {@code
+   * EXPIRED}.
    */
   public static boolean mayRedeemLink(LocalCredentials credentials, Instant now) {
     Instant expiresAt = credentials.getExpiresAt();

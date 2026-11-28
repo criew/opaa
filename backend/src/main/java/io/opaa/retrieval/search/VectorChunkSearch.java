@@ -26,8 +26,8 @@ import tools.jackson.databind.ObjectMapper;
  * The vector half of the hybrid search, in {@code PgVectorStore#similaritySearch} shape. The filter
  * is in the query; HNSW runs as iterative scan ({@code relaxed_order}) up to {@link
  * VectorIndexScanProperties#maxScanTuples}, set after embedding until the (possibly joined)
- * transaction ends. Searches only while the pinned client's generation matches the embedding column,
- * else finds nothing (ADR-0061, Entscheidung 6); time goes to {@link QueryEmbeddingTime}.
+ * transaction ends. Searches only while the pinned client's generation matches the embedding
+ * column, else finds nothing (ADR-0061, Entscheidung 6); time goes to {@link QueryEmbeddingTime}.
  */
 @DataFlow("embedding-model")
 @Component

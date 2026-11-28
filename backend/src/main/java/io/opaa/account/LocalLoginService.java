@@ -33,10 +33,11 @@ import org.springframework.util.Assert;
  * Verifies a local sign-in (ADR-0033, Entscheidungen 1, 3, 4, 9): address case-insensitive, local
  * accounts only. Exactly one {@link PasswordEncoder#matches} per attempt ({@link #DUMMY_HASH} if
  * needed), so timing never tells unknown from wrong. Only {@code ACTIVE} accounts (with management
- * off only local {@code SYSTEM_ADMIN}s); every refusal is the same empty result. A wrong password is
- * counted atomically and reported to {@link LocalLoginAttemptListener}s unless locked. A local admin
- * outside {@link LocalAdminNetworkPolicy} is refused before counting. The decision is made on the row
- * re-read under {@code PESSIMISTIC_WRITE}, so parallel attempts past the threshold reveal nothing.
+ * off only local {@code SYSTEM_ADMIN}s); every refusal is the same empty result. A wrong password
+ * is counted atomically and reported to {@link LocalLoginAttemptListener}s unless locked. A local
+ * admin outside {@link LocalAdminNetworkPolicy} is refused before counting. The decision is made on
+ * the row re-read under {@code PESSIMISTIC_WRITE}, so parallel attempts past the threshold reveal
+ * nothing.
  */
 @Service
 public class LocalLoginService {

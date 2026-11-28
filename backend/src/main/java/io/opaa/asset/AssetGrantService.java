@@ -43,10 +43,11 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Manages {@link AssetGrant}s on an asset of any type; every mutation requires {@link
- * AssetRole#MANAGER} ({@link AssetAuthorization}), and nobody grants, changes or revokes a role above
- * their own. The last active {@code OWNER} grant stays, counted under {@link
+ * AssetRole#MANAGER} ({@link AssetAuthorization}), and nobody grants, changes or revokes a role
+ * above their own. The last active {@code OWNER} grant stays, counted under {@link
  * AssetGrantRepository#lockAssetGrantsForMutation}. No new or widened grant targets an ineffective
- * group; "Alle Konten" ({@link AssetGrantSubjectType#ALL_ACCOUNTS}, ADR-0037) passes the same guards.
+ * group; "Alle Konten" ({@link AssetGrantSubjectType#ALL_ACCOUNTS}, ADR-0037) passes the same
+ * guards.
  */
 @Service
 @Transactional(readOnly = true)
@@ -54,8 +55,8 @@ public class AssetGrantService {
 
   /**
    * The highest role "Alle Konten" may hold (ADR-0037 Entscheidung 1): {@code MANAGER} and {@code
-   * OWNER} are responsibilities of a named subject, and an {@code OWNER} grant to everybody would let
-   * the last named owner be removed.
+   * OWNER} are responsibilities of a named subject, and an {@code OWNER} grant to everybody would
+   * let the last named owner be removed.
    */
   private static final AssetRole HIGHEST_ROLE_FOR_ALL_ACCOUNTS = AssetRole.EDITOR;
 

@@ -15,7 +15,6 @@ import io.opaa.retrieval.StageExplanation;
 import io.opaa.retrieval.StageOutcome;
 import io.opaa.retrieval.StageStatus;
 import io.opaa.retrieval.scope.MetadataFilterExpressions;
-import io.opaa.retrieval.scope.SearchScopeStage;
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.ai.document.Document;
@@ -24,10 +23,10 @@ import org.springframework.ai.vectorstore.filter.Filter;
 import org.springframework.stereotype.Component;
 
 /**
- * The {@link RetrievalStageName#VECTOR_SEARCH} stage: one {@link VectorChunkSearch} per query with the
- * scope's permission filter and {@link QueryProperties#similarityThreshold}; short lists are noted.
- * Without search queries it searches and records the bare question. While the index is stale ({@link
- * EmbeddingIndexState}) it searches nothing and reports {@link StageStatus#UNAVAILABLE}.
+ * The {@link RetrievalStageName#VECTOR_SEARCH} stage: one {@link VectorChunkSearch} per query with
+ * the scope's permission filter and {@link QueryProperties#similarityThreshold}; short lists are
+ * noted. Without search queries it searches and records the bare question. While the index is stale
+ * ({@link EmbeddingIndexState}) it searches nothing and reports {@link StageStatus#UNAVAILABLE}.
  */
 @Component
 public class VectorSearchStage implements RetrievalStage {

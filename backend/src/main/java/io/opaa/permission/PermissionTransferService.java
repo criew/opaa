@@ -38,9 +38,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Moves every effect of one subject onto another in one recorded operation (ADR-0036 Entscheidung
- * 10), after a mandatory preview (itself an event) and explicit confirmation. Every moved row closes
- * and opens at one boundary with one transfer id. A person as source moves only ownership and
- * stewardship. A transfer never lowers the target: the stronger role stays.
+ * 10), after a mandatory preview (itself an event) and explicit confirmation. Every moved row
+ * closes and opens at one boundary with one transfer id. A person as source moves only ownership
+ * and stewardship. A transfer never lowers the target: the stronger role stays.
  */
 @Service
 @Transactional(readOnly = true)
@@ -283,10 +283,10 @@ public class PermissionTransferService {
   }
 
   /**
-   * Requires the preview to exist, belong to this caller, name the same subjects and scope and still
-   * match the current state, else a conflict with a fresh preview (as ADR-0036, Entscheidung 3). The
-   * id is signed ({@link PermissionTransferPreviewToken}), valid for {@link #PREVIEW_VALIDITY}; a
-   * second confirmation after execution is refused as outdated.
+   * Requires the preview to exist, belong to this caller, name the same subjects and scope and
+   * still match the current state, else a conflict with a fresh preview (as ADR-0036, Entscheidung
+   * 3). The id is signed ({@link PermissionTransferPreviewToken}), valid for {@link
+   * #PREVIEW_VALIDITY}; a second confirmation after execution is refused as outdated.
    */
   private void requireUnchangedPreview(
       String previewId, Parties parties, PermissionTransferSnapshot snapshot, CurrentUser caller) {

@@ -196,10 +196,10 @@ public class GroupService {
   }
 
   /**
-   * The groups the caller is a direct member of, for {@code GET /api/v1/me/groups} (the owner picker
-   * of the library-creation dialog); not admin-restricted. Excludes dissolved groups, whose membership
-   * is frozen. The organization filter is a second defense line beside the composite foreign keys of
-   * {@code group_memberships}.
+   * The groups the caller is a direct member of, for {@code GET /api/v1/me/groups} (the owner
+   * picker of the library-creation dialog); not admin-restricted. Excludes dissolved groups, whose
+   * membership is frozen. The organization filter is a second defense line beside the composite
+   * foreign keys of {@code group_memberships}.
    */
   public List<GroupOverview> listMyGroups(CurrentUser caller) {
     Set<UUID> groupIds = membershipRepository.findGroupIdsOfMember(caller.id());
@@ -214,11 +214,11 @@ public class GroupService {
   }
 
   /**
-   * The groups the caller may name as grant subject or space member (ADR-0036 Entscheidung 9): every
-   * provider group, internal ones once released or for members, stewards and system administrators.
-   * A protected group appears only for its complete name, without size; ineffective groups come back
-   * as not selectable with the reason. Convenience only; {@code GroupSubjectDirectory#isSelectableBy}
-   * enforces.
+   * The groups the caller may name as grant subject or space member (ADR-0036 Entscheidung 9):
+   * every provider group, internal ones once released or for members, stewards and system
+   * administrators. A protected group appears only for its complete name, without size; ineffective
+   * groups come back as not selectable with the reason. Convenience only; {@code
+   * GroupSubjectDirectory#isSelectableBy} enforces.
    */
   public List<SelectableGroup> searchSelectableGroups(String query, CurrentUser caller) {
     String text = query == null ? "" : query.trim();
@@ -254,9 +254,10 @@ public class GroupService {
   }
 
   /**
-   * One group by its id under the rule of {@link #searchSelectableGroups}, for a designation typed by
-   * hand, so origin and provider show before a grant (ADR-0036, Entscheidung 2). A group the caller may
-   * not name answers like a nonexistent one; a protected group comes back without its name.
+   * One group by its id under the rule of {@link #searchSelectableGroups}, for a designation typed
+   * by hand, so origin and provider show before a grant (ADR-0036, Entscheidung 2). A group the
+   * caller may not name answers like a nonexistent one; a protected group comes back without its
+   * name.
    */
   public Optional<SelectableGroup> resolveSelectableGroup(UUID groupId, CurrentUser caller) {
     Group group = groupRepository.findById(groupId).orElse(null);
@@ -836,9 +837,9 @@ public class GroupService {
   }
 
   /**
-   * Defers a cache invalidation until the enclosing transaction completes; inline invalidation would
-   * let a concurrent reader repopulate the cache with the pre-image. Runs on {@code afterCompletion},
-   * so a rollback evicts too, and immediately when no transaction is active.
+   * Defers a cache invalidation until the enclosing transaction completes; inline invalidation
+   * would let a concurrent reader repopulate the cache with the pre-image. Runs on {@code
+   * afterCompletion}, so a rollback evicts too, and immediately when no transaction is active.
    */
   static void invalidateAfterCommit(Runnable invalidation) {
     TransactionCallbacks.afterCompletionOrNow(invalidation);

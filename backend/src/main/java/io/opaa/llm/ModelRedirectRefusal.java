@@ -18,10 +18,10 @@ import org.springframework.ai.openai.http.okhttp.SpringAiOpenAiHttpClient;
 
 /**
  * Stops Spring AI's OkHttp client for chat and embedding from following redirects: the last
- * interceptor sends the request on a copy of the client with redirects off and turns a 3xx into that
- * status with a fixed error text, dropping body and {@code Location}. Synchronous use only; closing a
- * body mid-read cancels the inner call. Refusals log WARN once per endpoint, then DEBUG (ADR-0053, je
- * Instanz).
+ * interceptor sends the request on a copy of the client with redirects off and turns a 3xx into
+ * that status with a fixed error text, dropping body and {@code Location}. Synchronous use only;
+ * closing a body mid-read cancels the inner call. Refusals log WARN once per endpoint, then DEBUG
+ * (ADR-0053, je Instanz).
  */
 public final class ModelRedirectRefusal implements OpenAiHttpClientBuilderCustomizer {
 

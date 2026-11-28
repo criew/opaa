@@ -7,8 +7,9 @@ import tools.jackson.databind.JsonNode;
 
 /**
  * One dialect of a live transcription upstream (ADR-0072), translating PCM16 frames, recording end
- * and upstream events; the browser always speaks OPAA's protocol. Stateless; per-recording state lives
- * in its {@link Dialog}. Never logs, never puts audio or text into an exception or {@link Event.Failed}.
+ * and upstream events; the browser always speaks OPAA's protocol. Stateless; per-recording state
+ * lives in its {@link Dialog}. Never logs, never puts audio or text into an exception or {@link
+ * Event.Failed}.
  */
 public interface RealtimeTranscriptionAdapter {
 

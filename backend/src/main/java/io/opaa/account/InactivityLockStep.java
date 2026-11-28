@@ -20,10 +20,11 @@ import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 /**
- * Locks every {@code ACTIVE} local account inactive beyond {@code local_auth_settings.inactive_days}
- * (ADR-0033, Entscheidung 9) with reason {@code INACTIVITY}, audited under {@code local-auth} and
- * mailed. Exempt: the bootstrap account; the last login-capable admin is skipped with a WARN (id
- * only). One transaction per lock, at most {@link #MAX_LOCKS_PER_RUN} per run; the rest catches up.
+ * Locks every {@code ACTIVE} local account inactive beyond {@code
+ * local_auth_settings.inactive_days} (ADR-0033, Entscheidung 9) with reason {@code INACTIVITY},
+ * audited under {@code local-auth} and mailed. Exempt: the bootstrap account; the last
+ * login-capable admin is skipped with a WARN (id only). One transaction per lock, at most {@link
+ * #MAX_LOCKS_PER_RUN} per run; the rest catches up.
  */
 @Component
 @Order(10)

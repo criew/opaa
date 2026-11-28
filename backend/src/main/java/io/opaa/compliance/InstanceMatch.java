@@ -17,8 +17,9 @@ import tools.jackson.databind.JsonNode;
 /**
  * A manifest delta matched against the configuration export of one instance: whether each change
  * concerns it and, given {@code previousExport}, what the department changed itself ({@link
- * StageRules}). Reads files only. In doubt a change concerns the instance; only an overridden default
- * or a switched-off or unconfigured flow does not. Delta and export values travel as {@link Value}.
+ * StageRules}). Reads files only. In doubt a change concerns the instance; only an overridden
+ * default or a switched-off or unconfigured flow does not. Delta and export values travel as {@link
+ * Value}.
  */
 public record InstanceMatch(
     Update delta,

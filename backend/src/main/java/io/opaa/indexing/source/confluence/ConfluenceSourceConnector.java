@@ -37,7 +37,8 @@ import org.slf4j.LoggerFactory;
 /**
  * A Confluence instance (ADR-0023). The edition is confirmed at creation and permanent; {@code
  * sourceUrl} is stored normalised. Space selection and full-sync rhythm (1-365 days) live in {@link
- * ConfluenceSourceSettings}. A changed address or selection discards the sync state (Entscheidung 4).
+ * ConfluenceSourceSettings}. A changed address or selection discards the sync state (Entscheidung
+ * 4).
  */
 public class ConfluenceSourceConnector
     implements SourceConnector, SourceBrowser, PushIntakeHandler {

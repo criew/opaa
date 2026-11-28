@@ -52,12 +52,13 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Reads and changes the identity providers (ADR-0025). Every write is audited and publishes {@link
- * OidcProvidersChangedEvent}, so {@link OidcProviderRegistry} rebuilds after commit. One provider per
- * normalized issuer; exactly one OIDC default while any exist, which can be neither disabled nor
- * deleted while another exists. The last enabled OIDC provider needs {@code acknowledgeLastProvider}
- * and a login-capable local admin ({@link LocalAdminAvailabilityGuard}, ADR-0033, Entscheidung 4).
- * The LOCAL row is the switch of the local account management; switching off ends the sessions of
- * regular local accounts. Addresses pass {@link OidcAddressPolicy}; deletion deletes no account.
+ * OidcProvidersChangedEvent}, so {@link OidcProviderRegistry} rebuilds after commit. One provider
+ * per normalized issuer; exactly one OIDC default while any exist, which can be neither disabled
+ * nor deleted while another exists. The last enabled OIDC provider needs {@code
+ * acknowledgeLastProvider} and a login-capable local admin ({@link LocalAdminAvailabilityGuard},
+ * ADR-0033, Entscheidung 4). The LOCAL row is the switch of the local account management; switching
+ * off ends the sessions of regular local accounts. Addresses pass {@link OidcAddressPolicy};
+ * deletion deletes no account.
  */
 @Service
 public class OidcProviderService implements LocalAccountsSwitch {
@@ -243,9 +244,9 @@ public class OidcProviderService implements LocalAccountsSwitch {
 
   /**
    * The issuer of a provider that already provisioned accounts cannot be changed (ADR-0025,
-   * Entscheidung 2), compared byte for byte. For the LOCAL row only the name is editable. A change of
-   * any trust setting ({@link #trustSettingsOf}) demands a recent sign-in; only the display name and
-   * the display-name claim change without one.
+   * Entscheidung 2), compared byte for byte. For the LOCAL row only the name is editable. A change
+   * of any trust setting ({@link #trustSettingsOf}) demands a recent sign-in; only the display name
+   * and the display-name claim change without one.
    */
   @Transactional
   public OidcProvider updateProvider(
@@ -391,8 +392,9 @@ public class OidcProviderService implements LocalAccountsSwitch {
   /**
    * Deletes a provider; its accounts stay (no FK) but count as deactivated, so connections end and
    * private-library deletion periods begin - hence {@code confirmConnections}. Never the LOCAL row;
-   * the last enabled OIDC provider only with {@code acknowledgeLastProvider} and a login-capable local
-   * admin. Its groups go with it unless one still carries a right (409, ADR-0036, Entscheidung 2).
+   * the last enabled OIDC provider only with {@code acknowledgeLastProvider} and a login-capable
+   * local admin. Its groups go with it unless one still carries a right (409, ADR-0036,
+   * Entscheidung 2).
    */
   @Transactional
   public void deleteProvider(
@@ -451,8 +453,8 @@ public class OidcProviderService implements LocalAccountsSwitch {
 
   /**
    * Marks a provider as belonging to another organisation, or takes that mark back (ADR-0036,
-   * Entscheidung 2); audited, never for the LOCAL row. Publishes no {@link OidcProvidersChangedEvent}:
-   * decoders do not depend on the mark.
+   * Entscheidung 2); audited, never for the LOCAL row. Publishes no {@link
+   * OidcProvidersChangedEvent}: decoders do not depend on the mark.
    */
   @Transactional
   public OidcProvider setExternal(
@@ -479,9 +481,9 @@ public class OidcProviderService implements LocalAccountsSwitch {
   }
 
   /**
-   * Switches a provider's directory run on or off and sets its interval (ADR-0036, Entscheidung 2 and
-   * 3). Refused while a groups claim is set (and vice versa in {@link #updateProvider}): one group
-   * mechanism per provider. Publishes no {@link OidcProvidersChangedEvent}.
+   * Switches a provider's directory run on or off and sets its interval (ADR-0036, Entscheidung 2
+   * and 3). Refused while a groups claim is set (and vice versa in {@link #updateProvider}): one
+   * group mechanism per provider. Publishes no {@link OidcProvidersChangedEvent}.
    */
   @Transactional
   public OidcProvider setDirectorySync(

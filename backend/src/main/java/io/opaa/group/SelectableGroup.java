@@ -3,8 +3,8 @@ package io.opaa.group;
 import java.util.List;
 
 /**
- * One group as the Subjekt-Auswahl shows it (ADR-0036, Entscheidung 9): name, origin, active-account
- * count, never members; the "kleine Gruppe" suppression is already applied.
+ * One group as the Subjekt-Auswahl shows it (ADR-0036, Entscheidung 9): name, origin,
+ * active-account count, never members; the "kleine Gruppe" suppression is already applied.
  *
  * @param name null for a protected group resolved by its id.
  * @param activeMemberCount null when {@code smallGroup} is true and for a protected group.

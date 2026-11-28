@@ -21,7 +21,8 @@ import org.springframework.stereotype.Component;
  * and expiry: management switch first (Entscheidung 4), then {@code jti} denylist and the {@code
  * local_credentials} row (state, and session generation equal to {@value
  * LocalAccessTokenService#SESSION_GENERATION_CLAIM}, ADR-0053; missing claim is malformed). Fails
- * closed; each refusal is a {@link LocalTokenRejection}; no local account means refused, never provisioned.
+ * closed; each refusal is a {@link LocalTokenRejection}; no local account means refused, never
+ * provisioned.
  */
 @Component
 public class LocalTokenValidator {
@@ -99,9 +100,10 @@ public class LocalTokenValidator {
 
   /**
    * Whether the management switch lets this token through: a local {@code SYSTEM_ADMIN} passes
-   * (ADR-0033, Entscheidung 4), and so does a handed-over account (Entscheidung 12), which then hits
-   * the refusal naming the handover. Safe because {@code LocalHandoverAccountService#redeem} is the
-   * only rewriter of {@code users.issuer} and deletes the credentials row in the same transaction.
+   * (ADR-0033, Entscheidung 4), and so does a handed-over account (Entscheidung 12), which then
+   * hits the refusal naming the handover. Safe because {@code LocalHandoverAccountService#redeem}
+   * is the only rewriter of {@code users.issuer} and deletes the credentials row in the same
+   * transaction.
    */
   private boolean passesManagementSwitch(UUID userId) {
     return users

@@ -13,7 +13,8 @@ import java.util.regex.Pattern;
 /**
  * Connector settings of a Google Drive library (ADR-0040, Entscheidungen 4 und 5): 1-50 {@code
  * scopes} or {@code allScopes}, optional imitated {@code subject} and {@code fullSyncIntervalDays}.
- * No secret. Under {@code allScopes} stored scopes are empty, a run fills them ({@link #resolvedTo}).
+ * No secret. Under {@code allScopes} stored scopes are empty, a run fills them ({@link
+ * #resolvedTo}).
  */
 record GoogleDriveSettings(
     List<GoogleDriveScope> scopes,

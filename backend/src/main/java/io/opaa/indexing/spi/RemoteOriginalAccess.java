@@ -25,10 +25,10 @@ import org.slf4j.LoggerFactory;
 
 /**
  * Streams the original of a URL-fetched document from its stored source URL; nothing in the request
- * picks the URL. Target validation on every hop, same-origin redirects only; credentials only on the
- * origin of the library's {@code sourceUrl} ({@link RedirectFollowingFetcher#sameOrigin}) or within
- * the connector's path scope. Bounded by {@link RemoteContentProperties}; every failure is "no
- * original", never a 5xx.
+ * picks the URL. Target validation on every hop, same-origin redirects only; credentials only on
+ * the origin of the library's {@code sourceUrl} ({@link RedirectFollowingFetcher#sameOrigin}) or
+ * within the connector's path scope. Bounded by {@link RemoteContentProperties}; every failure is
+ * "no original", never a 5xx.
  */
 @DataFlow("source-original")
 public class RemoteOriginalAccess implements OriginalAccess {

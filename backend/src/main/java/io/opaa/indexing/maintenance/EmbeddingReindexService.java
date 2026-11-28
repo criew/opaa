@@ -62,9 +62,10 @@ import org.springframework.stereotype.Service;
 /**
  * Background runs of the vector index (ADR-0061, Entscheidung 4): a re-embedding fills the target
  * column via {@link ContextPrefixRerunService#reembedInPlace} and switches when complete; a refill
- * after a discard fills missing vectors and never switches. Progress is the column itself, so a stop
- * loses nothing. Owner, kind and generation live in {@code embedding_index} (ADR-0053, Entscheidung
- * 8); a dead owner's run is taken over every {@value #TAKE_OVER_SWEEP_MILLIS} ms. Worker per process.
+ * after a discard fills missing vectors and never switches. Progress is the column itself, so a
+ * stop loses nothing. Owner, kind and generation live in {@code embedding_index} (ADR-0053,
+ * Entscheidung 8); a dead owner's run is taken over every {@value #TAKE_OVER_SWEEP_MILLIS} ms.
+ * Worker per process.
  */
 @Service
 public class EmbeddingReindexService {

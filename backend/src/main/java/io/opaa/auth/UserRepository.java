@@ -150,9 +150,9 @@ public interface UserRepository extends JpaRepository<User, UUID> {
   /**
    * Per-table counts of the rows a local account deletion must be clear of, in one statement so the
    * refusal can name the reason. <b>Every new {@code ON DELETE RESTRICT} reference to {@code users}
-   * needs a sub-query here</b> ({@code io.opaa.auth.UserDeletionBlockerCoverageIntegrationTest}). One
-   * count is a hold: an open request or still usable grant of the anlassbezogene Klärung keeps the
-   * persons it names.
+   * needs a sub-query here</b> ({@code io.opaa.auth.UserDeletionBlockerCoverageIntegrationTest}).
+   * One count is a hold: an open request or still usable grant of the anlassbezogene Klärung keeps
+   * the persons it names.
    */
   @Query(
       value =

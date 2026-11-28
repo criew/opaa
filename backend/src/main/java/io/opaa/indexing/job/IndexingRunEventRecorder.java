@@ -5,9 +5,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Records one run's protocol on the executor's single thread. Capped at {@link #MAX_EVENTS_PER_RUN};
- * the excess is counted into {@link IndexingJob#getEventsTruncatedCount()}. Both methods swallow
- * persistence failures, so the job can still be completed or failed.
+ * Records one run's protocol on the executor's single thread. Capped at {@link
+ * #MAX_EVENTS_PER_RUN}; the excess is counted into {@link IndexingJob#getEventsTruncatedCount()}.
+ * Both methods swallow persistence failures, so the job can still be completed or failed.
  */
 public final class IndexingRunEventRecorder implements IndexingEventSink {
 

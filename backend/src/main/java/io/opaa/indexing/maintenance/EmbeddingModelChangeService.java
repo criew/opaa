@@ -57,9 +57,9 @@ import org.springframework.transaction.support.TransactionTemplate;
 /**
  * Guided change of the embedding model (ADR-0061): probe and preview, confirmation, discard, and
  * endpoint change; a first model goes through the same probe and confirmation. Decisions are taken
- * under the vector table's schema lock from the locked {@code embedding_index} row; a refused lock is
- * a repeatable {@code 409} (Entscheidung 3). Runs only while all live instances share this version
- * (Entscheidung 6). Each is audited in its transaction; rate limits per Entscheidung 7.
+ * under the vector table's schema lock from the locked {@code embedding_index} row; a refused lock
+ * is a repeatable {@code 409} (Entscheidung 3). Runs only while all live instances share this
+ * version (Entscheidung 6). Each is audited in its transaction; rate limits per Entscheidung 7.
  */
 @Service
 public class EmbeddingModelChangeService {
@@ -221,12 +221,13 @@ public class EmbeddingModelChangeService {
   }
 
   /**
-   * Changes the embedding model to {@code draft} and starts the re-embedding on this instance; vector
-   * search is suspended until the switch. An index without chunks takes the model at once; a running
-   * refill ends. Without an installed model the draft becomes the first ({@link #installFirst}).
+   * Changes the embedding model to {@code draft} and starts the re-embedding on this instance;
+   * vector search is suspended until the switch. An index without chunks takes the model at once; a
+   * running refill ends. Without an installed model the draft becomes the first ({@link
+   * #installFirst}).
    *
-   * @throws ConflictException when a change awaits its switch, the probe disagrees, instance versions
-   *     differ or the table lock is not granted
+   * @throws ConflictException when a change awaits its switch, the probe disagrees, instance
+   *     versions differ or the table lock is not granted
    */
   public EmbeddingReindexProgress confirm(
       Draft draft, int expectedDimensions, UUID userId, UUID organizationId) {
@@ -314,9 +315,9 @@ public class EmbeddingModelChangeService {
   }
 
   /**
-   * Installs the first embedding model: vector table, model row and index record in one transaction,
-   * no run. Refused when a model was installed meanwhile or the table already holds chunks; an index
-   * record of another model without chunks is overwritten.
+   * Installs the first embedding model: vector table, model row and index record in one
+   * transaction, no run. Refused when a model was installed meanwhile or the table already holds
+   * chunks; an index record of another model without chunks is overwritten.
    */
   private EmbeddingReindexProgress installFirst(
       Resolved resolved,
@@ -355,11 +356,12 @@ public class EmbeddingModelChangeService {
   }
 
   /**
-   * Goes back to the model before the confirmed change: the target column goes, the re-embedding ends,
-   * a refill embeds chunks written meanwhile. Refused while a live run builds the target index.
+   * Goes back to the model before the confirmed change: the target column goes, the re-embedding
+   * ends, a refill embeds chunks written meanwhile. Refused while a live run builds the target
+   * index.
    *
-   * @throws ConflictException when nothing awaits discard, the switch is under way, versions differ or
-   *     the table lock is not granted
+   * @throws ConflictException when nothing awaits discard, the switch is under way, versions differ
+   *     or the table lock is not granted
    */
   public EmbeddingReindexProgress discard(UUID userId, UUID organizationId) {
     requireSameVersions();
@@ -406,8 +408,9 @@ public class EmbeddingModelChangeService {
   }
 
   /**
-   * Moves the installed (or target) model to another endpoint without re-embedding, for the same name
-   * and size with probe vectors at least {@link EmbeddingAnchor#MIN_SIMILARITY} similar to the anchor.
+   * Moves the installed (or target) model to another endpoint without re-embedding, for the same
+   * name and size with probe vectors at least {@link EmbeddingAnchor#MIN_SIMILARITY} similar to the
+   * anchor.
    *
    * @throws ConflictException when the probe names another model, a run works, or versions differ
    * @throws TooManyRequestsException beyond the limit of endpoint changes

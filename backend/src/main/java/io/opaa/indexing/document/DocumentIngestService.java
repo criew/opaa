@@ -234,15 +234,16 @@ public class DocumentIngestService {
   }
 
   /**
-   * Takes one document in. A changed document is updated in place under the same id; previous chunks
-   * go only once the new version has chunked. Status transitions after the save are conditional
-   * {@code UPDATE}s, so a deleted row is never re-inserted; not {@code @Transactional}. Quota check and
-   * save run under {@link LibraryStorageQuotaService#holdIntake}; a lost connection repeats the ingest
-   * under {@link ConnectionLossRetry}.
+   * Takes one document in. A changed document is updated in place under the same id; previous
+   * chunks go only once the new version has chunked. Status transitions after the save are
+   * conditional {@code UPDATE}s, so a deleted row is never re-inserted; not {@code @Transactional}.
+   * Quota check and save run under {@link LibraryStorageQuotaService#holdIntake}; a lost connection
+   * repeats the ingest under {@link ConnectionLossRetry}.
    *
-   * @return {@code PROCESSED}, {@code SKIPPED} (unchanged or vanished row), or a rejection or failure
-   * @throws IOException when the content cannot be read; other failures rethrow after marking {@code
-   *     FAILED}, unless the run or upload is no longer held
+   * @return {@code PROCESSED}, {@code SKIPPED} (unchanged or vanished row), or a rejection or
+   *     failure
+   * @throws IOException when the content cannot be read; other failures rethrow after marking
+   *     {@code FAILED}, unless the run or upload is no longer held
    */
   public DocumentIngestResult ingest(DocumentIngest declared, AttachmentAccess attachmentAccess)
       throws IOException {
@@ -602,8 +603,9 @@ public class DocumentIngestService {
 
   /**
    * Pipeline, source and {@code content_type}: a file is routed by detected content, text without a
-   * pipeline goes to the fallback, {@link DocumentIngest#pipelineId()} names one directly. A failure
-   * marks {@code existingRow} {@code FAILED} with its chunks kept; a re-index leaves the row alone.
+   * pipeline goes to the fallback, {@link DocumentIngest#pipelineId()} names one directly. A
+   * failure marks {@code existingRow} {@code FAILED} with its chunks kept; a re-index leaves the
+   * row alone.
    */
   private Selection select(DocumentIngest ingest, Document existingRow) {
     String fileName = ingest.fileName();
@@ -673,9 +675,10 @@ public class DocumentIngestService {
   }
 
   /**
-   * Advisory quota check before a download (ADR-0049, Entscheidung 4): the rejection {@link #ingest}
-   * would return for {@code listedSize} bytes, or empty. Measured by growth over the stored footprint;
-   * unknown size admits. Only the check under {@link LibraryStorageQuotaService#holdIntake} binds.
+   * Advisory quota check before a download (ADR-0049, Entscheidung 4): the rejection {@link
+   * #ingest} would return for {@code listedSize} bytes, or empty. Measured by growth over the
+   * stored footprint; unknown size admits. Only the check under {@link
+   * LibraryStorageQuotaService#holdIntake} binds.
    */
   public Optional<DocumentIngestResult> rejectionBeforeDownload(
       KnowledgeLibrary library, String filePath, long listedSize) {
@@ -881,7 +884,8 @@ public class DocumentIngestService {
    * Conditional {@code UPDATE} to {@code INDEXED}, since the row may be deleted during {@link
    * #storeChunks}.
    *
-   * @return {@link DocumentIngestResult#SKIPPED} (after removing the new chunks) if the row was gone
+   * @return {@link DocumentIngestResult#SKIPPED} (after removing the new chunks) if the row was
+   *     gone
    */
   private DocumentIngestResult markConnectorIndexed(
       String connector,
@@ -998,9 +1002,9 @@ public class DocumentIngestService {
   }
 
   /**
-   * Catch-block counterpart of {@link #markConnectorFailed}: deletes this document's chunks in its own
-   * {@code try/catch}, so a store outage neither swallows the failure nor skips the {@code FAILED}
-   * mark. With {@code preservingPreviousChunks} the previous chunks and count stay.
+   * Catch-block counterpart of {@link #markConnectorFailed}: deletes this document's chunks in its
+   * own {@code try/catch}, so a store outage neither swallows the failure nor skips the {@code
+   * FAILED} mark. With {@code preservingPreviousChunks} the previous chunks and count stay.
    */
   private void markConnectorFailedAfterException(
       UUID documentId, boolean preservingPreviousChunks, String errorMessage) {
@@ -1128,11 +1132,12 @@ public class DocumentIngestService {
   }
 
   /**
-   * Enriches {@code chunks} with permission-filter and citation metadata and puts the Kontextpraefix
-   * on the embedding input only (ADR-0024); records the prefix used for the Nachlauf. Passthrough keys
-   * come from {@link DocumentFormatRegistry#allPassthroughMetadataKeys()}, since nested attachments are
-   * attributed to the outer pipeline. Returns the stored count, which exceeds {@code chunks} after a
-   * split of an over-long chunk.
+   * Enriches {@code chunks} with permission-filter and citation metadata and puts the
+   * Kontextpraefix on the embedding input only (ADR-0024); records the prefix used for the
+   * Nachlauf. Passthrough keys come from {@link
+   * DocumentFormatRegistry#allPassthroughMetadataKeys()}, since nested attachments are attributed
+   * to the outer pipeline. Returns the stored count, which exceeds {@code chunks} after a split of
+   * an over-long chunk.
    */
   private int storeChunks(
       Document document,

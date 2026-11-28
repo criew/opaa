@@ -20,9 +20,9 @@ import org.springframework.stereotype.Service;
 /**
  * The OCR model role. Needs both {@link TextRecognitionProperties#enabled()} (off by default; when
  * off nothing is evaluated or contacted) and the role switch of {@link TextRecognitionEndpoints},
- * read per call. Indexing uses {@link #active()}, {@link #convertWithDocling}, {@link #recognizePage}
- * and {@link #limits()}. State is installation-wide ({@link ModelRoleObservations}, ADR-0053,
- * Entscheidung 12).
+ * read per call. Indexing uses {@link #active()}, {@link #convertWithDocling}, {@link
+ * #recognizePage} and {@link #limits()}. State is installation-wide ({@link ModelRoleObservations},
+ * ADR-0053, Entscheidung 12).
  */
 @Service
 public class TextRecognitionModelRole extends OptionalModelRole<TextRecognitionEndpoint>
@@ -114,9 +114,9 @@ public class TextRecognitionModelRole extends OptionalModelRole<TextRecognitionE
   }
 
   /**
-   * Converts a PDF with docling-serve within {@link TextRecognitionProperties#callTimeout()}; failures
-   * of the configured call move the role to {@link OptionalRoleState#UNREACHABLE}, overload and
-   * document refusals do not.
+   * Converts a PDF with docling-serve within {@link TextRecognitionProperties#callTimeout()};
+   * failures of the configured call move the role to {@link OptionalRoleState#UNREACHABLE},
+   * overload and document refusals do not.
    *
    * @throws IllegalStateException for another connection type or with the switch off; nothing sent
    */

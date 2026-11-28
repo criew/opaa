@@ -93,11 +93,12 @@ public class AttachmentIndexer {
   }
 
   /**
-   * Indexes every attachment of {@code sources} up to {@link AttachmentLimits#maxPerParent()} and the
-   * root document's budget over all nesting levels ({@link AttachmentProperties#maxPerRoot()}, {@link
-   * AttachmentProperties#maxBytesPerRoot()}).
+   * Indexes every attachment of {@code sources} up to {@link AttachmentLimits#maxPerParent()} and
+   * the root document's budget over all nesting levels ({@link AttachmentProperties#maxPerRoot()},
+   * {@link AttachmentProperties#maxBytesPerRoot()}).
    *
-   * @return the {@code file_path} of every attachment created or confirmed unchanged, never {@code null}
+   * @return the {@code file_path} of every attachment created or confirmed unchanged, never {@code
+   *     null}
    */
   public List<String> indexAll(
       AttachmentAccess access,
@@ -464,8 +465,8 @@ public class AttachmentIndexer {
   }
 
   /**
-   * Ingest and outcome handling shared by both branches; {@code remoteVersion} is {@code null} for a
-   * download. Whatever the outcome, the attachment is reported as present, so a transient failure
+   * Ingest and outcome handling shared by both branches; {@code remoteVersion} is {@code null} for
+   * a download. Whatever the outcome, the attachment is reported as present, so a transient failure
    * cannot make the caller's reconciliation delete an indexed attachment.
    */
   private Optional<String> storeAttachment(

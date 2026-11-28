@@ -52,8 +52,9 @@ import org.springframework.transaction.annotation.Transactional;
  * The single write path of local accounts (ADR-0033, Entscheidungen 3, 4, 11, 13): {@code
  * local_credentials} exists exactly for local-issuer {@code users} rows; every act is one audited
  * transaction (account as pseudonym, never address, name or reason). No mail here. Acts that could
- * remove the last login-capable admin run {@link LocalAdminAvailabilityGuard} in the same transaction.
- * System-role grants and acts handing over an admin account demand {@link RecentLoginPolicy} first.
+ * remove the last login-capable admin run {@link LocalAdminAvailabilityGuard} in the same
+ * transaction. System-role grants and acts handing over an admin account demand {@link
+ * RecentLoginPolicy} first.
  */
 @Service
 public class LocalUserService {
@@ -350,8 +351,8 @@ public class LocalUserService {
 
   /**
    * The lock of the daily run (ADR-0033, Entscheidung 9) under {@code local-auth}. A {@link
-   * ConflictException} means the last login-capable admin, left untouched. Re-read under the row lock,
-   * so an account another instance just locked is left alone.
+   * ConflictException} means the last login-capable admin, left untouched. Re-read under the row
+   * lock, so an account another instance just locked is left alone.
    *
    * @return whether this call locked the account
    */
@@ -529,9 +530,9 @@ public class LocalUserService {
 
   /**
    * Deletes an account not referenced by {@link UserRepository#countDeletionBlockers} (ADR-0033,
-   * Entscheidung 11); others are locked, not deleted. {@link LocalAccountDeletionEvent} listeners end
-   * holdings elsewhere in this transaction, the rest cascades. An open anlassbezogene Klärung refuses.
-   * Blocking tables are logged only; the response says "referenced".
+   * Entscheidung 11); others are locked, not deleted. {@link LocalAccountDeletionEvent} listeners
+   * end holdings elsewhere in this transaction, the rest cascades. An open anlassbezogene Klärung
+   * refuses. Blocking tables are logged only; the response says "referenced".
    */
   @Transactional
   public void delete(CurrentUser actor, UUID userId) {

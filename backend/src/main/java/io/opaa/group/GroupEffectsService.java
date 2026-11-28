@@ -19,8 +19,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Answers "wo wirkt diese Gruppe" for a list of groups (ADR-0036, Entscheidung 2). Counts only, never
- * rows: reading members would be a membership lookup and an audit event.
+ * Answers "wo wirkt diese Gruppe" for a list of groups (ADR-0036, Entscheidung 2). Counts only,
+ * never rows: reading members would be a membership lookup and an audit event.
  */
 @Service
 public class GroupEffectsService {
@@ -49,7 +49,8 @@ public class GroupEffectsService {
 
   /**
    * The effects of the named groups, of one provider's groups, or of every group of the caller's
-   * organization; groups without effect are included. A fixed number of queries whatever the length.
+   * organization; groups without effect are included. A fixed number of queries whatever the
+   * length.
    */
   @Transactional(readOnly = true)
   public List<GroupEffectsView> listEffects(

@@ -23,8 +23,8 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 
 /**
- * The application's {@link EmbeddingModel}; throws {@link EmbeddingModelNotInstalledException} before
- * installation. The client is cached with its generation (absence never), dropped via {@link
+ * The application's {@link EmbeddingModel}; throws {@link EmbeddingModelNotInstalledException}
+ * before installation. The client is cached with its generation (absence never), dropped via {@link
  * io.opaa.instance.InvalidationBus} (ADR-0053, Entscheidung 5); a build racing it is not cached. A
  * {@code dev} installation without model retries on use, backoff {@link #FIRST_RETRY} to {@link
  * #MAX_RETRY} per instance (ADR-0053: "je Instanz").

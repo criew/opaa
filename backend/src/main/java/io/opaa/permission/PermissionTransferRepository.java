@@ -19,9 +19,10 @@ public interface PermissionTransferRepository
   }
 
   /**
-   * This record's part of the retention deletion (ADR-0036, Entscheidung 8): a transfer is an event,
-   * so the cutoff is compared against {@code performed_at}. {@code permission_transfer_objects}
-   * cascades; history rows keep existing with {@code transfer_id} set to null.
+   * This record's part of the retention deletion (ADR-0036, Entscheidung 8): a transfer is an
+   * event, so the cutoff is compared against {@code performed_at}. {@code
+   * permission_transfer_objects} cascades; history rows keep existing with {@code transfer_id} set
+   * to null.
    */
   @Override
   @Modifying(clearAutomatically = true, flushAutomatically = true)

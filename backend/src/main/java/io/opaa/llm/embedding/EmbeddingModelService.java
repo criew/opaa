@@ -25,8 +25,8 @@ import org.springframework.transaction.support.TransactionTemplate;
 /**
  * The installation's embedding model (ADR-0060, Entscheidung 10): probe for the vector size and
  * installation with {@code vector_store} in one transaction; changes via {@link
- * EmbeddingModelAdministration} (ADR-0061). {@code dev} self-installs ({@link #adoptIfMissing}) under
- * the vector table's schema lock (ADR-0053: "Sperre"), probing outside the lock.
+ * EmbeddingModelAdministration} (ADR-0061). {@code dev} self-installs ({@link #adoptIfMissing})
+ * under the vector table's schema lock (ADR-0053: "Sperre"), probing outside the lock.
  */
 @DataFlow("embedding-model")
 @Service
@@ -178,9 +178,11 @@ public class EmbeddingModelService {
   }
 
   /**
-   * Stores {@code endpoint} and creates the vector table, replacing one of another size while empty.
+   * Stores {@code endpoint} and creates the vector table, replacing one of another size while
+   * empty.
    *
-   * @throws ConflictException when a model is installed already or a differently sized table holds chunks
+   * @throws ConflictException when a model is installed already or a differently sized table holds
+   *     chunks
    */
   @Transactional
   public EmbeddingModelSettings install(EmbeddingEndpoint endpoint, int dimensions) {

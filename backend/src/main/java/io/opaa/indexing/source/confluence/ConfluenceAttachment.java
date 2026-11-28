@@ -6,8 +6,8 @@ import java.net.URI;
  * An attachment of a page.
  *
  * @param downloadUrl the address exactly as handed out (Cloud adds volatile query parameters)
- * @param stableUrl {@link #downloadUrl} without query, the attachment's {@code file_path} (ADR-0022,
- *     Entscheidung 2)
+ * @param stableUrl {@link #downloadUrl} without query, the attachment's {@code file_path}
+ *     (ADR-0022, Entscheidung 2)
  * @param fileSize bytes as reported by the instance, {@code -1} if unknown
  */
 public record ConfluenceAttachment(

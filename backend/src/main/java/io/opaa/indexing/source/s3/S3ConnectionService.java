@@ -15,9 +15,9 @@ import org.springframework.stereotype.Service;
 
 /**
  * Connection test and bucket listing of an S3 library (ADR-0027, Entscheidung 8): every scope is
- * probed in three steps via {@link S3ObjectStore#testAccess}; a store problem is the result, never an
- * exception, only a caller mistake is a 400. Bounded by {@link S3ClientFactory#createForProbe} and
- * {@link #PROBE_DEADLINE}; remaining scopes are reported as not probed.
+ * probed in three steps via {@link S3ObjectStore#testAccess}; a store problem is the result, never
+ * an exception, only a caller mistake is a 400. Bounded by {@link S3ClientFactory#createForProbe}
+ * and {@link #PROBE_DEADLINE}; remaining scopes are reported as not probed.
  */
 @Service
 public class S3ConnectionService {
@@ -42,9 +42,10 @@ public class S3ConnectionService {
   }
 
   /**
-   * @param credentialsVerified {@code false} when refused or unusable, {@code true} once any scope got
-   *     an answer presupposing a valid signature, {@code null} when none got that far
-   * @param objectCount the first-page objects of every scope, {@code null} unless every scope passed
+   * @param credentialsVerified {@code false} when refused or unusable, {@code true} once any scope
+   *     got an answer presupposing a valid signature, {@code null} when none got that far
+   * @param objectCount the first-page objects of every scope, {@code null} unless every scope
+   *     passed
    */
   public record Probe(
       boolean reachable,

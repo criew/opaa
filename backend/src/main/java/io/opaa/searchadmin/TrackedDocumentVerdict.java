@@ -5,8 +5,8 @@ import io.opaa.api.types.VerdictReason;
 import java.util.UUID;
 
 /**
- * What became of one document in a diagnosis run: never found, or displaced at a named stage.
- * File and library are {@code null} outside a foreign context's searched scope (Leitplanke (e)).
+ * What became of one document in a diagnosis run: never found, or displaced at a named stage. File
+ * and library are {@code null} outside a foreign context's searched scope (Leitplanke (e)).
  *
  * @param displacedAtStage only for {@link Outcome#DISPLACED}: the <b>last</b> stage that dropped
  *     one of its chunks, since an earlier drop may survive in another list

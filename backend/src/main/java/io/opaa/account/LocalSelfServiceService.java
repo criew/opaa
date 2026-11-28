@@ -19,8 +19,8 @@ import org.springframework.stereotype.Service;
 /**
  * Local self-service (ADR-0033, Entscheidungen 9-11); link flows exist only with management and
  * setting on and a public base URL. Never reveals whether an address has an account: reset and
- * registration run on the {@link MailDispatchExecutor} and answer after {@link #RESPONSE_FLOOR}. Name
- * and password are set only via the verification link. Not {@code @Transactional}: writes are
+ * registration run on the {@link MailDispatchExecutor} and answer after {@link #RESPONSE_FLOOR}.
+ * Name and password are set only via the verification link. Not {@code @Transactional}: writes are
  * transactions of {@link LocalSelfServiceAccountService} and {@link LocalPasswordService}.
  */
 @Service

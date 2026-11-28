@@ -17,9 +17,9 @@ import org.springframework.ai.vectorstore.filter.FilterExpressionBuilder;
 import org.springframework.stereotype.Component;
 
 /**
- * The {@link RetrievalStageName#SEARCH_SCOPE} stage: turns the caller-resolved scope into the {@code
- * library_id IN (...)} filter inside every search query; resolves no permissions and cannot be
- * switched off. An empty scope halts the run; later stages are reported {@link
+ * The {@link RetrievalStageName#SEARCH_SCOPE} stage: turns the caller-resolved scope into the
+ * {@code library_id IN (...)} filter inside every search query; resolves no permissions and cannot
+ * be switched off. An empty scope halts the run; later stages are reported {@link
  * StageStatus#NOT_REACHED}.
  */
 @Component

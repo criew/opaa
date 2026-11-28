@@ -15,9 +15,10 @@ import org.springframework.transaction.event.TransactionalEventListener;
 
 /**
  * Takes the missing reference anchor of the installed model (ADR-0061, Entscheidung 5) after
- * installation, at start and after the first successful embedding: embeds {@link EmbeddingAnchor#TEXTS}
- * and stores them only while the row still lacks an anchor with the same generation and address. One
- * attempt per instance at a time, off the calling thread (ADR-0053: "je Instanz").
+ * installation, at start and after the first successful embedding: embeds {@link
+ * EmbeddingAnchor#TEXTS} and stores them only while the row still lacks an anchor with the same
+ * generation and address. One attempt per instance at a time, off the calling thread (ADR-0053: "je
+ * Instanz").
  */
 @DataFlow("embedding-model")
 @Component

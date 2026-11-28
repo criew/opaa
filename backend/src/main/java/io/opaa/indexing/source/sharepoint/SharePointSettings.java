@@ -11,8 +11,8 @@ import java.util.Set;
 
 /**
  * Connector settings of a SharePoint library (ADR-0047): 1-50 {@code libraries}, each a document
- * library or a whole {@code site} ({@link #sites}), never mixed, and {@code fullSyncIntervalDays}. A
- * run puts a site's libraries among {@link #libraries} ({@link #resolvedTo}). No secret.
+ * library or a whole {@code site} ({@link #sites}), never mixed, and {@code fullSyncIntervalDays}.
+ * A run puts a site's libraries among {@link #libraries} ({@link #resolvedTo}). No secret.
  */
 record SharePointSettings(
     List<SharePointLibrary> libraries, Integer fullSyncIntervalDays, List<SharePointSite> sites) {

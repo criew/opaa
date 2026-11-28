@@ -1,11 +1,9 @@
 package io.opaa.llm.rerank;
 
 import io.opaa.instance.ScheduledRunLocks;
-import io.opaa.llm.ActiveChatModelResolver;
 import io.opaa.llm.ModelRoleObservations;
 import io.opaa.llm.ModelRoleObservations.ModelRoleObservation;
 import io.opaa.llm.OptionalModelRole;
-import io.opaa.llm.OptionalRoleStartupCheck;
 import io.opaa.llm.OptionalRoleState;
 import io.opaa.llm.ProcessLocalModelRoleObservations;
 import java.time.Clock;
@@ -154,8 +152,8 @@ public class RerankModelRole extends OptionalModelRole<RerankEndpoint>
   }
 
   /**
-   * Scores {@code texts} against {@code query}, best first. Never throws: an unusable call yields an
-   * empty list and moves the role to {@link OptionalRoleState#UNREACHABLE}.
+   * Scores {@code texts} against {@code query}, best first. Never throws: an unusable call yields
+   * an empty list and moves the role to {@link OptionalRoleState#UNREACHABLE}.
    */
   public List<RerankClient.ScoredCandidate> rerank(String query, List<String> texts) {
     RerankEndpoint endpoint = endpoint();

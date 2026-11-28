@@ -14,8 +14,8 @@ public interface PermissionHistorySweeper {
 
   /**
    * Deletes every closed interval ending strictly before {@code cutoff} and returns the row count;
-   * open intervals are never touched. Never removes a row a reconstruction at or after {@code cutoff}
-   * would select.
+   * open intervals are never touched. Never removes a row a reconstruction at or after {@code
+   * cutoff} would select.
    */
   int deleteClosedIntervalsEndingBefore(Instant cutoff);
 }

@@ -16,7 +16,8 @@ import java.util.UUID;
  * One installation-wide {@link Capability} held by an account, a group or all accounts (ADR-0036,
  * Entscheidung 5); no role, no expiry. {@code chk_capability_grants_subject} enforces the subject
  * column matching {@link #getSubjectType()}; {@link #getScope() scope} is set only for {@code
- * CREATE_CONNECTOR_LIBRARY} and never interpreted here. Rows are inserted and deleted, never updated.
+ * CREATE_CONNECTOR_LIBRARY} and never interpreted here. Rows are inserted and deleted, never
+ * updated.
  */
 @Entity
 @Table(name = "capability_grants")

@@ -15,8 +15,9 @@ import org.slf4j.LoggerFactory;
 /**
  * Routes an admitted document to its {@link DocumentFormat} by detected content, via {@link
  * SupportedDocumentFormats#decideForFileName}; admission derives from the same formats ({@link
- * #supportedFormats()}), and an admitted document always gets a pipeline, the fallback at least. Two
- * pipelines claiming one format, or two formats admitting one extension or media type, fail at startup.
+ * #supportedFormats()}), and an admitted document always gets a pipeline, the fallback at least.
+ * Two pipelines claiming one format, or two formats admitting one extension or media type, fail at
+ * startup.
  */
 public class DocumentFormatRegistry {
 
@@ -91,7 +92,8 @@ public class DocumentFormatRegistry {
    * String, String)}.
    *
    * @param detectedExtension {@code null} exactly when routing fell back to the fallback pipeline
-   * @param formatDetectionFailed {@code true} only when the bytes could not be read; transient, not "no extension"
+   * @param formatDetectionFailed {@code true} only when the bytes could not be read; transient, not
+   *     "no extension"
    */
   public record Routed(
       DocumentFormat pipeline,
@@ -173,8 +175,8 @@ public class DocumentFormatRegistry {
 
   /**
    * The id of the pipeline that claims a chunk's stored {@code routingExtension} today, without
-   * re-reading the source; {@code null} or {@link ChunkFormatMetadata#NO_ROUTING_EXTENSION} resolves to
-   * {@link #fallbackPipeline()}.
+   * re-reading the source; {@code null} or {@link ChunkFormatMetadata#NO_ROUTING_EXTENSION}
+   * resolves to {@link #fallbackPipeline()}.
    */
   public String pipelineIdForRoutingExtension(String routingExtension) {
     if (routingExtension == null || routingExtension.isEmpty()) {

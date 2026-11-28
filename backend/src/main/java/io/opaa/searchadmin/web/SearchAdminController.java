@@ -10,8 +10,6 @@ import io.opaa.auth.Caller;
 import io.opaa.auth.CurrentUser;
 import io.opaa.common.NotFoundException;
 import io.opaa.common.ValidationException;
-import io.opaa.indexing.web.IndexingAdminController;
-import io.opaa.llm.web.LlmModelController;
 import io.opaa.metadata.web.MetadataFilterMapper;
 import io.opaa.search.ChunkInspectionService;
 import io.opaa.searchadmin.DiagnosisQuery;

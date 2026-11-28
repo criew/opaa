@@ -13,9 +13,9 @@ import org.springframework.ai.chat.prompt.Prompt;
 import reactor.core.publisher.Flux;
 
 /**
- * Strips {@link LeadingReasoningText} from each generation's text, passing everything else unchanged.
- * Streams pass raw; a streaming caller strips the text itself and the aggregate via {@link
- * #withoutReasoningText}.
+ * Strips {@link LeadingReasoningText} from each generation's text, passing everything else
+ * unchanged. Streams pass raw; a streaming caller strips the text itself and the aggregate via
+ * {@link #withoutReasoningText}.
  */
 public class ReasoningTextStrippingChatModel implements ChatModel {
 

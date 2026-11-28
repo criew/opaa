@@ -66,9 +66,10 @@ class FeedFetcher {
 
   /**
    * Fetches and parses {@code feedUrl}; {@code 304} returns empty, HTTP errors and unparseable or
-   * oversized feeds throw {@link IndexingRunFailedException}. A {@code 401} retries once with a renewed
-   * {@code authHeader}, else {@link SourceCredentialsRejectedException}. A state saved under another
-   * {@code extractionFingerprint} (or none under own settings) sends no conditional {@code GET}.
+   * oversized feeds throw {@link IndexingRunFailedException}. A {@code 401} retries once with a
+   * renewed {@code authHeader}, else {@link SourceCredentialsRejectedException}. A state saved
+   * under another {@code extractionFingerprint} (or none under own settings) sends no conditional
+   * {@code GET}.
    */
   Optional<LoadedFeed> fetchAndParse(
       HttpClient httpClient,
@@ -167,7 +168,8 @@ class FeedFetcher {
 
   /**
    * Conditional {@code GET} of {@code feedUrl}; off-origin redirects are followed with {@code
-   * Authorization} dropped ({@link RedirectFollowingFetcher.RedirectPolicy#DROP_AUTHORIZATION_OFF_ORIGIN}).
+   * Authorization} dropped ({@link
+   * RedirectFollowingFetcher.RedirectPolicy#DROP_AUTHORIZATION_OFF_ORIGIN}).
    */
   private HttpResponse<InputStream> fetchFeed(
       HttpClient httpClient,
@@ -197,8 +199,9 @@ class FeedFetcher {
   }
 
   /**
-   * Persists {@code ETag}/{@code Last-Modified} with the {@code extractionFingerprint}. Call only once
-   * the run accounted for every entry, else a later {@code 304} would hide a deferred entry for good.
+   * Persists {@code ETag}/{@code Last-Modified} with the {@code extractionFingerprint}. Call only
+   * once the run accounted for every entry, else a later {@code 304} would hide a deferred entry
+   * for good.
    */
   void saveState(
       UUID libraryId,

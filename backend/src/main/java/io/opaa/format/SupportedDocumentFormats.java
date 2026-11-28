@@ -22,10 +22,10 @@ import org.apache.tika.mime.MediaType;
 import org.apache.tika.mime.MediaTypeRegistry;
 
 /**
- * Decides which documents are accepted for indexing, by content, not name ({@link #decideForFileName}
- * on {@link #detectMediaType}); a mismatching extension is reported, never corrected. The accepted set
- * is the union of {@link DocumentFormat#admittedFormats()}, read at construction. Uploads use {@link
- * #contentMatchesExtension} and reject a mismatch.
+ * Decides which documents are accepted for indexing, by content, not name ({@link
+ * #decideForFileName} on {@link #detectMediaType}); a mismatching extension is reported, never
+ * corrected. The accepted set is the union of {@link DocumentFormat#admittedFormats()}, read at
+ * construction. Uploads use {@link #contentMatchesExtension} and reject a mismatch.
  */
 public final class SupportedDocumentFormats {
 
@@ -168,9 +168,10 @@ public final class SupportedDocumentFormats {
   }
 
   /**
-   * The extension a declared {@code Content-Type} names (for GSB attachment URLs and S3 keys without
-   * extension), or {@code null} when absent, unrecognized or {@link
-   * FormatAdmission#notNamedByDeclaredContentType() not named by a header}. Names admitted formats only.
+   * The extension a declared {@code Content-Type} names (for GSB attachment URLs and S3 keys
+   * without extension), or {@code null} when absent, unrecognized or {@link
+   * FormatAdmission#notNamedByDeclaredContentType() not named by a header}. Names admitted formats
+   * only.
    */
   public String extensionForContentType(String contentType) {
     if (contentType == null) {
@@ -195,9 +196,10 @@ public final class SupportedDocumentFormats {
   }
 
   /**
-   * Whether {@code detectedMimeType} fits {@code extension}; {@code false} for unadmitted extensions or
-   * {@code null}. A {@link FormatAdmission#textTolerant() text-tolerant} extension accepts any {@code
-   * text/plain} instance ({@link MediaTypeRegistry#isInstanceOf}), others their declared types.
+   * Whether {@code detectedMimeType} fits {@code extension}; {@code false} for unadmitted
+   * extensions or {@code null}. A {@link FormatAdmission#textTolerant() text-tolerant} extension
+   * accepts any {@code text/plain} instance ({@link MediaTypeRegistry#isInstanceOf}), others their
+   * declared types.
    */
   public boolean contentMatchesExtension(String extension, String detectedMimeType) {
     if (detectedMimeType == null) {
@@ -351,9 +353,9 @@ public final class SupportedDocumentFormats {
   }
 
   /**
-   * The decision of both indexing paths. Text-tolerant extensions are checked first ({@code text/html}
-   * specializes {@code text/plain}); otherwise a {@link #extensionForDetectedContent strictly detected}
-   * type is accepted whatever the name; anything else is unsupported.
+   * The decision of both indexing paths. Text-tolerant extensions are checked first ({@code
+   * text/html} specializes {@code text/plain}); otherwise a {@link #extensionForDetectedContent
+   * strictly detected} type is accepted whatever the name; anything else is unsupported.
    */
   public ContentDecision decideForFileName(String fileName, String detectedMimeType) {
     if (detectedMimeType == null) {

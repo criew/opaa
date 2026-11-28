@@ -55,11 +55,11 @@ import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
 
 /**
- * File sync of one library over one open {@link FileStore} (ADR-0045): every listed entry is present
- * whatever its outcome, and the change feature decides before any download. A full sync may span
- * runs ({@link ScanRound}). An unlistable container keeps its stock; {@link
- * FileAccessException.RunEnding} fails the run. Downloads run concurrently but are ingested in listing
- * order; {@link #close()} ends every download thread and deletes every temp file.
+ * File sync of one library over one open {@link FileStore} (ADR-0045): every listed entry is
+ * present whatever its outcome, and the change feature decides before any download. A full sync may
+ * span runs ({@link ScanRound}). An unlistable container keeps its stock; {@link
+ * FileAccessException.RunEnding} fails the run. Downloads run concurrently but are ingested in
+ * listing order; {@link #close()} ends every download thread and deletes every temp file.
  */
 public final class FileSync implements AutoCloseable {
 
@@ -324,7 +324,8 @@ public final class FileSync implements AutoCloseable {
 
   /**
    * The event run: one {@link FileStore#head} per reported file, then a visit or, for {@link
-   * FileAccessException.Gone}, a removal with attachments. Returns {@link ListingOutcome#partial()}.
+   * FileAccessException.Gone}, a removal with attachments. Returns {@link
+   * ListingOutcome#partial()}.
    */
   public ListingOutcome refresh(List<FileReference> references, int outside, int dropped)
       throws InterruptedException {
@@ -356,10 +357,10 @@ public final class FileSync implements AutoCloseable {
   }
 
   /**
-   * The change run (ADR-0045, Entscheidung 3) from every stream's stored cursor. Removals apply only
-   * to documents of the stream's reachable containers. Cursors move only once every stream is read and
-   * removals are applied, and stay on a transient or quota failure. A structural change or expired
-   * cursor makes the next run a full sync. Returns {@link ListingOutcome#partial()}.
+   * The change run (ADR-0045, Entscheidung 3) from every stream's stored cursor. Removals apply
+   * only to documents of the stream's reachable containers. Cursors move only once every stream is
+   * read and removals are applied, and stay on a transient or quota failure. A structural change or
+   * expired cursor makes the next run a full sync. Returns {@link ListingOutcome#partial()}.
    */
   public ListingOutcome runChanges() throws InterruptedException {
     ChangeFeed feed =
@@ -409,8 +410,8 @@ public final class FileSync implements AutoCloseable {
 
   /**
    * Ends a multi-run round under {@link AbsenceProof#CHANGE_FEED} by reading every stream from the
-   * round's start cursor; removals apply only once every stream was read cleanly. A structural change
-   * or expired cursor ends the round unproven, a passing failure keeps it open.
+   * round's start cursor; removals apply only once every stream was read cleanly. A structural
+   * change or expired cursor ends the round unproven, a passing failure keeps it open.
    */
   private Closing closeByChangeLog() throws InterruptedException {
     closingRound = true;
@@ -1205,8 +1206,8 @@ public final class FileSync implements AutoCloseable {
   }
 
   /**
-   * Records one entry's result. A quota rejection since {@code quotaRejectionsBefore} holds cursor and
-   * folder memory so the entry comes again, without keeping a round from closing.
+   * Records one entry's result. A quota rejection since {@code quotaRejectionsBefore} holds cursor
+   * and folder memory so the entry comes again, without keeping a round from closing.
    *
    * @return whether the entry was processed
    */
@@ -1240,8 +1241,8 @@ public final class FileSync implements AutoCloseable {
 
   /**
    * Maps a failed check or download: confirmed absence leaves the reconciliation set, a refused,
-   * unavailable or oversize file keeps the stored version, {@link FileAccessException.RunEnding} fails
-   * the run, anything else counts as failed. Always returns {@code false}.
+   * unavailable or oversize file keeps the stored version, {@link FileAccessException.RunEnding}
+   * fails the run, anything else counts as failed. Always returns {@code false}.
    */
   private boolean handleFailure(String filePath, FileAccessException e) {
     switch (e) {

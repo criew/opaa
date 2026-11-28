@@ -11,10 +11,10 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.PlatformTransactionManager;
 
 /**
- * Lock every {@code @Scheduled} run takes (ADR-0053, Entscheidung 7): a {@code shedlock} row per run,
- * by database clock, taken on the method proxy; a run finding it held is skipped, not queued. Not
- * "exactly once": a run longer than {@code lockAtMostFor} can start twice, so every external effect
- * stands behind a committed database marker. Lock periods: {@link ScheduledRunLocks}.
+ * Lock every {@code @Scheduled} run takes (ADR-0053, Entscheidung 7): a {@code shedlock} row per
+ * run, by database clock, taken on the method proxy; a run finding it held is skipped, not queued.
+ * Not "exactly once": a run longer than {@code lockAtMostFor} can start twice, so every external
+ * effect stands behind a committed database marker. Lock periods: {@link ScheduledRunLocks}.
  */
 @Configuration
 @EnableSchedulerLock(defaultLockAtMostFor = ScheduledRunLocks.DEFAULT_AT_MOST_FOR)

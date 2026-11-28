@@ -21,9 +21,10 @@ import org.springframework.stereotype.Service;
 
 /**
  * The transcription model role. Endpoint settings per call from {@link TranscriptionEndpoints}
- * (ADR-0060, Entscheidung 10); speech input off means off (Entscheidung 2). Status calls never probe;
- * never fatal. State is installation-wide (ADR-0053, Entscheidung 12); the slots are per process
- * (ADR-0053), so configure {@link TranscriptionProperties#maxConcurrent()} as budget divided by N.
+ * (ADR-0060, Entscheidung 10); speech input off means off (Entscheidung 2). Status calls never
+ * probe; never fatal. State is installation-wide (ADR-0053, Entscheidung 12); the slots are per
+ * process (ADR-0053), so configure {@link TranscriptionProperties#maxConcurrent()} as budget
+ * divided by N.
  */
 @Service
 public class TranscriptionModelRole extends OptionalModelRole<TranscriptionEndpoint>
@@ -147,9 +148,11 @@ public class TranscriptionModelRole extends OptionalModelRole<TranscriptionEndpo
   }
 
   /**
-   * Transcribes one recording with both vocabularies as prompt ({@link TranscriptionVocabulary#prompt}).
-   * Unreachable endpoint moves the role to {@link OptionalRoleState#UNREACHABLE}, a refused recording
-   * does not; logs endpoint and cause, never content.
+   * Transcribes one recording with both vocabularies as prompt ({@link
+   * TranscriptionVocabulary#prompt}). Unreachable endpoint moves the role to {@link
+   * OptionalRoleState#UNREACHABLE}, a refused recording does not; logs endpoint and cause, never
+   * content.
+   *
    * @throws TranscriptionRoleUnusableException when the role is not {@code READY}; nothing was sent
    * @throws TranscriptionClient.TranscriptionUnavailableException when the endpoint failed
    */

@@ -36,8 +36,8 @@ import org.springframework.transaction.annotation.Transactional;
  * The responsible unit and the lock of agents and document templates. A unit is required on
  * creation; change, lock and unlock each write one audit entry. The lock is read uncached on every
  * call, so it holds on every instance (ADR-0053). Responsibility counts as missing without a unit,
- * with an ineffective group, or with an owner in open succession; {@link ResponsibilityLockRun} locks
- * after the period. Nothing is deleted.
+ * with an ineffective group, or with an owner in open succession; {@link ResponsibilityLockRun}
+ * locks after the period. Nothing is deleted.
  */
 @Service
 @Transactional(readOnly = true)

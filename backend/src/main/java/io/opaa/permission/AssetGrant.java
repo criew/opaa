@@ -165,8 +165,9 @@ public class AssetGrant {
 
   /**
    * Moves this grant to a new role. {@code granted_by_user_id} is rewritten on a role change and on
-   * the revival of an expired grant, so {@code AssetAccessService#holdsIndependentOwnerRole} can tell
-   * a self-issued {@link AssetRole#OWNER}; extending a running grant keeps the original conferrer.
+   * the revival of an expired grant, so {@code AssetAccessService#holdsIndependentOwnerRole} can
+   * tell a self-issued {@link AssetRole#OWNER}; extending a running grant keeps the original
+   * conferrer.
    *
    * @param now the reference instant deciding whether this grant was expired before the change
    */

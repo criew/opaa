@@ -5,8 +5,8 @@ import java.util.List;
 import java.util.regex.Pattern;
 
 /**
- * Splits an email body with a quoted reply chain into its messages. The separator patterns (set, not
- * measured) cover Outlook, Thunderbird and Gmail plain-text replies in German and English; an
+ * Splits an email body with a quoted reply chain into its messages. The separator patterns (set,
+ * not measured) cover Outlook, Thunderbird and Gmail plain-text replies in German and English; an
  * unrecognized style stays one message rather than being mis-split.
  */
 final class MailThreadSplitter {

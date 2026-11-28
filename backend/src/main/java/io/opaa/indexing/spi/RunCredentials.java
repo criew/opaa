@@ -11,9 +11,9 @@ import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 
 /**
- * A run's secret, asked before every request or sign-in; reused at most until {@link #EXPIRY_MARGIN}
- * before its expiry, so a discarded secret or a block ends the run at its next access. A refusal
- * sticks for the run. Safe for concurrent downloads of one run.
+ * A run's secret, asked before every request or sign-in; reused at most until {@link
+ * #EXPIRY_MARGIN} before its expiry, so a discarded secret or a block ends the run at its next
+ * access. A refusal sticks for the run. Safe for concurrent downloads of one run.
  */
 public final class RunCredentials {
 
@@ -67,8 +67,8 @@ public final class RunCredentials {
   }
 
   /**
-   * After the source rejected {@code used}: asks the core once per rejected value for a renewed secret,
-   * unless a concurrent request already renewed it.
+   * After the source rejected {@code used}: asks the core once per rejected value for a renewed
+   * secret, unless a concurrent request already renewed it.
    *
    * @throws SourceConnectionBlockedException when the run may not reach its source any more
    */

@@ -5,7 +5,8 @@ import java.util.Objects;
 import java.util.UUID;
 
 /**
- * One group's membership as a grant giver may read it (rules: {@link GroupMemberDisclosureDirectory}).
+ * One group's membership as a grant giver may read it (rules: {@link
+ * GroupMemberDisclosureDirectory}).
  *
  * @param name null for a protected group.
  * @param activeMemberCount null for a protected group.

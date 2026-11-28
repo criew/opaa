@@ -27,7 +27,8 @@ import software.amazon.awssdk.services.s3.model.NoSuchKeyException;
 /**
  * Maps every SDK failure to an {@link S3AccessException} kind: by exception type, then error code,
  * then HTTP status per {@link S3Operation}. The SDK exception is never attached (ADR-0030,
- * Entscheidung 8); {@code allowlistHint} names the allowlist variable that unblocks a refused target.
+ * Entscheidung 8); {@code allowlistHint} names the allowlist variable that unblocks a refused
+ * target.
  */
 public final class S3FailureTranslator {
 

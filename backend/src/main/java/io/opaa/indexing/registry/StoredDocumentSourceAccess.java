@@ -29,9 +29,9 @@ import org.slf4j.LoggerFactory;
 
 /**
  * How an indexed document's bytes are reached again by a run over the stock: its own file,
- * re-extracted from its root ancestor (ADR-0022), or only at its next connector run. Shared by pipeline
- * re-index and metadata backfill so both apply the same containment (ADR-0018, Entscheidung 6). Every
- * unreachable case is a skip, never an error.
+ * re-extracted from its root ancestor (ADR-0022), or only at its next connector run. Shared by
+ * pipeline re-index and metadata backfill so both apply the same containment (ADR-0018,
+ * Entscheidung 6). Every unreachable case is a skip, never an error.
  */
 public class StoredDocumentSourceAccess {
 
@@ -81,10 +81,11 @@ public class StoredDocumentSourceAccess {
   }
 
   /**
-   * Runs {@code action} on the document's own file, or returns {@code false} when it may not be read
-   * again: a {@code FILESYSTEM} file must still pass {@link FilesystemPathAllowlist} (ADR-0018,
-   * Entscheidung 6), an {@code UPLOAD} file must lie in its library's storage area. The file is valid
-   * only during the call (ADR-0030, Entscheidung 7); {@code runName} names the run in skip messages.
+   * Runs {@code action} on the document's own file, or returns {@code false} when it may not be
+   * read again: a {@code FILESYSTEM} file must still pass {@link FilesystemPathAllowlist}
+   * (ADR-0018, Entscheidung 6), an {@code UPLOAD} file must lie in its library's storage area. The
+   * file is valid only during the call (ADR-0030, Entscheidung 7); {@code runName} names the run in
+   * skip messages.
    */
   public boolean withLocalSourceFile(Document document, String runName, Predicate<Path> action) {
     Optional<Boolean> outcome = withLocalFile(document, action::test);

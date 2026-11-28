@@ -7,8 +7,8 @@ import io.opaa.sourceaccess.SourceRequestMeter;
  * Port of every S3 run, connection test and bucket listing (ADR-0027, Entscheidung 9), created by
  * {@link S3ClientFactory}; holds a connection pool and must be closed. Contract ({@code
  * AwsSdkS3ObjectStoreTest}): listings never return bodies; throttling is retried and counted;
- * failures are credential-free German {@link S3AccessException}s; every target is validated; a run's
- * store refuses a call beyond its budget before sending.
+ * failures are credential-free German {@link S3AccessException}s; every target is validated; a
+ * run's store refuses a call beyond its budget before sending.
  */
 public interface S3ObjectStore extends AutoCloseable {
 

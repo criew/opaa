@@ -6,9 +6,9 @@ import java.util.Objects;
 
 /**
  * Published inside the transaction of a local account's deletion, after its checks and before the
- * {@code users} row goes; each listener removes what the account holds in its package. Listeners run
- * in that transaction: an exception fails the deletion. They are independent; the order below only
- * keeps the audit entries stable.
+ * {@code users} row goes; each listener removes what the account holds in its package. Listeners
+ * run in that transaction: an exception fails the deletion. They are independent; the order below
+ * only keeps the audit entries stable.
  */
 public record LocalAccountDeletionEvent(CurrentUser actor, User user) {
 

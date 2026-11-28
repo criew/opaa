@@ -161,9 +161,9 @@ public record InstanceDisclosure(
 
   /**
    * Counts of the anlassbezogene Klärung per purpose (requested, approved, ended) and of held chat
-   * deletions of locked accounts in a reporting period. Holds no person, reason, grant or date finer
-   * than a month, and only completed months, so repeated disclosures cannot show a running case.
-   * Every purpose of the closed lists is listed, zero counts included.
+   * deletions of locked accounts in a reporting period. Holds no person, reason, grant or date
+   * finer than a month, and only completed months, so repeated disclosures cannot show a running
+   * case. Every purpose of the closed lists is listed, zero counts included.
    */
   public record IncidentScopeCases(
       ReportingPeriod period,

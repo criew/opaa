@@ -3,10 +3,10 @@ package io.opaa.retrieval;
 import io.opaa.api.types.RetrievalStageName;
 
 /**
- * One named step of the retrieval pipeline. Structurally a stage cannot change the permission context
- * ({@link RetrievalContext} is read-only), cannot see candidates beyond the state (only search stages
- * extend the pool via {@link RetrievalState#withSearchResults}) and cannot stay silent ({@link
- * StageOutcome} requires a {@link StageExplanation}).
+ * One named step of the retrieval pipeline. Structurally a stage cannot change the permission
+ * context ({@link RetrievalContext} is read-only), cannot see candidates beyond the state (only
+ * search stages extend the pool via {@link RetrievalState#withSearchResults}) and cannot stay
+ * silent ({@link StageOutcome} requires a {@link StageExplanation}).
  */
 public interface RetrievalStage {
 

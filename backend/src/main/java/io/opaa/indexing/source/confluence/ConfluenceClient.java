@@ -9,10 +9,10 @@ import java.util.Set;
 
 /**
  * Port of every Confluence run, connection test and space listing (ADR-0023, Entscheidung 2), one
- * adapter per {@link ConfluenceEdition}; bound to one library's connection, not thread-safe. Contract
- * ({@code ConfluenceClientContractTest}): listings never return bodies, pagination follows {@code
- * _links.next} bounded and same-origin, {@code 429} slows down instead of failing, and no exception
- * or log line carries credentials.
+ * adapter per {@link ConfluenceEdition}; bound to one library's connection, not thread-safe.
+ * Contract ({@code ConfluenceClientContractTest}): listings never return bodies, pagination follows
+ * {@code _links.next} bounded and same-origin, {@code 429} slows down instead of failing, and no
+ * exception or log line carries credentials.
  */
 public interface ConfluenceClient {
 
@@ -20,11 +20,12 @@ public interface ConfluenceClient {
 
   /**
    * Verifies the credentials with the cheapest authenticated call. Every listing path calls this
-   * first, since Data Center serves a revoked token anonymously with 200 and an empty listing must not
-   * become a deletion finding (ADR-0023, Entscheidung 4).
+   * first, since Data Center serves a revoked token anonymously with 200 and an empty listing must
+   * not become a deletion finding (ADR-0023, Entscheidung 4).
    *
    * @throws ConfluenceAccessException.Authentication when the instance rejects them
-   * @throws ConfluenceAccessException.EditionMismatch when the instance is not this client's edition
+   * @throws ConfluenceAccessException.EditionMismatch when the instance is not this client's
+   *     edition
    */
   void verifyCredentials() throws ConfluenceAccessException, InterruptedException;
 
@@ -41,16 +42,16 @@ public interface ConfluenceClient {
    * Every current page of {@code spaceKey}, fully paginated, without bodies.
    *
    * @throws ConfluenceAccessException.Forbidden when the instance refuses the space ({@code 403})
-   * @throws ConfluenceAccessException.NotFound when the space is not shown; both mean "not readable",
-   *     never "empty"
+   * @throws ConfluenceAccessException.NotFound when the space is not shown; both mean "not
+   *     readable", never "empty"
    */
   List<ConfluencePageSummary> listPages(String spaceKey)
       throws ConfluenceAccessException, InterruptedException;
 
   /**
    * One page with body, ancestors and status; a trashed page comes back as {@link
-   * ConfluencePageStatus#TRASHED}, the finding a deletion needs (ADR-0023, Entscheidung 4). Empty on
-   * {@code 404}, which is no finding.
+   * ConfluencePageStatus#TRASHED}, the finding a deletion needs (ADR-0023, Entscheidung 4). Empty
+   * on {@code 404}, which is no finding.
    *
    * @throws ConfluenceAccessException.Forbidden on an explicit {@code 403}
    */

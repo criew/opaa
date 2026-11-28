@@ -15,9 +15,10 @@ import org.springframework.stereotype.Component;
 
 /**
  * Serializes {@link DirectorySyncService}'s runs per identity provider: a second caller of the same
- * provider gets a {@link ConflictException}, other providers never wait. The lock holds a connection
- * of its own, idle in transaction for the whole run including the fetch; anything that ends that
- * session early ({@code idle_in_transaction_session_timeout}, a transaction pooler) drops it silently.
+ * provider gets a {@link ConflictException}, other providers never wait. The lock holds a
+ * connection of its own, idle in transaction for the whole run including the fetch; anything that
+ * ends that session early ({@code idle_in_transaction_session_timeout}, a transaction pooler) drops
+ * it silently.
  */
 @Component
 class DirectorySyncRunLock {

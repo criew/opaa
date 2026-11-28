@@ -6,10 +6,10 @@ import org.springframework.jdbc.core.JdbcOperations;
 import org.springframework.stereotype.Component;
 
 /**
- * Strictly monotonic source of the interval boundaries of every permission-history writer: each call
- * returns an instant greater than every boundary issued before, by any instance, at microsecond
- * resolution. Issued by the database ({@code permission_history_next_boundary()}, ADR-0032,
- * Entscheidung 3) from one installation-wide sequence; the host clock has no say.
+ * Strictly monotonic source of the interval boundaries of every permission-history writer: each
+ * call returns an instant greater than every boundary issued before, by any instance, at
+ * microsecond resolution. Issued by the database ({@code permission_history_next_boundary()},
+ * ADR-0032, Entscheidung 3) from one installation-wide sequence; the host clock has no say.
  */
 @Component
 public class PermissionHistoryClock {

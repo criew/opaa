@@ -13,9 +13,9 @@ import org.slf4j.LoggerFactory;
 
 /**
  * Reads the change streams of one {@link FileSync} run. A reported file goes the run's way at once;
- * removals wait until every stream is read ({@link #applyRemovals()}) and apply only to documents of
- * the stream's reachable containers. The last report of a file is its state; a stream not read to its
- * last page reports no removals.
+ * removals wait until every stream is read ({@link #applyRemovals()}) and apply only to documents
+ * of the stream's reachable containers. The last report of a file is its state; a stream not read
+ * to its last page reports no removals.
  */
 final class ChangeStreams {
 
@@ -59,8 +59,8 @@ final class ChangeStreams {
   /**
    * One stream's read.
    *
-   * @param cleanStart next cursor, set only when read to the last page with all containers reachable
-   *     and no transient file failure
+   * @param cleanStart next cursor, set only when read to the last page with all containers
+   *     reachable and no transient file failure
    * @param quotaHeld an entry was rejected at a storage quota, so the cursor must not pass it
    */
   record StreamRead(Ending ending, String cleanStart, String message, boolean quotaHeld) {}

@@ -477,9 +477,9 @@ public class CapabilityService {
   }
 
   /**
-   * The "wirksame Gruppe" rule of {@code AssetGrantService#requireGrantableGroup} (ADR-0036, Begriffe).
-   * The release of Entscheidung 9 is not checked because every caller of {@link #grant} is {@code
-   * SYSTEM_ADMIN}-only; opening this path to another role means adding that check.
+   * The "wirksame Gruppe" rule of {@code AssetGrantService#requireGrantableGroup} (ADR-0036,
+   * Begriffe). The release of Entscheidung 9 is not checked because every caller of {@link #grant}
+   * is {@code SYSTEM_ADMIN}-only; opening this path to another role means adding that check.
    */
   private void requireEffectiveGroup(UUID groupId, UUID organizationId) {
     if (groupId == null) {

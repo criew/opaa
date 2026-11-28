@@ -49,8 +49,8 @@ public final class LibraryScheduleCodec {
   }
 
   /**
-   * Decodes a stored cron into the four-intervalstufen shape; {@code null} and an unrecognised shape
-   * (logged) decode to {@link Schedule#DISABLED}.
+   * Decodes a stored cron into the four-intervalstufen shape; {@code null} and an unrecognised
+   * shape (logged) decode to {@link Schedule#DISABLED}.
    */
   public static Schedule parse(String cron) {
     if (cron == null) {

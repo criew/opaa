@@ -18,8 +18,9 @@ public final class RepeatingHeaderChunk {
 
   /**
    * @param location the {@code location} value of this leading chunk (e.g. "Kopf-/Fußzeile")
-   * @return the leading chunk (several only beyond {@link HeadingSectionSplitter#HARD_CHUNK_CHAR_LIMIT}),
-   *     or none when {@code text} is blank or contains no letter
+   * @return the leading chunk (several only beyond {@link
+   *     HeadingSectionSplitter#HARD_CHUNK_CHAR_LIMIT}), or none when {@code text} is blank or
+   *     contains no letter
    */
   public static List<Document> of(HeadingSectionSplitter splitter, String location, String text) {
     if (text == null || text.isBlank()) {

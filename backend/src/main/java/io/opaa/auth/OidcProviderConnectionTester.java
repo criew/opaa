@@ -4,11 +4,11 @@ import com.nimbusds.jose.jwk.JWKSet;
 import io.opaa.compliance.DataFlow;
 
 /**
- * Probes a provider before it is saved ("Verbindungstest"): discovery must be reachable and name the
- * same issuer byte for byte, the JWK set must carry a key. With an override an unreachable issuer is
- * no failure (Compose split) and the outcome says what was verified; a reached-and-rejected issuer
- * fails. German outcomes, no stack traces; fetching and address policy are {@link
- * OidcDiscoveryClient}'s.
+ * Probes a provider before it is saved ("Verbindungstest"): discovery must be reachable and name
+ * the same issuer byte for byte, the JWK set must carry a key. With an override an unreachable
+ * issuer is no failure (Compose split) and the outcome says what was verified; a
+ * reached-and-rejected issuer fails. German outcomes, no stack traces; fetching and address policy
+ * are {@link OidcDiscoveryClient}'s.
  */
 @DataFlow("oidc-provider")
 public class OidcProviderConnectionTester {

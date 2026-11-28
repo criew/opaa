@@ -7,8 +7,9 @@ import java.util.regex.Pattern;
 
 /**
  * One scope (ADR-0027, Entscheidung 2): a bucket and an optional key prefix, normalised so a
- * non-empty prefix ends with {@code /}; empty means the whole bucket. Scopes of one library must not
- * overlap ({@link #requireValidSelection}), or keys would collide on {@code uk_documents_library_path}.
+ * non-empty prefix ends with {@code /}; empty means the whole bucket. Scopes of one library must
+ * not overlap ({@link #requireValidSelection}), or keys would collide on {@code
+ * uk_documents_library_path}.
  */
 public record S3Scope(String bucket, String prefix) {
 

@@ -6,8 +6,8 @@ import java.util.Map;
 /**
  * One page of a container's listing; folders are named by hierarchy path, {@code ""} for the root.
  *
- * @param checkpoint where a later run {@linkplain FileStore#resume resumes}, or {@code null}; never a
- *     secret or an address, at most {@link #MAX_CHECKPOINT_LENGTH} characters kept
+ * @param checkpoint where a later run {@linkplain FileStore#resume resumes}, or {@code null}; never
+ *     a secret or an address, at most {@link #MAX_CHECKPOINT_LENGTH} characters kept
  * @param unchangedSubtrees folders skipped as unchanged per {@link FileStore#recall}; their stored
  *     documents count as present
  */

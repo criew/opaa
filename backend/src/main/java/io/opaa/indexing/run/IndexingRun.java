@@ -34,11 +34,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * What one connector run shares across its items, handed to the body by {@link IndexingRunTemplate}.
- * A spent budget ends the body with {@link RequestBudgetExhaustedException}, noted with the {@link
- * #budgetContinuation continuation}. The reconciliation set holds every present {@code file_path}
- * ({@link #markPresent}) and the freshly enumerated parents ({@link #markReprocessed}, ADR-0022,
- * Entscheidung 3).
+ * What one connector run shares across its items, handed to the body by {@link
+ * IndexingRunTemplate}. A spent budget ends the body with {@link RequestBudgetExhaustedException},
+ * noted with the {@link #budgetContinuation continuation}. The reconciliation set holds every
+ * present {@code file_path} ({@link #markPresent}) and the freshly enumerated parents ({@link
+ * #markReprocessed}, ADR-0022, Entscheidung 3).
  */
 public final class IndexingRun {
 

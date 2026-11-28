@@ -94,9 +94,9 @@ public final class RedirectFollowingFetcher {
    * RateLimitPolicy#maxRetries()} times.
    *
    * @throws RedirectRejectedException (an {@link IOException}) under {@link
-   *     RedirectPolicy#REJECT_OFF_ORIGIN} on leaving the origin or an https-to-http downgrade; under
-   *     {@link RedirectPolicy#DROP_AUTHORIZATION_HTTPS_ONLY_OFF_ORIGIN} on a downgrade or leaving the
-   *     origin for a non-https target
+   *     RedirectPolicy#REJECT_OFF_ORIGIN} on leaving the origin or an https-to-http downgrade;
+   *     under {@link RedirectPolicy#DROP_AUTHORIZATION_HTTPS_ONLY_OFF_ORIGIN} on a downgrade or
+   *     leaving the origin for a non-https target
    * @throws IOException under {@link RedirectPolicy#DROP_AUTHORIZATION_OFF_ORIGIN} on an
    *     https-to-http downgrade, or whatever {@link RateLimitListener#sending()} threw
    */

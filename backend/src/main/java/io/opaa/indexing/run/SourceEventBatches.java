@@ -18,9 +18,9 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * Pending push batches in {@code source_event_batches} (ADR-0053, Entscheidung 10): at most one open
- * batch per library, debounced on the database clock. A drain claims a due batch for a lease, so one
- * instance takes it; a lapsed claim is due again. Changes beyond the claim run under a
+ * Pending push batches in {@code source_event_batches} (ADR-0053, Entscheidung 10): at most one
+ * open batch per library, debounced on the database clock. A drain claims a due batch for a lease,
+ * so one instance takes it; a lapsed claim is due again. Changes beyond the claim run under a
  * transaction-scoped advisory lock on the library.
  */
 @Component

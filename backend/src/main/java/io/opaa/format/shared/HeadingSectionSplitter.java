@@ -14,10 +14,10 @@ import org.slf4j.LoggerFactory;
 import org.springframework.ai.document.Document;
 
 /**
- * Cuts heading/paragraph events into chunks along the heading path. Never drops text: oversized blocks
- * are split by {@link BoundarySplitter} under the same heading and Fundort; small sibling sections
- * below {@link #SMALL_SECTION_CHAR_LIMIT} are combined ({@link #chunk}). Headings deeper than the
- * caller's cutting level fold into the current section.
+ * Cuts heading/paragraph events into chunks along the heading path. Never drops text: oversized
+ * blocks are split by {@link BoundarySplitter} under the same heading and Fundort; small sibling
+ * sections below {@link #SMALL_SECTION_CHAR_LIMIT} are combined ({@link #chunk}). Headings deeper
+ * than the caller's cutting level fold into the current section.
  */
 public final class HeadingSectionSplitter {
 
@@ -159,7 +159,8 @@ public final class HeadingSectionSplitter {
   /**
    * One section per cutting heading; runs of tiny siblings ({@link Section#tiny}) under one parent,
    * optionally led by its tiny intro, are combined up to {@link #softChunkCharLimit() target size}
-   * under the parent's path, member titles inline. Regular and top-level sections are never combined.
+   * under the parent's path, member titles inline. Regular and top-level sections are never
+   * combined.
    *
    * @param maxCuttingLevel the deepest heading level that still opens a new chunk
    */
@@ -194,8 +195,8 @@ public final class HeadingSectionSplitter {
   /**
    * Adds the section {@code blocks} form under {@code headingPath}, if any.
    *
-   * @param closingLevel level of the closing heading, {@code null} at input end; a body-less section
-   *     closed by a deeper heading is dropped, otherwise it becomes a heading-only chunk
+   * @param closingLevel level of the closing heading, {@code null} at input end; a body-less
+   *     section closed by a deeper heading is dropped, otherwise it becomes a heading-only chunk
    */
   private void closeSection(
       List<Section> sections,
@@ -391,10 +392,10 @@ public final class HeadingSectionSplitter {
   }
 
   /**
-   * Chunks of one unit (page, slide, row group): {@code context + separator + body} while within target
-   * size, else {@code body} split by {@link BoundarySplitter} with {@code context} (nullable, cut to
-   * {@link #contextLimit()}) repeated in front as anchor lead. Each chunk gets its own {@code metadata}
-   * copy.
+   * Chunks of one unit (page, slide, row group): {@code context + separator + body} while within
+   * target size, else {@code body} split by {@link BoundarySplitter} with {@code context}
+   * (nullable, cut to {@link #contextLimit()}) repeated in front as anchor lead. Each chunk gets
+   * its own {@code metadata} copy.
    */
   public List<Document> boundedChunks(
       String context, String separator, String body, Map<String, Object> metadata) {

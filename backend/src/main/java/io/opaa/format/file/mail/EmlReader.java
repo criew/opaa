@@ -28,10 +28,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Reads EML Kopfdaten, body and attachments via mime4j: the first {@code text/plain} part is the body
- * (a lone {@code text/html} only without one), other leaves are attachments, nested {@code
- * message/rfc822} recurses one level. mime4j holds the whole message in memory, so the caller checks
- * {@link MailProperties#maxMessageBytes()}; {@code wantedIndex} materializes one attachment only.
+ * Reads EML Kopfdaten, body and attachments via mime4j: the first {@code text/plain} part is the
+ * body (a lone {@code text/html} only without one), other leaves are attachments, nested {@code
+ * message/rfc822} recurses one level. mime4j holds the whole message in memory, so the caller
+ * checks {@link MailProperties#maxMessageBytes()}; {@code wantedIndex} materializes one attachment
+ * only.
  */
 final class EmlReader {
 

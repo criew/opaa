@@ -31,9 +31,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.ai.document.Document;
 
 /**
- * The EML/MSG pipeline: Kopfdaten become {@link FormatMetadataField} values and German context lines
- * prepended to the body before chunking; a blank body with attachment gets a header-only chunk,
- * without one {@code NO_EXTRACTABLE_TEXT}. Attachments are only reported via {@link
+ * The EML/MSG pipeline: Kopfdaten become {@link FormatMetadataField} values and German context
+ * lines prepended to the body before chunking; a blank body with attachment gets a header-only
+ * chunk, without one {@code NO_EXTRACTABLE_TEXT}. Attachments are only reported via {@link
  * DocumentFormatResult#discoveredAttachments()} (ADR-0022, Entscheidung 10), never processed here.
  */
 public class MailDocumentFormat implements DocumentFormat {
@@ -85,9 +85,9 @@ public class MailDocumentFormat implements DocumentFormat {
   }
 
   /**
-   * EML is text-tolerant (Tika's {@code message/rfc822} detection is heuristic) and requires its own
-   * extension; MSG ({@code application/vnd.ms-outlook}) is matched strictly. Neither is named by a
-   * declared {@code Content-Type} header.
+   * EML is text-tolerant (Tika's {@code message/rfc822} detection is heuristic) and requires its
+   * own extension; MSG ({@code application/vnd.ms-outlook}) is matched strictly. Neither is named
+   * by a declared {@code Content-Type} header.
    */
   @Override
   public Set<FormatAdmission> admittedFormats() {

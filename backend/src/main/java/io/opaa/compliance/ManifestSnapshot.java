@@ -23,10 +23,11 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * The manifest of one version in schema-free form for {@link ManifestDelta}: per section, each entry
- * as a flat map from field path ({@code parent.child}, {@code tables[<name>].<field>}) to a {@code
- * String} or {@code List<String>}, absent fields left out. Read from the area files (defaults merged,
- * unvalidated) or the fact sheet JSON; both forms of one manifest yield the same snapshot.
+ * The manifest of one version in schema-free form for {@link ManifestDelta}: per section, each
+ * entry as a flat map from field path ({@code parent.child}, {@code tables[<name>].<field>}) to a
+ * {@code String} or {@code List<String>}, absent fields left out. Read from the area files
+ * (defaults merged, unvalidated) or the fact sheet JSON; both forms of one manifest yield the same
+ * snapshot.
  */
 public record ManifestSnapshot(
     Origin origin,
@@ -53,7 +54,8 @@ public record ManifestSnapshot(
    * The version a snapshot describes.
    *
    * @param kind {@code ref}, {@code json} or {@code directory}
-   * @param version the reference, the JSON version or {@code Arbeitsstand}; commit {@code unbekannt}
+   * @param version the reference, the JSON version or {@code Arbeitsstand}; commit {@code
+   *     unbekannt}
    */
   public record Origin(
       String kind, String source, String version, String commit, boolean hasManifest) {}

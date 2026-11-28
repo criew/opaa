@@ -3,7 +3,6 @@ package io.opaa.audit;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.opaa.api.types.AuditEventType;
-import io.opaa.api.types.AuditOutcome;
 import io.opaa.common.DatabaseClock;
 import java.util.EnumMap;
 import java.util.List;

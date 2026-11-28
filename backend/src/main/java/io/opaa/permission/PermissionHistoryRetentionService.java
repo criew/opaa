@@ -12,8 +12,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Reads and changes the retention period of the rights history (ADR-0036, Entscheidung 8), the only
- * writer of {@code retention_months}; bounded 12..120, never switchable off. Every change is audited
- * as {@link AuditEventType#PERMISSION_HISTORY_RETENTION_CHANGED} with previous and new value.
+ * writer of {@code retention_months}; bounded 12..120, never switchable off. Every change is
+ * audited as {@link AuditEventType#PERMISSION_HISTORY_RETENTION_CHANGED} with previous and new
+ * value.
  */
 @Service
 public class PermissionHistoryRetentionService {

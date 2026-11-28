@@ -13,10 +13,10 @@ import org.jsoup.nodes.TextNode;
 import org.jsoup.select.NodeFilter;
 
 /**
- * Walks an XHTML DOM (Jsoup) in document order emitting {@link HeadingSectionSplitter} events: h1-h6
- * headings, blocks as paragraphs, tables one line per row ({@link TableText}), lists one line per item
- * with marker, {@code pre} keeps line breaks, inline text whitespace-normalized. Format elements go to
- * its {@link ElementRule} first. One instance per document; not thread-safe.
+ * Walks an XHTML DOM (Jsoup) in document order emitting {@link HeadingSectionSplitter} events:
+ * h1-h6 headings, blocks as paragraphs, tables one line per row ({@link TableText}), lists one line
+ * per item with marker, {@code pre} keeps line breaks, inline text whitespace-normalized. Format
+ * elements go to its {@link ElementRule} first. One instance per document; not thread-safe.
  */
 public final class XhtmlEventBuilder {
 
@@ -242,8 +242,8 @@ public final class XhtmlEventBuilder {
   }
 
   /**
-   * One line per item, the marker on its first paragraph; further blocks follow unmarked, nested lists
-   * with the next depth's marker.
+   * One line per item, the marker on its first paragraph; further blocks follow unmarked, nested
+   * lists with the next depth's marker.
    *
    * @param numbering the enclosing number prefix ("2." gives "2.1."); indentation would not survive
    */

@@ -30,8 +30,8 @@ import org.springframework.web.socket.server.support.DefaultHandshakeHandler;
 import tools.jackson.databind.ObjectMapper;
 
 /**
- * Live dictation endpoint {@code WS /api/v1/transcriptions/stream} (ADR-0072), only with speech input.
- * The upgrade is authenticated like any {@code /api/**} call ({@link
+ * Live dictation endpoint {@code WS /api/v1/transcriptions/stream} (ADR-0072), only with speech
+ * input. The upgrade is authenticated like any {@code /api/**} call ({@link
  * TranscriptionStreamCredentialsFilter}); only the own origin or {@code opaa.cors.allowed-origins}
  * may handshake.
  */

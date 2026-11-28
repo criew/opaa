@@ -14,10 +14,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * The single-use links of local accounts (ADR-0033, Entscheidungen 3, 11): invitation, reset, address
- * confirmation, handover. Only the HMAC ({@link Purpose#ACTION_TOKEN_LOOKUP}) of a 256-bit token is
- * stored, so a secret rotation voids every link. Issuing consumes open links of the same purpose;
- * redeeming is the atomic {@link LocalActionTokenRepository#markConsumed}.
+ * The single-use links of local accounts (ADR-0033, Entscheidungen 3, 11): invitation, reset,
+ * address confirmation, handover. Only the HMAC ({@link Purpose#ACTION_TOKEN_LOOKUP}) of a 256-bit
+ * token is stored, so a secret rotation voids every link. Issuing consumes open links of the same
+ * purpose; redeeming is the atomic {@link LocalActionTokenRepository#markConsumed}.
  */
 @Service
 public class LocalActionTokenService {

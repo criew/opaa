@@ -45,9 +45,9 @@ import org.springframework.scheduling.annotation.Async;
 
 /**
  * Runs for {@link HttpDirectorySourceConnector#TYPE} by autoindex crawling (ADR-0017), mirroring
- * folders via {@link SourceFolderMirror} (ADR-0020). The listing is complete, so the frame reconciles
- * and folders are pruned, only when the crawl was neither truncated nor incomplete. Every request
- * counts on the run's {@link RequestBudget}.
+ * folders via {@link SourceFolderMirror} (ADR-0020). The listing is complete, so the frame
+ * reconciles and folders are pruned, only when the crawl was neither truncated nor incomplete.
+ * Every request counts on the run's {@link RequestBudget}.
  */
 @DataFlow("source-web")
 public class UrlIndexingExecutor implements SourceIndexingExecutor {
@@ -427,8 +427,8 @@ public class UrlIndexingExecutor implements SourceIndexingExecutor {
 
   /**
    * Decides support of a crawled entry from its content, never from {@code entryName}, as {@link
-   * #processEntry} does; only a prefix ending inside an unresolved container downloads in full. Public
-   * for the cross-package parity test.
+   * #processEntry} does; only a prefix ending inside an unresolved container downloads in full.
+   * Public for the cross-package parity test.
    */
   public static SupportedDocumentFormats.ContentDecision decideForEntry(
       SupportedDocumentFormats supportedFormats,

@@ -9,10 +9,10 @@ import java.util.Set;
 import java.util.regex.Pattern;
 
 /**
- * The only home of the manifest delta stage rules: per change the proposed stage (Bagatelle, Anzeige,
- * Zustimmung with classes Z1 to Z7) with reason, and whether VVT, DSFA and security concept are
- * concerned; documented in {@code docs/handbuch/betrieb/nachvollziehbarkeit.md}. In doubt the
- * proposal is Zustimmung with {@link Assessment#undecided()}.
+ * The only home of the manifest delta stage rules: per change the proposed stage (Bagatelle,
+ * Anzeige, Zustimmung with classes Z1 to Z7) with reason, and whether VVT, DSFA and security
+ * concept are concerned; documented in {@code docs/handbuch/betrieb/nachvollziehbarkeit.md}. In
+ * doubt the proposal is Zustimmung with {@link Assessment#undecided()}.
  */
 public final class StageRules {
 

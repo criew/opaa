@@ -20,8 +20,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * What the sign-in page needs before a session (ADR-0025, Entscheidung 5): the mode and every
- * enabled OIDC provider in order (enabled, not "decoder ready", since a failed decoder is retried on
- * the first token). {@code localAccounts} comes from {@link OidcProviderRegistry} and {@link
+ * enabled OIDC provider in order (enabled, not "decoder ready", since a failed decoder is retried
+ * on the first token). {@code localAccounts} comes from {@link OidcProviderRegistry} and {@link
  * LocalSelfServiceAvailability}, the same sources the paths act on (ADR-0033). {@code features}
  * carries the feature flags (ADR-0044), {@code installationPending} the setup state (ADR-0060).
  */

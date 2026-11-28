@@ -2,7 +2,8 @@ package io.opaa.permission;
 
 /**
  * The operation that opened or closed a {@link GroupMembershipHistory} interval, mirrored by {@code
- * chk_group_membership_history_cause}. The directory-sync causes mark changes without an acting user.
+ * chk_group_membership_history_cause}. The directory-sync causes mark changes without an acting
+ * user.
  */
 public enum GroupMembershipHistoryCause {
   /** A user was added to a group through {@code GroupService#addMember}. */

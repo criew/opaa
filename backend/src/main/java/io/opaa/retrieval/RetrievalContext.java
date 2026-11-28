@@ -10,9 +10,9 @@ import org.springframework.ai.chat.messages.Message;
 /**
  * Immutable input of one retrieval run; the permission scope it starts with applies to every
  * search. {@code searchScope} is taken as given; {@code conversationNote} holds only {@code RAHMEN}
- * points (ADR-0031), empty outside a persisted chat; {@code metadataFilter} is never derived from the
- * question. {@code rerankAvailability} is decided once per run so every stage sees the same answer;
- * every construction must state it.
+ * points (ADR-0031), empty outside a persisted chat; {@code metadataFilter} is never derived from
+ * the question. {@code rerankAvailability} is decided once per run so every stage sees the same
+ * answer; every construction must state it.
  */
 public record RetrievalContext(
     String question,

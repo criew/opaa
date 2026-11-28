@@ -497,7 +497,8 @@ public class IndexingRunTemplate {
   /**
    * Applies a full listing: complete reconciles; with unreadable areas reconciles all but their
    * documents, assessed incomplete; incomplete reconciles nothing; truncated keeps the previous
-   * assessment. Changed settings meanwhile reconcile nothing. A partial listing is a contract violation.
+   * assessment. Changed settings meanwhile reconcile nothing. A partial listing is a contract
+   * violation.
    */
   private void finishCompleteListing(
       IndexingRun run, SourceIndexingExecutor executor, ListingOutcome listing) {

@@ -26,8 +26,8 @@ public interface IndexingJobRepository extends JpaRepository<IndexingJob, UUID> 
       UUID libraryId, UUID organizationId);
 
   /**
-   * The most recent run of {@code libraryId} that assessed its listing ({@code listing_complete IS NOT
-   * NULL}), so the library's warning survives incremental and webhook runs in between.
+   * The most recent run of {@code libraryId} that assessed its listing ({@code listing_complete IS
+   * NOT NULL}), so the library's warning survives incremental and webhook runs in between.
    */
   Optional<IndexingJob>
       findTopByLibraryIdAndOrganizationIdAndListingCompleteIsNotNullOrderByStartedAtDesc(
@@ -76,8 +76,8 @@ public interface IndexingJobRepository extends JpaRepository<IndexingJob, UUID> 
   }
 
   /**
-   * Status of the newest run per library in one {@code DISTINCT ON} query; a library without runs has
-   * no row. Not schema-qualified (ADR-0034).
+   * Status of the newest run per library in one {@code DISTINCT ON} query; a library without runs
+   * has no row. Not schema-qualified (ADR-0034).
    */
   @Query(
       value =
@@ -189,8 +189,8 @@ public interface IndexingJobRepository extends JpaRepository<IndexingJob, UUID> 
   Optional<IndexingJob> findByIdForUpdate(@Param("id") UUID id);
 
   /**
-   * Fails every {@link JobStatus#RUNNING} row whose {@link IndexingJob#getLastProgressAt()} heartbeat is
-   * older than {@code cutoff}.
+   * Fails every {@link JobStatus#RUNNING} row whose {@link IndexingJob#getLastProgressAt()}
+   * heartbeat is older than {@code cutoff}.
    *
    * @return the number of rows recovered
    */
@@ -206,8 +206,8 @@ public interface IndexingJobRepository extends JpaRepository<IndexingJob, UUID> 
       @Param("completedAt") Instant completedAt);
 
   /**
-   * Completes {@code id} only while it is {@link JobStatus#RUNNING}, so a recovered job stays {@code
-   * FAILED}.
+   * Completes {@code id} only while it is {@link JobStatus#RUNNING}, so a recovered job stays
+   * {@code FAILED}.
    *
    * @return rows updated; 0 means not {@code RUNNING} or missing ({@link #existsById} tells which)
    */

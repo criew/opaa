@@ -29,8 +29,8 @@ import org.springframework.transaction.support.TransactionTemplate;
  * One review reminder per run to the system administrators (ADR-0033, Entscheidung 11), {@code
  * ADMIN_REVIEW_REMINDER} with a count and no names: accounts expiring in fourteen days and, on the
  * first day of a quarter, accounts without expiry (bootstrap account excluded). The day is claimed
- * per organization in {@code admin_review_reminders} with the mails, so another instance never sends
- * twice; missed days are not caught up. Bounded by {@link #TIME_BUDGET}, ERROR on abort.
+ * per organization in {@code admin_review_reminders} with the mails, so another instance never
+ * sends twice; missed days are not caught up. Bounded by {@link #TIME_BUDGET}, ERROR on abort.
  */
 @Component
 @Order(30)

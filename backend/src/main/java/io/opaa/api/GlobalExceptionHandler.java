@@ -116,9 +116,9 @@ public class GlobalExceptionHandler implements FailureDescriber {
   }
 
   /**
-   * For a committed response: a refused write is rethrown unchanged (Spring logs a gone client). Any
-   * other failure must break the connection: rethrown unchanged unless Spring would take it for a gone
-   * client, then replaced by a cause-less failure so the container breaks the connection.
+   * For a committed response: a refused write is rethrown unchanged (Spring logs a gone client).
+   * Any other failure must break the connection: rethrown unchanged unless Spring would take it for
+   * a gone client, then replaced by a cause-less failure so the container breaks the connection.
    */
   private static void rethrowIfCommitted(Throwable failure) {
     if (!responseCommitted()) {
@@ -172,9 +172,7 @@ public class GlobalExceptionHandler implements FailureDescriber {
     return RequestIds.errorResponse(message, status.value(), Instant.now(clock));
   }
 
-  /**
-   * Without a bound request (a branch invoked directly, as in unit tests) a body is written.
-   */
+  /** Without a bound request (a branch invoked directly, as in unit tests) a body is written. */
   private boolean acceptsErrorBody() {
     RequestAttributes attributes = RequestContextHolder.getRequestAttributes();
     if (attributes instanceof ServletRequestAttributes servletAttributes) {

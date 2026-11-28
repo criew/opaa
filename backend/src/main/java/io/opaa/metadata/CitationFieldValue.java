@@ -7,7 +7,8 @@ import io.opaa.api.types.MetadataOrigin;
  * One non-core field value of a Beleg (ADR-0024), self-describing so it renders like a core field;
  * an empty field produces none.
  *
- * @param detailOnly whether the value appears only in the Beleg detail view, not the Fundstellenzeile
+ * @param detailOnly whether the value appears only in the Beleg detail view, not the
+ *     Fundstellenzeile
  */
 public record CitationFieldValue(
     String fieldKey,

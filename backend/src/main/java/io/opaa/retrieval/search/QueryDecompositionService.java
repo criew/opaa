@@ -242,9 +242,10 @@ public class QueryDecompositionService {
   }
 
   /**
-   * How many {@code subQueries} share no anchor token with {@link DecompositionContext#contextTexts()};
-   * {@link #decompose} falls back on any value above zero. Returns zero (check skipped) when the
-   * context yields at most one anchor, or for scripts without word separators.
+   * How many {@code subQueries} share no anchor token with {@link
+   * DecompositionContext#contextTexts()}; {@link #decompose} falls back on any value above zero.
+   * Returns zero (check skipped) when the context yields at most one anchor, or for scripts without
+   * word separators.
    */
   private static long countUnrelated(List<String> subQueries, DecompositionContext context) {
     Set<String> anchors = new HashSet<>();

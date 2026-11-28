@@ -9,9 +9,9 @@ import java.net.URI;
 /**
  * SSRF policy for every address fetched for a provider (ADR-0025 Entscheidung 3): issuer, JWK set
  * override, discovered {@code jwks_uri} and the directory access's admin API address. Built from
- * {@code opaa.auth.oidc.target-validation}, independent of the indexing check; no address is exempt.
- * Applied at save time, at use time ({@link OidcProviderRegistry}, directory run) and before a
- * connection test sends anything ({@link OidcDiscoveryClient}).
+ * {@code opaa.auth.oidc.target-validation}, independent of the indexing check; no address is
+ * exempt. Applied at save time, at use time ({@link OidcProviderRegistry}, directory run) and
+ * before a connection test sends anything ({@link OidcDiscoveryClient}).
  */
 public class OidcAddressPolicy {
 

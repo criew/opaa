@@ -272,10 +272,10 @@ public class EmbeddingModelAdministration {
   }
 
   /**
-   * Whether the probed endpoint is the installed model elsewhere: same name and size and probe vectors
-   * at least {@link EmbeddingAnchor#MIN_SIMILARITY} similar to the anchor (probed from the stored
-   * endpoint if missing; if unanswered, a model change). {@link Kind#INITIAL} without installed model.
-   * Call outside any transaction.
+   * Whether the probed endpoint is the installed model elsewhere: same name and size and probe
+   * vectors at least {@link EmbeddingAnchor#MIN_SIMILARITY} similar to the anchor (probed from the
+   * stored endpoint if missing; if unanswered, a model change). {@link Kind#INITIAL} without
+   * installed model. Call outside any transaction.
    */
   public Comparison compare(EmbeddingEndpoint endpoint, EmbeddingModelService.ProbeOutcome probed) {
     Optional<EmbeddingModelSettings> installed = rows.findInstalled();

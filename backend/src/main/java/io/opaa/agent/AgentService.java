@@ -51,8 +51,8 @@ import org.springframework.transaction.annotation.Transactional;
  * CRUD of agents; rights via the asset shell ({@code VIEWER} read, {@code MANAGER} change, {@code
  * OWNER} delete). Switched off ({@link AgentSwitch}), every path answers like an unknown address.
  * Only readable libraries and templates can be assigned, unreadable assigned ones show as counts;
- * assigning grants nothing (ADR-0070). A locked agent stays manageable but is refused for every
- * run ({@link #requireUsableForRun}).
+ * assigning grants nothing (ADR-0070). A locked agent stays manageable but is refused for every run
+ * ({@link #requireUsableForRun}).
  */
 @Service
 @Transactional(readOnly = true)

@@ -6,11 +6,11 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * One admitted extension ({@code ".pdf"}) of a {@link DocumentFormat} with its normalized media types;
- * {@link SupportedDocumentFormats} is their union. {@code canonicalMediaType} is the stored {@code
- * content_type}; {@code detectedMediaTypes} is empty exactly when {@code textTolerant}, else includes
- * it. {@code namesItsMediaTypes} is false for an alternate spelling ({@link #asAlternateSpelling()});
- * see {@link #notNamedByDeclaredContentType()}.
+ * One admitted extension ({@code ".pdf"}) of a {@link DocumentFormat} with its normalized media
+ * types; {@link SupportedDocumentFormats} is their union. {@code canonicalMediaType} is the stored
+ * {@code content_type}; {@code detectedMediaTypes} is empty exactly when {@code textTolerant}, else
+ * includes it. {@code namesItsMediaTypes} is false for an alternate spelling ({@link
+ * #asAlternateSpelling()}); see {@link #notNamedByDeclaredContentType()}.
  */
 public record FormatAdmission(
     String extension,
@@ -87,9 +87,9 @@ public record FormatAdmission(
   }
 
   /**
-   * This admission as a second spelling ({@code .htm} beside {@code .html}): matched like the first,
-   * but media types keep naming the first, so {@link SupportedDocumentFormats#extensionForDetectedContent}
-   * never depends on iteration order.
+   * This admission as a second spelling ({@code .htm} beside {@code .html}): matched like the
+   * first, but media types keep naming the first, so {@link
+   * SupportedDocumentFormats#extensionForDetectedContent} never depends on iteration order.
    */
   public FormatAdmission asAlternateSpelling() {
     return new FormatAdmission(

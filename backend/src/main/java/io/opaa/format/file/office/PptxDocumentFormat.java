@@ -31,8 +31,8 @@ import org.apache.poi.xslf.usermodel.XSLFTextShape;
 import org.springframework.ai.document.Document;
 
 /**
- * The PPTX pipeline via POI {@link XMLSlideShow}: exactly one chunk per slide with text (heading-only
- * included, keeping numbering contiguous), title as leading line and {@link
+ * The PPTX pipeline via POI {@link XMLSlideShow}: exactly one chunk per slide with text
+ * (heading-only included, keeping numbering contiguous), title as leading line and {@link
  * ChunkMetadataKeys#LOCATION_METADATA_KEY location}, other shapes in order, notes as final labeled
  * paragraph. No text on any slide is {@code NO_EXTRACTABLE_TEXT}.
  */

@@ -35,9 +35,9 @@ import org.apache.pdfbox.pdmodel.common.PDStream;
 /**
  * What one PDF may cost to read over all passes and nested forms: characters, content-stream
  * operators (array elements count), decoded content bytes (forms per {@code Do}), wall-clock time,
- * per-stream decode size (measured before PDFBox), glyphs per page ({@link #MAX_PAGE_GLYPHS}), failed
- * operators and loaded objects; images via {@link #requireImage}. Not thread-safe: one budget per read
- * or rendered page.
+ * per-stream decode size (measured before PDFBox), glyphs per page ({@link #MAX_PAGE_GLYPHS}),
+ * failed operators and loaded objects; images via {@link #requireImage}. Not thread-safe: one
+ * budget per read or rendered page.
  */
 final class PdfReadBudget {
 

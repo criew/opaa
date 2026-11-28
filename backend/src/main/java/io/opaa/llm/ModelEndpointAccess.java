@@ -26,9 +26,9 @@ import javax.net.ssl.SSLException;
 import org.springframework.util.StringUtils;
 
 /**
- * Shared rules of admin-triggered calls to chat model endpoints (test, discovery): no credentials in
- * the address, {@link ModelAddressPolicy} for foreign addresses, one client configuration, German
- * failure texts. The stored key is used only for a same-origin {@code baseUrl} ({@link
+ * Shared rules of admin-triggered calls to chat model endpoints (test, discovery): no credentials
+ * in the address, {@link ModelAddressPolicy} for foreign addresses, one client configuration,
+ * German failure texts. The stored key is used only for a same-origin {@code baseUrl} ({@link
  * RedirectFollowingFetcher#sameOrigin}), else 400 before decryption; redirects are never followed.
  */
 @DataFlowCarrier
@@ -68,9 +68,11 @@ public final class ModelEndpointAccess {
   }
 
   /**
-   * The key to send: {@code apiKey}, else the stored key of {@code modelId} (same origin), else {@code null}.
+   * The key to send: {@code apiKey}, else the stored key of {@code modelId} (same origin), else
+   * {@code null}.
    *
-   * @throws ValidationException 400 for credentials in {@code baseUrl} or a stored key leaving its origin
+   * @throws ValidationException 400 for credentials in {@code baseUrl} or a stored key leaving its
+   *     origin
    * @throws NotFoundException 404 when {@code modelId} is set but no such model exists
    */
   String effectiveApiKey(String baseUrl, String apiKey, UUID modelId) {

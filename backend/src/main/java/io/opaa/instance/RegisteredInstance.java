@@ -5,7 +5,8 @@ import java.util.Objects;
 import java.util.UUID;
 
 /**
- * One row of the instance register (ADR-0053, Entscheidung 3); times and liveness by database clock.
+ * One row of the instance register (ADR-0053, Entscheidung 3); times and liveness by database
+ * clock.
  *
  * @param id the identity of one process start
  * @param stoppedAt when it signed off; {@code null} while it has not

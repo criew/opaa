@@ -14,8 +14,8 @@ import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.node.ObjectNode;
 
 /**
- * OpenAI Realtime in transcription mode ({@code ?intent=transcription}): {@code session.update} with
- * PCM16 24 kHz, {@code input_audio_buffer.append}/{@code commit}; text per item via {@code
+ * OpenAI Realtime in transcription mode ({@code ?intent=transcription}): {@code session.update}
+ * with PCM16 24 kHz, {@code input_audio_buffer.append}/{@code commit}; text per item via {@code
  * ...input_audio_transcription.delta}/{@code .completed}, ordered by first appearance. Language as
  * {@code languages} for {@code gpt-live-transcribe}, else {@code language}.
  */

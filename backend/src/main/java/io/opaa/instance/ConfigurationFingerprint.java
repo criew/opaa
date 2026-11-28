@@ -13,8 +13,8 @@ import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 
 /**
- * Configuration fingerprint of one instance (ADR-0053, Entscheidung 4): per key an HMAC of its value
- * under the installation key from the register, never the value itself.
+ * Configuration fingerprint of one instance (ADR-0053, Entscheidung 4): per key an HMAC of its
+ * value under the installation key from the register, never the value itself.
  *
  * @param digests the digest of each key, sorted by key
  */

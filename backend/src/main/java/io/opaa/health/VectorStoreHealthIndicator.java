@@ -19,8 +19,8 @@ import org.springframework.stereotype.Component;
 /**
  * Probes the vector store with one search. While the index is stale the probe is skipped and vector
  * search reported {@code SUSPENDED}. Without an embedding model {@code UNKNOWN} with {@code
- * embeddingModel: NOT_CONFIGURED}; {@code DOWN} when chunks exist without a model row. The result is
- * reused briefly ({@link CachedProbe}).
+ * embeddingModel: NOT_CONFIGURED}; {@code DOWN} when chunks exist without a model row. The result
+ * is reused briefly ({@link CachedProbe}).
  */
 @DataFlow("embedding-model")
 @Component

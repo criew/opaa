@@ -12,9 +12,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.ai.document.Document;
-import org.springframework.ai.embedding.BatchingStrategy;
-import org.springframework.ai.embedding.EmbeddingModel;
-import org.springframework.ai.embedding.EmbeddingOptions;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,10 +19,10 @@ import tools.jackson.databind.ObjectMapper;
 
 /**
  * Writes already-embedded chunks into {@code vector_store} and {@code chunk_full_text} in one
- * transaction by plain JDBC upsert, so no connection is held during embedding. The vector goes to the
- * column of its generation under the shared schema lock ({@link EmbeddingIndexStore#lockGenerations});
- * an unknown generation fails with {@link EmbeddingGenerationChangedException} before anything is
- * written (ADR-0061, Entscheidung 6).
+ * transaction by plain JDBC upsert, so no connection is held during embedding. The vector goes to
+ * the column of its generation under the shared schema lock ({@link
+ * EmbeddingIndexStore#lockGenerations}); an unknown generation fails with {@link
+ * EmbeddingGenerationChangedException} before anything is written (ADR-0061, Entscheidung 6).
  */
 @Component
 public class VectorStoreWriter {
@@ -121,11 +118,12 @@ public class VectorStoreWriter {
   /**
    * Writes new vectors for stored chunks by plain {@code UPDATE}; a vanished or changed chunk is
    * skipped, never re-inserted, and only updated chunks get their full-text row. Lock order: column
-   * lock ({@link EmbeddingIndexState#whileWriting}), sorted document locks, vector rows {@code NOWAIT};
-   * single-document writers take the same document lock, so nobody deadlocks.
+   * lock ({@link EmbeddingIndexState#whileWriting}), sorted document locks, vector rows {@code
+   * NOWAIT}; single-document writers take the same document lock, so nobody deadlocks.
    *
    * @return how many chunks were still stored and got their new vector
-   * @throws org.springframework.dao.CannotAcquireLockException when another writer holds a vector row
+   * @throws org.springframework.dao.CannotAcquireLockException when another writer holds a vector
+   *     row
    * @throws EmbeddingGenerationChangedException when no column carries {@code generation}
    */
   @Transactional

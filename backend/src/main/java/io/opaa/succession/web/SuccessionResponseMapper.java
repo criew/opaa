@@ -12,8 +12,8 @@ import io.opaa.succession.SuccessionSettingsAdministration;
 
 /**
  * Maps the lifecycle's domain records onto their generated counterparts (ADR-0006). The marking at
- * an object carries state and addressee only (Personalrat Z5); the list carries the owner as a hint.
- * Both addressee wordings come from one place.
+ * an object carries state and addressee only (Personalrat Z5); the list carries the owner as a
+ * hint. Both addressee wordings come from one place.
  */
 final class SuccessionResponseMapper {
 

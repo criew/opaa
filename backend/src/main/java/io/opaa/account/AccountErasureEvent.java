@@ -7,8 +7,9 @@ import java.util.Objects;
 
 /**
  * Published inside the transaction of an account's erasure ({@link AccountErasureService}), before
- * the {@code users} row loses its personal reference; each listener removes what the person holds in
- * its package. A listener may refuse with {@code ConflictException}, rolling back the whole erasure.
+ * the {@code users} row loses its personal reference; each listener removes what the person holds
+ * in its package. A listener may refuse with {@code ConflictException}, rolling back the whole
+ * erasure.
  */
 public record AccountErasureEvent(CurrentUser actor, User user, Instant at) {
 

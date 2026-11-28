@@ -1,8 +1,8 @@
 package io.opaa.format;
 
 /**
- * The chunk metadata keys carrying the id and version of the pipeline that produced a chunk, written
- * by {@code DocumentIngestService#storeChunks} and read by {@code
+ * The chunk metadata keys carrying the id and version of the pipeline that produced a chunk,
+ * written by {@code DocumentIngestService#storeChunks} and read by {@code
  * io.opaa.indexing.maintenance.PipelineReindexService} to select "every chunk below version N".
  */
 public final class ChunkFormatMetadata {
@@ -13,7 +13,8 @@ public final class ChunkFormatMetadata {
   /**
    * The pipeline id attributed to chunks written before this metadata existed, all produced by the
    * reader that {@code TikaFallbackFormat} still is; persisted, hence declared here and referenced
-   * there. Its {@link #LEGACY_PIPELINE_VERSION} is below every real version, so a re-index selects it.
+   * there. Its {@link #LEGACY_PIPELINE_VERSION} is below every real version, so a re-index selects
+   * it.
    */
   public static final String LEGACY_PIPELINE_ID = "tika-fallback";
 

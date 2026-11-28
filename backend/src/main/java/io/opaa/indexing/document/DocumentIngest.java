@@ -17,12 +17,12 @@ import java.util.UUID;
 
 /**
  * One document to take in, as {@link DocumentIngestService#ingest} sees it; sources differ only in
- * these values. A {@code null} {@code context} or {@code folder} leaves an existing row's value alone;
- * a {@code null} {@code pipelineId} routes a {@link File} by content and a {@link Text} to the
- * fallback pipeline. {@code existingRow}: already admitted, so no change detection, quota check or
- * field update. {@code reindex} (implies {@code existingRow}): unless the outcome is {@code CHUNKED},
- * row and chunks stay untouched. {@code malwareScanned}: the scan already ran. {@code events}: run
- * protocol without {@code AttachmentAccess}, {@code null} uses the access's.
+ * these values. A {@code null} {@code context} or {@code folder} leaves an existing row's value
+ * alone; a {@code null} {@code pipelineId} routes a {@link File} by content and a {@link Text} to
+ * the fallback pipeline. {@code existingRow}: already admitted, so no change detection, quota check
+ * or field update. {@code reindex} (implies {@code existingRow}): unless the outcome is {@code
+ * CHUNKED}, row and chunks stay untouched. {@code malwareScanned}: the scan already ran. {@code
+ * events}: run protocol without {@code AttachmentAccess}, {@code null} uses the access's.
  */
 public record DocumentIngest(
     KnowledgeLibrary library,

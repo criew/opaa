@@ -54,8 +54,8 @@ public class RssFeedParser {
 
   /**
    * Two-digit-year RFC 822/2822 variant, tried before {@link DateTimeFormatter#RFC_1123_DATE_TIME},
-   * which would read {@code "24"} as year 24; maps into {@code [1970, 2069]}. Four-digit years never
-   * match.
+   * which would read {@code "24"} as year 24; maps into {@code [1970, 2069]}. Four-digit years
+   * never match.
    */
   private static final DateTimeFormatter TWO_DIGIT_YEAR_DATE_TIME =
       new DateTimeFormatterBuilder()
@@ -95,7 +95,8 @@ public class RssFeedParser {
     try {
       return readEntries(reader);
     } catch (XMLStreamException e) {
-      // Only XML well-formedness failures land here; an RssFeedParseException from readEntries passes
+      // Only XML well-formedness failures land here; an RssFeedParseException from readEntries
+      // passes
       // through with its own message.
       throw new RssFeedParseException(
           "Der RSS-Feed konnte nicht gelesen werden: kein gültiges XML.", e);

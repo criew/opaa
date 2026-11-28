@@ -38,8 +38,9 @@ import org.springframework.jdbc.core.JdbcTemplate;
 /**
  * Selective re-index by pipeline version: every chunk below version N of one pipeline, or cut under
  * another chunking configuration ({@link DocumentFormat#cutUnderOtherConfiguration}); also the only
- * repair for a missing or outdated {@code chunk_full_text} row. Resumable; a candidate that cannot be
- * advanced is scanned past by offset and reported skipped. Driven only by an explicit admin call.
+ * repair for a missing or outdated {@code chunk_full_text} row. Resumable; a candidate that cannot
+ * be advanced is scanned past by offset and reported skipped. Driven only by an explicit admin
+ * call.
  */
 public class PipelineReindexService {
 
@@ -76,8 +77,8 @@ public class PipelineReindexService {
   }
 
   /**
-   * Pipeline-version fill state of every library of {@code organizationId} with chunks, in one grouped
-   * query over chunk metadata (unindexed {@code metadata->>} predicate).
+   * Pipeline-version fill state of every library of {@code organizationId} with chunks, in one
+   * grouped query over chunk metadata (unindexed {@code metadata->>} predicate).
    */
   public List<PipelineVersionProgress> progressForOrganization(UUID organizationId) {
     Set<UUID> privateLibraries = libraryRepository.findPrivateIdsByOrganizationId(organizationId);
@@ -147,7 +148,8 @@ public class PipelineReindexService {
             + "FROM "
             + vectorStoreTable
             + " v "
-            // Compared as text, not ::uuid: one chunk with a malformed document_id would otherwise fail the
+            // Compared as text, not ::uuid: one chunk with a malformed document_id would otherwise
+            // fail the
             // whole status page with "invalid input syntax for type uuid".
             + "LEFT JOIN documents d ON d.id::text = v.metadata->>'document_id' "
             + "LEFT JOIN chunk_full_text f ON f.chunk_id = v.id AND f.content_tsv_version = ? "
@@ -227,9 +229,9 @@ public class PipelineReindexService {
   /**
    * Advances up to {@code batchSize} documents with chunks of {@code pipelineId} below {@code
    * belowVersion} or under another chunking configuration: local sources are rewritten, remote ones
-   * marked, the rest skipped. Remote documents of private libraries are marked every call and counted
-   * nowhere. Not {@code @Transactional}. An unavailable upload store ends the call early with what was
-   * done.
+   * marked, the rest skipped. Remote documents of private libraries are marked every call and
+   * counted nowhere. Not {@code @Transactional}. An unavailable upload store ends the call early
+   * with what was done.
    */
   public PipelineReindexResult reindexBatch(
       UUID organizationId, String pipelineId, int belowVersion, int batchSize) {
@@ -548,7 +550,8 @@ public class PipelineReindexService {
             // naming that stored pipeline would select it.
             + "       OR "
             + misrouted.sql()
-            // Lexical-index gap (ADR-0028): no row at CURRENT_TSV_VERSION; independent of pipelineId and
+            // Lexical-index gap (ADR-0028): no row at CURRENT_TSV_VERSION; independent of
+            // pipelineId and
             // belowVersion, and converges because rewritten rows carry the current version.
             + "       OR NOT EXISTS ("
             + "            SELECT 1 FROM chunk_full_text f "
@@ -707,9 +710,9 @@ public class PipelineReindexService {
   }
 
   /**
-   * The pipeline that would claim {@code fileName} today by extension, the Java counterpart of {@link
-   * #misroutedPredicateFor}'s heuristic branch; an approximation, since a real re-index re-routes by
-   * content.
+   * The pipeline that would claim {@code fileName} today by extension, the Java counterpart of
+   * {@link #misroutedPredicateFor}'s heuristic branch; an approximation, since a real re-index
+   * re-routes by content.
    */
   private String currentPipelineIdForFileName(String fileName) {
     String lowerCased = fileName.toLowerCase(Locale.ROOT);

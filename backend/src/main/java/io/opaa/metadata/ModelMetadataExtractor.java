@@ -33,8 +33,8 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 /**
- * Step 2 of the extraction (ADR-0026): one chat-role call per document for the empty unscharfe fields
- * and freie Schlagworte the library enabled. Stores only offered codes at {@link
+ * Step 2 of the extraction (ADR-0026): one chat-role call per document for the empty unscharfe
+ * fields and freie Schlagworte the library enabled. Stores only offered codes at {@link
  * #CONFIDENCE_THRESHOLD} or above, never asks about a field with a row. Any failure leaves the
  * field empty, is counted and never blocks the ingest; no retry, no queue.
  */
@@ -176,8 +176,8 @@ public class ModelMetadataExtractor {
 
   /**
    * {@code null} on timeout, transport error or refusal. Runs on {@link #callExecutor}; a rejected
-   * task is counted as "Aufruf verworfen (Pool voll)" and skipped, not run inline. A timed-out call is
-   * abandoned, not stopped; the client's request timeout ({@link
+   * task is counted as "Aufruf verworfen (Pool voll)" and skipped, not run inline. A timed-out call
+   * is abandoned, not stopped; the client's request timeout ({@link
    * ActiveChatModelResolver#resolveChatClient(Duration)}) frees its thread.
    */
   private ModelExtractionAnswer askModel(

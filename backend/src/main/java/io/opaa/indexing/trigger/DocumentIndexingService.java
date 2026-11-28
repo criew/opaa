@@ -133,9 +133,9 @@ public class DocumentIndexingService {
   }
 
   /**
-   * Triggers a scheduled run, called only by {@link LibraryIndexingScheduler}, without authorisation.
-   * A conflict propagates as {@code startJob}'s 409. A locked or erasing library starts no run and
-   * yields {@code null}.
+   * Triggers a scheduled run, called only by {@link LibraryIndexingScheduler}, without
+   * authorisation. A conflict propagates as {@code startJob}'s 409. A locked or erasing library
+   * starts no run and yields {@code null}.
    */
   public IndexingJob triggerScheduledIndexing(KnowledgeLibrary library) {
     if (library.isErasureRequested() || connectionResolver.isLocked(library)) {

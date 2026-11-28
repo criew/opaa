@@ -19,10 +19,10 @@ import org.springframework.stereotype.Service;
 
 /**
  * The handover API (ADR-0033, Entscheidung 12): preview and redemption; the account write is one
- * transaction in {@link LocalHandoverAccountService}, the mail follows the commit. The provider token
- * travels in the body because {@code UserProvisioningFilter} would create the account from a header
- * token; it is verified here via {@link OidcProviderRegistry} and is the only source of the subject.
- * Not {@code @Transactional}: JWK fetch and SMTP must hold no database connection.
+ * transaction in {@link LocalHandoverAccountService}, the mail follows the commit. The provider
+ * token travels in the body because {@code UserProvisioningFilter} would create the account from a
+ * header token; it is verified here via {@link OidcProviderRegistry} and is the only source of the
+ * subject. Not {@code @Transactional}: JWK fetch and SMTP must hold no database connection.
  */
 @Service
 public class LocalHandoverService {

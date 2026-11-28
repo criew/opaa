@@ -38,8 +38,9 @@ import tools.jackson.databind.ObjectMapper;
 /**
  * Runs one recording over a live upstream WebSocket via its dialect adapter (ADR-0072). JDK client:
  * outbound proxy and truststore apply, handshake redirects are not followed; the key goes only as
- * {@code Authorization: Bearer} in the handshake, which counts once in {@code opaa.outbound.requests}.
- * Only audio, language and vocabulary leave; no message or log carries audio, text or upstream body.
+ * {@code Authorization: Bearer} in the handshake, which counts once in {@code
+ * opaa.outbound.requests}. Only audio, language and vocabulary leave; no message or log carries
+ * audio, text or upstream body.
  */
 @DataFlow("transcription-realtime")
 @Component

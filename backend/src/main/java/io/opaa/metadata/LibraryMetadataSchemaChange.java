@@ -12,9 +12,9 @@ import java.util.UUID;
 
 /**
  * One running schema change of a library (ADR-0024): a list value mapped onto another or "leer", or
- * a field deleted. The row exists exactly while it runs and retires its subject: no document may get
- * a retired value, while carriers keep a still-listed value. {@link #getCorrelationRef()} is drawn
- * once at confirmation and shared by every audit event of the change.
+ * a field deleted. The row exists exactly while it runs and retires its subject: no document may
+ * get a retired value, while carriers keep a still-listed value. {@link #getCorrelationRef()} is
+ * drawn once at confirmation and shared by every audit event of the change.
  */
 @Entity
 @Table(name = "library_metadata_schema_changes")

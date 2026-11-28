@@ -14,9 +14,9 @@ import org.springframework.ai.vectorstore.filter.Filter;
 /**
  * Immutable state one stage hands the next. {@code candidatePool} is the run's ceiling: only search
  * stages extend it, so document completion never reaches past the permission filter. The metadata
- * filter is always AND-ed to {@code libraryFilter}, never widening it; its vocabulary snapshot is read
- * once per run. {@code relevanceCut} and {@code guaranteedChunkIds} bind later stages: nothing cut
- * returns, guaranteed chunks are never cut or evicted, only the rerank model may drop them.
+ * filter is always AND-ed to {@code libraryFilter}, never widening it; its vocabulary snapshot is
+ * read once per run. {@code relevanceCut} and {@code guaranteedChunkIds} bind later stages: nothing
+ * cut returns, guaranteed chunks are never cut or evicted, only the rerank model may drop them.
  */
 public record RetrievalState(
     List<String> searchQueries,

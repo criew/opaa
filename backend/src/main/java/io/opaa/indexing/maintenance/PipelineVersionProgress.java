@@ -1,6 +1,5 @@
 package io.opaa.indexing.maintenance;
 
-import io.opaa.format.ChunkFormatMetadata;
 import java.util.UUID;
 
 /**

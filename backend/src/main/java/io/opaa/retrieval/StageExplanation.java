@@ -7,7 +7,8 @@ import java.util.List;
  * One stage's mandatory account of what it did. Counts are list entries across all lists in flight,
  * not distinct chunks. {@code verdicts} is empty for a stage that did not run and for {@link
  * RetrievalStageName#SEARCH_SCOPE}. {@code durationMs} is stamped by {@link RetrievalPipeline} for
- * every called stage (also {@link StageStatus#UNAVAILABLE}), {@code null} if disabled or not reached.
+ * every called stage (also {@link StageStatus#UNAVAILABLE}), {@code null} if disabled or not
+ * reached.
  */
 public record StageExplanation(
     RetrievalStageName stage,

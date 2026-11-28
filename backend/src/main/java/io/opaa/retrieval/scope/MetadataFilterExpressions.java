@@ -89,9 +89,9 @@ public final class MetadataFilterExpressions {
   }
 
   /**
-   * One library-field condition as {@code (foreign library OR matches OR no value)}; the library guard
-   * makes {@code (libraryId, fieldKey)} the field identity. "No value" reads the presence marker
-   * ({@link LibraryMetadataFieldKeys#PRESENCE_CHUNK_KEY_PREFIX}).
+   * One library-field condition as {@code (foreign library OR matches OR no value)}; the library
+   * guard makes {@code (libraryId, fieldKey)} the field identity. "No value" reads the presence
+   * marker ({@link LibraryMetadataFieldKeys#PRESENCE_CHUNK_KEY_PREFIX}).
    */
   private static FilterExpressionBuilder.Op libraryFieldOp(
       FilterExpressionBuilder b, LibraryFieldCondition condition) {

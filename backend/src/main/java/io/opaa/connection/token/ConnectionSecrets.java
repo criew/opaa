@@ -276,8 +276,8 @@ public class ConnectionSecrets {
    * Stores {@code secret} for {@code owner}, issued for {@code target}, replacing a held one.
    *
    * @throws IllegalStateException for a library on its own address or a profile (written by their
-   *     administrations), a person without a connected account on the profile, a secret of the wrong
-   *     kind, and a pending consent ({@link #storePending})
+   *     administrations), a person without a connected account on the profile, a secret of the
+   *     wrong kind, and a pending consent ({@link #storePending})
    */
   public void store(SecretOwner owner, NewSecret secret, String target) {
     switch (owner) {

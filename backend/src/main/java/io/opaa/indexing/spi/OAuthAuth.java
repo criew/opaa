@@ -5,10 +5,10 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
- * Sign-in "OAuth": authorization code with PKCE (RFC 6749, 4.1; RFC 7636), refresh at {@code token},
- * revocation per {@code revocation}; the connector gets the access token alone. {@code issuer} must
- * not be contradicted by the response's {@code iss} (RFC 9207), {@code null} if unknown; with {@code
- * issuerParameterSupported} every response must name it.
+ * Sign-in "OAuth": authorization code with PKCE (RFC 6749, 4.1; RFC 7636), refresh at {@code
+ * token}, revocation per {@code revocation}; the connector gets the access token alone. {@code
+ * issuer} must not be contradicted by the response's {@code iss} (RFC 9207), {@code null} if
+ * unknown; with {@code issuerParameterSupported} every response must name it.
  */
 public record OAuthAuth(
     Endpoint authorization,

@@ -1,6 +1,5 @@
 package io.opaa.indexing.maintenance;
 
-import io.opaa.metadata.CoreMetadataExtractor;
 import io.opaa.metadata.CoreMetadataField;
 import io.opaa.metadata.MetadataFieldFill;
 import java.util.EnumMap;
@@ -12,7 +11,8 @@ import java.util.UUID;
  * including the Füllgrad per core field as {@link MetadataFieldFill}s.
  *
  * @param pendingDocuments every document below the current version, awaiting ones included
- * @param awaitingConnectorRunDocuments pending remote documents only their next connector run advances
+ * @param awaitingConnectorRunDocuments pending remote documents only their next connector run
+ *     advances
  * @param lastSkippedDocuments skipped by the most recent backfill call on any instance; 0 before
  */
 public record MetadataBackfillProgress(

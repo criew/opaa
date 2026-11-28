@@ -15,9 +15,9 @@ import org.hibernate.annotations.DynamicUpdate;
 
 /**
  * The system administration's lock and profile requirement for one connector type (ADR-0041,
- * Entscheidung 1); no row means neither. Optimistically locked ({@link #version}); dynamic
- * update keeps columns a writer without the version changed, such as the predecessor during a
- * rolling update.
+ * Entscheidung 1); no row means neither. Optimistically locked ({@link #version}); dynamic update
+ * keeps columns a writer without the version changed, such as the predecessor during a rolling
+ * update.
  */
 @DynamicUpdate
 @Entity

@@ -44,8 +44,8 @@ import org.springframework.stereotype.Service;
 /**
  * Deterministic core-metadata backfill (ADR-0024): every {@code INDEXED} document below {@link
  * CoreMetadataExtractor#EXTRACTION_VERSION} is re-read via {@link
- * DocumentMetadataService#reextractFromFile}, without re-chunking, embedding or model call. Resumable
- * like {@link PipelineReindexService}; a system process, never scheduled.
+ * DocumentMetadataService#reextractFromFile}, without re-chunking, embedding or model call.
+ * Resumable like {@link PipelineReindexService}; a system process, never scheduled.
  */
 @Service
 public class MetadataBackfillService {
@@ -102,10 +102,10 @@ public class MetadataBackfillService {
   }
 
   /**
-   * Advances up to {@code batchSize} pending documents of {@code libraryId} (a foreign library is 404).
-   * Call until the result {@link MetadataBackfillResult#isEmpty() is empty}. Not
-   * {@code @Transactional}: each document commits on its own. With the metadata feature off (ADR-0044)
-   * nothing is advanced.
+   * Advances up to {@code batchSize} pending documents of {@code libraryId} (a foreign library is
+   * 404). Call until the result {@link MetadataBackfillResult#isEmpty() is empty}. Not
+   * {@code @Transactional}: each document commits on its own. With the metadata feature off
+   * (ADR-0044) nothing is advanced.
    */
   public MetadataBackfillResult backfillBatch(UUID organizationId, UUID libraryId, int batchSize) {
     if (!featureFlags.isEnabled(Feature.METADATA)) {

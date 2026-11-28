@@ -7,10 +7,10 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Marks configuration keys whose value may differ between instances (ADR-0053, Entscheidung 4); they
- * stay out of the configuration fingerprint. On a type it covers its keys and nested types unless a
- * component carries {@link InstallationWide}; a key with {@link DataImpact} is installation-wide
- * regardless.
+ * Marks configuration keys whose value may differ between instances (ADR-0053, Entscheidung 4);
+ * they stay out of the configuration fingerprint. On a type it covers its keys and nested types
+ * unless a component carries {@link InstallationWide}; a key with {@link DataImpact} is
+ * installation-wide regardless.
  */
 @Documented
 @Retention(RetentionPolicy.RUNTIME)

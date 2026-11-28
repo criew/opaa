@@ -29,8 +29,8 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 /**
- * {@link EmbeddingProbe} as one {@code POST {baseUrl}/embeddings}, following no redirect, ending after
- * {@value #TIMEOUT_SECONDS} s ({@value #THROUGHPUT_TIMEOUT_SECONDS} s above {@value
+ * {@link EmbeddingProbe} as one {@code POST {baseUrl}/embeddings}, following no redirect, ending
+ * after {@value #TIMEOUT_SECONDS} s ({@value #THROUGHPUT_TIMEOUT_SECONDS} s above {@value
  * #ANCHOR_SIZED_REQUEST} texts), not repeated, reading at most {@value #MAX_RESPONSE_BYTES} bytes.
  * Logs status and failure class only, never body or key.
  */

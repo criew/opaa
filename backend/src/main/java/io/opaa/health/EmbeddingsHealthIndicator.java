@@ -16,8 +16,9 @@ import org.springframework.stereotype.Component;
 
 /**
  * Embeds one text with the embedding model. Without an installed model {@code UNKNOWN} with {@code
- * embeddingModel: NOT_CONFIGURED} (ADR-0060, Entscheidungen 4 und 6); chunks without a model row are
- * {@code DOWN} with {@code MISSING_WITH_CHUNKS}. The result is reused briefly ({@link CachedProbe}).
+ * embeddingModel: NOT_CONFIGURED} (ADR-0060, Entscheidungen 4 und 6); chunks without a model row
+ * are {@code DOWN} with {@code MISSING_WITH_CHUNKS}. The result is reused briefly ({@link
+ * CachedProbe}).
  */
 @DataFlow("embedding-model")
 @Component

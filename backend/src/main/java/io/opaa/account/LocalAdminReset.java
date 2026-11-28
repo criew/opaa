@@ -33,9 +33,10 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * {@code OPAA_LOCAL_ADMIN_RESET=force} (ADR-0033, Entscheidung 5): once at start-up in {@code oidc}
  * mode restores the emergency account (unlocked, no expiry, {@code SYSTEM_ADMIN}, printed one-time
- * password with forced change, sessions ended) or creates it under {@code OPAA_LOCAL_ADMIN_RESET_EMAIL}
- * (ADR-0060, Entscheidung 8). Once per setting ({@link LocalAdminResetRecord}); instances run in turn
- * under the start-up lock; the password is logged only after commit.
+ * password with forced change, sessions ended) or creates it under {@code
+ * OPAA_LOCAL_ADMIN_RESET_EMAIL} (ADR-0060, Entscheidung 8). Once per setting ({@link
+ * LocalAdminResetRecord}); instances run in turn under the start-up lock; the password is logged
+ * only after commit.
  */
 @Component
 public class LocalAdminReset {

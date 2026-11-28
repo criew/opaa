@@ -12,9 +12,9 @@ import java.util.UUID;
 
 /**
  * The responsible unit (a group or a function, never both, never a person alone) of an agent or a
- * document template, and its lock. {@code missingSince} starts the lock period; a lock never deletes.
- * The period run uses conditional statements of {@link AssetResponsibilityRepository}, so two
- * instances never lock or audit the same object twice.
+ * document template, and its lock. {@code missingSince} starts the lock period; a lock never
+ * deletes. The period run uses conditional statements of {@link AssetResponsibilityRepository}, so
+ * two instances never lock or audit the same object twice.
  */
 @Entity
 @Table(name = "asset_responsibilities")

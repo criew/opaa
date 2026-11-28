@@ -55,8 +55,8 @@ public final class HtmlContentRoots {
 
   /**
    * The content roots of {@code htmlDoc}, boilerplate stripped ({@link
-   * #UNCONDITIONAL_BOILERPLATE_SELECTOR} document-wide first): every {@code mainContentSelector} match
-   * not nested in another; without a match the body, with header and footer removed.
+   * #UNCONDITIONAL_BOILERPLATE_SELECTOR} document-wide first): every {@code mainContentSelector}
+   * match not nested in another; without a match the body, with header and footer removed.
    */
   public static List<Element> select(Document htmlDoc, String mainContentSelector) {
     return select(htmlDoc, QueryParser.parse(mainContentSelector));

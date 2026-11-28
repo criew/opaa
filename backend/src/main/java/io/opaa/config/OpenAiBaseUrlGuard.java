@@ -9,8 +9,8 @@ import org.springframework.util.StringUtils;
 
 /**
  * Refuses to start the {@code dev} mode when its chat model base URL is blank or carries
- * credentials; registered only in that mode. An {@code OPAA_OPENAI_BASE_URL} set but empty overrides
- * the default with an empty string, hence the blank check.
+ * credentials; registered only in that mode. An {@code OPAA_OPENAI_BASE_URL} set but empty
+ * overrides the default with an empty string, hence the blank check.
  */
 @Configuration
 @Profile("dev")

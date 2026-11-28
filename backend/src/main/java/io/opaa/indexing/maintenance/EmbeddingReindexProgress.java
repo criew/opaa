@@ -4,8 +4,8 @@ import io.opaa.indexing.chunk.EmbeddingIdentity;
 import io.opaa.indexing.chunk.EmbeddingIndexRecord;
 
 /**
- * The vector index and its re-embedding as the administration sees them, without content. Chunks
- * of private libraries count only where their owners reach the minimum group size ({@code
+ * The vector index and its re-embedding as the administration sees them, without content. Chunks of
+ * private libraries count only where their owners reach the minimum group size ({@code
  * PersonThreshold}, ADR-0049).
  *
  * @param running whether a run is working right now, here or on a live instance

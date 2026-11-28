@@ -53,8 +53,8 @@ public abstract class FileDocumentFormat<T> implements DocumentFormat {
   }
 
   /**
-   * What {@link #run} would attach, by default from the full {@link #read}; override where properties
-   * can be read more cheaply or resiliently.
+   * What {@link #run} would attach, by default from the full {@link #read}; override where
+   * properties can be read more cheaply or resiliently.
    *
    * @throws IOException the file could not be read - answered as {@link DocumentProperties#EMPTY}
    */

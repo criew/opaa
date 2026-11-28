@@ -13,10 +13,10 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 /**
- * Creation and deletion of the asset shell for every type, with audit and history, called inside the
- * type's transaction; owner changes live in {@link AssetShellOwnershipDirectory}. The creator holds
- * {@link AssetRole#OWNER}, an owning group {@link AssetRole#MANAGER}, never {@code OWNER}. Reach
- * (ADR-0037) runs through {@link AssetGrantService}.
+ * Creation and deletion of the asset shell for every type, with audit and history, called inside
+ * the type's transaction; owner changes live in {@link AssetShellOwnershipDirectory}. The creator
+ * holds {@link AssetRole#OWNER}, an owning group {@link AssetRole#MANAGER}, never {@code OWNER}.
+ * Reach (ADR-0037) runs through {@link AssetGrantService}.
  */
 @Service
 public class AssetShellService {
@@ -50,9 +50,9 @@ public class AssetShellService {
   }
 
   /**
-   * Records a just-saved asset: the owning group's {@code MANAGER} grant, the ownership interval, the
-   * creator's {@code OWNER} grant and, via {@link AssetChanged}, the first reach interval with the
-   * creation audit entry. For an owner-only asset the owner must be the creator.
+   * Records a just-saved asset: the owning group's {@code MANAGER} grant, the ownership interval,
+   * the creator's {@code OWNER} grant and, via {@link AssetChanged}, the first reach interval with
+   * the creation audit entry. For an owner-only asset the owner must be the creator.
    *
    * @param createdAuditPayload the "after" payload of the creation audit entry, the type's own.
    */

@@ -30,9 +30,9 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * The one request path of both adapters: adds headers, follows redirects under target validation,
- * waits out {@code 429} charging every attempt to the {@link RequestBudget}, bounds bodies, and maps
- * failures to {@link ConfluenceAccessException}s that never carry a header value or raw upstream
- * body. A spent budget leaves as {@link RequestBudgetExhaustedException}, unmapped.
+ * waits out {@code 429} charging every attempt to the {@link RequestBudget}, bounds bodies, and
+ * maps failures to {@link ConfluenceAccessException}s that never carry a header value or raw
+ * upstream body. A spent budget leaves as {@link RequestBudgetExhaustedException}, unmapped.
  */
 @DataFlow("source-confluence")
 final class ConfluenceHttp {
@@ -362,7 +362,8 @@ final class ConfluenceHttp {
    * Resolves a link the instance handed out against the base URL and refuses anything off the
    * instance's origin, since every request carries the credentials.
    *
-   * @param contextRelativeLink a context-prefixed relative path (starting with {@code /}) or absolute URL
+   * @param contextRelativeLink a context-prefixed relative path (starting with {@code /}) or
+   *     absolute URL
    */
   String resolveLink(String contextRelativeLink, String resource) throws ConfluenceAccessException {
     URI uri;

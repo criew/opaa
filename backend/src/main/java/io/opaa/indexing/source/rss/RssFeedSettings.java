@@ -14,9 +14,10 @@ import org.jsoup.select.Selector;
 
 /**
  * Connector settings of a feed library (ADR-0038): content selector and {@link AttachmentProfile},
- * absent means the code default (ADR-0060, Entscheidung 1). The selector runs on operator-controlled
- * pages, so only type, id, class and attribute selectors joined by space, {@code >} or comma pass,
- * bounded in length; pseudo-classes and sibling combinators can cost more than linear.
+ * absent means the code default (ADR-0060, Entscheidung 1). The selector runs on
+ * operator-controlled pages, so only type, id, class and attribute selectors joined by space,
+ * {@code >} or comma pass, bounded in length; pseudo-classes and sibling combinators can cost more
+ * than linear.
  */
 record RssFeedSettings(String mainContentSelector, AttachmentProfile attachmentProfile) {
 

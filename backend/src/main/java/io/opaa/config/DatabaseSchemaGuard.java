@@ -13,8 +13,8 @@ import org.springframework.stereotype.Component;
 
 /**
  * Refuses to start when {@code opaa.database.schema} is not a plain lower-case identifier (it is
- * spliced unquoted into {@code search_path} and native SQL) or the vector store uses another schema.
- * Runs as a {@link BeanFactoryPostProcessor}, so it precedes the data source and Flyway.
+ * spliced unquoted into {@code search_path} and native SQL) or the vector store uses another
+ * schema. Runs as a {@link BeanFactoryPostProcessor}, so it precedes the data source and Flyway.
  */
 @InstallationWide
 @NoDataImpact("the database schema name")

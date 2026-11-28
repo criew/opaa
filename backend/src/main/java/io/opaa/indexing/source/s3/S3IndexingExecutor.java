@@ -34,9 +34,10 @@ import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Async;
 
 /**
- * Runs for {@link S3SourceConnector#TYPE} (ADR-0027) in one mode, the full sync ({@link S3FullSync})
- * reporting a complete listing. Key prefixes are mirrored as read-only folders (ADR-0020, ADR-0027
- * Entscheidung 5). The store is budget-bounded and closed with the run; its meter goes to the frame.
+ * Runs for {@link S3SourceConnector#TYPE} (ADR-0027) in one mode, the full sync ({@link
+ * S3FullSync}) reporting a complete listing. Key prefixes are mirrored as read-only folders
+ * (ADR-0020, ADR-0027 Entscheidung 5). The store is budget-bounded and closed with the run; its
+ * meter goes to the frame.
  */
 public class S3IndexingExecutor implements SourceIndexingExecutor {
 

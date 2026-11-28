@@ -83,8 +83,9 @@ public class SubQueryDecompositionStage implements RetrievalStage {
 
   /**
    * The decomposition's context: question, search window and, with {@code RAHMEN} points, the
-   * Gesprächsnotiz block, always via {@link DecompositionContext#withContextBlock} so its points enter
-   * the safety belt's anchor space, never via the instruction of {@link DecompositionContext#systemText}.
+   * Gesprächsnotiz block, always via {@link DecompositionContext#withContextBlock} so its points
+   * enter the safety belt's anchor space, never via the instruction of {@link
+   * DecompositionContext#systemText}.
    */
   private static DecompositionContext decompositionContext(
       RetrievalContext context, List<Message> searchWindow) {

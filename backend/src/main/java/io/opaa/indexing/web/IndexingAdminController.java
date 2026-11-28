@@ -131,7 +131,8 @@ public class IndexingAdminController {
             "Ingestion-Pipeline " + (pipelineId == null ? "(keine Angabe)" : pipelineId),
             requested,
             () -> {
-              // Validated here for a German error; an unknown pipelineId would otherwise silently report "done".
+              // Validated here for a German error; an unknown pipelineId would otherwise silently
+              // report "done".
               DocumentFormat pipeline =
                   pipelineRegistry.pipelines().stream()
                       .filter(candidate -> candidate.id().equals(pipelineId))
@@ -143,7 +144,8 @@ public class IndexingAdminController {
                 throw new ValidationException(
                     "belowVersion muss mindestens 1 sein, war " + belowVersion);
               }
-              // Above the pipeline's own version nothing could reach the bound, so every batch would select the
+              // Above the pipeline's own version nothing could reach the bound, so every batch
+              // would select the
               // same documents again: an unbounded loop of embedding calls.
               if (belowVersion > pipeline.version()) {
                 throw new ValidationException(

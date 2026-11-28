@@ -12,8 +12,8 @@ import java.util.Set;
 /**
  * How a connector stands to connection profiles ("Profilangabe", ADR-0038).
  *
- * @param requirementGap in German, what a profile does not bind once the type is usable only through
- *     one; {@code null} when it binds every target
+ * @param requirementGap in German, what a profile does not bind once the type is usable only
+ *     through one; {@code null} when it binds every target
  */
 public record ProfileDeclaration(
     ConnectionProfileSupport support,

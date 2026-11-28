@@ -19,11 +19,11 @@ import org.springframework.util.backoff.BackOffExecution;
 import org.springframework.util.backoff.ExponentialBackOff;
 
 /**
- * Repeats an ingest whose write lost its database connection ({@link DatabaseConnectionLoss}) with a
- * growing pause, at most {@link WriteRetryProperties#maxAttempts} times within {@link
+ * Repeats an ingest whose write lost its database connection ({@link DatabaseConnectionLoss}) with
+ * a growing pause, at most {@link WriteRetryProperties#maxAttempts} times within {@link
  * WriteRetryProperties#window}; a caller inside a transaction is never repeated. Before each repeat
- * the ingest must still hold its run ({@link IndexingEventSink#requireHeld}) or its upload row (else
- * {@link IngestNoLongerHeldException}) (ADR-0053, Entscheidung 8).
+ * the ingest must still hold its run ({@link IndexingEventSink#requireHeld}) or its upload row
+ * (else {@link IngestNoLongerHeldException}) (ADR-0053, Entscheidung 8).
  */
 public class ConnectionLossRetry {
 

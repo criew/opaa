@@ -6,9 +6,9 @@ import java.util.regex.Pattern;
 
 /**
  * Whether a declared title names only the writing tool ("Microsoft Word - vermerk.doc", a print
- * style, a bare file name); such a document falls through to heading, title line and file name. Both
- * rules are narrow: a tool name counts only with a file name or print style behind it, see {@link
- * #matches(String, String)}.
+ * style, a bare file name); such a document falls through to heading, title line and file name.
+ * Both rules are narrow: a tool name counts only with a file name or print style behind it, see
+ * {@link #matches(String, String)}.
  */
 final class ToolTitle {
 

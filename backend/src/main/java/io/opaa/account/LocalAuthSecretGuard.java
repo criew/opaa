@@ -13,8 +13,8 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
 
 /**
- * Refuses to start the {@code oidc} profile without a strong {@code OPAA_AUTH_JWT_SECRET} (ADR-0033,
- * Entscheidung 6): every local issuer key derives from it. Checks the {@link
+ * Refuses to start the {@code oidc} profile without a strong {@code OPAA_AUTH_JWT_SECRET}
+ * (ADR-0033, Entscheidung 6): every local issuer key derives from it. Checks the {@link
  * io.opaa.security.ValidSecret} constraint of {@link LocalAuthProperties#jwtSecret()} here so only
  * this profile pays for it.
  */

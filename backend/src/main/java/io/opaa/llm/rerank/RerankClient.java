@@ -38,11 +38,12 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 /**
- * Calls {@code POST {baseUrl}/rerank} (ADR-0067). Tries {@code {model, query, documents}}, falls back
- * to {@code {query, texts}} on schema rejection and remembers it per process; reads either response.
- * The read is bounded in bytes ({@link #MAX_RESPONSE_BYTES}), entries, indices and wall-clock time
- * (body on a separate thread with the rest of {@link RerankProperties#timeout()}); every breach is a
- * {@link RerankUnavailableException}. The key is only in the {@code Authorization} header; no redirects.
+ * Calls {@code POST {baseUrl}/rerank} (ADR-0067). Tries {@code {model, query, documents}}, falls
+ * back to {@code {query, texts}} on schema rejection and remembers it per process; reads either
+ * response. The read is bounded in bytes ({@link #MAX_RESPONSE_BYTES}), entries, indices and
+ * wall-clock time (body on a separate thread with the rest of {@link RerankProperties#timeout()});
+ * every breach is a {@link RerankUnavailableException}. The key is only in the {@code
+ * Authorization} header; no redirects.
  */
 @DataFlow("rerank-model")
 @Component
@@ -82,8 +83,8 @@ public class RerankClient {
           .build();
 
   /**
-   * Reads response bodies under a deadline on virtual threads; a stalled read is unblocked by closing
-   * its stream ({@link #readBounded(InputStream, Duration)}).
+   * Reads response bodies under a deadline on virtual threads; a stalled read is unblocked by
+   * closing its stream ({@link #readBounded(InputStream, Duration)}).
    */
   private final ExecutorService bodyReadExecutor = Executors.newVirtualThreadPerTaskExecutor();
 
@@ -161,7 +162,8 @@ public class RerankClient {
    * Scores {@code documents} against {@code query}.
    *
    * @return the scored documents by descending score; may be fewer than given
-   * @throws RerankUnavailableException when unreachable, refused or the answer is no readable ranking
+   * @throws RerankUnavailableException when unreachable, refused or the answer is no readable
+   *     ranking
    */
   public List<ScoredCandidate> rerank(
       RerankEndpoint endpoint, Duration timeout, String query, List<String> documents) {
@@ -285,8 +287,9 @@ public class RerankClient {
   }
 
   /**
-   * Reads the body on {@link #bodyReadExecutor} within {@code remaining} (an already spent budget is a
-   * timeout). A breach closes {@code body}, dropping the connection and freeing the reading thread.
+   * Reads the body on {@link #bodyReadExecutor} within {@code remaining} (an already spent budget
+   * is a timeout). A breach closes {@code body}, dropping the connection and freeing the reading
+   * thread.
    */
   private String readBounded(InputStream body, Duration remaining) throws IOException {
     if (remaining.isNegative() || remaining.isZero()) {
@@ -368,9 +371,9 @@ public class RerankClient {
   }
 
   /**
-   * Reads the ranking from {@code results} or a bare array, score as {@code relevance_score} or {@code
-   * score}. Refuses more entries than candidates or no valid entry; drops out-of-range indices; the
-   * caller keeps the first of repeated indices.
+   * Reads the ranking from {@code results} or a bare array, score as {@code relevance_score} or
+   * {@code score}. Refuses more entries than candidates or no valid entry; drops out-of-range
+   * indices; the caller keeps the first of repeated indices.
    */
   private List<ScoredCandidate> parse(String responseBody, int documentCount) {
     JsonNode root;
