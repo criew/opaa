@@ -1,46 +1,30 @@
 import { useEffect, useRef, useState } from 'react'
 import Alert from '@mui/material/Alert'
-import Box from '@mui/material/Box'
-import Typography from '@mui/material/Typography'
 import { useNavigate } from 'react-router'
 import WizardLayout from '@/shared/ui/wizard/WizardLayout'
 import { useFieldError } from '@/shared/ui/wizard/useFieldError'
 import { notify } from '@/shared/stores/notificationStore'
-import ChoiceTileGroup from '@/shared/ui/choice/ChoiceTileGroup'
 import { CATALOG_ROUTE } from '@/shared/routes'
-import { sourceTypeIcon as SourceTypeIcon } from '@/features/connection'
-import { registeredSourceTypes, sourceRegistration } from '../components/sources/registry'
+import { sourceRegistration } from '../components/sources/registry'
 import type { SourceFormContext } from '../components/sourceCore/types'
 import type { SourceSetupHandle } from '../components/setup/SourceSetupRows'
 import type { SetupRowId } from '../components/sourceCore/setupTypes'
-import { scheduleSummary } from '../components/setup/scheduleSummary'
-import LibraryReviewStep, { type ReviewEntry } from '../components/LibraryReviewStep'
-import {
-  OWN_ADDRESS,
-  effectiveConnection,
-  onlyPersons,
-  privateProfileOf,
-  profileOfChoice,
-  selectableConnections,
-} from '../components/connectionChoice'
+import LibraryReviewStep from '../components/LibraryReviewStep'
+import { libraryReviewEntries } from '../components/libraryReviewEntries'
+import { profileOfChoice } from '../components/connectionChoice'
 import { PRIVATE_LIBRARY_NOTE } from '../components/privateLibrary'
-import { connectsSource, rememberConsentIntent, draftValues } from '../components/sourceConsent'
+import { rememberConsentIntent, draftValues } from '../components/sourceConsent'
 import { forgetConsentIntent } from '@/features/connection'
 import { startSourceAuthorization } from '@/features/connection'
 import { leaveFor } from '@/shared/api/leaveApp'
 import { apiErrorCode } from '@/shared/api/apiErrorDetails'
 import {
-  connectionFields,
-  ownAddressAllowed,
-  payloadUnder,
   sourceConnectionOf,
   switchConnection,
   withConnection,
   withoutFixed,
 } from '../components/sourceCore/sourceConnection'
-import { useConnectionProfileOptions } from '@/features/connection'
 import {
-  scheduleUpdateFrom,
   scheduleValuesFrom,
   validateScheduleValues,
   type ConfluenceFullSyncRhythm,
@@ -50,10 +34,9 @@ import { confirmAction } from '@/shared/stores/confirmStore'
 import { useLibraryStore } from '../stores/libraryStore'
 import { useIndexingStore } from '../stores/indexingStore'
 import { useMyCapabilities } from '@/shared/session/useMyCapabilities'
-import { AssetNameFields, useAssetSharing } from '@/features/asset'
+import { useAssetSharing } from '@/features/asset'
 import { applyPendingGrantsAfterCreation } from '@/features/asset'
 import { capabilityMissingMessage } from '@/shared/utils/labels'
-import { documentSourceTypeDescription } from '../components/sources/sourceLabels'
 import type { Capability, SourceTypeKey, PendingSourceConnection } from '@/shared/api/types'
 import {
   CONSENT_REQUIRED,
@@ -67,14 +50,16 @@ import {
   STEP_SOURCE_TYPE,
   restoredDraft,
   restoredSourceValues,
+  sourceValuesDirty,
   stepsFor,
 } from '../components/libraryCreateWizard'
 import { useSourceTypeChoice } from '../components/useSourceTypeChoice'
 import CreateSourceSetupStep from '../components/CreateSourceSetupStep'
+import CreateMasterDataStep from '../components/CreateMasterDataStep'
 import CreateSharingStep from '../components/CreateSharingStep'
-import LoadError from '@/shared/ui/states/LoadError'
-import LoadingState from '@/shared/ui/states/LoadingState'
-import { iconSize } from '@/shared/theme/tokens'
+import { libraryCreateRequest } from '../components/libraryCreateRequest'
+import CreateSourceTypeStep from '../components/CreateSourceTypeStep'
+import { useCreateConnectionChoice } from '../components/useCreateConnectionChoice'
 import { errorMessage } from '@/shared/utils/errorMessage'
 
 /**
@@ -161,48 +146,31 @@ export default function LibraryCreatePage() {
     : (sourceRegistration(sourceType)?.configuration ?? null)
   const valuesKey = configuration?.valuesKey ?? sourceType
 
-  // The profile is chosen by the wizard above the form and hands it address, auth type and defaults.
-  const descriptor = sourceTypes.find((d) => d.type === sourceType)
-  const admitsProfiles =
-    configuration !== null && descriptor !== undefined && descriptor.profileSupport !== 'FORBIDDEN'
-  const profileOptions = useConnectionProfileOptions(admitsProfiles ? sourceType : null)
-  // The private way exists only on a profile with an own connected account (ownAccount).
-  const selectable =
-    admitsProfiles && descriptor
-      ? selectableConnections(descriptor, profileOptions.options, true)
-      : []
-  const connectionChoice =
-    admitsProfiles && descriptor
-      ? effectiveConnection(
-          chosenConnections[sourceType] ?? null,
-          selectable,
-          onlyPersons(descriptor),
-        )
-      : OWN_ADDRESS
-  const privateLibrary = privateProfileOf(connectionChoice) !== null
-  const chosenProfile = profileOptions.options.find(
-    (option) => option.id === profileOfChoice(connectionChoice),
-  )
-  const connection = chosenProfile ? sourceConnectionOf(chosenProfile) : undefined
-  const consentProfile = connectsSource(chosenProfile, privateLibrary) ? chosenProfile : undefined
-  const pendingConnection =
-    consentProfile && pending?.profileId === consentProfile.id ? pending.connection : null
-  const awaitsConsent = consentProfile !== undefined && pendingConnection === null
+  const {
+    descriptor,
+    profileOptions,
+    selectable,
+    connectionChoice,
+    privateLibrary,
+    chosenProfile,
+    connection,
+    consentProfile,
+    pendingConnection,
+    awaitsConsent,
+    showConnectionSelect,
+  } = useCreateConnectionChoice({
+    sourceType,
+    configuration,
+    sourceTypes,
+    chosen: chosenConnections[sourceType] ?? null,
+    pending,
+  })
   const groupResponsible =
     consentProfile !== undefined && ownerType === 'GROUP' && selectedGroup !== null
   const steps = stepsFor(uploadLibrary, privateLibrary)
   const reviewKey = `${sourceType}|${steps.join('|')}`
   const returnToReview = reviewSteps === reviewKey
   const currentStep = steps[Math.min(activeStep, steps.length - 1)]
-  const showConnectionSelect =
-    admitsProfiles &&
-    descriptor !== undefined &&
-    !(
-      profileOptions.loaded &&
-      profileOptions.error === null &&
-      profileOptions.options.length === 0 &&
-      ownAddressAllowed(descriptor)
-    )
 
   // Types sharing a valuesKey may differ in fields: the empty values fill what is missing.
   const enteredValues = (entered: unknown): unknown =>
@@ -259,19 +227,10 @@ export default function LibraryCreatePage() {
     if (restored) forgetConsentIntent()
   }, [restored])
 
-  /** The configuration whose form keeps its values under `key`. */
-  const configurationForValues = (key: string) =>
-    registeredSourceTypes
-      .map((type) => ({ type, registered: sourceRegistration(type)?.configuration }))
-      .find(({ type, registered }) => registered && (registered.valuesKey ?? type) === key)
-      ?.registered
-
   const isDirty =
     name.trim() !== '' ||
     description.trim() !== '' ||
-    Object.entries(sourceValues).some(([key, entered]) =>
-      Boolean(configurationForValues(key)?.isDirty(entered)),
-    ) ||
+    sourceValuesDirty(sourceValues) ||
     (!privateLibrary && pendingGrants.length > 0) ||
     pending !== null
 
@@ -403,35 +362,26 @@ export default function LibraryCreatePage() {
     setSubmitting(true)
     setError(null)
     try {
-      const source = configuration
-        ? payloadUnder(configuration.toPayload(values), connectionFields(formContext))
-        : {}
-      // Creation and schedule are set atomically; an upload library gets none (only DISABLED).
-      const scheduled = !uploadLibrary
-        ? scheduleUpdateFrom(schedule, confluenceRhythm, 'create')
-        : undefined
-      const sourceSettings =
-        source.sourceSettings || scheduled?.sourceSettings
-          ? { ...source.sourceSettings, ...scheduled?.sourceSettings }
-          : undefined
-      // A private library belongs to the caller alone and carries no grant but hers.
-      const owner = privateLibrary ? 'USER' : ownerType
-      const libraryId = await createNewLibrary({
-        name: name.trim(),
-        description: description.trim() || undefined,
-        ownerType: owner,
-        ownerId: owner === 'GROUP' ? (selectedGroup?.id ?? undefined) : undefined,
-        sourceType,
-        ...(connection ? { connectionProfileId: connection.profileId } : {}),
-        ...(privateLibrary ? { privateLibrary: true } : {}),
-        ...(pendingConnection ? { pendingConnectionId: pendingConnection.id } : {}),
-        ...(pendingConnection && groupResponsible && responsibleIsGroup && selectedGroup
-          ? { sourceConnectionResponsible: { type: 'GROUP' as const, id: selectedGroup.id } }
-          : {}),
-        ...source,
-        sourceSettings,
-        ...(scheduled ? { schedule: scheduled.schedule } : {}),
-      })
+      const libraryId = await createNewLibrary(
+        libraryCreateRequest({
+          name,
+          description,
+          sourceType,
+          configuration,
+          values,
+          formContext,
+          uploadLibrary,
+          schedule,
+          confluenceRhythm,
+          privateLibrary,
+          ownerType,
+          selectedGroup,
+          connection,
+          pendingConnection,
+          groupResponsible,
+          responsibleIsGroup,
+        }),
+      )
       if (!privateLibrary) {
         await applyPendingGrantsAfterCreation('KNOWLEDGE_LIBRARY', libraryId, pendingGrants)
       }
@@ -464,59 +414,23 @@ export default function LibraryCreatePage() {
   const connectionLead = chosenProfile
     ? `Zugang „${chosenProfile.name}“${privateLibrary ? ', eigenes Konto' : ''}`
     : null
-  const reviewEntries: ReviewEntry[] = [
-    {
-      label: 'Quellart',
-      value: displayNameOf(sourceType),
-      onChange: () => changeAt(STEP_SOURCE_TYPE),
-    },
-    { label: 'Name', value: name.trim(), onChange: () => changeAt(STEP_MASTER_DATA) },
-    {
-      label: 'Beschreibung',
-      value: description.trim(),
-      onChange: () => changeAt(STEP_MASTER_DATA),
-    },
-    ...(configuration && setup
-      ? setup.sections.map((section) => ({
-          label: section.id === 'connection' ? 'Verbindung' : 'Umfang',
-          value:
-            section.id === 'connection'
-              ? [connectionLead, section.summary(values, formContext)]
-                  .filter((part) => typeof part === 'string' && part !== '')
-                  .join(' · ') || null
-              : section.summary(values, formContext),
-          onChange: () => changeAt(STEP_SOURCE_SETUP, section.id),
-        }))
-      : []),
-    ...(configuration
-      ? [
-          {
-            label: 'Zeitplan',
-            value: `${scheduleSummary(schedule, confluenceRhythm)}${startFirstRun ? ' · erste Indizierung sofort' : ''}`,
-            onChange: () => changeAt(STEP_SOURCE_SETUP, 'schedule' as const),
-          },
-        ]
-      : []),
-    ...(steps.includes(STEP_SHARING)
-      ? [
-          {
-            label: 'Eigentum',
-            value: ownerType === 'GROUP' ? `Gruppe ${selectedGroup?.name ?? ''}` : 'Mein Konto',
-            onChange: () => changeAt(STEP_SHARING),
-          },
-          {
-            label: 'Freigaben',
-            value:
-              pendingGrants.length === 0
-                ? 'keine'
-                : pendingGrants.length === 1
-                  ? '1 vorgemerkt'
-                  : `${pendingGrants.length} vorgemerkt`,
-            onChange: () => changeAt(STEP_SHARING),
-          },
-        ]
-      : []),
-  ]
+  const reviewEntries = libraryReviewEntries({
+    sourceTypeName: displayNameOf(sourceType),
+    name,
+    description,
+    configuration,
+    values,
+    formContext,
+    connectionLead,
+    schedule,
+    confluenceRhythm,
+    startFirstRun,
+    steps,
+    ownerType,
+    selectedGroup,
+    pendingGrantCount: pendingGrants.length,
+    changeAt,
+  })
   return (
     <WizardLayout
       object="Neue Wissensbibliothek"
@@ -543,39 +457,21 @@ export default function LibraryCreatePage() {
       onNext={() => void handleNext()}
       onCreate={() => void handleCreate()}
     >
-      {currentStep === STEP_SOURCE_TYPE && !sourceTypesLoaded && !sourceTypesError && (
-        <LoadingState shape="cards" count={4} />
+      {currentStep === STEP_SOURCE_TYPE && (
+        <CreateSourceTypeStep
+          loaded={sourceTypesLoaded}
+          failed={Boolean(sourceTypesError)}
+          onRetry={reloadSourceTypes}
+          shownTypes={shownTypes}
+          value={sourceType}
+          onChange={(next) => {
+            setSourceType(next)
+            setError(null)
+          }}
+          displayNameOf={displayNameOf}
+          missingFor={missingFor}
+        />
       )}
-
-      {currentStep === STEP_SOURCE_TYPE && sourceTypesError && (
-        <Box sx={{ mb: 2 }}>
-          <LoadError
-            message="Die Quellarten konnten nicht geladen werden."
-            onRetry={reloadSourceTypes}
-          />
-        </Box>
-      )}
-
-      {currentStep === STEP_SOURCE_TYPE &&
-        sourceTypesLoaded &&
-        !sourceTypesError &&
-        shownTypes.length > 0 && (
-          <ChoiceTileGroup<SourceTypeKey>
-            aria-label="Quellart wählen"
-            value={sourceType}
-            onChange={(next) => {
-              setSourceType(next)
-              setError(null)
-            }}
-            tiles={shownTypes.map((type) => ({
-              value: type,
-              label: displayNameOf(type),
-              description: documentSourceTypeDescription(type),
-              icon: <SourceTypeIcon sourceType={type} fontSize={iconSize.lg} />,
-              disabledReason: missingFor(type),
-            }))}
-          />
-        )}
 
       {currentStep === STEP_SOURCE_SETUP && setup && (
         <CreateSourceSetupStep
@@ -626,28 +522,19 @@ export default function LibraryCreatePage() {
       )}
 
       {currentStep === STEP_MASTER_DATA && (
-        <>
-          {uploadLibrary && (
-            <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-              Dokumente laden Sie nach dem Anlegen auf der Detailseite hoch — einzeln oder
-              gebündelt.
-            </Typography>
-          )}
-          <AssetNameFields
-            idPrefix="library-create"
-            name={name}
-            onNameChange={(next) => {
-              nameCheck.clear()
-              setName(next)
-              setError(null)
-            }}
-            nameError={nameCheck.error}
-            nameInputRef={nameCheck.ref}
-            description={description}
-            onDescriptionChange={setDescription}
-            namePlaceholder="z. B. Rechtsquellen Soziales"
-          />
-        </>
+        <CreateMasterDataStep
+          uploadLibrary={uploadLibrary}
+          name={name}
+          onNameChange={(next) => {
+            nameCheck.clear()
+            setName(next)
+            setError(null)
+          }}
+          nameError={nameCheck.error}
+          nameInputRef={nameCheck.ref}
+          description={description}
+          onDescriptionChange={setDescription}
+        />
       )}
 
       {currentStep === STEP_SHARING && (

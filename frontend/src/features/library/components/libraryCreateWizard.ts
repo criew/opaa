@@ -1,7 +1,7 @@
 import type { SourceTypeKey } from '@/shared/api/types'
 import { STEP_MASTER_DATA, STEP_REVIEW, type WizardSteps } from '@/shared/ui/wizard/wizardSteps'
 import { readConsentIntent, type SourceConsentIntent } from './sourceConsent'
-import { sourceRegistration } from './sources/registry'
+import { registeredSourceTypes, sourceRegistration } from './sources/registry'
 
 /**
  * The wizard's steps, one word each (guidelines 5.15): type, master data, source, sharing, check.
@@ -45,4 +45,19 @@ export function restoredSourceValues(intent: DraftIntent | null): Record<SourceT
   return {
     [configuration.valuesKey ?? type]: { ...configuration.empty, ...intent.draft.sourceValues },
   }
+}
+
+/** The configuration whose form keeps its values under `key`. */
+function configurationForValues(key: string) {
+  return registeredSourceTypes
+    .map((type) => ({ type, registered: sourceRegistration(type)?.configuration }))
+    .find(({ type, registered }) => registered && (registered.valuesKey ?? type) === key)
+    ?.registered
+}
+
+/** Whether any source form of the wizard holds values that would be lost. */
+export function sourceValuesDirty(sourceValues: Record<SourceTypeKey, unknown>): boolean {
+  return Object.entries(sourceValues).some(([key, entered]) =>
+    Boolean(configurationForValues(key)?.isDirty(entered)),
+  )
 }
