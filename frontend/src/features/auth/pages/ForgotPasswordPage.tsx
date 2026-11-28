@@ -17,10 +17,8 @@ const HEADING = 'Passwort vergessen'
 const FIELDS = ['email'] as const
 
 /**
- * Asks for a password-reset link. The acknowledgement is the same for an address with an account
- * and one without (ADR-0033, Entscheidung 11) - the page therefore has no failure case of its own
- * beyond a rejected entry and an unreachable backend. Where the installation does not offer the
- * flow, the page is not a page: it redirects, and the endpoint would answer 404 anyway.
+ * Asks for a password-reset link. The acknowledgement is the same with or without an account
+ * (ADR-0033, Entscheidung 11). Where the flow is not offered, the page redirects.
  */
 export default function ForgotPasswordPage() {
   const isLoading = useAuthStore((s) => s.isLoading)
@@ -36,8 +34,7 @@ export default function ForgotPasswordPage() {
     minLength,
   )
 
-  // "Not known yet" is not "switched off": while the configuration is still loading nothing is
-  // decided, or a reload of this page would bounce to the sign-in page before the answer arrives.
+  // Nothing is decided while the configuration loads, or a reload would bounce to the sign-in.
   if (isLoading) {
     return (
       <AuthLayout>

@@ -23,8 +23,7 @@ function nameOf(user: UserSummary): string {
 }
 
 /**
- * The stewards of a new group - like the „Verantwortlich“ section when
- * editing, only as a draft: appointing and removing take effect only with „Anlegen“.
+ * The stewards of a new group as a draft: appointing and removing take effect only with „Anlegen“.
  */
 export default function InitialStewardsSection({
   stewards,

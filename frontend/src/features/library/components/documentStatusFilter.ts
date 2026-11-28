@@ -9,10 +9,8 @@ const FILTER_STATUSES: readonly DocumentStatus[] = ['FAILED', 'PENDING']
 const MIN_ROWS = 5
 
 /**
- * The options of the toolbar's status filter, each with its number of document rows. A state is
- * offered only from five rows of the whole library on and while it shortens the list - some rows
- * are in it, but not all (guidelines 5.3); the active one stays offered, so the select can still
- * show and clear it.
+ * The status filter's options with their row counts. A state is offered from five library rows on
+ * and only while it shortens the list (guidelines 5.3); the active one always stays offered.
  */
 export function statusFilterOptions(
   counts: DocumentStatusCounts | null | undefined,

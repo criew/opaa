@@ -3,10 +3,9 @@ import LinkDialog from '@/shared/ui/dialog/LinkDialog'
 import { SHOWN_ONCE_HINT } from './localUserLabels'
 
 /**
- * The one-time display of a handover link (ADR-0033 Entscheidung 12) - as with the
- * invitation link only when the mail did not go out. A dialog of its own next to
- * {@link ./SetupLinkDialog}, because this link does something else and the warning about it is
- * a different one: whoever redeems it changes the account's identity.
+ * The one-time display of a handover link (ADR-0033 Entscheidung 12), shown only when the mail did
+ * not go out. Separate from {@link ./SetupLinkDialog} because its warning differs: redeeming it
+ * changes the account's identity.
  */
 export default function HandoverLinkDialog({
   handover,

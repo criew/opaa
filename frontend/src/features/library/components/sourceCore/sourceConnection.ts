@@ -85,10 +85,9 @@ export interface FramedRequest {
 }
 
 /**
- * What every source form derives from its context, by the same rules: with a profile the address
- * starts at the profile's server address, the secret field exists only for a sign-in that takes
- * one, and a setting the profile sets - a default - is shown read-only with the profile's value and
- * never sent.
+ * What every source form derives from its context: with a profile the address starts at the
+ * profile's server address, the secret field exists only for a sign-in that takes one, and a
+ * setting the profile fixes shows read-only and is never sent.
  */
 export interface ConnectionFields {
   connection: SourceConnection | null
@@ -135,9 +134,8 @@ export function connectionFields(context: SourceFormContext): ConnectionFields {
 }
 
 /**
- * `values` as a form under `connection` shows them: an empty address takes the profile's server
- * address, and every field named like a fixed setting takes the profile's value. Without a profile
- * the values are returned as they are.
+ * `values` as shown under `connection`: an empty address takes the profile's server address, fixed
+ * settings take the profile's value; without a profile unchanged.
  */
 export function withConnection<V>(values: V, connection: SourceConnection | null | undefined): V {
   if (!connection || values === null || typeof values !== 'object') return values
@@ -167,9 +165,8 @@ export function rebaseAddress(address: string, from: string, to: string): string
 }
 
 /**
- * The address a stored library has once connected through `next`: its own if that lies under
- * `next`, else moved from under `previousServerUrl`; `null` when it lies under neither - then it
- * has to be entered anew.
+ * The address of a stored library connected through `next`: its own if under `next`, else moved
+ * from under `previousServerUrl`; `null` under neither, so it has to be entered anew.
  */
 export function addressAfterSwitch(
   address: string | null | undefined,
@@ -182,10 +179,9 @@ export function addressAfterSwitch(
 }
 
 /**
- * `values` as they stand once the choice moves from `previous` to `next` (either `null` for the
- * own address): the fields the previous profile set fall back to `empty`, and an address that
- * does not lie under the next profile - or came from the previous one - is cleared together with
- * the `derived` fields the source read from it.
+ * `values` after the choice moves from `previous` to `next` (`null` = own address): fields the
+ * previous profile set fall back to `empty`; an address not under the next profile, or from the
+ * previous one, is cleared together with its `derived` fields.
  */
 export function switchConnection<V>(
   values: V,
@@ -236,9 +232,8 @@ function withoutDefaults(
 }
 
 /**
- * `request` as it may be sent under `connection`: no value for a setting the profile sets, and a
- * secret only where the sign-in takes one. The profile's values apply on the server, so one changed
- * there meanwhile cannot make the request differ.
+ * `request` as sendable under `connection`: no value for a profile-fixed setting, a secret only
+ * where the sign-in takes one. The server applies the profile's values.
  */
 export function framedBy<R extends FramedRequest>(
   request: R,

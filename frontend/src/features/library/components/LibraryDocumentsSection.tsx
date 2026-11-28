@@ -76,8 +76,7 @@ export default function LibraryDocumentsSection({
 
   const documents = documentsByLibrary[libraryId] ?? []
   const pageState = pageStateByLibrary[libraryId]
-  // Folders are not paged - the backend returns the folder's entire set of
-  // direct subfolders on every page, so they belong on the first page only.
+  // The backend returns all direct subfolders on every page, so they belong on the first only.
   const isFirstPage = (pageState?.page ?? 0) === 0
   const folders = isFirstPage ? (foldersByLibrary[libraryId] ?? []) : []
   const breadcrumb = breadcrumbByLibrary[libraryId] ?? []
@@ -110,9 +109,8 @@ export default function LibraryDocumentsSection({
     handleDeleteFolder,
   } = folderActions
 
-  // ADR-0022, Entscheidung 5: per-parent expansion of the attachment group. An absent key
-  // falls back to the search default - during a search every group starts expanded so an
-  // attachment hit is immediately visible.
+  // ADR-0022, Entscheidung 5: per-parent expansion of the attachment group; an absent key follows
+  // the search default (expanded during a search, so attachment hits are visible).
   const [attachmentGroupExpansion, setAttachmentGroupExpansion] = useState<Record<string, boolean>>(
     {},
   )
@@ -126,40 +124,34 @@ export default function LibraryDocumentsSection({
     onDocumentsChanged,
   })
   const { bulkDialogOpen, setBulkDialogOpen, bulkResult, setBulkResult, handleBulkDone } = bulk
-  // Opening the original is a read-only, per-click action that never touches the store -
-  // its failure and download feedback surface as global popup notifications (guidelines 5.9).
+  // Opening the original never touches the store; feedback comes as popups (guidelines 5.9).
   const documentPreview = useDocumentPreview()
   const { openDocument } = documentPreview
 
   const isUploadLibrary = sourceType === 'UPLOAD'
-  // ADR-0018/#443: a connector document only ever leaves the index because its source did too -
-  // deleting the row here does not touch that source, so the next run adds it right back. Rather
-  // than offer a delete that silently undoes itself, the action is hidden for connector libraries.
+  // ADR-0018: deleting a connector document does not touch its source, so the next run would add
+  // it back; the action is offered for UPLOAD libraries only.
   const canDelete = isUploadLibrary && canManage
-  // Folder management is UPLOAD-only, same EDITOR-or-above threshold as document upload.
+  // Folder management is UPLOAD-only, from EDITOR on like uploading.
   const canManageFolders = isUploadLibrary && canManage
-  // Whoever may edit the library's documents may correct their metadata - for every
-  // sourceType, since a metadata value hangs at the document row, not at the file.
+  // Document editors may correct metadata for every sourceType: values hang at the document row.
   const canEditMetadata = canManage
 
   useEffect(() => {
-    // uploadErrors/deleteError/error are not keyed by library - without
-    // this reset, a failure left over from a previously viewed library would keep showing.
+    // The store's errors are not keyed by library; reset so no earlier library's failure shows.
     reset()
     return () => {
       stopPolling(libraryId)
     }
   }, [libraryId, stopPolling, reset])
 
-  // after the reset above: the rows per state, for the toolbar's filter and the page's head -
-  // counted anew when a run finished; changes and settled uploads count anew in the store
+  // After the reset: the rows per state for filter and head, counted anew when a run finished.
   useEffect(() => {
     void loadStatusCounts(libraryId)
   }, [libraryId, refreshToken, loadStatusCounts])
 
-  // Any way into another list - the toolbar, a breadcrumb, a link from the page's head or another
-  // tab - leaves the shown one: its search and selection go, so a Sammelaktion never acts on rows
-  // nobody sees any more.
+  // Any way into another list drops the shown one's search and selection, so a Sammelaktion never
+  // acts on rows nobody sees any more.
   const listKey = [folderIdParam, missingFieldParam, statusParam].join('|')
   const [shownListKey, setShownListKey] = useState(listKey)
   if (shownListKey !== listKey) {
@@ -168,8 +160,7 @@ export default function LibraryDocumentsSection({
   }
 
   useEffect(() => {
-    // Reacts to the URL's folder param too - a breadcrumb click or a folder row navigates by
-    // changing the URL, and this is what turns that into a fresh load for the requested folder.
+    // Also reacts to the URL's folder param, which breadcrumbs and folder rows change.
     void loadDocuments(libraryId, {
       page: 0,
       size: DEFAULT_PAGE_SIZE,
@@ -180,7 +171,7 @@ export default function LibraryDocumentsSection({
     })
   }, [libraryId, folderIdParam, missingFieldParam, statusParam, loadDocuments])
 
-  // the „ohne …“ filter offers the library's own fields after the core fields
+  // The „ohne …“ filter offers the library's own fields after the core fields.
   const [ownFields, setOwnFields] = useState<Array<[string, string]>>([])
   useEffect(() => {
     if (!metadataEnabled) return
@@ -196,8 +187,8 @@ export default function LibraryDocumentsSection({
     }
   }, [libraryId, metadataEnabled])
 
-  // A finished indexing run bumps refreshToken: reload the view the user is looking at - same
-  // page, search and folder. The ref guard keeps unrelated dependency changes from re-firing it.
+  // A finished run bumps refreshToken: reload the current view. The ref guard keeps other
+  // dependency changes from re-firing it.
   const lastRefreshTokenRef = useRef(refreshToken)
   useEffect(() => {
     if (refreshToken === lastRefreshTokenRef.current) return
@@ -206,8 +197,7 @@ export default function LibraryDocumentsSection({
   }, [refreshToken, libraryId, loadDocuments])
 
   useEffect(() => {
-    // An invalid/foreign folderId is caught by loadDocuments, which falls back to the root -
-    // this just corrects the URL to match, dropping the dead ?folder= param.
+    // loadDocuments already fell back to the root; drop the dead ?folder= param from the URL.
     if (folderNotFoundMessage && folderIdParam) {
       const next = new URLSearchParams(searchParams)
       next.delete('folder')
@@ -216,7 +206,7 @@ export default function LibraryDocumentsSection({
   }, [folderNotFoundMessage, folderIdParam, searchParams, setSearchParams])
 
   useEffect(() => {
-    // the list shows unfiltered for a status it does not know - the URL says so too
+    // An unknown status shows unfiltered, and the URL says so too.
     if (invalidStatusParam) {
       const next = new URLSearchParams(searchParams)
       next.delete('status')
@@ -269,8 +259,7 @@ export default function LibraryDocumentsSection({
     }
   }
 
-  // Every sourceType opens through GET .../content (fetched as a Blob, since the
-  // endpoint is Bearer-authenticated and a plain <a href> cannot carry that token).
+  // Fetched as a Blob: the endpoint needs the Bearer token, which a plain <a href> cannot carry.
   async function handleOpenOriginal(document: LibraryDocumentResponse) {
     await openDocument({
       id: document.id,
@@ -281,7 +270,7 @@ export default function LibraryDocumentsSection({
     })
   }
 
-  // a library without a single document: only the empty state and its one action
+  // A library without a single document: only the empty state and its one action.
   const filtered = Boolean(pageState?.q || missingFieldParam || statusParam || folderIdParam)
   const libraryEmpty =
     !isLoading &&
@@ -290,9 +279,8 @@ export default function LibraryDocumentsSection({
     folders.length === 0 &&
     !filtered
 
-  // role="status" (polite) rather than the Alert's own assertive default: the outcome of a
-  // finished action is announced without interrupting (accessibility.md 2.8). It stays when the
-  // action emptied the library.
+  // role="status" (polite), not the Alert's assertive default (accessibility.md 2.8); it stays
+  // when the action emptied the library.
   const bulkOutcome = bulkResult && (
     <Alert
       severity={bulkResult.severity}
@@ -334,9 +322,9 @@ export default function LibraryDocumentsSection({
     )
   }
 
-  // search and filters from eight documents on, or while a filter or search is active
+  // Search and filters from eight documents on, or while filtering.
   const searchable = (pageState?.totalElements ?? 0) >= 8 || filtered
-  // the status filter answers to the counts of the whole library, not to the open folder
+  // The status filter answers to the whole library's counts, not the open folder.
   const statusOptions = statusFilterOptions(statusCounts, statusParam)
   const statusFilter =
     statusOptions.length > 0 ? (
@@ -347,7 +335,6 @@ export default function LibraryDocumentsSection({
         options={[['', 'Status'], ...statusOptions]}
       />
     ) : null
-  // a folder can be created at the root and inside any open folder
   const newFolder = canManageFolders ? (
     <Box sx={{ ml: 'auto' }}>
       <TextAction onClick={() => setNewFolderDialogOpen(true)}>Neuer Ordner</TextAction>
@@ -422,7 +409,7 @@ export default function LibraryDocumentsSection({
             </>
           ) : undefined
         }
-        // without a toolbar „Neuer Ordner“ sits in the list's head, never on a line of its own
+        // Without a toolbar „Neuer Ordner“ sits in the list's head.
         headAction={
           !searchable && (documents.length > 0 || folders.length > 0) ? newFolder : undefined
         }
@@ -437,9 +424,8 @@ export default function LibraryDocumentsSection({
           if (missingFieldParam || statusParam) setStatusFilter(null)
         }}
         breadcrumb={
-          // The Ordnerpfad stands directly above the search field, where the list it
-          // describes begins - not above the Pflege-Anker, which is bibliotheksweit.
-          // breadcrumb.length is 0 at the root and while a search is active (ADR-0020).
+          // The Ordnerpfad stands right above the search field, not above the bibliotheksweit
+          // Pflege-Anker; empty at the root and during a search (ADR-0020).
           breadcrumb.length > 0 ? (
             <LibraryFolderBreadcrumb breadcrumb={breadcrumb} onOpenFolder={navigateToFolder} />
           ) : undefined
@@ -456,8 +442,7 @@ export default function LibraryDocumentsSection({
         onToggleAllVisible={toggleAllVisible}
         onClearSelection={() => setSelectedDocumentIds([])}
         bulkActions={
-          // Every single-row action that is permitted for all selected documents - "Feld
-          // setzen" everywhere, "Löschen" wherever a single row offers it too.
+          // Every single-row action permitted for all selected documents.
           <LibraryDocumentBulkActions
             bulk={bulk}
             selectedDocumentIds={selectedDocumentIds}

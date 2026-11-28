@@ -6,11 +6,9 @@ function pdfjsAssetUrl(path: string): string {
 }
 
 /**
- * The options every PDF opens with. pdf.js 6 has no eval-based font path left, and scripting
- * exists only in its PDFViewer's scripting manager, which this viewer never loads - so an original
- * runs no JavaScript. XFA forms stay off, WebAssembly too: the app's CSP (`script-src 'self'`)
- * allows no `wasm-unsafe-eval`. JBIG2/CCITT and JPEG 2000 images - typical of scans - then decode
- * with the JavaScript fallbacks under `wasmUrl`, served from the app's own origin.
+ * The options every PDF opens with. No original runs JavaScript: pdf.js 6 has no eval font path
+ * and the scripting manager is never loaded. XFA and WebAssembly stay off (CSP has no
+ * `wasm-unsafe-eval`); scan codecs decode with the JS fallbacks under `wasmUrl`.
  */
 export function pdfLoadOptions() {
   return { enableXfa: false, useWasm: false, wasmUrl: pdfjsAssetUrl('wasm/') } as const
@@ -27,7 +25,7 @@ export async function loadPdf(data: ArrayBuffer): Promise<PDFDocumentLoadingTask
   if (pdfjs.GlobalWorkerOptions.workerSrc !== workerSrc) {
     pdfjs.GlobalWorkerOptions.workerSrc = workerSrc
   }
-  // pdf.js transfers the buffer to its worker, so it gets a copy and the caller keeps its own
+  // pdf.js transfers the buffer to its worker, so it gets a copy.
   return pdfjs.getDocument({ ...pdfLoadOptions(), data: new Uint8Array(data.slice(0)) })
 }
 

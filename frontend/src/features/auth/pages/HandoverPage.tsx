@@ -47,28 +47,19 @@ type Status =
   | 'failed'
 
 /**
- * The page behind the handover link (ADR-0033 Entscheidung 12). It runs in two visits of the
- * same route: first with the code in the URL, where it shows what would move and starts the
- * provider sign-in; then after the provider redirect, where the callback hands it the provider
- * token and it redeems - one call, and only that one, because the account under that identity must
- * not exist a moment earlier.
- *
- * The provider is the one the administration named, read from the preview - the person never picks
- * one, so nobody can end up bound to the wrong identity. There is no way back from a redemption;
- * the page says so before the button.
+ * The page behind the handover link (ADR-0033 E. 12), in two visits: with the code it previews and
+ * starts the sign-in at the provider named in the preview; after the redirect it redeems the
+ * provider token in exactly one call, which cannot be undone.
  */
 export default function HandoverPage() {
   usePageTitle('Übergabe')
-  // Reads the code and takes it out of the address bar before the first request leaves, so no
-  // referrer carries it into an access log (ADR-0033 Entscheidung 9).
+  // Removes the code from the address bar before any request (ADR-0033 Entscheidung 9).
   const token = useLinkToken()
   const navigate = useNavigate()
   const startHandoverSignIn = useAuthStore((s) => s.startHandoverSignIn)
   const completeHandover = useAuthStore((s) => s.completeHandover)
-  // Read at the first render rather than in the effect: the first paint already has to say which of
-  // the two visits this is, and a state change from inside the effect would cascade a render. The
-  // read is pure, so StrictMode's double render changes nothing; the effect below is what drops the
-  // pending handover, guarded against the double effect of the same mount.
+  // Read during the first render so the first paint knows which visit this is; the read is pure.
+  // The effect below drops the pending handover, guarded against StrictMode's double effect.
   const [pending] = useState<PendingHandover | null>(() => peekPendingHandover())
   const [status, setStatus] = useState<Status>(
     pending ? 'redeeming' : token === '' ? 'invalid' : 'loading',
@@ -103,10 +94,8 @@ export default function HandoverPage() {
       clearPendingHandover()
       clearHandoverInFlight()
       redeemHandover(pending.code, pending.providerToken).then(
-        // Two failure directions, and only the first one may read as "nothing happened": once the
-        // redemption answered, the account belongs to the provider identity whatever comes after.
-        // Taking up the session is the part that may still fail - and saying "your access is
-        // unchanged" there would send the person back to a password that no longer exists.
+        // Only a failed redemption may read as "nothing happened": once it answered, the account
+        // belongs to the provider identity even if taking up the session fails.
         () =>
           completeHandover(pending.providerToken).then(
             () => setStatus('done'),

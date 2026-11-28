@@ -35,8 +35,7 @@ export const s3Source: SourceRegistration = {
       values.secretKey !== '' ||
       values.sessionToken !== '' ||
       values.scopes.some((scope) => scope.bucket !== '' || scope.prefix !== ''),
-    // the stored key survives only on the same origin; a sign-in without a key of
-    // the library's own needs none
+    // The stored key survives only on the same origin; a sign-in without an own key needs none.
     toPayload: (values: S3SourceValues) => ({
       sourceUrl: values.sourceUrl.trim(),
       sourceCredentials: s3CredentialsOf(values),

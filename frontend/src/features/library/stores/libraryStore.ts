@@ -54,9 +54,7 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
   reset: () => set({ libraries: [], libraryDetails: {}, isLoading: false, error: null }),
 
   loadLibraries: async () => {
-    // Captured before the await below - checked again once it resolves, so a response
-    // arriving after a logout (resetAllStores) skips its write-back instead of resurrecting the
-    // previous user's libraries into the now-emptied store.
+    // Captured before the await: a response after a logout (resetAllStores) is dropped.
     const sessionEpoch = currentSessionEpoch()
     set({ isLoading: true, error: null })
     try {
@@ -86,11 +84,9 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
   createNewLibrary: async (request) => {
     const sessionEpoch = currentSessionEpoch()
     const library = await createLibrary(request)
-    // Same reasoning as loadLibraries/loadLibraryDetails above - a logout in between must
-    // not let the newly created library resurrect into the now-emptied store.
+    // A logout in between must not bring the new library back into the emptied store.
     if (isStaleSessionEpoch(sessionEpoch)) return library.id
-    // Caches the full LibraryResponse right away, so the overview can show the newly created
-    // library without an extra round trip.
+    // Cached at once, so the overview shows the new library without a round trip.
     set({ libraryDetails: { ...get().libraryDetails, [library.id]: library } })
     await get().loadLibraries()
     return library.id
@@ -104,12 +100,10 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
   deleteExistingLibrary: async (libraryId) => {
     const sessionEpoch = currentSessionEpoch()
     const outcome = await deleteLibrary(libraryId)
-    // loadLibraries() below already guards its own write-back - this direct set() needs the
-    // same guard, otherwise a logout in between still resurrects a (stale) libraryDetails map into
-    // the store reset() just cleared.
+    // This direct set() needs the same epoch guard as loadLibraries().
     if (isStaleSessionEpoch(sessionEpoch)) return outcome
     if (outcome === 'ERASURE_PENDING') {
-      // the library stays until its erasure completes; its detail now carries erasureRequestedAt
+      // The library stays until its erasure completes; its detail carries erasureRequestedAt.
       await get().loadLibraryDetails(libraryId)
       return outcome
     }
@@ -120,9 +114,7 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
     return outcome
   },
 
-  // The endpoint's response only carries {libraryId, locked} (LibraryDiagnosticsLockResponse),
-  // not the full library - merged into the cached detail rather than re-fetching it, mirroring how
-  // createNewLibrary already caches its own full response without a round trip.
+  // The response carries only {libraryId, locked}; merged into the cached detail.
   setLibraryDiagnosticsLock: async (libraryId, locked) => {
     const response = await updateLibraryDiagnosticsLock(libraryId, locked)
     const current = get().libraryDetails[libraryId]

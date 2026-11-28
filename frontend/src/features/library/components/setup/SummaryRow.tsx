@@ -17,9 +17,8 @@ const SHOWN = 5
 const PART_GUTTER = 16
 
 /**
- * The parts of a summary („täglich um 06:00 · nächster Lauf …“), each kept as a unit: a part
- * that does not fit starts a new line, and the separator before it sits in a clipped gutter -
- * no line starts or ends on „·“.
+ * The parts of a summary („täglich um 06:00 · nächster Lauf …“) as units: a part that does not fit
+ * starts a new line, its separator in a clipped gutter, so no line starts or ends on „·“.
  */
 function SummaryParts({ text }: { text: string }) {
   const parts = text.split(' · ')
@@ -99,7 +98,7 @@ export function SummaryValue({
         >
           {text ? <SummaryParts text={text} /> : emptyText}
         </Typography>
-        {/* the collective mark only where no marked entry is in sight */}
+        {/* The collective mark only where no marked entry is in sight. */}
         {status && !status.entries && !(markedItems && items.slice(0, SHOWN).some(isMarked)) && (
           <StateDot tone={status.tone} label={status.label} />
         )}
@@ -204,7 +203,7 @@ export function SummaryValue({
           display: 'flex',
           flexWrap: 'wrap',
           alignItems: 'baseline',
-          // the status dot separates target and state; no „·“ in front of it
+          // The status dot separates target and state; no „·“ in front of it.
           columnGap: 1.5,
         }}
       >
@@ -264,9 +263,8 @@ interface SummaryRowProps {
 }
 
 /**
- * One quiet row: title | summary | „Ändern“ as a text link at the shared right edge. „Ändern“
- * opens the row's fields below the summary column; the caller keeps at most one row open. Rows are
- * separated by one line below each; the first line is the tab bar's own edge.
+ * One quiet row: title | summary | „Ändern“ as a text link at the right edge, opening the fields
+ * below the summary; the caller keeps at most one row open. One line below each row.
  */
 export default function SummaryRow({
   id,
@@ -288,7 +286,7 @@ export default function SummaryRow({
       component="section"
       aria-labelledby={`${id}-title`}
       data-row={id}
-      // an anchor below the sticky header of the narrow layout
+      // An anchor below the sticky header of the narrow layout.
       sx={{ borderBottom: 1, borderColor: 'divider', py: 2, scrollMarginTop: { xs: 72, sm: 16 } }}
     >
       <Box sx={ROW_GRID}>

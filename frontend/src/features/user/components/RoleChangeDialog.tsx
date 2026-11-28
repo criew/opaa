@@ -25,11 +25,9 @@ interface RoleChangeDialogProps {
 }
 
 /**
- * Change an account's role - for provider accounts the one path, for local ones it is
- * also in the edit dialog. The role endpoint is the same for both (ADR-0033, Entscheidung
- * 11); its two rejections - provider-managed role, last login-capable system administrator -
- * appear here as a sentence with the next step instead of a status code. A change demands a recent
- * sign-in: its refusal opens the confirmation, after which the same change is sent again.
+ * Changes an account's role over the one role endpoint (ADR-0033, Entscheidung 11). Its two
+ * rejections (provider-managed role, last login-capable system administrator) appear as a sentence
+ * with the next step. A refused recent sign-in opens the confirmation, then the change is resent.
  */
 export default function RoleChangeDialog({ account, onClose }: RoleChangeDialogProps) {
   const changeRole = useUserAdminStore((s) => s.changeRole)
@@ -43,7 +41,6 @@ export default function RoleChangeDialog({ account, onClose }: RoleChangeDialogP
 
   async function save(afterConfirmation = false) {
     if (!account) return
-    // nothing changed: there is nothing to save, the dialog just closes
     if (selected === account.systemRole) {
       onClose()
       return

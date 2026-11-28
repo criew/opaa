@@ -40,9 +40,8 @@ export interface SourceFormContext {
 }
 
 /**
- * Everything the frontend knows about one connector's configuration, registered once under its
- * type key (ADR-0038): the setup rows with their starting values and request fields, and what the
- * Reiter „Quelle" shows below them.
+ * Everything the frontend knows about one connector's configuration, registered under its type key
+ * (ADR-0038): setup rows with starting values and request fields, and the Reiter „Quelle" extras.
  */
 export interface SourceConfiguration<V> {
   /** The values of a new library. */

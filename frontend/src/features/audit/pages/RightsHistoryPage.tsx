@@ -48,10 +48,9 @@ function toInstant(localValue: string): string {
 }
 
 /**
- * The point-in-time report from the rights history: who was allowed to read exactly this object
- * in exactly this period. There is deliberately no search across several objects and no entry
- * via a person — both would assemble a rights profile without authorization. The time window is
- * mandatory, so is the reason, and every request is logged afterwards.
+ * The point-in-time report: who was allowed to read exactly this object in exactly this period.
+ * No search across objects and no entry via a person, as both would assemble a rights profile.
+ * Time window and reason are mandatory; every request is logged.
  */
 export default function RightsHistoryPage() {
   const isAuditor = useAuthStore((s) => s.user?.systemRole === 'AUDITOR')

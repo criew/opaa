@@ -41,10 +41,9 @@ export interface S3ScopeInput {
 }
 
 /**
- * Everything the S3 source configuration consists of (ADR-0027): the endpoint, region and
- * addressing style, the static key, the verification state, one to fifty scopes and the key
- * patterns. Owned by the wizard or the rows of the Reiter „Quelle“, which change it through
- * onChange. Patterns are kept as one text with one pattern per line.
+ * The S3 form values (ADR-0027): endpoint, region, addressing style, static key, verification
+ * state, one to fifty scopes and the key patterns (one text, one per line); owned by the wizard or
+ * the rows of the Reiter „Quelle“.
  */
 export interface S3SourceValues {
   provider: S3Provider
@@ -275,9 +274,8 @@ export function validateS3Prefix(raw: string): string | null {
 }
 
 /**
- * The S3 stages in order (ADR-0027): endpoint, key, at least one valid, non-overlapping scope,
- * usable patterns - the first missing one is the message, so the wizard points at the next step.
- * `credentialsMayBeStored` is edit mode with a stored key: the key fields may stay empty then.
+ * The S3 stages in order (ADR-0027): endpoint, key, a valid non-overlapping scope, usable patterns;
+ * the first missing one is the message. `credentialsMayBeStored` lets the key fields stay empty.
  */
 export function validateS3Values(
   values: S3SourceValues | undefined,

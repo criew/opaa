@@ -17,36 +17,18 @@ const PASSAGE_HIGHLIGHT = 'opaa-passage'
 type MarkState = 'none' | 'marked' | 'scrolled' | 'not-found' | 'no-anchor'
 
 interface DocumentTextPreviewDialogProps {
-  /** `null` keeps the dialog closed - the last previewed document's content stays out of the DOM once
-   *  closed rather than lingering hidden. Named `previewDocument`, not `document` - the latter
-   *  would shadow the global `document` inside this component's scope. */
+  /** `null` closes the dialog and keeps the content out of the DOM; not `document`, the global. */
   previewDocument: TextPreviewResult | null
   onClose: () => void
 }
 
-// MUI's Dialog does not wire `aria-labelledby` to its DialogTitle
-// automatically - without an explicit, matching id pair, the dialog's accessible name falls back
-// to nothing a screen reader can announce on open.
+// MUI's Dialog does not wire `aria-labelledby` to its DialogTitle; the id pair names the dialog.
 const TITLE_ID = 'document-preview-title'
 
 /**
- * The client-side preview for Markdown/plain text originals ("Dokument öffnen" on a `.md`/
- * `.txt` Fundstelle) - a `text/markdown` or `text/plain` blob would otherwise render as raw,
- * unformatted text or trigger a silent download depending on the browser, neither of which is the
- * "Beleg bis ins Original prüfen" moment the ticket asks for.
- *
- * Security (mirrors the blob preview allowlist in documentContent.ts for a different attack surface):
- * Markdown renders through {@link MarkdownRenderer}, which never enables `rehype-raw` - any literal
- * `<script>`/`<img onerror=...>` in the source text is therefore parsed as inert text, not HTML.
- * URLs are kept as written; MarkdownRenderer's own link component makes only http(s) links to
- * allowed origins clickable (`javascript:` stays text) and its image component never loads an image.
- * Plain text never goes through Markdown parsing at all - it renders as a single React text node,
- * which React itself escapes.
- *
- * `preserveCitationMarkers`: this is a document's own original content, not a
- * chat answer - MarkdownRenderer's default citation-marker handling (stripping/resolving
- * `【source: …】` runs) does not apply here, and a coincidental such run in the source text must
- * render exactly as written.
+ * Client-side preview of Markdown/plain text originals. Security: no `rehype-raw`, so source HTML
+ * stays inert; only allowed http(s) links are clickable, images never load; plain text is one
+ * React text node. `preserveCitationMarkers` keeps `【source: …】` runs as written.
  */
 export default function DocumentTextPreviewDialog({
   previewDocument,
@@ -54,10 +36,9 @@ export default function DocumentTextPreviewDialog({
 }: DocumentTextPreviewDialogProps) {
   const [mark, setMark] = useState<{ of: TextPreviewResult; state: MarkState } | null>(null)
 
-  // The cited passage is marked with the CSS Custom Highlight API, which paints a Range without
-  // touching the rendered DOM. A ref callback, so it runs once the content is in the DOM and again
-  // for each newly previewed document; later re-renders of the Markdown (link targets loading)
-  // replace text nodes, so a mutation marks the passage anew - the view jumps to it only once.
+  // Marks the cited passage with the CSS Custom Highlight API, without touching the DOM. The ref
+  // callback runs per previewed document; re-renders replacing text nodes mark it anew via a
+  // mutation, while the view jumps to it only once.
   const markPassage = useCallback(
     (content: HTMLElement | null) => {
       const anchor = previewDocument?.anchor
@@ -168,9 +149,8 @@ export default function DocumentTextPreviewDialog({
 }
 
 /**
- * Scrolls `content` so the passage starts in the middle of the view - by the range's own position,
- * since the element around it may be a whole `<pre>` - and moves focus to the block that holds it,
- * so a screen reader continues reading there.
+ * Scrolls the passage to the middle of the view by the range's own position (its element may be a
+ * whole `<pre>`) and focuses the block that holds it, so a screen reader continues there.
  */
 function scrollToPassage(content: HTMLElement, range: Range) {
   const rect = range.getBoundingClientRect?.()

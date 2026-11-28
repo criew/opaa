@@ -23,25 +23,17 @@ const HEADING = 'Passwort festlegen'
 const MISMATCH_MESSAGE = 'Die beiden Eingaben stimmen nicht überein.'
 /** The fields this form can show an error at, in the order the focus walks them. */
 const FIELDS = ['displayName', 'newPassword', 'repeatedPassword'] as const
-/**
- * A backend that does not know the endpoint yet (rolling update) answers 401 or 404, which the API
- * call reports as FlowUnavailableError; the link is untouched.
- */
+/** During a rolling update the call reports FlowUnavailableError; the link is untouched. */
 const NOT_YET_AVAILABLE_MESSAGE =
   'Die Bestätigung ist gerade nicht möglich. Ihr Link ist dadurch nicht verbraucht — versuchen Sie es in einigen Minuten erneut.'
 
 /**
- * The page behind the verification link of a self-registration (ADR-0033, Entscheidung 11). The
- * registration carries no password and only a provisional name: the person chooses both here, and
- * the one request confirms the address and sets them together - so only who holds the mailbox
- * decides them. The link
- * itself is a plain `GET`; nothing is sent before the form is submitted, and a refused password
- * leaves the link open. Reachable whatever the self-service switches say.
+ * The page behind a self-registration's verification link (ADR-0033, E. 11): one request confirms
+ * the address and sets name and password, so only the mailbox holder chooses them. Opening the link
+ * sends nothing; a refused password leaves it open. Independent of the self-service switches.
  */
 export default function VerifyEmailPage() {
-  // Reads the token and takes it out of the address bar before this page's first request leaves, so
-  // no referrer carries it. A reload then has no token and reads as an invalid link - the link from
-  // the mail is the way back (see useLinkToken).
+  // Removes the token from the address bar before any request (see useLinkToken).
   const token = useLinkToken()
   const isLoading = useAuthStore((s) => s.isLoading)
   const minLength = useAuthStore((s) => s.localAccounts.passwordMinLength)
@@ -69,8 +61,7 @@ export default function VerifyEmailPage() {
 
   async function confirmAddress() {
     await confirmRegistration(token, displayName.trim(), password)
-    // The backend ended every session of the account; a local one still held by this tab would
-    // otherwise follow "Zur Anmeldung" into the application with a dead token.
+    // The backend ended every session of the account; drop a local one held by this tab.
     if (sessionKind === 'local') expireSession('session_revoked:password_changed')
     setDone(true)
   }
@@ -101,8 +92,7 @@ export default function VerifyEmailPage() {
     )
   }
 
-  // The form shows the policy from the configuration; it must not show the default while that is
-  // still on its way.
+  // Never show the default policy while the configuration loads.
   if (isLoading) {
     return (
       <AuthLayout>

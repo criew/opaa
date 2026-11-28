@@ -8,10 +8,8 @@ import OriginTag from '@/shared/ui/list/OriginTag'
 import { groupOriginExplanation } from './groupListLabels'
 
 /**
- * The origin of a group, built like the origin of an account: „Intern" for a
- * group of this installation, building and provider name for a group of an identity provider.
- * Behind the provider an info icon explains in full sentences what this origin means for the
- * members - so the kind of a group needs no column of its own.
+ * The origin of a group: „Intern", or building and provider name, followed by an info icon that
+ * explains what this origin means for the members.
  */
 export default function GroupOriginTag({ group }: { group: GroupListResponse }) {
   const internal = !group.provider

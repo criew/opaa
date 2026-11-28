@@ -35,9 +35,8 @@ function termWords(quote: string, fromEnd: boolean): string[] {
 }
 
 /**
- * `url` with a text fragment (`#:~:text=<start>,<end>`) that lets the browser scroll to the cited
- * passage and highlight it. A browser without text fragments, or a page whose text no longer
- * matches, simply opens the page as before. An existing fragment is kept, as the spec allows.
+ * `url` with a text fragment (`#:~:text=<start>,<end>`) so the browser scrolls to and highlights
+ * the passage; otherwise the page opens as before. An existing fragment is kept.
  */
 export function withTextFragment(url: string, anchor: ChunkAnchor | null | undefined): string {
   const start = anchor?.quoteStart ? termWords(anchor.quoteStart, false) : []

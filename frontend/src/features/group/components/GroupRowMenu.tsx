@@ -21,11 +21,9 @@ interface GroupRowMenuProps {
 }
 
 /**
- * A group's row menu, built like an account's: Bearbeiten, Mitglieder and
- * „Rechte übertragen" open their dialog; „Deaktivieren" or „Reaktivieren" (internal
- * groups only) and „Löschen" (last, below a divider) present their quantified consequence
- * beforehand in the confirmation overlay. An entry that does not apply to this group is dimmed
- * and names the reason.
+ * A group's row menu: Bearbeiten, Mitglieder and „Rechte übertragen" open their dialog;
+ * „Deaktivieren"/„Reaktivieren" (internal groups only) and „Löschen" confirm with their quantified
+ * consequence. An entry that does not apply is dimmed and names the reason.
  */
 export default function GroupRowMenu({
   group,

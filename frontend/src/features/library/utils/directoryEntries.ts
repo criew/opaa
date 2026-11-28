@@ -1,38 +1,20 @@
-// Recursively resolves a drag-and-drop DataTransferItemList into
-// individual files with their relative path within the dropped structure - lets LibraryDetailPage
-// upload a whole dragged-and-dropped folder tree one file at a time while preserving the structure
-// it was dropped with (uploaded via each file's own `folderPath`, materialized idempotently by the
-// backend - see LibraryDocumentService#uploadDocument).
-//
-// Uses the non-standard but universally supported `DataTransferItem.webkitGetAsEntry()` API rather
-// than the plain `DataTransferItem.getAsFile()` every other upload path already uses, because a
-// directory entry has no File representation of its own: only walking
-// `FileSystemDirectoryEntry.createReader()` uncovers the files inside it.
-//
-// `webkitGetAsEntry()` itself must be called synchronously, before any `await` - browsers only
-// keep a drop event's DataTransferItemList valid for the duration of the synchronous event
-// handler, and calling it after this module's own internal `await`s would silently return `null`
-// for every item. `resolveDroppedItems` therefore collects every entry up front (a plain,
-// synchronous loop) before its own recursive resolution ever awaits anything.
+// Resolves a dropped DataTransferItemList into files with their path inside the dropped structure,
+// uploaded via `folderPath`. Uses `webkitGetAsEntry()`, as only a directory entry's reader reveals
+// its files. That call must happen synchronously, before any `await` (the list is only valid during
+// the event handler), so `resolveDroppedItems` collects every entry before resolving.
 
 export interface ResolvedDroppedFile {
   file: File
-  /**
-   * Path within the dropped structure, "/"-separated, not including the file's own name - e.g.
-   * "Protokolle/2026" for a file dropped as part of "Protokolle/2026/Januar.pdf", or "" for a
-   * plain file dropped directly (no enclosing directory at all).
-   */
+  /** Path inside the dropped structure without the file name ("Protokolle/2026"), "" at top level. */
   relativePath: string
 }
 
 export interface ResolveDroppedItemsResult {
   files: ResolvedDroppedFile[]
   /**
-   * How many entries (individual files, or whole subtrees under an unreadable directory) could
-   * not be read - a permission error, or a file removed/moved on disk
-   * between the drop and this read, must not silently abort the rest of a large drop. Counted
-   * here rather than thrown, so the caller can still upload everything that *did* resolve and
-   * report the rest in one collective message.
+   * Entries (files, or whole subtrees under an unreadable directory) that could not be read;
+   * counted rather than thrown, so the rest of a large drop still uploads and the caller reports
+   * the failures in one message.
    */
   failedCount: number
 }
@@ -65,11 +47,9 @@ interface DataTransferItemWithEntry {
 }
 
 /**
- * Resolves every item of a drop event's `DataTransferItemList` - see this module's own header.
- * Never rejects on its own account of a single unreadable entry (see `collectEntry`/{@link
- * ResolveDroppedItemsResult.failedCount}) - a caller should still wrap the call itself in a
- * `.catch` for a genuinely unexpected failure (e.g. `webkitGetAsEntry` throwing outright on some
- * browser), which none of the per-entry handling below can guard against.
+ * Resolves every item of a drop's `DataTransferItemList` (see the module header). A single
+ * unreadable entry never rejects (see {@link ResolveDroppedItemsResult.failedCount}); callers still
+ * `.catch` truly unexpected failures such as `webkitGetAsEntry` throwing.
  */
 export async function resolveDroppedItems(
   items: ArrayLike<DataTransferItemWithEntry>,
@@ -83,10 +63,7 @@ export async function resolveDroppedItems(
       entries.push(entry)
       continue
     }
-    // A browser without webkitGetAsEntry support (or an item it returns null for, e.g. a plain
-    // file whose entry API is unavailable) falls back to the File the item also carries directly,
-    // treated as a root-level file with no enclosing directory - the same shape a plain (non-
-    // folder) drop already produces.
+    // Without an entry (no webkitGetAsEntry support) the item's File is a root-level file.
     const file = item.getAsFile()
     if (file) {
       entries.push(fileEntryFallback(file))
@@ -111,10 +88,8 @@ function fileEntryFallback(file: File): FileSystemFileEntryLike {
 }
 
 /**
- * @returns how many entries under (and including) `entry` could not be read - a single
- *   unreadable file, or a whole unreadable subdirectory, is counted and skipped rather than
- *   rejecting the promise chain this is part of, which would otherwise abort every sibling/later
- *   entry `resolveDroppedItems`'s own loop still has left to process.
+ * @returns how many entries under (and including) `entry` could not be read; unreadable files or
+ *   subdirectories are counted and skipped, so the remaining siblings are still processed.
  */
 async function collectEntry(
   entry: FileSystemEntryLike,
@@ -136,8 +111,7 @@ async function collectEntry(
     try {
       children = await readAllEntries((entry as FileSystemDirectoryEntryLike).createReader())
     } catch {
-      // The directory itself could not be listed at all (e.g. a permission error) - the whole
-      // subtree counts as one failure rather than silently vanishing without a trace.
+      // An unlistable directory counts its whole subtree as one failure.
       return 1
     }
     let failedCount = 0
@@ -154,11 +128,8 @@ function entryToFile(entry: FileSystemFileEntryLike): Promise<File> {
 }
 
 /**
- * `readEntries` only ever returns one batch at a time (browser-dependent, commonly ~100 entries) -
- * a directory with more entries than that requires calling it again, repeatedly, until it finally
- * answers with an empty array. Easy to miss in testing since a small directory never triggers a
- * second batch, but a real Aktenordner with hundreds of files would otherwise silently lose
- * everything past the first batch.
+ * `readEntries` returns one batch at a time (often ~100 entries), so it is called until it answers
+ * with an empty array; otherwise large folders lose everything past the first batch.
  */
 function readAllEntries(reader: FileSystemDirectoryReaderLike): Promise<FileSystemEntryLike[]> {
   return new Promise((resolve, reject) => {
@@ -178,26 +149,17 @@ function readAllEntries(reader: FileSystemDirectoryReaderLike): Promise<FileSyst
 }
 
 /**
- * The `webkitdirectory` file-input counterpart to `resolveDroppedItems` above: a file
- * selected that way carries its full path within the selected directory as `webkitRelativePath`
- * (e.g. "Protokolle/2026/Januar.pdf") - this strips the file's own name off the end, leaving just
- * the directory portion ("Protokolle/2026"), the same shape `ResolvedDroppedFile.relativePath`
- * already has. Returns "" for a bare file name with no directory portion at all (should not happen
- * for a `webkitdirectory` selection, but a defensive fallback rather than a leading/trailing "/").
+ * The directory part of a `webkitdirectory` file's `webkitRelativePath` ("Protokolle/2026" for
+ * "Protokolle/2026/Januar.pdf"), shaped like `ResolvedDroppedFile.relativePath`; "" without one.
  */
 export function directoryPathFromWebkitRelativePath(webkitRelativePath: string): string {
   const lastSlash = webkitRelativePath.lastIndexOf('/')
   return lastSlash === -1 ? '' : webkitRelativePath.slice(0, lastSlash)
 }
 
-// A real OS folder routinely carries files nobody dragged there on
-// purpose - a browser's `accept` attribute is not reliably enforced for a `webkitdirectory`
-// selection at all, and neither it nor a drop's `DataTransferItem.webkitGetAsEntry()` walk ever
-// filters by format on their own. Treated as two different things: well-known OS/desktop metadata
-// files are dropped silently (nobody dragged "Thumbs.db" into a document library on purpose, and
-// naming it in a summary would only be noise), while every other unsupported format is counted and
-// reported as one collective summary message - naming three hundred individual rejected files
-// would be worse than naming none.
+// Folder selections and drops are not filtered by format (`accept` is not enforced for
+// `webkitdirectory`). Well-known OS metadata files are dropped silently; every other unsupported
+// format is counted and reported in one collective message.
 const SYSTEM_FILE_NAMES = new Set(['thumbs.db', '.ds_store', 'desktop.ini'])
 
 /** Whether `fileName` is a well-known OS/desktop metadata file - see the constant above. */
@@ -206,11 +168,8 @@ export function isSystemFile(fileName: string): boolean {
 }
 
 /**
- * Splits `entries` into those whose file name matches one of `acceptedExtensions` (the same
- * comma-separated shape `LibraryDetailPage`'s own `ACCEPTED_FILE_EXTENSIONS`/the file input's
- * `accept` attribute already use) and a count of how many were skipped for not matching - a
- * well-known system file (see `isSystemFile`) is dropped silently and counted in neither list, the
- * same way it would be if a person had simply never dragged it in.
+ * Splits `entries` into those matching `acceptedExtensions` (the comma-separated `accept` shape)
+ * and a count of skipped ones; system files (`isSystemFile`) are dropped and counted in neither.
  */
 export function filterAcceptedFiles<T extends { file: File }>(
   entries: T[],

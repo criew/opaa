@@ -24,7 +24,7 @@ import type {
 } from '@/shared/api/types'
 import { apiClient as client, apiRequest, normalizeError } from '@/shared/api/api'
 
-// manual metadata correction - every core field of a document with its provenance.
+// Every core field of a document with its provenance, for manual correction.
 export async function getDocumentMetadata(
   libraryId: string,
   documentId: string,
@@ -154,9 +154,8 @@ export async function updateLibraryMetadataField(
 }
 
 /**
- * Retires the field and works its documents off in Chargen. 204 means the field is already gone,
- * 202 carries the remaining work - the caller then continues with
- * {@link runLibraryMetadataSchemaChanges}.
+ * Retires the field and works off its documents in Chargen: 204 means it is gone, 202 carries the
+ * remaining work to continue with {@link runLibraryMetadataSchemaChanges}.
  */
 export async function deleteLibraryMetadataField(
   libraryId: string,
@@ -173,9 +172,8 @@ export async function deleteLibraryMetadataField(
 }
 
 /**
- * One Charge of the library's pending value mappings and field deletions, repeated until
- * `complete` exactly like the Nachlauf batches: stopping the repetition is the pause, the next
- * call the resumption, and a Charge over documents already rewritten does nothing.
+ * One Charge of the pending value mappings and field deletions, repeated until `complete`:
+ * stopping is the pause, the next call resumes, and a Charge over rewritten documents does nothing.
  */
 export async function runLibraryMetadataSchemaChanges(
   libraryId: string,

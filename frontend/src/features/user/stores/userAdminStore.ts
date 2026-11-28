@@ -104,11 +104,7 @@ interface UserAdminState {
   reset: () => void
   /** Loads the page the current {@link AccountFilters} describe. */
   loadAccounts: (options?: { keepCount?: boolean }) => Promise<void>
-  /**
-   * Merges `patch` into the filters and reloads. Every change but an explicit page jump returns
-   * to the first page: a filter that narrows the result would otherwise land on a page that no
-   * longer exists and show an empty list.
-   */
+  /** Merges `patch` into the filters and reloads; every change but a page jump resets to page 1. */
   setFilters: (patch: Partial<AccountFilters>) => Promise<void>
   loadSummary: () => Promise<void>
   loadSettings: () => Promise<void>
@@ -133,7 +129,7 @@ interface UserAdminState {
   changeRole: (id: string, role: SystemRole) => Promise<UserInfo>
   /**
    * Adopts a local mutation's own row and refreshes the review counts; internal to the store.
-   * `sessionEpoch` is the epoch the caller captured **before** its request (Nachprüfung N2).
+   * `sessionEpoch` is the epoch the caller captured **before** its request.
    */
   patchRow: (sessionEpoch: number, updated: LocalUserResponse) => Promise<void>
 }
@@ -169,21 +165,13 @@ function withLocal(account: AccountResponse, local: LocalUserResponse): AccountR
   }
 }
 
-/**
- * Monotone counter over `loadAccounts` calls: typing in the search field faster than the answers
- * arrive must leave the last query's page in the table, not the one whose response was slowest.
- */
+/** Monotone counter over `loadAccounts` calls: only the latest query's answer is adopted. */
 let listRequestSequence = 0
 
 /**
- * The account administration of the Systemverwaltung (ADR-0033 Entscheidungen 4
- * and 11): the list of every account with its filters, the review counts of the local accounts
- * and the settings of the local sign-in.
- *
- * Unlike {@link useOidcProviderStore} the list is **not** patched from a mutation's own response
- * alone: every act can move a row out of the current filter (a locked account under „Zustand:
- * Aktiv", a deleted one) and changes the review counts, so a mutation adopts the returned row
- * *and* reloads counts; creating and deleting reload the page itself.
+ * The account administration (ADR-0033 E. 4 and 11): account list, review counts and local sign-in
+ * settings. A mutation adopts its returned row *and* reloads the counts, since it can move a row
+ * out of the filter; creating and deleting reload the page.
  */
 export const useUserAdminStore = create<UserAdminState>((set, get) => ({
   ...emptyState,
@@ -201,9 +189,8 @@ export const useUserAdminStore = create<UserAdminState>((set, get) => ({
     const { query, providerType, providerId, status, role, review, sort, direction, page } =
       get().filters
     set({ isLoading: true, error: null })
-    // The count beside the title needs the unfiltered total. A filter change reuses the known
-    // one; every other load (first, retry, after a write) counts again. A failed count falls
-    // back to the total of the filtered list instead of failing the list.
+    // The unfiltered total is reused on a filter change and counted again on every other load;
+    // a failed count falls back to the filtered total.
     const known = options?.keepCount && !get().countFailed ? get().overallTotal : null
     const overall = !narrowsAccounts(get().filters)
       ? null
@@ -259,8 +246,7 @@ export const useUserAdminStore = create<UserAdminState>((set, get) => ({
       if (isStaleSessionEpoch(sessionEpoch)) return
       set({ summary })
     } catch {
-      // The notice is an addition to the list, not a precondition of it: a failed count must not
-      // replace the table with an error the list itself does not have.
+      // A failed count must not replace the table with an error.
       if (isStaleSessionEpoch(sessionEpoch)) return
       set({ summary: null })
     }
@@ -283,12 +269,8 @@ export const useUserAdminStore = create<UserAdminState>((set, get) => ({
   },
 
   /*
-   * The mutations check the session epoch as well before writing back: a
-   * request that answers only after a logout would otherwise write data of the
-   * previous account into a just emptied store. The epoch is captured **before** the
-   * `await` for that - captured after the request it would always be the new one and the
-   * comparison without effect (re-check N2). The error is rethrown, so that the caller can show
-   * its message.
+   * Mutations check the session epoch, captured **before** the `await`, so an answer arriving
+   * after a logout is not written into the emptied store. Errors are rethrown for the caller.
    */
   saveSettings: async (request) => {
     const sessionEpoch = currentSessionEpoch()
@@ -349,7 +331,7 @@ export const useUserAdminStore = create<UserAdminState>((set, get) => ({
 
   resetUserPassword: async (id) => requestLocalUserPasswordReset(id),
 
-  // Nothing to patch into the list: the account stays exactly as it is until the person redeems.
+  // Nothing to patch: the account stays as it is until the person redeems.
   requestHandover: async (id, providerId, reason) =>
     requestLocalUserHandover(id, providerId, reason),
 

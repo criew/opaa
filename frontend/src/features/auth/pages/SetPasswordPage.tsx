@@ -24,16 +24,12 @@ const MISMATCH_MESSAGE = 'Die beiden Eingaben stimmen nicht überein.'
 const FIELDS = ['newPassword', 'repeatedPassword'] as const
 
 /**
- * Redeems the link of an invitation or of a password reset - one page for both, with a heading that
- * says neither (ADR-0033, Entscheidung 11): the backend treats the two purposes alike, and a
- * heading that guessed wrong would contradict the mail the person is holding. Reachable at all
- * times, even with the self-service switches off: a link an administrator handed out must not run
- * into a redirect.
+ * Redeems an invitation or password-reset link, one page for both with a neutral heading
+ * (ADR-0033, Entscheidung 11). Reachable even with the self-service switches off, so a link an
+ * administrator handed out still works.
  */
 export default function SetPasswordPage() {
-  // Reads the token and takes it out of the address bar at once, before any request of this page
-  // can carry it in a referrer. A reload therefore has no token any more and reads as an invalid
-  // link - see useLinkToken for why that is the cheaper consequence.
+  // Removes the token from the address bar before any request (see useLinkToken).
   const token = useLinkToken()
   const isLoading = useAuthStore((s) => s.isLoading)
   const minLength = useAuthStore((s) => s.localAccounts.passwordMinLength)
@@ -56,9 +52,8 @@ export default function SetPasswordPage() {
 
   async function redeem() {
     await setPassword(token, password)
-    // The backend revoked every session of the account when it accepted the link. A tab that
-    // still held a local one would otherwise follow "Zur Anmeldung" into the application with a
-    // dead token; ending it here makes the link land on the sign-in page, with the reason.
+    // The backend revoked every session of the account; ending a local one here keeps
+    // "Zur Anmeldung" from entering the application with a dead token.
     if (sessionKind === 'local') expireSession('session_revoked:password_changed')
     setDone(true)
   }
@@ -73,9 +68,7 @@ export default function SetPasswordPage() {
     )
   }
 
-  // Both branches below read the configuration: the policy the form shows, and whether there is a
-  // self-service way to a new link. Neither may be answered from the switched-off default while
-  // the configuration is still on its way.
+  // Policy and self-service link both depend on the configuration; never answer from the default.
   if (isLoading) {
     return (
       <AuthLayout>
@@ -84,8 +77,7 @@ export default function SetPasswordPage() {
     )
   }
 
-  // A missing token and a refused one read the same: both mean "this link does not work", and a
-  // person who opened a truncated link is in exactly the same position as one with an expired one.
+  // A missing token reads the same as a refused one: the link does not work.
   if (linkInvalid || token === '') {
     return (
       <AuthLayout>

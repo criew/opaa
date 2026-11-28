@@ -37,9 +37,8 @@ interface GroupFormFieldsProps {
 }
 
 /**
- * The fields of a group, shared by „Gruppe anlegen“ and „Bearbeiten“: name,
- * description, sharing and - only for the system administration - the protection. Both dialogs
- * thus look alike and speak the same language.
+ * The fields of a group, shared by „Gruppe anlegen“ and „Bearbeiten“: name, description, sharing
+ * and, for the system administration only, the protection.
  */
 export default function GroupFormFields({
   values,

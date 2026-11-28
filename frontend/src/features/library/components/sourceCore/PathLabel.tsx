@@ -4,8 +4,8 @@ import Tooltip from '@mui/material/Tooltip'
 import { PATH_SEPARATOR } from './paths'
 
 /**
- * A name or path on one line. Too long, it is cut in the middle: the leading segments give way
- * first, the last segment keeps its full width. The full text shows as a tooltip only when something is cut.
+ * A name or path on one line, cut in the middle when too long: leading segments give way first,
+ * the last keeps its width. The tooltip shows the full text only when something is cut.
  */
 export default function PathLabel({ path }: { path: string }) {
   const ref = useRef<HTMLSpanElement>(null)
@@ -37,7 +37,7 @@ export default function PathLabel({ path }: { path: string }) {
           component="span"
           sx={{
             ...ellipsis,
-            // the last segment never gives way to the head; only a segment wider than the line is cut
+            // The last segment never gives way to the head; only one wider than the line is cut.
             flex: head ? '0 0 auto' : '1 1 auto',
             maxWidth: head ? 'calc(100% - 1.5em)' : '100%',
             minWidth: 0,

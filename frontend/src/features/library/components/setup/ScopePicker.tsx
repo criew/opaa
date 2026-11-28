@@ -37,9 +37,8 @@ interface ScopePickerProps {
   value: SelectionItem[]
   onChange: (items: SelectionItem[]) => void
   /**
-   * The radio pair „Alle … / Nur ausgewählte …“, where the source can be read whole: `hint` stands
-   * under „Alle“ while it is chosen, `content` below it (what „Alle“ still needs, a SharePoint
-   * site); `unavailable` disables „Alle“ and says why.
+   * The radio pair „Alle … / Nur ausgewählte …“ where the source can be read whole: `hint` under
+   * „Alle“ while chosen, `content` below it (e.g. a SharePoint site); `unavailable` disables „Alle“.
    */
   all?: {
     active: boolean
@@ -74,9 +73,9 @@ function TextLink({ onClick, children }: { onClick: () => void; children: string
 }
 
 /**
- * The element „Umfang“ of every connector: the radio pair where the source can be read whole, up to
- * seven flat entries as checkboxes in place, otherwise the chosen entries as a list with the link
- * „<Objekte> auswählen …“ into the shared selection dialog.
+ * The element „Umfang“ of every connector: the „Alle“ radio pair where possible, up to seven flat
+ * entries as checkboxes in place, otherwise the chosen entries with a link into the selection
+ * dialog.
  */
 export default function ScopePicker({
   id,

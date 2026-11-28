@@ -83,10 +83,9 @@ export interface LibrarySourceSectionProps {
 }
 
 /**
- * The Reiter „Quelle" of a connector library: the rows Verbindung, Umfang and Zeitplan of its
- * setup, then - behind the MANAGER bar - webhook or events and the **Läufe**. A type this client
- * has no registration for shows **Anbindung** without a configuration and its **Zeitplan**.
- * Triggering and the live progress live in the page head, visible from every area.
+ * The Reiter „Quelle" of a connector library: the setup rows Verbindung, Umfang and Zeitplan, then
+ * for managers webhook or events and the **Läufe**. An unregistered type shows **Anbindung** and
+ * **Zeitplan** only. Triggering and live progress live in the page head.
  */
 export default function LibrarySourceSection({
   libraryId,
@@ -104,7 +103,7 @@ export default function LibrarySourceSection({
   const [searchParams] = useSearchParams()
   const location = useLocation()
   const marks = rowMarks(library, runs, unlistedScopeKeys)
-  // the head's state leads here with an anchor: scroll its row into view
+  // An anchor from the head's state scrolls its row into view.
   useEffect(() => {
     const target = ANCHORS[location.hash.slice(1)]
     if (!target) return
@@ -121,7 +120,7 @@ export default function LibrarySourceSection({
       color="inherit"
       size="small"
       onClick={() => {
-        // the dialog belongs to the row „Verbindung“, which opens with it
+        // The dialog belongs to the row „Verbindung“, which opens with it.
         rowsRef.current?.openRow('connection')
         setConnectOpen(true)
       }}
@@ -192,7 +191,7 @@ export default function LibrarySourceSection({
         consentProfile &&
         (consent || block?.action === 'CONNECT_SOURCE') && (
           <ReconnectSourceDialog
-            // a fresh instance on every opening starts unconfirmed
+            // A fresh instance per opening starts unconfirmed.
             key={reconnectOpen ? 'reconnect-open' : 'reconnect-closed'}
             open={reconnectOpen}
             onClose={() => setReconnectOpen(false)}
@@ -217,8 +216,8 @@ export default function LibrarySourceSection({
       {configuration ? (
         <Box sx={{ mb: 5 }}>
           <LibrarySourceRows
-            // a fresh instance whenever the stored source changes, so the rows start from it; the
-            // next run time moves after every run and must not discard a row being edited
+            // Remounts when the stored source changes; the next run time is left out, as it moves
+            // after every run and must not discard a row being edited.
             key={JSON.stringify([
               library.sourceUrl,
               library.sourcePath,
@@ -234,7 +233,7 @@ export default function LibrarySourceSection({
             marks={{
               ...marks,
               extraRows:
-                // only Confluence and S3 can report their changes as they happen
+                // Only Confluence and S3 report changes as they happen.
                 canEditSource && LIVE_UPDATE_TYPES.has(library.sourceType) ? (
                   <LibraryLiveUpdateRow
                     libraryId={libraryId}
@@ -268,7 +267,7 @@ export default function LibrarySourceSection({
               ) : undefined
             }
           />
-          {/* ADR-0023 / ADR-0027: the release sequence of the scope applies to every reader */}
+          {/* ADR-0023 / ADR-0027: the release sequence of the scope applies to every reader. */}
           {configuration.scopeNoteId && (
             <ScopeConsequence testId={configuration.scopeNoteId}>
               Alles, was daraus indiziert wird, ist für alle Leseberechtigten dieser Bibliothek
@@ -346,7 +345,7 @@ export default function LibrarySourceSection({
                   </Alert>
                 )}
                 <EditLibraryScheduleDialog
-                  // a fresh instance on every opening starts from the stored schedule
+                  // A fresh instance per opening starts from the stored schedule.
                   key={editScheduleOpen ? 'schedule-edit-open' : 'schedule-edit-closed'}
                   open={editScheduleOpen}
                   onClose={() => setEditScheduleOpen(false)}
@@ -365,14 +364,12 @@ export default function LibrarySourceSection({
           title="Läufe"
           id="library-runs"
           action={
-            // „Jetzt indizieren" is the ordinary maintenance action, the schedule does the rest;
-            // „Vollabgleich starten" reads everything anew. Both are text actions at the head's
-            // right edge (guidelines 5.1), the tooltip says what each one reads. A status that
-            // could not be fetched is retried at the head's state word, so the full sync waits.
+            // Text actions at the head's right edge (guidelines 5.1), the tooltip says what each
+            // reads. While the status is unknown the full sync waits for the head's retry.
             (onIndex || onFullSync) && !erasing ? (
               <Stack direction="row" spacing={2} sx={{ alignItems: 'baseline' }}>
                 {onIndex && (
-                  // the span keeps the tooltip on a disabled action (while a run runs)
+                  // The span keeps the tooltip on a disabled action.
                   <Tooltip title={indexHint ?? ''} describeChild>
                     <span>
                       <TextAction onClick={onIndex} disabled={running !== null || statusUnknown}>
@@ -391,7 +388,7 @@ export default function LibrarySourceSection({
           }
         >
           <LibraryRunList
-            // a fresh list when the head's state asks for the newest run open
+            // Remounts when the head's state asks for the newest run open.
             key={searchParams.get('lauf') === 'neu' ? 'runs-newest' : 'runs'}
             runs={runs}
             running={running}
@@ -440,7 +437,7 @@ function rowMarks(
   unlistedScopeKeys: string[] | undefined,
 ): SourceSetupRowsMarks {
   const signsIn = sourceRegistration(library.sourceType)?.configuration?.setup?.signsIn ?? true
-  // the last run that ended says what is known of the connection
+  // The last finished run says what is known of the connection.
   const finished = runs.find((run) => run.status !== 'RUNNING') ?? null
   const word = finished ? runWord(finished, signsIn) : null
   const connectionFailed =
@@ -468,17 +465,15 @@ function rowMarks(
     },
     keys,
   )
-  // the scheduler's failures only matter where a schedule runs and the connection does not
-  // already name the cause
+  // Scheduler failures matter only where a schedule runs and the connection names no cause.
   const scheduleRuns = library.schedule && library.schedule.frequency !== 'DISABLED'
   const scheduledFailure = runs.some(
     (run) => run.triggeredBy === 'SCHEDULED' && run.status === 'FAILED',
   )
   return {
     storedStatus,
-    // only entries with a name can be marked; without names the run says it
-    // a directory or web address has no listed entries: its unreadable parts are listed in the
-    // entries' form; elsewhere the listed entry carries the mark
+    // Only named entries can be marked, otherwise the run says it; a directory or web address
+    // lists its unreadable parts in the entries' form.
     scopeStatus:
       names.length === 0
         ? null

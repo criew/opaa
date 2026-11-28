@@ -22,12 +22,9 @@ interface GroupStewardsSectionProps {
 }
 
 /**
- * The stewards of an internal group (ADR-0036 Entscheidung 4): appoint,
- * dismiss and hand over the responsibility. The handover is deliberately two-step — first
- * appoint the successor, then step down oneself; the last steward cannot remove themselves,
- * and the service rejects exactly that. The system administration may dismiss the last
- * steward — a departing account must be removable —, which is why the
- * button's lock depends on both.
+ * The stewards of an internal group (ADR-0036 E. 4): appoint, dismiss, hand over (appoint the
+ * successor, then step down). The last steward cannot remove themselves; the system administration
+ * may dismiss them so a departing account stays removable.
  */
 export default function GroupStewardsSection({
   groupId,

@@ -109,9 +109,8 @@ function groupByReason(events: RunEvent[]): Array<{ label: string; events: RunEv
 }
 
 /**
- * A Fundort on one line in the one path form of the page („Ordner / Akte / Datei.pdf“), cut in
- * the head: the last segment always stays. A prefix every Fundort of the library shares (the
- * address of a web directory, the path of a server directory) is left out.
+ * A Fundort on one line („Ordner / Akte / Datei.pdf“), cut at the head so the last segment stays.
+ * A prefix shared by every Fundort of the library (web or server directory) is left out.
  */
 function Fundort({ reference, prefix }: { reference: string; prefix: string | null }) {
   const shown = prefix && reference.startsWith(prefix) ? reference.slice(prefix.length) : reference
@@ -120,7 +119,7 @@ function Fundort({ reference, prefix }: { reference: string; prefix: string | nu
     .map((segment) => segment.trim())
     .filter(Boolean)
   const last = segments.pop() ?? shown
-  // the separator stays with the last segment, so a cut head still reads „…ilfe / Anlage-9.pdf“
+  // The separator stays with the last segment, so a cut head reads „…ilfe / Anlage-9.pdf“.
   const head = segments.join(PATH_SEPARATOR)
   const tail = head ? `${PATH_SEPARATOR}${last}` : last
   const ellipsis = { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'pre' } as const
@@ -143,7 +142,7 @@ function technicalLines(run: IndexingRunResponse, showMode: boolean): string[] {
   ]
   const metrics = run.metrics
   if (metrics) {
-    // requests are only counted by sources that report them (Confluence)
+    // Only sources that report requests (Confluence) count them.
     const source =
       metrics.requestsSent > 0 || metrics.throttleCount > 0
         ? [`${count(metrics.requestsSent)} Anfragen an die Quelle`]
@@ -207,7 +206,7 @@ function EventGroup({
           <Typography
             component="li"
             key={`${event.reference ?? ''}-${index}`}
-            // one line per Fundort; the whole path and the message stand in the tooltip
+            // One line per Fundort; full path and message stand in the tooltip.
             title={`${event.reference ?? ''}\n${plainMessage(event.message)}`.trim()}
             sx={{ ...LINE, color: 'text.secondary' }}
           >
@@ -242,18 +241,18 @@ function RunDetail({
   const errorEvents = run.events.filter(isErrorEvent)
   const errors = groupByReason(errorEvents)
   const notes = run.events.filter((event) => !isErrorEvent(event))
-  // the row counts failed documents; what the run kept no Fundort for is named, not dropped
+  // Failed documents without a Fundort are named, not dropped.
   const withoutFundort = Math.max(0, run.documentsFailed - errorEvents.length)
   const notesNotKept = Math.max(0, run.eventsTruncatedCount - withoutFundort)
   const unreadable = run.unreadableScopeCount ?? 0
-  // only what the row cannot say: the remedy of a full quota, the reason of an unnamed failure
+  // Only what the row cannot say: a full quota's remedy, an unnamed failure's reason.
   const reason =
     run.failureCategory === 'QUOTA_EXHAUSTED'
       ? quotaRemedy
       : word === 'Fehlgeschlagen' && run.message
         ? plainMessage(run.message)
         : null
-  // a run that failed at the connection leads straight to its row; the word says the cause
+  // A connection failure leads straight to its row; the word says the cause.
   const connectionFailed =
     word === 'Anmeldung abgelehnt' ||
     word === 'Nicht erreichbar' ||
@@ -361,9 +360,8 @@ function RunDetail({
 }
 
 /**
- * The last ten runs as a table: one row per run with fixed columns, the row a button that opens
- * the run's detail - errors grouped by reason, notes and technical figures folded away. The newest
- * run carries the same word and numbers as the state in the page head.
+ * The last ten runs as a table, each row a button opening the run's detail: errors grouped by
+ * reason, notes and technical figures folded. The newest run matches the page head's state.
  */
 export default function LibraryRunList({
   runs,
@@ -397,7 +395,7 @@ export default function LibraryRunList({
   if (runs.length === 0) {
     return <Typography sx={{ ...LINE, color: 'text.secondary' }}>Noch keine Läufe.</Typography>
   }
-  // a run with a problem: anything but a clean or a running one
+  // A problem run: anything but a clean or a running one.
   const problems = runs.filter((run) => {
     const word = runWord(run, signsIn)
     return word !== 'Abgeschlossen' && word !== 'Läuft'
@@ -405,7 +403,7 @@ export default function LibraryRunList({
   const shown = onlyProblems ? problems : runs
   return (
     <Box>
-      {/* the filter only on a long list, and only where it shortens it */}
+      {/* The filter only on a long list, and only where it shortens it. */}
       {runs.length >= FILTER_FROM && problems.length > 0 && problems.length < runs.length && (
         <ToggleButtonGroup
           size="small"
@@ -520,7 +518,7 @@ export default function LibraryRunList({
           )
           return (
             <Box component="li" key={run.id} sx={{ borderBottom: 1, borderColor: 'divider' }}>
-              {/* every run opens: at least its technical details stand inside */}
+              {/* Every run opens: at least its technical details stand inside. */}
               <ButtonBase
                 data-run-row
                 aria-expanded={isOpen}

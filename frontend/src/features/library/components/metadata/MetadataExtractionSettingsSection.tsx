@@ -25,14 +25,12 @@ import { useLoad } from '@/shared/hooks/useLoad'
 
 interface MetadataExtractionSettingsSectionProps {
   libraryId: string
-  // Only a Verwaltungsberechtigter may move the switches; everyone who may read the library sees
-  // the Extraktionsgüte.
+  // Only a Verwaltungsberechtigter moves the switches; every reader sees the Extraktionsgüte.
   canManage: boolean
 }
 
-// ADR-0024: the two switches of step
-// 2, both off by default, with the Datenschutzhinweis that names the Abfluss, plus the
-// Extraktionsgüte the Handauswertung is measured against.
+// ADR-0024: the two switches of step 2, off by default, with the Datenschutzhinweis naming the
+// Abfluss, plus the Extraktionsgüte the Handauswertung is measured against.
 export default function MetadataExtractionSettingsSection({
   libraryId,
   canManage,
@@ -231,9 +229,8 @@ function SwitchRow({
 }
 
 /**
- * How full the fields of the library are - the one place for it: per field the empty
- * documents and a jump into the documents filtered to them; where the values come from stands in
- * the row's tooltip.
+ * How full the library's fields are: per field the empty documents and a jump into the filtered
+ * documents; the value sources stand in the row's tooltip.
  */
 export function MetadataFillSection({
   libraryId,
@@ -261,7 +258,7 @@ export function MetadataFillSection({
             component="li"
             key={field.fieldKey}
             title={`regelbasiert ${field.deterministicDocuments} · modellbefüllt ${field.derivedDocuments} · von Hand ${field.manualDocuments} · nicht ermittelbar ${field.notDeterminableDocuments}`}
-            // the grid of the rows of the Reiter „Quelle“: title | content | action
+            // The row grid of the Reiter „Quelle“: title | content | action.
             sx={{
               display: 'grid',
               gridTemplateColumns: { xs: 'minmax(0, 1fr) auto', sm: '128px minmax(0, 1fr) auto' },

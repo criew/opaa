@@ -5,8 +5,8 @@ import type {
 } from '@/shared/api/types'
 import { datePrecisionLabel } from './metadataLabels'
 
-// The three core fields a person may set by hand (ADR-0024); the keys
-// mirror CoreMetadataField in the backend.
+// The three core fields a person may set by hand (ADR-0024); keys match the backend's
+// CoreMetadataField.
 export const CORE_METADATA_FIELDS: { key: string; label: string }[] = [
   { key: 'title', label: 'Titel' },
   { key: 'document_type', label: 'Dokumentart' },

@@ -29,8 +29,7 @@ export default function LibraryFolderDialogs({ folderActions }: LibraryFolderDia
         open={newFolderDialogOpen}
         onClose={() => {
           setNewFolderDialogOpen(false)
-          // Without this, cancelling out of a dialog that just showed a
-          // 409 conflict left documentStore.folderError set, flashing it on the page behind.
+          // Cancelling after a 409 must not leave folderError on the page behind.
           clearFolderError()
         }}
         onSubmit={handleCreateFolder}

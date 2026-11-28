@@ -31,10 +31,9 @@ interface GroupMembersDialogProps {
 }
 
 /**
- * The members of a group as a table. Their retrieval by the system administration is an
- * audit event (ADR-0036, Entscheidungen 4 and 9); opening the dialog is the explicit
- * request, so the list loads at once, and the dialog names the logging. Adding and
- * removing is possible only for an internal group - its source maintains the others.
+ * The members of a group as a table. Opening the dialog is the explicit request whose retrieval is
+ * an audit event for the system administration (ADR-0036, Entscheidungen 4 and 9), so the list
+ * loads at once and the dialog names the logging. Only internal groups can add and remove.
  */
 export default function GroupMembersDialog({ group, onClose }: GroupMembersDialogProps) {
   if (!group) return null

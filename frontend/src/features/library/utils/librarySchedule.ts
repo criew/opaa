@@ -68,14 +68,9 @@ export function validateScheduleValues(
 }
 
 /**
- * The schedule fields of a LibraryUpdateRequest/LibraryRequest. Call {@link validateScheduleValues}
- * first - this does not itself reject anything.
- *
- * <p>The full-sync rhythm is a Confluence setting and travels in `sourceSettings` (ADR-0038).
- * An empty full-sync field means "instance-wide default", and the two request kinds spell
- * that differently. `LibraryUpdateRequest` needs the explicit 0, because an absent field there
- * means "leave the stored value alone". `LibraryRequest` accepts only 1 to 365 and rejects 0 with
- * 400 - a library being created has no stored value to return to, so the field simply stays away.
+ * The schedule fields of a request; validate with {@link validateScheduleValues} first. The
+ * full-sync rhythm travels in `sourceSettings` (ADR-0038). An empty field means the instance
+ * default: an update sends 0 (absent would keep the stored value), a create omits it (0 is a 400).
  */
 export function scheduleUpdateFrom(
   values: LibraryScheduleValues,

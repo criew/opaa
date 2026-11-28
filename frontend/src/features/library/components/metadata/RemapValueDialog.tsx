@@ -46,7 +46,7 @@ export default function RemapValueDialog({
       title="Wert bearbeiten"
       submitLabel="Abbilden"
       onSubmit={() => {
-        // the consequence is not known yet: nothing to confirm
+        // The consequence is not known yet: nothing to confirm.
         if (remapUsage != null) onConfirm()
       }}
       onClose={onClose}
@@ -58,7 +58,7 @@ export default function RemapValueDialog({
         helperText="Der Code bleibt; eine Bezeichnung zu korrigieren hat keine Rückwirkung."
         value={valueLabel}
         onChange={(e) => onValueLabelChange(e.target.value)}
-        // Enter in this field saves the label; it must not submit the mapping below
+        // Enter saves the label; it must not submit the mapping below.
         onKeyDown={(e) => {
           if (e.key !== 'Enter') return
           e.preventDefault()

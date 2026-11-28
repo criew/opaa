@@ -75,14 +75,12 @@ const ellipsis = {
 } as const
 
 /**
- * The one selection dialog of every source (pattern of a file picker): a breadcrumb over
- * the opened levels, a search within the current level, a list with checkboxes - a parent with
- * chosen objects below it shows the mixed state -, „Alle n auswählen“ for the listed rows and a
- * footer with the count and „Übernehmen“. The dialog works on a copy; only „Übernehmen“ hands it
- * back, closing with changes asks first.
+ * The one selection dialog of every source, like a file picker: breadcrumb, search within the
+ * level, checkboxes (a partly chosen parent shows the mixed state), „Alle n auswählen“ and a footer
+ * with count and „Übernehmen“. Works on a copy that only „Übernehmen“ hands back.
  */
 export default function SelectionDialog(props: SelectionDialogProps) {
-  // a fresh instance per opening starts from the current selection at the outermost level
+  // A fresh instance per opening starts from the current selection at the outermost level.
   return props.open ? <SelectionDialogBody {...props} /> : null
 }
 
@@ -119,7 +117,7 @@ function SelectionDialogBody({
   const current = listing?.token === token ? listing : null
   const loading = current === null
 
-  // the server searches after a pause in typing, never on every key
+  // The server searches after a pause in typing, never on every key.
   useEffect(() => {
     if (!serverSearch) return
     const timer = setTimeout(() => setServerQuery(search.trim()), 300)
@@ -252,7 +250,7 @@ function SelectionDialogBody({
           ? `Alle ${selectable.length} wählbaren auswählen`
           : `Alle ${selectable.length} auswählen`
   const levelNoun = source.levelNoun?.(level) ?? source.noun[1]
-  // the stored selection that lies outside the opened level stays visible, ticked, above the list
+  // Stored entries outside the opened level stay visible, ticked, above the list.
   const pinned =
     !filtered && current?.result
       ? draft.filter(
@@ -502,7 +500,7 @@ function SelectionDialogBody({
                     <PathLabel path={entry.name} />
                   </Typography>
                 </Box>
-                {/* one tab stop per entry: where the name itself opens, the chevron is only a pointer target */}
+                {/* One tab stop per entry: where the name opens, the chevron is a pointer target. */}
                 {entry.openable && (
                   <Tooltip disableInteractive title="Öffnen">
                     <IconButton

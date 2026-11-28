@@ -9,8 +9,8 @@ import DownloadOriginalButton from './DownloadOriginalButton'
 import ViewDialog from '@/shared/ui/dialog/ViewDialog'
 import LoadingState from '@/shared/ui/states/LoadingState'
 
-// pdf.js and the viewer load only when a PDF is opened, never with the page that offers it; a
-// chunk that fails to load falls back to the browser viewer like a file pdf.js cannot open
+// pdf.js loads only when a PDF is opened; a chunk that fails to load falls back to the browser
+// viewer.
 const PdfViewer = lazy<ComponentType<PdfViewerProps>>(() =>
   import('./PdfViewer').catch(() => ({ default: ViewerUnavailable })),
 )
@@ -29,10 +29,9 @@ interface PdfPreviewDialogProps {
 }
 
 /**
- * „Dokument öffnen“ for a PDF: the original in the app's own viewer, opened on the cited page with
- * the passage marked (ADR-0062 anchor). When pdf.js cannot show the file, the dialog says so and
- * offers the browser's own viewer - behind a click, since a popup opened that long after the
- * user's click is blocked.
+ * „Dokument öffnen“ for a PDF: the app's own viewer on the cited page with the passage marked
+ * (ADR-0062 anchor). If pdf.js cannot show the file, the browser viewer is offered behind a click,
+ * as a late popup would be blocked.
  */
 export default function PdfPreviewDialog({ preview, onClose }: PdfPreviewDialogProps) {
   const [data, setData] = useState<{ blob: Blob; buffer: ArrayBuffer } | null>(null)
@@ -46,7 +45,7 @@ export default function PdfPreviewDialog({ preview, onClose }: PdfPreviewDialogP
     })
     return () => {
       cancelled = true
-      // a closed dialog holds no copy of the file
+      // A closed dialog holds no copy of the file.
       setData(null)
     }
   }, [preview])

@@ -28,7 +28,7 @@ export const smbSetup: SourceSetupSpec<SmbSourceValues> = {
   ],
   issues: (values, context) => {
     const { at, list } = issueList()
-    // the address rules of the connector alone: the other fields filled with valid stand-ins
+    // The connector's address rules alone: the other fields filled with valid stand-ins.
     const address = smbIssue({ ...values, account: 'a', password: 'p', folders: '/' }, true)
     if (address?.field === 'sourceUrl') {
       at('sourceUrl', values.sourceUrl.trim() === '' ? 'Adresse fehlt' : address.message)

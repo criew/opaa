@@ -14,12 +14,9 @@ interface ProviderAccountRowMenuProps {
 }
 
 /**
- * The row menu of a provider account. It offers exactly what OPAA does on such an
- * account - the role (ADR-0033, Entscheidung 11: one role endpoint for both account types) and the
- * removal of the personal reference - and says what happens at the provider: the backend does not
- * know locking and time-limiting for provider accounts, and a menu must not pretend an action that
- * does not exist. Such an account counts as deactivated only while the directory locks it or its
- * provider is gone; the backend refuses any other with 409.
+ * The row menu of a provider account: the role (ADR-0033, Entscheidung 11) and the removal of the
+ * personal reference, plus what happens at the provider, as OPAA cannot lock or time-limit these
+ * accounts. Removal needs the directory to lock it or its provider to be gone, otherwise 409.
  */
 export default function ProviderAccountRowMenu({
   account,

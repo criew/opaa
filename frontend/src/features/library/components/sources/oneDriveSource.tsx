@@ -28,7 +28,7 @@ export const oneDriveSource: SourceRegistration = {
     ],
     fromLibrary: (library): OneDriveSourceValues =>
       oneDriveValuesOf(oneDriveSettingsFromLibrary(library)),
-    // the OneDrive is found, not entered: only a choice of folders is something to lose
+    // The OneDrive is found, not entered: only a folder choice can be lost.
     isDirty: (values: OneDriveSourceValues) => !values.allFolders || values.folders.length > 0,
     toPayload: oneDrivePayloadOf,
     fullSyncRhythm: true,

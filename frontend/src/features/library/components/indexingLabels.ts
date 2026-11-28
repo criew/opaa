@@ -16,22 +16,20 @@ export function documentStatusLabel(status: DocumentStatus | string | undefined)
   return documentStatusLabels[status as DocumentStatus] ?? status
 }
 
-// German, understandable categories for a skipped/rejected item or error in a run's
-// protocol - matches io.opaa.indexing.job.IndexingEventCategory's own Javadoc one-to-one.
+// German categories of a run's protocol entries, one-to-one with the backend's
+// IndexingEventCategory.
 const indexingRunEventCategoryLabels: Record<IndexingRunEventCategory, string> = {
   REJECTED: 'Abgewiesen',
   UNREACHABLE: 'Nicht abrufbar',
   UNSUPPORTED_FORMAT: 'Format nicht unterstützt',
   ALLOWLIST: 'Allowlist',
   ERROR: 'Fehler',
-  // Indexed anyway, only the deviation between the file's own extension and its detected
-  // content is reported here.
+  // Indexed anyway; only the mismatch of extension and detected content is reported.
   FORMAT_MISMATCH: 'Endung weicht vom Inhalt ab',
   // Indexed anyway, without a malware scan: the scanner could not judge it (policy ACCEPT).
   UNSCANNED: 'Ohne Virenprüfung aufgenommen',
   SCHEDULE_SKIPPED: 'Geplanter Lauf übersprungen',
-  // The document no longer exists at its source and was removed at the end of a
-  // successful, complete run - a note about the removal, not a skip/reject/error of this run.
+  // Gone at the source and removed at the end of a successful, complete run: a note, not an error.
   REMOVED: 'In der Quelle entfernt',
   // The source throttled the run and it slowed down instead of failing - one summary note.
   RATE_LIMITED: 'Ratenbegrenzung',
@@ -49,13 +47,12 @@ const indexingRunEventCategoryLabels: Record<IndexingRunEventCategory, string> =
   SUSPICIOUS_PATTERNS: 'Auffällige Muster',
 }
 
-// ADR-0023, Entscheidung 4: the Betriebsart of a run - whether its listing was complete
-// (and could remove what it did not meet again) or only picked up changes.
+// ADR-0023, Entscheidung 4: the Betriebsart of a run, a complete listing (which may remove what it
+// no longer meets) or only changes.
 const indexingRunModeLabels: Record<IndexingRunMode, string> = {
   FULL: 'Vollabgleich',
   INCREMENTAL: 'Inkrementell',
-  // ADR-0027, Entscheidung 3: the run an S3 event notification starts - reported keys
-  // checked one by one, never a listing.
+  // ADR-0027, Entscheidung 3: started by an S3 event notification, checks reported keys only.
   EVENT: 'Ereignislauf',
 }
 

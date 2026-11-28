@@ -29,10 +29,8 @@ const UNAVAILABLE_MESSAGE =
   'Das Passwort konnte nicht geändert werden. Bitte versuchen Sie es erneut.'
 
 /**
- * Sets a new password for an account of this installation - the way out of a forced change
- * (ADR-0033, Entscheidung 8) and, from the user settings, the voluntary one. The backend answers a
- * successful change with a session of its own, which the store adopts, so the change ends with a
- * working session rather than a new sign-in.
+ * Sets a new password for a local account, forced (ADR-0033, Entscheidung 8) or from the user
+ * settings. The backend answers with a new session, which the store adopts.
  */
 export default function ChangePasswordPage() {
   const location = useLocation()
@@ -93,8 +91,7 @@ export default function ChangePasswordPage() {
       } else {
         setFormError(UNAVAILABLE_MESSAGE)
       }
-      // The current password is cleared only when it was the thing refused; clearing it after a
-      // rejected *new* password would make the person retype what was already right.
+      // Clear the current password only when it was the refused field.
       if (errors.currentPassword) setCurrentPassword('')
       focusFirstError(errors)
     } finally {
@@ -136,8 +133,7 @@ export default function ChangePasswordPage() {
       busy={busy}
       submitLabel={busy ? 'Wird gespeichert …' : 'Speichern'}
       footer={
-        // A forced change locks every other route; without this the only way out would be closing
-        // the browser.
+        // A forced change locks every other route; this is the way out.
         <TextAction onClick={() => void logout()} sx={{ mt: 3 }}>
           Abmelden
         </TextAction>

@@ -7,10 +7,9 @@ export interface AuditorSetupLink {
 }
 
 /**
- * The one-time display of the link with which a new person of the revision sets her password.
- * Only the confirming auditor sees it - it is neither mailed nor shown to the system
- * administration - and closes only through the button, since Escape or a click outside would
- * destroy a value that exists exactly once.
+ * The one-time display of the link with which a new auditor sets her password, shown only to the
+ * confirming auditor. Closes only through the button: Escape or a click outside would destroy a
+ * value that exists once.
  */
 export default function AuditorSetupLinkDialog({
   link,

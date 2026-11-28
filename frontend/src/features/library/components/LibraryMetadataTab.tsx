@@ -33,7 +33,7 @@ export default function LibraryMetadataTab({
         libraryId={libraryId}
         canManageSchema={mayChange}
         onFieldsChanged={onFieldsChanged}
-        // GET .../metadata/extraction-settings answers from MANAGER on only
+        // The extraction settings answer from MANAGER on only.
         trailingRows={
           canEdit && (
             <MetadataExtractionSettingsSection libraryId={libraryId} canManage={mayChange} />

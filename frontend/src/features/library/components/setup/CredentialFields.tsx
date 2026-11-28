@@ -27,9 +27,8 @@ interface CredentialFieldsProps {
 }
 
 /**
- * Account and secret of a connector as one pair, the way they are stored: in the edit mode a
- * stored pair reads „Zugangsdaten gesetzt“ with „Ersetzen“, never the stored account or a masked
- * secret; replacing opens both fields empty.
+ * Account and secret of a connector as one stored pair: in edit mode a stored pair reads
+ * „Zugangsdaten gesetzt“ with „Ersetzen“, which opens both fields empty.
  */
 export default function CredentialFields({ account, secret, stored }: CredentialFieldsProps) {
   const [replacing, setReplacing] = useState(false)

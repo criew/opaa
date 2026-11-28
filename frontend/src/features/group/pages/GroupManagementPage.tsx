@@ -16,11 +16,9 @@ import { PermissionTransferDialog } from '@/features/succession'
 import { contentWidth } from '@/shared/theme/tokens'
 
 /**
- * The group administration, built like the account list: head, primary action,
- * filter bar, table with row menu and the dialogs of the actions. The origin is shown on
- * every row, the effect as a summary; the member list loads only in the dialog
- * „Mitglieder" - its retrieval by the system administration is an audit event (ADR-0036,
- * Entscheidungen 2, 4 and 9).
+ * The group administration: head, primary action, filter bar, table with row menu and dialogs.
+ * The member list loads only in the dialog „Mitglieder", as its retrieval by the system
+ * administration is an audit event (ADR-0036, Entscheidungen 2, 4 and 9).
  */
 export default function GroupManagementPage() {
   const loadGroups = useGroupAdminListStore((s) => s.loadGroups)
@@ -35,8 +33,7 @@ export default function GroupManagementPage() {
     void loadGroups()
   }, [loadGroups])
 
-  // Every act can move a group out of the current filter or change its counts, so the page
-  // reloads when a dialog closes rather than patching one row.
+  // An act can move a group out of the filter or change counts, so closing a dialog reloads.
   function closeAndReload(close: () => void) {
     close()
     void loadGroups()
@@ -52,7 +49,7 @@ export default function GroupManagementPage() {
           action={<CreateButton onClick={() => setCreateOpen(true)}>Gruppe anlegen</CreateButton>}
         />
 
-        {/* As with the accounts: flush with the table, a hint - here a waiting directory plan. */}
+        {/* Hint flush with the table, here a waiting directory plan. */}
         <Box sx={{ minWidth: 0, mb: 1.5, '&:empty': { display: 'none' } }}>
           <PendingPlanHint />
         </Box>

@@ -49,10 +49,9 @@ function isAgentTab(value: string | undefined): value is AgentTab {
 }
 
 /**
- * One agent, built like the other asset pages: the shared head, then the areas „Auftrag“,
- * „Wissen und Werkzeuge“, „Ablauf“, „Freigaben“ and „Zuordnungen“, each a route of its own. The
- * setup areas read as a raster - title, content, „Ändern“ - and each row saves on its own; a
- * reader finds them without the action.
+ * One agent: the shared head, then the areas „Auftrag“, „Wissen und Werkzeuge“, „Ablauf“,
+ * „Freigaben“ and „Zuordnungen“, each a route of its own. Setup areas read as a raster (title,
+ * content, „Ändern“), each row saving on its own.
  */
 export default function AgentDetailPage() {
   const { agentId, tab } = useParams()

@@ -21,8 +21,8 @@ export function SharePointConnectionFields() {
 
 /**
  * „Alle Dokumentbibliotheken“ of chosen sites, or Site › Dokumentbibliothek › Ordner in the shared
- * dialog. Each chosen entry keeps its site, so the dialog reopens in it and editing never asks for
- * the site again. The dialog opens at once only for a selection the row opened with.
+ * dialog. Each entry keeps its site, so the dialog reopens there; it opens at once only for a
+ * selection the row opened with.
  */
 export function SharePointScopeFields({
   values,

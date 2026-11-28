@@ -5,10 +5,9 @@ import type { LibraryResponse } from '@/shared/api/types'
 export type DropboxTeamFolder = { id: string; name?: string | null }
 
 /**
- * The connector settings of a DROPBOX library as the API carries them in `sourceSettings`: the
- * folders of the connected account that are read and whether they lie in the team space, or under
- * a team app the team folders - never how it signs in, which is the library's own consent through
- * its profile. `teamApp` is the profile's default, never sent by the form.
+ * A DROPBOX library's `sourceSettings`: the folders read and whether they lie in the team space,
+ * or under a team app the team folders; never the sign-in, which is the profile's. `teamApp` is the
+ * profile's default, never sent by the form.
  */
 export type DropboxSettings = {
   folders?: string[] | null

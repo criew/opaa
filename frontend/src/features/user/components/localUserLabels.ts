@@ -12,9 +12,8 @@ import { apiErrorMessage } from '@/shared/api/apiErrorDetails'
 import { formatDate } from '@/shared/utils/formatDate'
 
 /**
- * The German words of the local account management (ADR-0033, Entscheidung 11) - the same four
- * states the Begriffstabelle of docs/design/guidelines.md lists. They appear as a dot plus the
- * word, never as a coloured chip (guidelines 5.5).
+ * The German words of the local account states (ADR-0033, Entscheidung 11; Begriffstabelle in
+ * docs/design/guidelines.md), shown as dot plus word, never as a coloured chip (guidelines 5.5).
  */
 export const LOCAL_ACCOUNT_STATE_LABEL: Record<LocalAccountState, string> = {
   INVITED: 'Eingeladen',
@@ -67,14 +66,9 @@ export const MAIL_DELIVERY_PATH_TEXT: Record<MailDeliveryPath, string> = {
 }
 
 /**
- * The conflict codes of the admin API with the sentence that names the next step. The backend
- * sends a German message of its own for each of them; these texts win because they can speak in
- * the context of this page (ADR-0033, Entscheidungen 4 and 11).
- *
- * `ACCOUNT_OWNS_CONTENT` is deliberately absent: what exactly still references the account -
- * content, audit rows or permission history - only the backend knows, and its message names it.
- * A curated text here would have to guess and would send the administrator looking for content
- * that is not the reason.
+ * The conflict codes of the admin API with a sentence naming the next step; these win over the
+ * backend's message (ADR-0033, Entscheidungen 4 and 11). `ACCOUNT_OWNS_CONTENT` is absent on
+ * purpose: only the backend's message knows what still references the account.
  */
 export const LOCAL_USER_CONFLICT_MESSAGES: Readonly<Record<string, string>> = {
   EMAIL_TAKEN: 'Unter dieser Adresse gibt es bereits ein lokales Konto.',
@@ -114,8 +108,8 @@ export const LOCAL_AUTH_SETTINGS_CONFIRM_PURPOSE =
   'Bitte bestätigen Sie Ihre Anmeldung.'
 
 /**
- * Back from the sign-in at the provider the page is new, so the change has to be made again; whether
- * the provider confirmed the sign-in only that next attempt tells.
+ * After the provider sign-in the page is new, so the change has to be made again; only that next
+ * attempt tells whether the provider confirmed the sign-in.
  */
 export const ROLE_CHANGE_RETURNED_HINT =
   'Sie sind von Ihrem Anmeldedienst zurück. Bitte führen Sie die Änderung jetzt erneut aus.'

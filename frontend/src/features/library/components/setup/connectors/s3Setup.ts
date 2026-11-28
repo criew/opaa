@@ -43,7 +43,7 @@ export const s3Setup: SourceSetupSpec<S3SourceValues> = {
             .map((scope) => displayPath(`${scope.bucket}/${scope.prefix}`)),
           'Alle Buckets',
         )
-        // the patterns are entries of their own: what is kept („nur …“), what is left out
+        // The patterns are entries of their own: what is kept („nur …“), what is left out.
         const lines = (text: string) =>
           text
             .split('\n')
@@ -103,7 +103,7 @@ export const s3Setup: SourceSetupSpec<S3SourceValues> = {
         `„${s3ScopeKey(earlier)}“ und „${s3ScopeKey(scopes[overlap])}“ überschneiden sich`,
       )
     }
-    // the pattern rules alone: everything else filled with valid stand-ins
+    // The pattern rules alone: everything else filled with valid stand-ins.
     const patterns = s3ValuesIssue({
       ...values,
       sourceUrl: 'https://s3.example',

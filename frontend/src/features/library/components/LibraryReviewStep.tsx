@@ -10,9 +10,8 @@ export interface ReviewEntry {
 }
 
 /**
- * The step „Prüfen“ before the library is created: every answer in the rows of every assistant,
- * its value in the form of the setup's summaries, each with „Ändern“, which leads to the answer
- * and back here.
+ * The step „Prüfen“ before creation: every answer with its value as in the setup summaries, each
+ * with „Ändern“ leading to the answer and back.
  */
 export default function LibraryReviewStep({ entries }: { entries: ReviewEntry[] }) {
   return (

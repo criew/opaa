@@ -1,7 +1,6 @@
 /**
- * Why the values of a source form may not be sent. `field` names the form value the message is
- * about (`sourceUrl`, `scopes.0.bucket`), so the form can show it at that field; without one the
- * message concerns the form as a whole.
+ * Why a source form's values may not be sent; `field` names the form value (`sourceUrl`,
+ * `scopes.0.bucket`) to show it at, without one the form as a whole.
  */
 export interface SourceIssue {
   message: string

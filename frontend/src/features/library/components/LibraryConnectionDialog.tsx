@@ -65,10 +65,9 @@ function passed(probe: Probe | null): boolean {
 }
 
 /**
- * Connects a stored library through a profile ("Zugang zuordnen") or moves it to another one
- * ("Zugang wechseln"), also out of "Zugang entfernt" and out of the lock of its own address. The
- * new profile is tested with the library's address before anything is saved; after a failed test
- * only an explicit „Trotzdem zuordnen“ saves. An address under neither profile is entered here.
+ * Connects a stored library through a profile ("Zugang zuordnen") or moves it to another ("Zugang
+ * wechseln"), also out of "Zugang entfernt" or a locked own address. The new profile is tested
+ * first; after a failed test only „Trotzdem zuordnen“ saves.
  */
 export default function LibraryConnectionDialog({
   open,
@@ -180,7 +179,7 @@ export default function LibraryConnectionDialog({
       setChoiceMissing(true)
       return
     }
-    // the address field names the reason itself; the dialog moves the focus there
+    // The address field names the reason; the dialog moves the focus there.
     if (!addressFits) return
     const checked = visible ?? (await test())
     if (passed(checked)) await connect(checked)
@@ -201,7 +200,7 @@ export default function LibraryConnectionDialog({
           busyAnnouncement="Verbindung wird geprüft"
           onTest={() => {
             if (submitting) return
-            // a missing choice is told at its field, as the address field names its own reason
+            // A missing choice is told at its field, like the address field's own reason.
             if (choice === null) setChoiceMissing(true)
             else void test()
           }}

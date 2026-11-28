@@ -112,8 +112,8 @@ interface StateInput {
   /** The newest run of the history; null while there is none or it is not loaded. */
   newestRun: IndexingRunResponse | null
   /**
-   * The newest run as far as a caller below MANAGER knows it, who may not read the history: its
-   * outcome and, for a completed one, when it ended. Used while newestRun is null.
+   * The newest run as known to a caller below MANAGER (no history): its outcome and, if completed,
+   * its end. Used while newestRun is null.
    */
   lastRun?: { status: 'COMPLETED' | 'FAILED'; at: string | null } | null
   /** The polled state of a running run: its percent, null while nothing runs. */
@@ -129,8 +129,8 @@ interface StateInput {
   /** Upload: the last upload was turned away at the quota. */
   uploadQuotaRejected: boolean
   /**
-   * Upload: document rows, attachments included, whose processing failed; null while unknown.
-   * Counted on other terms than documentCount, so the head never sets one against the other.
+   * Upload: failed document rows, attachments included; null while unknown. Counted differently
+   * from documentCount, so the head never compares the two.
    */
   failedDocuments?: number | null
 }
@@ -141,7 +141,7 @@ const LAEUFE: StateTarget = { tab: 'quelle', anchor: 'laeufe' }
 /** The one state of a library from what the page knows of it. */
 export function libraryState(input: StateInput): LibraryState {
   const state = stateOf(input)
-  // a reader does not see the rows and runs the cause lives in: the word stays, the link goes
+  // A reader does not see the rows and runs of the cause: the word stays, the link goes.
   if (!input.canSeeSource && state.target?.tab === 'quelle') return { ...state, target: null }
   return state
 }

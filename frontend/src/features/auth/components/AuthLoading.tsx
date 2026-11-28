@@ -11,10 +11,9 @@ interface AuthLoadingProps {
 }
 
 /**
- * What a page before the session shows while it waits - by default for the installation's
- * configuration (guidelines 5.7). Deliberately not an empty render: the page already has its
- * heading and its document title, and a visitor who waits is told that something is happening
- * rather than looking at a blank card.
+ * What a page before the session shows while it waits, by default for the installation's
+ * configuration (guidelines 5.7): heading and title stay, plus a waiting notice instead of a blank
+ * card.
  */
 export default function AuthLoading({ heading, message = 'Wird geladen …' }: AuthLoadingProps) {
   return (

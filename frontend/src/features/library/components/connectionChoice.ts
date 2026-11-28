@@ -41,9 +41,9 @@ export function profileChoices(options: ConnectionProfileOption[]): string[] {
 }
 
 /**
- * The keys that may be chosen: every usable profile admitting libraries, then the own address
- * where offered and admitted, and - last, so never the default - a private library on every usable
- * profile the caller has a connected account of her own on, a profile only for persons included.
+ * The selectable keys: every usable profile admitting libraries, then the own address where
+ * admitted, and last (never the default) a private library on every usable profile with an own
+ * connected account, persons-only profiles included.
  */
 export function selectableConnections(
   descriptor: SourceTypeDescriptor,
@@ -68,10 +68,9 @@ export function onlyPersons(descriptor: SourceTypeDescriptor): boolean {
 }
 
 /**
- * The choice in effect: `chosen` while it may be chosen, otherwise the first shared way that may -
- * so a choice the answer turned unusable never stays selected. A private library is chosen
- * explicitly, unless the type admits only persons and it is the one way (`soleWayPrivate`).
- * `null` when nothing is left to take.
+ * The choice in effect: `chosen` while selectable, else the first selectable shared way, so an
+ * unusable choice never stays. A private library is chosen explicitly unless it is the one way of
+ * a persons-only type (`soleWayPrivate`); `null` when nothing is left.
  */
 export function effectiveConnection(
   chosen: string | null,

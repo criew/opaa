@@ -9,9 +9,8 @@ import type {
 import { apiClient, apiRequest } from '@/shared/api/api'
 
 /**
- * The prompt library endpoints. Rights,
- * derivation and space association of a prompt library go through the asset-shell functions in
- * `assetApi.ts` with `assetType = 'PROMPT_LIBRARY'` - there is no type-specific rights path.
+ * The prompt library endpoints. Rights, derivation and space association go through the asset-shell
+ * functions with `assetType = 'PROMPT_LIBRARY'`.
  */
 export async function getPromptLibraries(): Promise<PromptLibraryResponse[]> {
   return apiRequest(() => apiClient.get<PromptLibraryResponse[]>('/v1/prompt-libraries'))
@@ -58,9 +57,8 @@ export async function getPrompt(
 }
 
 /**
- * The prompts the person can insert in a chat of the space: every prompt of a prompt library that
- * is associated with the space and readable by the person. Without text and variables - those
- * come with the choice, through {@link getPrompt}.
+ * The prompts the person can insert in a chat of the space: every readable prompt of a library
+ * associated with the space, without text and variables (those come via {@link getPrompt}).
  */
 export async function listAvailablePrompts(spaceId: string): Promise<AvailablePrompt[]> {
   return apiRequest(() =>

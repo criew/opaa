@@ -91,10 +91,9 @@ interface SourceSetupRowsProps<V> {
 }
 
 /**
- * The setup of a source as quiet summary rows - Verbindung, Umfang, Zeitplan - of which at most one
- * is open. The same rows serve the wizard (with a check of all rows on „Weiter“) and
- * the Reiter „Quelle“ (with „Speichern“ per row). Validation shows every issue at once: at its
- * field in the open row, as a line under a closed row's summary, and gathered above the rows.
+ * A source's setup as quiet summary rows (Verbindung, Umfang, Zeitplan), at most one open, for the
+ * wizard (all rows checked on „Weiter“) and the Reiter „Quelle“ („Speichern“ per row). Every issue
+ * shows at once: at its field, under a closed row's summary, and gathered above the rows.
  */
 export default function SourceSetupRows<V>({
   mode,
@@ -125,7 +124,7 @@ export default function SourceSetupRows<V>({
   ref,
 }: SourceSetupRowsProps<V>) {
   const [openRow, setOpenRow] = useState<SetupRowId | null>(initialRow)
-  // fields whose issues are shown; an issue disappears as soon as its field is valid
+  // Fields whose issues are shown; an issue disappears once its field is valid.
   const [shownFields, setShownFields] = useState<Set<string>>(new Set())
   const [showSummary, setShowSummary] = useState(false)
   const [checkBlocks, setCheckBlocks] = useState(false)
@@ -155,7 +154,7 @@ export default function SourceSetupRows<V>({
   const failedStage = check.outcome?.stages.find((s) => s.state === 'failed')?.label ?? null
   const labelOf = (field: string) =>
     field === SCHEDULE_FIELD ? 'Vollabgleich' : (spec.labels[field] ?? null)
-  // a selection applied in the dialog is saved once it is rendered, so the save sends it
+  // A selection applied in the dialog is saved once rendered, so the save sends it.
   const [saveTick, setSaveTick] = useState(0)
   const saveRowRef = useRef<(row: SetupRowId) => Promise<void>>(async () => {})
 
@@ -222,7 +221,7 @@ export default function SourceSetupRows<V>({
 
   async function open(row: SetupRowId) {
     if (!(await confirmLeave(openRow))) return
-    // leaving a complete „Verbindung“ in the wizard tests it; a row closes as another opens
+    // Leaving a complete „Verbindung“ in the wizard tests it; a row closes as another opens.
     if (
       mode === 'create' &&
       openRow === 'connection' &&
@@ -264,7 +263,7 @@ export default function SourceSetupRows<V>({
       setShownFields(new Set())
     } catch (err) {
       setSaveError(
-        // the HTTP client's own wording names no reason: the plain sentence then says enough
+        // The HTTP client's wording names no reason; the plain sentence says enough.
         err instanceof Error &&
           err.message &&
           !/Request failed with status code|Network Error|timeout of \d+ms/i.test(err.message)
@@ -330,7 +329,7 @@ export default function SourceSetupRows<V>({
   function statusOf(row: SetupRowId): RowStatus | null {
     if (row === 'scope') return scopeStatus ?? null
     if (row === 'schedule') return scheduleStatus ?? null
-    // what the last run knows of the connection, until the row is tested anew
+    // The last run's knowledge of the connection, until the row is tested anew.
     if (storedStatus !== undefined && (!request || check.state === 'unchecked')) return storedStatus
     if (!request) return null
     switch (check.state) {
@@ -436,7 +435,7 @@ export default function SourceSetupRows<V>({
                   id={`${context.idPrefix}-check`}
                   allowAccept
                   onRun={() => {
-                    // a test of incomplete fields only repeats what the fields already say
+                    // Testing incomplete fields would only repeat what the fields say.
                     if (reveal('connection').length > 0) return
                     void check.run()
                   }}

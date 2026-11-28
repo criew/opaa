@@ -24,9 +24,8 @@ const STEPS = [STEP_MASTER_DATA, 'Freigaben', STEP_REVIEW] as const
 const STEP_SHARING = 1
 
 /**
- * The creation wizard of a prompt library: Stammdaten, Freigaben (owner and rights), Prüfen. The
- * steps are the knowledge library wizard's own components; only the source steps are left out,
- * since a prompt library has no source.
+ * The creation wizard of a prompt library: Stammdaten, Freigaben (owner and rights), Prüfen, built
+ * from the knowledge library wizard's step components without the source steps.
  */
 export default function PromptLibraryCreatePage() {
   const navigate = useNavigate()

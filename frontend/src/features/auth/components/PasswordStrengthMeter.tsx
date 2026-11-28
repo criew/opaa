@@ -20,10 +20,8 @@ interface PasswordStrengthMeterProps {
 
 /**
  * The strength estimate as four steps plus its word (ADR-0033, Entscheidung 9). Orientation, not a
- * gate: the bar never blocks the submit, because the backend's policy is what decides and a "stark"
- * password can still be on the list of the most common ones. The word carries the meaning for
- * anyone who does not see the colours, and it is a polite live region so a change of rating is
- * announced while typing; the bar itself is decorative and hidden from assistive technology.
+ * gate: the backend's policy decides. The word is a polite live region and carries the meaning;
+ * the bar is decorative and hidden from assistive technology.
  */
 export default function PasswordStrengthMeter({ password, minLength }: PasswordStrengthMeterProps) {
   if (password.length === 0) return null

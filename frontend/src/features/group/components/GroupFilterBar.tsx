@@ -23,10 +23,8 @@ function originPatch(value: string): Partial<GroupFilters> {
 }
 
 /**
- * Search and filters of the group list, built like those of the account list: the search field
- * debounced, next to it origin (all, internal, all providers or a single provider) and
- * state. The primary action is in the head of the area above, so that this row only carries
- * filters.
+ * Search and filters of the group list: the debounced search field, origin (all, internal, all
+ * providers or a single provider) and state. The primary action lives in the area head above.
  */
 export default function GroupFilterBar() {
   const filters = useGroupAdminListStore((s) => s.filters)

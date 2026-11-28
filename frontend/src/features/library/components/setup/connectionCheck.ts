@@ -25,9 +25,8 @@ export interface CheckOutcome {
 type ProbedSelection = Pick<SourceConnectionTestRequest, 'sourceType' | 'sourceSettings'>
 
 /**
- * The scope entries of a connector's findings that failed. Entries the backend reports by key
- * (Google Drive scopes, SharePoint drives, Confluence spaces) are named from the probed selection
- * the way the Umfang shows them, never by their raw key.
+ * The failed scope entries of a connector's findings; entries reported by key (Drive scopes,
+ * SharePoint drives, Confluence spaces) are named from the probed selection, never by raw key.
  */
 function unreadableOf(
   details: Record<string, unknown> | null | undefined,
@@ -87,10 +86,9 @@ function reportedUnreadable(details: Record<string, unknown> | null | undefined)
 const NOT_CHECKED = { state: 'open', text: 'nicht geprüft' } as const
 
 /**
- * The staged reading of one test result: the address answered, the sign-in was accepted, the
- * chosen scope can be read. The first stage that failed is the one the person has to fix. A
- * source at a fixed address has no address stage: what it cannot reach, it may not sign in to or
- * read. `probed` is the selection the test ran with; it names the unreadable scopes.
+ * Reads a test result in stages (address answered, sign-in accepted, scope readable); the first
+ * failed stage is the one to fix. A fixed-address source has no address stage. `probed`, the
+ * tested selection, names the unreadable scopes.
  */
 export function outcomeOf(
   token: string,
@@ -123,8 +121,7 @@ export function outcomeOf(
   })
   const rightsOpen: CheckStage = { label: 'Rechte', ...NOT_CHECKED }
   if (result.reachable) {
-    // a reached source that did not verify the secret has not passed: the sign-in and the rights
-    // behind it are still open
+    // A reached source that did not verify the secret has not passed: sign-in and rights are open.
     if (signsIn && result.credentialsVerified === false) {
       return outcome('failed', [...address, { label: 'Anmeldung', ...NOT_CHECKED }, rightsOpen])
     }
@@ -140,8 +137,7 @@ export function outcomeOf(
     ])
   }
   if (fixedAddress) {
-    // only an accepted sign-in tells the rights apart; a refusal before it (no scope chosen, no
-    // account) names no stage, the message says what is missing
+    // Only an accepted sign-in tells the rights apart; an earlier refusal names no stage.
     return outcome(
       'failed',
       result.credentialsVerified === true
@@ -149,7 +145,7 @@ export function outcomeOf(
         : [signsIn ? { label: 'Anmeldung', ...NOT_CHECKED } : signIn, rightsOpen],
     )
   }
-  // an accepted sign-in presupposes a reached address; only the rights can be missing
+  // An accepted sign-in implies a reached address; only the rights can be missing.
   if (signsIn && result.credentialsVerified === true) {
     return outcome('failed', [...address, signIn, unreadable])
   }
@@ -170,7 +166,7 @@ function failedOutcome(
   return {
     token,
     state: 'failed',
-    // the test itself did not answer: no stage of a fixed address can be blamed
+    // The test itself did not answer: no stage of a fixed address can be blamed.
     stages: fixedAddress
       ? [
           signsIn

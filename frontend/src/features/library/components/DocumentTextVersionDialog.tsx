@@ -52,10 +52,9 @@ interface DocumentTextVersionDialogProps {
 }
 
 /**
- * „Dokument öffnen“ for a format the browser cannot show (Office, spreadsheets, mail): the
- * document's indexed text in reading order, opened at the cited passage and marked as a whole -
- * the passage is the cited chunk itself, so no quote has to be searched. The text is loaded in
- * windows; the outline on the left reaches any section. The original stays one click away.
+ * „Dokument öffnen“ for formats the browser cannot show (Office, spreadsheets, mail): the indexed
+ * text in reading order, opened at the cited chunk and marked as a whole, loaded in windows with an
+ * outline to reach any section. The original stays one click away.
  */
 export default function DocumentTextVersionDialog({
   preview,
@@ -68,8 +67,8 @@ export default function DocumentTextVersionDialog({
   const [failure, setFailure] = useState<{ of: TextVersionPreview; message: string } | null>(null)
   const [loadingMore, setLoadingMore] = useState<'before' | 'after' | 'jump' | null>(null)
   const scrollRef = useRef<HTMLDivElement | null>(null)
-  // what the next render has to restore: a passage to bring into view, or the distance from the
-  // bottom after text was put in front of the view
+  // What the next render restores: a passage to show, or the distance from the bottom after text
+  // was prepended.
   const pendingScroll = useRef<{ chunkIndex: number; focus: boolean } | null>(null)
   const keepFromBottom = useRef<number | null>(null)
   // Raised by a retry after a failed load; the effect below asks again for the same preview.
@@ -86,7 +85,7 @@ export default function DocumentTextVersionDialog({
         to: from != null ? from + WINDOW - 1 : undefined,
         sections: true,
       })
-      // a passage beyond the current index (re-indexed since the citation) opens at the beginning
+      // A passage beyond the current index (re-indexed since the citation) opens at the beginning.
       if (text.passages.length === 0 && from != null && text.firstChunkIndex != null) {
         const start = await getDocumentText(preview.documentId, {})
         return { ...start, sections: text.sections, sectionsTruncated: text.sectionsTruncated }
@@ -165,7 +164,7 @@ export default function DocumentTextVersionDialog({
             : place === 'before'
               ? [...text.passages, ...previous.passages]
               : [...previous.passages, ...text.passages]
-        // an empty answer means a gap up to the end: nothing further lies in that direction
+        // An empty answer means nothing further lies in that direction.
         const empty = text.passages.length === 0
         return {
           ...previous,
@@ -288,7 +287,7 @@ export default function DocumentTextVersionDialog({
               id={OUTLINE_ID}
               component="nav"
               aria-label="Gliederung"
-              // beside the text where there is room, above it on a narrow screen
+              // Beside the text where there is room, above it on a narrow screen.
               sx={{
                 width: { md: 260 },
                 maxHeight: { xs: '35%', md: 'none' },
@@ -431,8 +430,8 @@ function passageMarkState(preview: TextVersionPreview | null, loaded: Loaded): M
   if (target == null) return 'none'
   const passage = loaded.passages.find((candidate) => candidate.chunkIndex === target)
   if (!passage) {
-    // a passage merely outside the loaded window is still there; one the window or the index
-    // bounds should hold is gone
+    // A passage merely outside the loaded window is still there; one the window or index bounds
+    // should hold is gone.
     const firstLoaded = loaded.passages[0]?.chunkIndex
     const lastLoaded = loaded.passages.at(-1)?.chunkIndex
     const outsideIndex =

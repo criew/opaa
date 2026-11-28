@@ -68,9 +68,8 @@ function OptionsField({
 }
 
 /**
- * The definitions of a prompt's variables: label, type, whether an answer is required, a default
- * and - for a selection - its options, one per line. The rows follow the text; a variable is
- * added by writing `{{name}}` into it, not here.
+ * The definitions of a prompt's variables: label, type, required, default and, for a selection,
+ * its options. The rows follow the text; a variable is added by writing `{{name}}`.
  */
 export default function PromptVariablesTable({ variables, onChange }: PromptVariablesTableProps) {
   if (variables.length === 0) {
