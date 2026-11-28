@@ -1,41 +1,26 @@
-import { Fragment, useState } from 'react'
+import { useState } from 'react'
 import type { ReactNode } from 'react'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Checkbox from '@mui/material/Checkbox'
-import Chip from '@mui/material/Chip'
 import IconButton from '@mui/material/IconButton'
 import InputAdornment from '@mui/material/InputAdornment'
-import Link from '@mui/material/Link'
 import Pagination from '@mui/material/Pagination'
 import Stack from '@mui/material/Stack'
 import TextField from '@mui/material/TextField'
-import Tooltip from '@mui/material/Tooltip'
 import Typography from '@mui/material/Typography'
-import AttachFileIcon from '@mui/icons-material/AttachFile'
 import CloseIcon from '@mui/icons-material/Close'
-import ExpandLessIcon from '@mui/icons-material/ExpandLess'
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import FolderIcon from '@mui/icons-material/Folder'
-import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined'
-import OpenInNewIcon from '@mui/icons-material/OpenInNew'
 import SearchIcon from '@mui/icons-material/Search'
 import type { LibraryDocumentResponse, LibraryFolderListItem } from '@/shared/api/types'
 import type { ConfluenceSpaceRef } from '../utils/confluenceSource'
 import type { DocumentPageState } from '../stores/documentStore'
-import { formatFileSize } from '@/shared/utils/labels'
-import StateDot from '@/shared/ui/StateDot'
-import { DOCUMENT_STATUS_WORDS } from './indexingLabels'
 import { TextAction } from '@/shared/ui/DetailSection'
-import { sourceRegistration } from './sources/registry'
 import { fontSize, iconSize } from '@/shared/theme/tokens'
-import { formatDateTime, formatNumber } from '@/shared/utils/formatDate'
+import { formatNumber } from '@/shared/utils/formatDate'
 import EmptyState from '@/shared/ui/states/EmptyState'
 import LoadingState from '@/shared/ui/states/LoadingState'
-
-function formatIndexedAt(indexedAt: string | null | undefined): string {
-  return formatDateTime(indexedAt)
-}
+import LibraryDocumentRow from './LibraryDocumentRow'
 
 /** Folders a level shows before „alle n Ordner anzeigen“. */
 const FOLDERS_SHOWN = 8
@@ -93,47 +78,6 @@ export interface LibraryDocumentListProps {
   isGroupExpanded: (parentId: string) => boolean
   onToggleAttachmentGroup: (parentId: string) => void
 }
-
-/**
- * A document's state as dot and word, like a run's: „indiziert“ quiet without a dot, a failure
- * with its reason one focus away (guidelines 5.5).
- */
-function DocumentStatusMark({ document }: { document: LibraryDocumentResponse }) {
-  const label = DOCUMENT_STATUS_WORDS[document.status]
-  if (document.status === 'INDEXED') {
-    return (
-      <Typography
-        component="span"
-        sx={{ fontSize: fontSize.text, color: 'text.secondary', minWidth: 112 }}
-      >
-        {label}
-      </Typography>
-    )
-  }
-  const mark = (
-    <Box component="span" tabIndex={document.errorMessage ? 0 : undefined} sx={{ minWidth: 112 }}>
-      <StateDot tone={document.status === 'FAILED' ? 'error' : 'neutral'} label={label} />
-    </Box>
-  )
-  return document.status === 'FAILED' && document.errorMessage ? (
-    <Tooltip title={document.errorMessage}>{mark}</Tooltip>
-  ) : (
-    mark
-  )
-}
-
-/** Where a connector document comes from: its space and page, or its address. */
-function originOf(
-  document: LibraryDocumentResponse,
-  names: Map<string, string | null | undefined>,
-): string | null {
-  if (document.sourceContainerKey) {
-    const noun = sourceRegistration(document.sourceType)?.containerLabel ?? 'Bereich'
-    return `${noun}: ${names.get(document.sourceContainerKey) ?? document.sourceContainerKey}${document.sourceHierarchyPath ? ` · ${document.sourceHierarchyPath}` : ''}`
-  }
-  return document.sourceEntryUrl ?? document.sourceUrl ?? null
-}
-
 /**
  * The one document list of a Wissensbibliothek for every source type; per-type captions follow
  * from the row's fields, actions come in as props. Presentation only: the caller owns all state,
@@ -206,135 +150,25 @@ export default function LibraryDocumentList({
     document: LibraryDocumentResponse,
     options: { attachments?: LibraryDocumentResponse[]; viaFileName?: string | null } = {},
   ) {
-    const isAttachment = Boolean(document.parentDocumentId)
-    const attachments = options.attachments ?? []
-    // The toggle's accessible name starts with this visible text, for voice control.
-    const attachmentCount = `${attachments.length} ${attachments.length === 1 ? 'Anhang' : 'Anhänge'}`
-    const expanded = isGroupExpanded(document.id)
-    const metadataOpen = Boolean(renderMetadataPanel && metadataOpenById?.[document.id])
     return (
-      <Fragment key={document.id}>
-        <Box
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: { xs: 1, sm: 2 },
-            px: { xs: 0.5, sm: 1.5 },
-            py: isAttachment ? 1 : 1.25,
-          }}
-        >
-          {!selectable && <Box aria-hidden sx={{ width: 28, flex: 'none' }} />}
-          {selectable && (
-            <Checkbox
-              size="small"
-              checked={selectedIds.includes(document.id)}
-              onChange={() => onToggleSelected(document.id)}
-              slotProps={{ input: { 'aria-label': `Dokument ${document.fileName} auswählen` } }}
-              sx={{ p: 0.5 }}
-            />
-          )}
-          <Stack spacing={0.25} sx={{ minWidth: 0, flexGrow: 1 }}>
-            <Stack direction="row" spacing={1} sx={{ alignItems: 'center', minWidth: 0 }}>
-              {isAttachment && <AttachFileIcon sx={{ fontSize: iconSize.sm }} color="action" />}
-              <Typography
-                noWrap
-                title={[document.fileName, originOf(document, confluenceSpaceNameByKey)]
-                  .filter(Boolean)
-                  .join('\n')}
-                sx={{
-                  fontWeight: isAttachment ? 500 : 600,
-                  fontSize: isAttachment ? fontSize.text : fontSize.text,
-                }}
-              >
-                {document.fileName}
-              </Typography>
-              {isAttachment && <Chip label="Anhang" size="small" variant="outlined" />}
-            </Stack>
-            {/* One line under the name: location (search hits), size, sections, date; the origin
-                stands in the name's tooltip. */}
-            <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-              {options.viaFileName && `Anhang von ${options.viaFileName} · `}
-              {document.folderPath && (
-                <>
-                  <Link
-                    component="button"
-                    underline="hover"
-                    onClick={() => onOpenFolder(document.folderId ?? null)}
-                  >
-                    {document.folderPath}
-                  </Link>
-                  {' · '}
-                </>
-              )}
-              {formatFileSize(document.fileSize)}
-              {/* Sections and date only for indexed documents. */}
-              {document.status === 'INDEXED' && (
-                <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>
-                  {` · ${document.chunkCount} ${document.chunkCount === 1 ? 'Abschnitt' : 'Abschnitte'} · ${formatIndexedAt(document.indexedAt)}`}
-                </Box>
-              )}
-              {/* Below 600 px the state joins this line instead of its own column. */}
-              <Box
-                component="span"
-                sx={{ display: { xs: 'inline-flex', sm: 'none' }, ml: 1, verticalAlign: 'top' }}
-              >
-                {document.status === 'INDEXED' ? (
-                  DOCUMENT_STATUS_WORDS.INDEXED
-                ) : (
-                  <StateDot
-                    tone={document.status === 'FAILED' ? 'error' : 'neutral'}
-                    label={DOCUMENT_STATUS_WORDS[document.status]}
-                  />
-                )}
-              </Box>
-            </Typography>
-            {attachments.length > 0 && (
-              <Box>
-                <Button
-                  size="small"
-                  onClick={() => onToggleAttachmentGroup(document.id)}
-                  aria-expanded={expanded}
-                  aria-label={`${attachmentCount} von ${document.fileName} ${expanded ? 'verbergen' : 'anzeigen'}`}
-                  startIcon={expanded ? <ExpandLessIcon /> : <ExpandMoreIcon />}
-                >
-                  {attachmentCount}
-                </Button>
-              </Box>
-            )}
-          </Stack>
-          <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexShrink: 0 }}>
-            <Box sx={{ display: { xs: 'none', sm: 'block' } }}>
-              <DocumentStatusMark document={document} />
-            </Box>
-            {renderMetadataPanel && (
-              <Tooltip title={metadataOpen ? 'Metadaten verbergen' : 'Metadaten anzeigen'}>
-                <IconButton
-                  sx={{ display: { xs: 'none', sm: 'inline-flex' } }}
-                  aria-label={`Metadaten von ${document.fileName} ${metadataOpen ? 'verbergen' : 'anzeigen'}`}
-                  aria-expanded={metadataOpen}
-                  size="small"
-                  color={metadataOpen ? 'primary' : 'default'}
-                  onClick={() => onToggleMetadata?.(document.id)}
-                >
-                  <InfoOutlinedIcon fontSize="small" />
-                </IconButton>
-              </Tooltip>
-            )}
-            <Tooltip title="Original öffnen">
-              <IconButton
-                aria-label={`Original von ${document.fileName} öffnen`}
-                size="small"
-                onClick={() => onOpenOriginal(document)}
-              >
-                <OpenInNewIcon fontSize="small" />
-              </IconButton>
-            </Tooltip>
-            {renderRowActions?.(document)}
-          </Stack>
-        </Box>
-        {metadataOpen && renderMetadataPanel?.(document)}
-      </Fragment>
+      <LibraryDocumentRow
+        key={document.id}
+        document={document}
+        attachments={options.attachments}
+        viaFileName={options.viaFileName}
+        selectable={selectable}
+        selected={selectedIds.includes(document.id)}
+        onToggleSelected={onToggleSelected}
+        containerNames={confluenceSpaceNameByKey}
+        expanded={isGroupExpanded(document.id)}
+        onToggleAttachmentGroup={onToggleAttachmentGroup}
+        renderMetadataPanel={renderMetadataPanel}
+        metadataOpen={Boolean(renderMetadataPanel && metadataOpenById?.[document.id])}
+        onToggleMetadata={onToggleMetadata}
+        onOpenFolder={onOpenFolder}
+        onOpenOriginal={onOpenOriginal}
+        renderRowActions={renderRowActions}
+      />
     )
   }
 
