@@ -1,10 +1,9 @@
-import { useEffect, useState } from 'react'
 import { Link as RouterLink } from 'react-router'
 import Alert from '@mui/material/Alert'
 import Link from '@mui/material/Link'
 import Stack from '@mui/material/Stack'
-import type { SearchAvailabilityResponse } from '@/shared/api/types'
 import { useAuthStore } from '@/shared/session/authStore'
+import { useLoad } from '@/shared/hooks/useLoad'
 import { getSearchAvailability } from '../api/searchApi'
 
 /** Where a system administrator sets up the missing model. */
@@ -20,21 +19,7 @@ const EMBEDDING_MODEL_ROUTE = '/admin/models/embedding'
  */
 export default function SearchAvailabilityNotice() {
   const isSystemAdmin = useAuthStore((s) => s.user?.systemRole === 'SYSTEM_ADMIN')
-  const [availability, setAvailability] = useState<SearchAvailabilityResponse | null>(null)
-
-  useEffect(() => {
-    let active = true
-    getSearchAvailability()
-      .then((answer) => {
-        if (active) setAvailability(answer)
-      })
-      .catch(() => {
-        if (active) setAvailability(null)
-      })
-    return () => {
-      active = false
-    }
-  }, [])
+  const availability = useLoad(getSearchAvailability, []).data
 
   if (!availability) return null
   const chatMissing = availability.chatModelConfigured === false

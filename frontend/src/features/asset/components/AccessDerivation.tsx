@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import type {
@@ -16,7 +15,7 @@ import { fontSize } from '@/shared/theme/tokens'
 import { formatDate } from '@/shared/utils/formatDate'
 import LoadError from '@/shared/ui/states/LoadError'
 import LoadingState from '@/shared/ui/states/LoadingState'
-import { errorMessage } from '@/shared/utils/errorMessage'
+import { useLoad } from '@/shared/hooks/useLoad'
 
 type AssetTarget = { kind: 'asset'; assetType: AssetType; assetId: string }
 type SpaceTarget = { kind: 'space'; spaceId: string; userId?: string }
@@ -156,56 +155,26 @@ export default function AccessDerivation(props: AccessDerivationProps) {
     target.kind === 'asset'
       ? `asset:${target.assetType}:${target.assetId}`
       : `space:${target.spaceId}:${target.userId ?? 'self'}`
-  // A retry after a failed load asks again for the same object under a new key.
-  const [attempt, setAttempt] = useState(0)
-  const requestKey = `${key}#${attempt}`
-  // One state instead of four: as long as the response does not belong to the requested object, the
-  // view is still loading - so the loading state needs no setState in the effect body.
-  const [answer, setAnswer] = useState<{
-    key: string
-    paths: AccessPathResponse[]
-    role: SpaceRole | AssetRole | null
-    withheld: boolean
-    error: string | null
-  } | null>(null)
+  // The key condenses the requested object; the object literal itself changes its identity on
+  // every render and would otherwise trigger an endless loop of requests.
+  const { data, error, loading, reload } = useLoad(() => loadDerivation(props), [key], {
+    fallback: 'Die Herleitung konnte nicht geladen werden.',
+  })
 
-  useEffect(() => {
-    let active = true
-    void loadDerivation(props)
-      .then((response) => {
-        if (active) setAnswer({ key: requestKey, ...response, error: null })
-      })
-      .catch((err) => {
-        if (!active) return
-        setAnswer({
-          key: requestKey,
-          paths: [],
-          role: null,
-          withheld: false,
-          error: errorMessage(err, 'Die Herleitung konnte nicht geladen werden.'),
-        })
-      })
-    return () => {
-      active = false
-    }
-    // The key condenses the requested object; the object literal itself changes its identity
-    // on every render and would otherwise trigger an endless loop of requests.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [requestKey])
-
-  if (answer?.key !== requestKey) {
+  if (loading) {
     return <LoadingState shape="lines" count={2} />
   }
-  if (answer.error) {
+  if (error) {
     return (
       <LoadError
         message="Die Herleitung konnte nicht geladen werden."
-        detail={answer.error}
-        onRetry={() => setAttempt((n) => n + 1)}
+        detail={error}
+        onRetry={reload}
       />
     )
   }
 
+  const answer = data ?? { paths: [], role: null, withheld: false }
   const { withheld } = answer
   // On an asset the system administration manages without being allowed to read the content: its
   // path stands on its own, the effective role and „die höhere Rolle" follow only from the paths of

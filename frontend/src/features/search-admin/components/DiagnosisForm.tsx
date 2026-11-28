@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import MenuItem from '@mui/material/MenuItem'
@@ -15,10 +15,12 @@ import type {
   SearchPermissionProfileResponse,
 } from '@/shared/api/types'
 import { useFeatureEnabled } from '@/shared/session/useFeatureEnabled'
+import { useLoad } from '@/shared/hooks/useLoad'
 import { getDocumentTypeVocabulary } from '@/features/library'
 import { plural, UUID_PATTERN } from '@/shared/utils/format'
 
 const OWN_CONTEXT_VALUE = 'SELF'
+const NO_VOCABULARY: DocumentTypeVocabularyEntryResponse[] = []
 const PERSON_CONTEXT_VALUE = 'USER'
 
 /**
@@ -58,24 +60,16 @@ export default function DiagnosisForm({
   const [filterDocumentTypes, setFilterDocumentTypes] = useState<string[]>([])
   const [filterDateFrom, setFilterDateFrom] = useState('')
   const [filterDateTo, setFilterDateTo] = useState('')
-  const [vocabulary, setVocabulary] = useState<DocumentTypeVocabularyEntryResponse[]>([])
   // Without metadata (ADR-0044) a chat query runs unfiltered, and so does the diagnosis.
   const metadataEnabled = useFeatureEnabled('metadata')
 
-  useEffect(() => {
-    if (!metadataEnabled) return
-    let cancelled = false
-    getDocumentTypeVocabulary()
-      .then((response) => {
-        if (!cancelled) setVocabulary(response.items)
-      })
-      .catch(() => {
-        // The filter field then offers no Dokumentart; the diagnosis itself is unaffected.
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [metadataEnabled])
+  // Without a vocabulary the filter field offers no Dokumentart; the diagnosis itself is unaffected.
+  const vocabulary =
+    useLoad(
+      metadataEnabled ? () => getDocumentTypeVocabulary().then((response) => response.items) : null,
+      [metadataEnabled],
+      { keepPrevious: true },
+    ).data ?? NO_VOCABULARY
 
   const filterDateInvalid =
     filterDateFrom !== '' && filterDateTo !== '' && filterDateTo < filterDateFrom

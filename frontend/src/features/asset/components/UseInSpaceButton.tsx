@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import Alert from '@mui/material/Alert'
 import Autocomplete from '@mui/material/Autocomplete'
@@ -17,7 +17,7 @@ import { useSpaceListLoader } from './spaceListContext'
 import { fontSize } from '@/shared/theme/tokens'
 import LoadError from '@/shared/ui/states/LoadError'
 import LoadingState from '@/shared/ui/states/LoadingState'
-import { errorMessage } from '@/shared/utils/errorMessage'
+import { useLoad } from '@/shared/hooks/useLoad'
 
 interface UseInSpaceInlineProps {
   assetType: AssetType
@@ -56,35 +56,26 @@ export function UseInSpaceInline({
 }: UseInSpaceInlineProps) {
   const navigate = useNavigate()
   const loadSpaces = useSpaceListLoader()
-  const [spaces, setSpaces] = useState<SpaceListResponse[] | null>(null)
   const [selected, setSelected] = useState<SpaceListResponse | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
-  const [loadError, setLoadError] = useState<string | null>(null)
-  const [attempt, setAttempt] = useState(0)
 
-  useEffect(() => {
-    let cancelled = false
-    void Promise.all([
-      loadSpaces(),
-      getAssetSpaceAssociations(assetType, assetId).catch(() => ({ items: [] })),
-    ])
-      .then(([list, links]) => {
-        if (cancelled) return
+  const loaded = useLoad(
+    () =>
+      Promise.all([
+        loadSpaces(),
+        getAssetSpaceAssociations(assetType, assetId).catch(() => ({ items: [] })),
+      ]).then(([list, links]) => {
         const associated = new Set(links.items.map((item) => item.spaceId))
         // Already associated spaces are not offered - the association is the hard border, so a
         // second one carries no meaning.
-        setLoadError(null)
-        setSpaces(curatedSpaces(list).filter((space) => !associated.has(space.id)))
-      })
-      .catch((err) => {
-        if (cancelled) return
-        setLoadError(errorMessage(err, 'Spaces konnten nicht geladen werden.'))
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [assetType, assetId, loadSpaces, attempt])
+        return curatedSpaces(list).filter((space) => !associated.has(space.id))
+      }),
+    [assetType, assetId, loadSpaces],
+    { fallback: 'Spaces konnten nicht geladen werden.', keepPrevious: true },
+  )
+  const spaces = loaded.data ?? null
+  const loadError = loaded.error
 
   async function associate() {
     if (!selected) return
@@ -114,7 +105,7 @@ export function UseInSpaceInline({
           <LoadError
             message="Spaces konnten nicht geladen werden."
             detail={loadError}
-            onRetry={() => setAttempt((n) => n + 1)}
+            onRetry={loaded.reload}
           />
         ) : (
           <LoadingState shape="lines" count={2} />

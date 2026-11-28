@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import { useLoad } from '@/shared/hooks/useLoad'
 import type { SourceTypeKey } from '@/shared/api/types'
 import { listLibraryMetadataFields } from '../api/libraryMetadataApi'
 import type { LibraryDetailTab } from './libraryDetailAccess'
@@ -87,24 +88,18 @@ export function useNextSteps(input: NextStepsInput): {
     stored = initialState(libraryId, justCreated)
     setState({ libraryId, stored })
   }
-  const [fieldCount, setFieldCount] = useState<number | null>(null)
-
   const active = input.mayChange && stored !== 'dismissed' && (justCreated || stored === 'open')
 
-  useEffect(() => {
-    if (!active || !input.metadataEnabled) return
-    let cancelled = false
-    listLibraryMetadataFields(libraryId)
-      .then((response) => {
-        if (!cancelled) setFieldCount(response.items.length)
-      })
-      .catch(() => {
-        if (!cancelled) setFieldCount(0)
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [active, input.metadataEnabled, libraryId, fieldsVersion])
+  const fieldCount = useLoad(
+    active && input.metadataEnabled
+      ? () =>
+          listLibraryMetadataFields(libraryId)
+            .then((response) => response.items.length)
+            .catch(() => 0)
+      : null,
+    [active, input.metadataEnabled, libraryId, fieldsVersion],
+    { keepPrevious: true },
+  ).data
 
   if (!active || input.sourceType == null) return { steps: [], dismiss: () => {} }
 

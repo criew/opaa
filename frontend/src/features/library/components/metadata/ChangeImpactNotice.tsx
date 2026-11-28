@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react'
 import Alert from '@mui/material/Alert'
 import Typography from '@mui/material/Typography'
 import { plural } from '@/shared/utils/format'
 import { getMetadataChangeImpact } from '../../api/libraryMetadataApi'
-import type { MetadataChangeImpactResponse, MetadataChangeKind } from '@/shared/api/types'
+import type { MetadataChangeKind } from '@/shared/api/types'
+import { useLoad } from '@/shared/hooks/useLoad'
 import { formatDuration } from './metadataFieldText'
 
 /**
@@ -22,32 +22,13 @@ export default function ChangeImpactNotice({
   change: MetadataChangeKind
   valueCode?: string
 }) {
-  // Keyed by the planned operation instead of reset in the effect: an answer to an earlier
-  // operation is then simply not the current one, and nothing has to be cleared synchronously.
-  const requestKey = `${libraryId}|${fieldKey}|${change}|${valueCode ?? ''}`
-  const [answer, setAnswer] = useState<{
-    key: string
-    impact: MetadataChangeImpactResponse | null
-    failed: boolean
-  }>({ key: '', impact: null, failed: false })
-
-  useEffect(() => {
-    let cancelled = false
-    getMetadataChangeImpact(libraryId, fieldKey, change, valueCode)
-      .then((result) => {
-        if (!cancelled) setAnswer({ key: requestKey, impact: result, failed: false })
-      })
-      .catch(() => {
-        if (!cancelled) setAnswer({ key: requestKey, impact: null, failed: true })
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [requestKey, libraryId, fieldKey, change, valueCode])
-
-  const current = answer.key === requestKey ? answer : { impact: null, failed: false }
-  const impact = current.impact
-  const failed = current.failed
+  // Only the answer to the current operation is shown, so nothing has to be cleared synchronously.
+  const { data, error } = useLoad(
+    () => getMetadataChangeImpact(libraryId, fieldKey, change, valueCode),
+    [libraryId, fieldKey, change, valueCode],
+  )
+  const impact = data ?? null
+  const failed = error !== null
 
   if (failed) {
     return (

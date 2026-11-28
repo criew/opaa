@@ -18,6 +18,7 @@ import { assetTheNominative, assetThisAccusative } from '../../../shared/assetTy
 import { useSpaceListLoader } from './spaceListContext'
 import { fontSize } from '@/shared/theme/tokens'
 import { formatDate } from '@/shared/utils/formatDate'
+import { useLoad } from '@/shared/hooks/useLoad'
 import EmptyState from '@/shared/ui/states/EmptyState'
 import LoadError from '@/shared/ui/states/LoadError'
 import LoadingState from '@/shared/ui/states/LoadingState'
@@ -38,6 +39,8 @@ interface AssetSpacesListProps {
   /** Called after an association was detached. */
   onChanged?: () => void
 }
+
+const NO_SPACE_IDS: ReadonlySet<string> = new Set()
 
 /** Who associated and when - both only ever sent to a caller who manages the asset. */
 function provenance(association: AssetSpaceAssociationResponse): string | null {
@@ -63,7 +66,6 @@ export default function AssetSpacesList({
   onChanged,
 }: AssetSpacesListProps) {
   const [links, setLinks] = useState<AssetSpaceAssociationListResponse | null>(null)
-  const [curatedSpaceIds, setCuratedSpaceIds] = useState<ReadonlySet<string>>(new Set())
   const [error, setError] = useState<string | null>(null)
   const [query, setQuery] = useState('')
   const [attempt, setAttempt] = useState(0)
@@ -86,25 +88,21 @@ export default function AssetSpacesList({
     }
   }, [assetType, assetId, attempt])
 
-  useEffect(() => {
-    let cancelled = false
-    loadSpaces()
-      .then((spaces) => {
-        if (cancelled) return
-        setCuratedSpaceIds(
-          new Set(
-            spaces
-              .filter((space) => space.userRole === 'CURATOR' || space.userRole === 'ADMIN')
-              .map((space) => space.id),
-          ),
-        )
-      })
-      // Without the own space roles a row simply offers no detaching beyond the asset's own right.
-      .catch(() => {})
-    return () => {
-      cancelled = true
-    }
-  }, [loadSpaces])
+  // Without the own space roles a row simply offers no detaching beyond the asset's own right.
+  const curatedSpaceIds =
+    useLoad(
+      () =>
+        loadSpaces().then(
+          (spaces): ReadonlySet<string> =>
+            new Set(
+              spaces
+                .filter((space) => space.userRole === 'CURATOR' || space.userRole === 'ADMIN')
+                .map((space) => space.id),
+            ),
+        ),
+      [loadSpaces],
+      { keepPrevious: true },
+    ).data ?? NO_SPACE_IDS
 
   function mayDetach(spaceId: string): boolean {
     return canManage || isSystemAdmin || curatedSpaceIds.has(spaceId)

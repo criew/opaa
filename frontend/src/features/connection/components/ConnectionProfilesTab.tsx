@@ -6,7 +6,6 @@ import type {
   CapabilityOverviewResponse,
   ConnectionProfileImpactResponse,
   ConnectionProfileResponse,
-  ConnectorTypeStateResponse,
 } from '@/shared/api/types'
 import CreateButton from '@/shared/ui/CreateButton'
 import { confirmAction } from '@/shared/stores/confirmStore'
@@ -35,6 +34,9 @@ import EmptyState from '@/shared/ui/states/EmptyState'
 import LoadError from '@/shared/ui/states/LoadError'
 import LoadingState from '@/shared/ui/states/LoadingState'
 import { errorMessage } from '@/shared/utils/errorMessage'
+import { useLoad } from '@/shared/hooks/useLoad'
+
+const NO_PROFILES: ConnectionProfileResponse[] = []
 
 function connectionCount(count: number) {
   return count === 1 ? '1 Verbindung' : `${count} Verbindungen`
@@ -71,15 +73,10 @@ export default function ConnectionProfilesTab() {
   const openId = searchParams.get(PROFILE_PARAM)
   const { sourceTypes, loaded: sourceTypesLoaded } = useSourceTypes()
   const anyTypeAdmitsProfiles = sourceTypes.some(admitsProfiles)
-  const [profiles, setProfiles] = useState<ConnectionProfileResponse[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
   const [form, setForm] = useState<{ open: boolean; profile: ConnectionProfileResponse | null }>({
     open: false,
     profile: null,
   })
-  const [typeStates, setTypeStates] = useState<ConnectorTypeStateResponse[] | null>(null)
-  const [typeError, setTypeError] = useState<string | null>(null)
   const [overview, setOverview] = useState<CapabilityOverviewResponse[] | null>(null)
   const [overviewError, setOverviewError] = useState<string | null>(null)
   const [dormant, setDormant] = useState<number | null>(null)
@@ -102,37 +99,23 @@ export default function ConnectionProfilesTab() {
     [],
   )
 
+  const profileList = useLoad(() => listConnectionProfiles(), [reloadKey], {
+    fallback: 'Zugänge konnten nicht geladen werden.',
+    keepPrevious: true,
+  })
+  const profiles = profileList.data ?? NO_PROFILES
+  const error = profileList.error
+  // `true` until the first answer only; a reload keeps showing the last list
+  const loading = profileList.data === undefined && error === null
+  const typeList = useLoad(() => listConnectorTypeStates(), [reloadKey], {
+    fallback: 'Quellarten konnten nicht geladen werden.',
+    keepPrevious: true,
+  })
+  const typeStates = typeList.data ?? null
+  const typeError = typeList.error
+
   useEffect(() => {
-    let cancelled = false
-    void listConnectionProfiles()
-      .then((loaded) => {
-        if (cancelled) return
-        setProfiles(loaded)
-        setError(null)
-      })
-      .catch((err) => {
-        if (!cancelled) {
-          setError(errorMessage(err, 'Zugänge konnten nicht geladen werden.'))
-        }
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false)
-      })
-    void listConnectorTypeStates()
-      .then((loaded) => {
-        if (cancelled) return
-        setTypeStates(loaded)
-        setTypeError(null)
-      })
-      .catch((err) => {
-        if (!cancelled) {
-          setTypeError(errorMessage(err, 'Quellarten konnten nicht geladen werden.'))
-        }
-      })
     void loadOverview()
-    return () => {
-      cancelled = true
-    }
   }, [reloadKey, loadOverview])
 
   const displayNameOf = (type: string) =>

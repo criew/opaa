@@ -1,13 +1,14 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import { TextAction } from '@/shared/ui/DetailSection'
 import StateDot from '@/shared/ui/StateDot'
-import type { TextRecognitionBlockListResponse, TextRecognitionBlock } from '@/shared/api/types'
+import type { TextRecognitionBlock } from '@/shared/api/types'
 import { getTextRecognitionBlocks, releaseTextRecognitionBlock } from '../api/indexingApi'
 import { fontSize } from '@/shared/theme/tokens'
 import { formatDateTime } from '@/shared/utils/formatDate'
 import { errorMessage } from '@/shared/utils/errorMessage'
+import { useLoad } from '@/shared/hooks/useLoad'
 
 interface TextRecognitionNoticeProps {
   libraryId: string
@@ -27,22 +28,14 @@ export default function TextRecognitionNotice({
   canRelease,
   refreshToken,
 }: TextRecognitionNoticeProps) {
-  const [state, setState] = useState<TextRecognitionBlockListResponse | null>(null)
   const [expanded, setExpanded] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [reload, setReload] = useState(0)
 
-  useEffect(() => {
-    let cancelled = false
-    getTextRecognitionBlocks(libraryId)
-      .then((response) => {
-        if (!cancelled) setState(response)
-      })
-      .catch(() => {})
-    return () => {
-      cancelled = true
-    }
-  }, [libraryId, refreshToken, reload])
+  const { data: state, reload } = useLoad(
+    () => getTextRecognitionBlocks(libraryId),
+    [libraryId, refreshToken],
+    { keepPrevious: true },
+  )
 
   const pending = state?.pending ?? 0
   const blocks = state?.items ?? []
@@ -52,7 +45,7 @@ export default function TextRecognitionNotice({
     setError(null)
     try {
       await releaseTextRecognitionBlock(libraryId, block.documentId)
-      setReload((value) => value + 1)
+      reload()
     } catch (err) {
       setError(errorMessage(err, 'Die Sperre konnte nicht aufgehoben werden'))
     }

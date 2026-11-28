@@ -1,11 +1,9 @@
-import { useEffect, useState } from 'react'
 import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import IconButton from '@mui/material/IconButton'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import ContentCopyIcon from '@mui/icons-material/ContentCopy'
-import type { ChunkInspectionResponse } from '@/shared/api/types'
 import { useFeatureEnabled } from '@/shared/session/useFeatureEnabled'
 import RecognizedTextNotice from '@/shared/ui/RecognizedTextNotice'
 import { isRecognizedText } from '@/shared/utils/recognizedText'
@@ -17,7 +15,7 @@ import { fontSize } from '@/shared/theme/tokens'
 import ViewDialog from '@/shared/ui/dialog/ViewDialog'
 import AdminList, { ListText } from '@/shared/ui/list/AdminList'
 import LoadingState from '@/shared/ui/states/LoadingState'
-import { errorMessage } from '@/shared/utils/errorMessage'
+import { useLoad } from '@/shared/hooks/useLoad'
 
 const CHUNK_DIALOG_TITLE_ID = 'chunk-preview-title'
 
@@ -32,37 +30,15 @@ export default function ChunkPreviewDialog({
   chunkId: string | null
   onClose: () => void
 }) {
-  // Keyed by chunk id so a stale result never shows under a newly requested id; the loading state
-  // is simply "nothing loaded for this id yet".
-  const [loaded, setLoaded] = useState<{
-    chunkId: string
-    chunk?: ChunkInspectionResponse
-    error?: string
-  } | null>(null)
-
-  useEffect(() => {
-    if (chunkId == null) return
-    let cancelled = false
-    getSearchChunk(chunkId)
-      .then((chunk) => {
-        if (!cancelled) setLoaded({ chunkId, chunk })
-      })
-      .catch((err: unknown) => {
-        if (!cancelled) {
-          setLoaded({
-            chunkId,
-            error: errorMessage(err, 'Chunk konnte nicht geladen werden'),
-          })
-        }
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [chunkId])
-
-  const current = loaded !== null && loaded.chunkId === chunkId ? loaded : null
-  const chunk = current?.chunk ?? null
-  const error = current?.error ?? null
+  // Only the answer for the requested id is shown, so a stale result never shows under a new one.
+  const { data, error } = useLoad(
+    chunkId == null ? null : () => getSearchChunk(chunkId),
+    [chunkId],
+    {
+      fallback: 'Chunk konnte nicht geladen werden',
+    },
+  )
+  const chunk = data ?? null
 
   const metadataEnabled = useFeatureEnabled('metadata')
   const metadataEntries = chunk ? visibleChunkMetadata(chunk.metadata, metadataEnabled) : []

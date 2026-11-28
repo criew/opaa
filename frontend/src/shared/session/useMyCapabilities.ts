@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
 import { getMyCapabilities } from './capabilityApi'
 import type { Capability } from '../api/types'
+import { useLoad } from '../hooks/useLoad'
 
 interface UseMyCapabilitiesResult {
   /** `null` until the answer is in - neither "held" nor "missing" is known before that. */
@@ -20,21 +20,7 @@ interface UseMyCapabilitiesResult {
  * `CAPABILITY_REQUIRED`.
  */
 export function useMyCapabilities(): UseMyCapabilitiesResult {
-  const [capabilities, setCapabilities] = useState<Capability[] | null>(null)
-
-  useEffect(() => {
-    let active = true
-    void getMyCapabilities()
-      .then((held) => {
-        if (active) setCapabilities(held)
-      })
-      .catch(() => {
-        if (active) setCapabilities(null)
-      })
-    return () => {
-      active = false
-    }
-  }, [])
+  const capabilities = useLoad(getMyCapabilities, []).data ?? null
 
   return {
     capabilities,

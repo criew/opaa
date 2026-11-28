@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react'
 import { getTranscriptionAvailability } from '../api/transcriptionApi'
 import { isRecordingSupported } from '../utils/audioRecording'
 import { useFeatureEnabled } from '@/shared/session/useFeatureEnabled'
+import { useLoad } from '@/shared/hooks/useLoad'
 
 /** What dictation the installation offers this browser. */
 export interface TranscriptionOffer {
@@ -32,27 +32,19 @@ function isLiveSupported(): boolean {
 export function useTranscriptionAvailability(): TranscriptionOffer {
   const featureEnabled = useFeatureEnabled('speechInput')
   const supported = isRecordingSupported()
-  const [offer, setOffer] = useState<TranscriptionOffer>(NONE)
+  const offer = useLoad(
+    featureEnabled && supported
+      ? () =>
+          getTranscriptionAvailability()
+            .then((answer): TranscriptionOffer => ({
+              available: answer.available,
+              realtimeAvailable: answer.available && answer.realtimeAvailable && isLiveSupported(),
+            }))
+            .catch(() => NONE)
+      : null,
+    [featureEnabled, supported],
+    { keepPrevious: true },
+  ).data
 
-  useEffect(() => {
-    if (!featureEnabled || !supported) return
-    let active = true
-    void getTranscriptionAvailability()
-      .then((answer) => {
-        if (active) {
-          setOffer({
-            available: answer.available,
-            realtimeAvailable: answer.available && answer.realtimeAvailable && isLiveSupported(),
-          })
-        }
-      })
-      .catch(() => {
-        if (active) setOffer(NONE)
-      })
-    return () => {
-      active = false
-    }
-  }, [featureEnabled, supported])
-
-  return featureEnabled && supported ? offer : NONE
+  return featureEnabled && supported ? (offer ?? NONE) : NONE
 }

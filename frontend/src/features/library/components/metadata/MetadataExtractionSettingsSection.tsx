@@ -21,6 +21,7 @@ import {
 import { fontSize } from '@/shared/theme/tokens'
 import { formatNumber } from '@/shared/utils/formatDate'
 import { errorMessage } from '@/shared/utils/errorMessage'
+import { useLoad } from '@/shared/hooks/useLoad'
 
 interface MetadataExtractionSettingsSectionProps {
   libraryId: string
@@ -242,20 +243,12 @@ export function MetadataFillSection({
   /** The tab is shown; the counts change with every correction elsewhere, so each visit counts. */
   active?: boolean
 }) {
-  const [quality, setQuality] = useState<LibraryMetadataQualityResponse | null>(null)
   const [, setSearchParams] = useSearchParams()
-  useEffect(() => {
-    if (!active) return
-    let cancelled = false
-    getLibraryMetadataQuality(libraryId)
-      .then((response) => {
-        if (!cancelled) setQuality(response)
-      })
-      .catch(() => {})
-    return () => {
-      cancelled = true
-    }
-  }, [libraryId, active])
+  const quality = useLoad(
+    active ? () => getLibraryMetadataQuality(libraryId) : null,
+    [libraryId, active],
+    { keepPrevious: true },
+  ).data
   if (!quality || quality.totalDocuments === 0) return null
   return (
     <DetailSection title="Füllgrad">

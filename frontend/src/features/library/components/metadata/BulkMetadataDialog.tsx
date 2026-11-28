@@ -27,6 +27,7 @@ import {
 import FormDialog from '@/shared/ui/dialog/FormDialog'
 import ViewDialog from '@/shared/ui/dialog/ViewDialog'
 import { errorMessage } from '@/shared/utils/errorMessage'
+import { useLoad } from '@/shared/hooks/useLoad'
 
 interface BulkMetadataDialogProps {
   open: boolean
@@ -37,6 +38,8 @@ interface BulkMetadataDialogProps {
 }
 
 type Step = 'form' | 'confirm' | 'result'
+
+const NO_LIBRARY_FIELDS: LibraryMetadataFieldResponse[] = []
 
 function documentCountLabel(count: number): string {
   return `${count} ${count === 1 ? 'Dokument' : 'Dokumente'}`
@@ -56,7 +59,6 @@ export default function BulkMetadataDialog({
   const [fieldKey, setFieldKey] = useState('document_type')
   const [value, setValue] = useState<MetadataValueRequest>({})
   const [vocabulary, setVocabulary] = useState<DocumentTypeVocabularyEntryResponse[]>([])
-  const [libraryFields, setLibraryFields] = useState<LibraryMetadataFieldResponse[]>([])
   const [error, setError] = useState<string | null>(null)
   const [valueMissing, setValueMissing] = useState(false)
   const [submitting, setSubmitting] = useState(false)
@@ -77,17 +79,24 @@ export default function BulkMetadataDialog({
           setError(errorMessage(err, 'Dokumentarten konnten nicht geladen werden'))
         }
       })
-    // The library's own fields are offered after the core fields; one being deleted takes no
-    // new values. Without them the dialog still serves the core fields.
-    listLibraryMetadataFields(libraryId)
-      .then((response) => {
-        if (!cancelled) setLibraryFields(response.items.filter((item) => !item.deletionPending))
-      })
-      .catch(() => {})
     return () => {
       cancelled = true
     }
   }, [open, libraryId])
+
+  // The library's own fields are offered after the core fields; one being deleted takes no
+  // new values. Without them the dialog still serves the core fields.
+  const libraryFields =
+    useLoad(
+      open
+        ? () =>
+            listLibraryMetadataFields(libraryId).then((response) =>
+              response.items.filter((item) => !item.deletionPending),
+            )
+        : null,
+      [open, libraryId],
+      { keepPrevious: true },
+    ).data ?? NO_LIBRARY_FIELDS
 
   const libraryField = libraryFields.find((item) => item.documentFieldKey === fieldKey) ?? null
   const fieldLabel = libraryField?.label ?? coreMetadataFieldLabel(fieldKey)
