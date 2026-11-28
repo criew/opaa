@@ -1,13 +1,11 @@
 import { useState } from 'react'
-import Alert from '@mui/material/Alert'
-import Checkbox from '@mui/material/Checkbox'
-import FormControlLabel from '@mui/material/FormControlLabel'
 import MenuItem from '@mui/material/MenuItem'
 import Stack from '@mui/material/Stack'
 import FormField from '@/shared/ui/form/FormField'
 import { createLibraryMetadataField } from '../../api/libraryMetadataApi'
 import type { LibraryMetadataFieldType } from '@/shared/api/types'
 import ChangeImpactNotice from './ChangeImpactNotice'
+import FieldEffectFields from './FieldEffectFields'
 import { TYPE_LABELS } from './metadataFieldText'
 import FormDialog from '@/shared/ui/dialog/FormDialog'
 import { errorMessage } from '@/shared/utils/errorMessage'
@@ -120,24 +118,12 @@ export default function CreateFieldDialog({
             onChange={(e) => setValuePattern(e.target.value)}
           />
         )}
-        <FormControlLabel
-          control={<Checkbox checked={filter} onChange={(e) => setFilter(e.target.checked)} />}
-          label="Wirkt im Filter"
+        <FieldEffectFields
+          filter={filter}
+          onFilterChange={setFilter}
+          contextPrefix={contextPrefix}
+          onContextPrefixChange={setContextPrefix}
         />
-        <FormControlLabel
-          control={
-            <Checkbox
-              checked={contextPrefix}
-              onChange={(e) => setContextPrefix(e.target.checked)}
-            />
-          }
-          label="Wirkt im Kontextpräfix"
-        />
-        {noEffect && (
-          <Alert severity="warning">
-            Jedes Feld muss mindestens im Filter oder im Kontextpräfix wirken.
-          </Alert>
-        )}
         {contextPrefix && (
           <ChangeImpactNotice libraryId={libraryId} fieldKey={fieldKey} change="FIELD_ADDED" />
         )}

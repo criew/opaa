@@ -1,15 +1,12 @@
 import { useRef, useState } from 'react'
 import Alert from '@mui/material/Alert'
 import AlertTitle from '@mui/material/AlertTitle'
-import Box from '@mui/material/Box'
-import Button from '@mui/material/Button'
-import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { Navigate, useLocation, useNavigate } from 'react-router'
 import AuthLayout from '../components/AuthLayout'
+import AuthForm from '../components/AuthForm'
 import NewPasswordField from '../components/NewPasswordField'
 import SecretField from '@/shared/ui/form/SecretField'
-import SectionHead from '@/shared/ui/SectionHead'
 import PageHeading from '@/shared/ui/a11y/PageHeading'
 import { TextAction, TextLink } from '@/shared/ui/DetailSection'
 import { useErrorFocus } from '@/shared/hooks/useErrorFocus'
@@ -23,7 +20,7 @@ import {
   passwordPolicyText,
 } from '@/shared/session/authMessages'
 import { redirectTargetOf } from '@/shared/session/safeRedirectPath'
-import { fontSize, radius } from '@/shared/theme/tokens'
+import { fontSize } from '@/shared/theme/tokens'
 
 const MISMATCH_MESSAGE = 'Die beiden Eingaben stimmen nicht überein.'
 /** The fields this form can show an error at, in the order the focus walks them. */
@@ -120,80 +117,64 @@ export default function ChangePasswordPage() {
   }
 
   return (
-    <AuthLayout>
-      <PageHeading title="Passwort ändern" variant="h5" />
-      {passwordChangeRequired && (
-        <Alert severity="info" sx={{ mt: 2, textAlign: 'left' }}>
-          <AlertTitle>Neues Passwort erforderlich</AlertTitle>
-          {passwordChangeReasonMessage(passwordChangeReason)}
-        </Alert>
-      )}
-      {formError && (
-        <Alert ref={alertRef} tabIndex={-1} severity="error" sx={{ mt: 2, textAlign: 'left' }}>
-          {formError}
-        </Alert>
-      )}
-      <Box
-        component="form"
-        aria-labelledby="change-password-title"
-        onSubmit={submit}
-        noValidate
-        sx={{ mt: 3 }}
-      >
-        <SectionHead id="change-password-title" underline={false}>
-          Neues Passwort wählen
-        </SectionHead>
-        <Typography sx={{ fontSize: fontSize.text, color: 'text.secondary', mt: 0.5, mb: 2 }}>
-          {passwordPolicyText(minLength)}
-        </Typography>
-        <Stack spacing={2}>
-          <SecretField
-            id="change-password-current"
-            label="Aktuelles Passwort"
-            value={currentPassword}
-            onChange={setCurrentPassword}
-            autoComplete="current-password"
-            disabled={busy}
-            error={fieldErrors.currentPassword}
-            inputRef={currentRef}
-          />
-          <NewPasswordField
-            id="change-password-new"
-            label="Neues Passwort"
-            value={newPassword}
-            onChange={setNewPassword}
-            minLength={minLength}
-            disabled={busy}
-            errorMessage={fieldErrors.newPassword}
-            onGenerated={setRepeatedPassword}
-            inputRef={newRef}
-          />
-          <SecretField
-            id="change-password-repeat"
-            label="Neues Passwort wiederholen"
-            toggleName="Wiederholung"
-            value={repeatedPassword}
-            onChange={setRepeatedPassword}
-            autoComplete="new-password"
-            disabled={busy}
-            error={fieldErrors.repeatedPassword}
-            inputRef={repeatedRef}
-          />
-          <Button
-            type="submit"
-            variant="contained"
-            disabled={busy}
-            sx={{ alignSelf: 'flex-start', borderRadius: `${radius.md}px`, minWidth: 140 }}
-          >
-            {busy ? 'Wird gespeichert …' : 'Speichern'}
-          </Button>
-        </Stack>
-      </Box>
-      {/* A forced change locks every other route; without this the only way out would be closing
-          the browser. */}
-      <TextAction onClick={() => void logout()} sx={{ mt: 3 }}>
-        Abmelden
-      </TextAction>
-    </AuthLayout>
+    <AuthForm
+      heading="Passwort ändern"
+      notice={
+        passwordChangeRequired && (
+          <Alert severity="info" sx={{ mt: 2, textAlign: 'left' }}>
+            <AlertTitle>Neues Passwort erforderlich</AlertTitle>
+            {passwordChangeReasonMessage(passwordChangeReason)}
+          </Alert>
+        )
+      }
+      formError={formError}
+      alertRef={alertRef}
+      titleId="change-password-title"
+      title="Neues Passwort wählen"
+      intro={passwordPolicyText(minLength)}
+      onSubmit={submit}
+      busy={busy}
+      submitLabel={busy ? 'Wird gespeichert …' : 'Speichern'}
+      footer={
+        // A forced change locks every other route; without this the only way out would be closing
+        // the browser.
+        <TextAction onClick={() => void logout()} sx={{ mt: 3 }}>
+          Abmelden
+        </TextAction>
+      }
+    >
+      <SecretField
+        id="change-password-current"
+        label="Aktuelles Passwort"
+        value={currentPassword}
+        onChange={setCurrentPassword}
+        autoComplete="current-password"
+        disabled={busy}
+        error={fieldErrors.currentPassword}
+        inputRef={currentRef}
+      />
+      <NewPasswordField
+        id="change-password-new"
+        label="Neues Passwort"
+        value={newPassword}
+        onChange={setNewPassword}
+        minLength={minLength}
+        disabled={busy}
+        errorMessage={fieldErrors.newPassword}
+        onGenerated={setRepeatedPassword}
+        inputRef={newRef}
+      />
+      <SecretField
+        id="change-password-repeat"
+        label="Neues Passwort wiederholen"
+        toggleName="Wiederholung"
+        value={repeatedPassword}
+        onChange={setRepeatedPassword}
+        autoComplete="new-password"
+        disabled={busy}
+        error={fieldErrors.repeatedPassword}
+        inputRef={repeatedRef}
+      />
+    </AuthForm>
   )
 }

@@ -1,7 +1,6 @@
 import { useDocumentStore } from '../stores/documentStore'
 import type { LibraryFolderActions } from '../hooks/useLibraryFolderActions'
-import NewFolderDialog from './NewFolderDialog'
-import RenameFolderDialog from './RenameFolderDialog'
+import FolderNameDialog from './FolderNameDialog'
 
 interface LibraryFolderDialogsProps {
   folderActions: LibraryFolderActions
@@ -24,7 +23,7 @@ export default function LibraryFolderDialogs({ folderActions }: LibraryFolderDia
 
   return (
     <>
-      <NewFolderDialog
+      <FolderNameDialog
         // Remount on open, so the dialog's internal field state always starts fresh.
         key={newFolderDialogOpen ? 'new-folder-open' : 'new-folder-closed'}
         open={newFolderDialogOpen}
@@ -34,10 +33,10 @@ export default function LibraryFolderDialogs({ folderActions }: LibraryFolderDia
           // 409 conflict left documentStore.folderError set, flashing it on the page behind.
           clearFolderError()
         }}
-        onCreate={handleCreateFolder}
+        onSubmit={handleCreateFolder}
       />
 
-      <RenameFolderDialog
+      <FolderNameDialog
         key={renameFolderTarget ? `rename-${renameFolderTarget.id}-open` : 'rename-closed'}
         open={renameFolderTarget != null}
         folder={renameFolderTarget}
@@ -45,7 +44,7 @@ export default function LibraryFolderDialogs({ folderActions }: LibraryFolderDia
           setRenameFolderTarget(null)
           clearFolderError()
         }}
-        onRename={(name) =>
+        onSubmit={(name) =>
           renameFolderTarget ? handleRenameFolder(renameFolderTarget, name) : Promise.resolve()
         }
       />

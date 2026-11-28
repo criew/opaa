@@ -1,31 +1,20 @@
 import { useRef, useState } from 'react'
-import Alert from '@mui/material/Alert'
-import Box from '@mui/material/Box'
-import Button from '@mui/material/Button'
 import Link from '@mui/material/Link'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { Navigate } from 'react-router'
 import AuthLayout from '../components/AuthLayout'
+import AuthForm from '../components/AuthForm'
 import SignInLink from '../components/SignInLink'
 import AuthLoading from '../components/AuthLoading'
 import AuthNotice from '../components/AuthNotice'
-import SectionHead from '@/shared/ui/SectionHead'
 import FormField from '@/shared/ui/form/FormField'
-import PageHeading from '@/shared/ui/a11y/PageHeading'
-import { useErrorFocus } from '@/shared/hooks/useErrorFocus'
-import { FieldValidationError } from '@/shared/session/authApi'
-import { FlowUnavailableError, RateLimitedError, register } from '../api/selfServiceApi'
+import { useSelfServiceSubmit } from '../hooks/useSelfServiceSubmit'
+import { register } from '../api/selfServiceApi'
 import { useAuthStore } from '@/shared/session/authStore'
 import { LOGIN_ROUTE } from '@/shared/routes'
-import {
-  fieldErrorMessages,
-  MAIL_SENT_MESSAGE,
-  SELF_SERVICE_DISABLED_MESSAGE,
-  SELF_SERVICE_UNREACHABLE_MESSAGE,
-  tooManyRequestsMessage,
-} from '@/shared/session/authMessages'
-import { fontSize, radius } from '@/shared/theme/tokens'
+import { MAIL_SENT_MESSAGE } from '@/shared/session/authMessages'
+import { fontSize } from '@/shared/theme/tokens'
 
 const HEADING = 'Konto registrieren'
 /** The fields this form can show an error at, in the order the focus walks them. */
@@ -44,46 +33,13 @@ export default function RegisterPage() {
   const enabled = useAuthStore((s) => s.localAccounts.selfRegistrationEnabled)
 
   const [email, setEmail] = useState('')
-  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
-  const [formError, setFormError] = useState<string | null>(null)
-  const [busy, setBusy] = useState(false)
   const [done, setDone] = useState(false)
   const emailRef = useRef<HTMLInputElement>(null)
-  const alertRef = useRef<HTMLDivElement>(null)
-  const focusFirstError = useErrorFocus(FIELDS, { email: emailRef }, alertRef)
-
-  function failWith(errors: Record<string, string>, message: string | null) {
-    setFieldErrors(errors)
-    setFormError(message)
-    focusFirstError(errors)
-  }
-
-  async function submit(event: React.FormEvent) {
-    event.preventDefault()
-    if (busy) return
-    setBusy(true)
-    setFieldErrors({})
-    setFormError(null)
-    try {
-      await register(email.trim())
-      setDone(true)
-    } catch (err) {
-      if (err instanceof FieldValidationError && err.fieldErrors.length > 0) {
-        const { byField, unassigned } = fieldErrorMessages(err.fieldErrors, minLength, FIELDS)
-        failWith(byField, unassigned.length > 0 ? unassigned.join(' ') : null)
-      } else if (err instanceof FieldValidationError) {
-        failWith({}, err.message)
-      } else if (err instanceof RateLimitedError) {
-        failWith({}, tooManyRequestsMessage(err.retryAfterSeconds))
-      } else if (err instanceof FlowUnavailableError) {
-        failWith({}, SELF_SERVICE_DISABLED_MESSAGE)
-      } else {
-        failWith({}, SELF_SERVICE_UNREACHABLE_MESSAGE)
-      }
-    } finally {
-      setBusy(false)
-    }
-  }
+  const { fieldErrors, formError, busy, alertRef, submit } = useSelfServiceSubmit(
+    FIELDS,
+    { email: emailRef },
+    minLength,
+  )
 
   // See ForgotPasswordPage: nothing is decided while the configuration is still loading.
   if (isLoading) {
@@ -122,60 +78,47 @@ export default function RegisterPage() {
   }
 
   return (
-    <AuthLayout>
-      <PageHeading title={HEADING} variant="h5" />
-      {formError && (
-        <Alert ref={alertRef} tabIndex={-1} severity="error" sx={{ mt: 2, textAlign: 'left' }}>
-          {formError}
-        </Alert>
-      )}
-      <Box
-        component="form"
-        aria-labelledby="register-title"
-        onSubmit={submit}
-        noValidate
-        sx={{ mt: 3 }}
-      >
-        <SectionHead id="register-title" underline={false}>
-          Neues Konto
-        </SectionHead>
-        <Typography sx={{ fontSize: fontSize.text, color: 'text.secondary', mt: 0.5, mb: 2 }}>
-          Ihr Haus lässt die Registrierung für bestimmte E-Mail-Domänen zu. Nach der Registrierung
-          schicken wir Ihnen einen Link; darüber bestätigen Sie Ihre Adresse und legen Ihren Namen
-          und Ihr Passwort fest.
-        </Typography>
-        <Stack spacing={2}>
-          <FormField
-            id="register-email"
-            label="E-Mail-Adresse"
-            inputRef={emailRef}
-            type="email"
-            size="small"
-            autoComplete="username"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            disabled={busy}
-            error={Boolean(fieldErrors.email)}
-            helperText={fieldErrors.email}
-          />
-          <Button
-            type="submit"
-            variant="contained"
-            disabled={busy}
-            sx={{ alignSelf: 'flex-start', borderRadius: `${radius.md}px`, minWidth: 140 }}
-          >
-            {busy ? 'Wird registriert …' : 'Registrieren'}
-          </Button>
-        </Stack>
-      </Box>
-      {/* The installation's own privacy notice is not a page of this product yet - naming
-          where it is would be a promise the application cannot keep. */}
-      <Typography sx={{ mt: 3, fontSize: fontSize.meta, color: 'text.secondary' }}>
-        Mit der Registrierung wird Ihre E-Mail-Adresse in dieser Installation gespeichert, mit der
-        Bestätigung auch Ihr Name. Den Datenschutzhinweis Ihres Hauses erhalten Sie von Ihrer
-        Systemverwaltung.
-      </Typography>
-      <SignInLink sx={{ mt: 3 }} />
-    </AuthLayout>
+    <AuthForm
+      heading={HEADING}
+      formError={formError}
+      alertRef={alertRef}
+      titleId="register-title"
+      title="Neues Konto"
+      intro="Ihr Haus lässt die Registrierung für bestimmte E-Mail-Domänen zu. Nach der Registrierung schicken wir Ihnen einen Link; darüber bestätigen Sie Ihre Adresse und legen Ihren Namen und Ihr Passwort fest."
+      onSubmit={(event) =>
+        submit(event, async () => {
+          await register(email.trim())
+          setDone(true)
+        })
+      }
+      busy={busy}
+      submitLabel={busy ? 'Wird registriert …' : 'Registrieren'}
+      footer={
+        <>
+          {/* The installation's own privacy notice is not a page of this product yet - naming
+              where it is would be a promise the application cannot keep. */}
+          <Typography sx={{ mt: 3, fontSize: fontSize.meta, color: 'text.secondary' }}>
+            Mit der Registrierung wird Ihre E-Mail-Adresse in dieser Installation gespeichert, mit
+            der Bestätigung auch Ihr Name. Den Datenschutzhinweis Ihres Hauses erhalten Sie von
+            Ihrer Systemverwaltung.
+          </Typography>
+          <SignInLink sx={{ mt: 3 }} />
+        </>
+      }
+    >
+      <FormField
+        id="register-email"
+        label="E-Mail-Adresse"
+        inputRef={emailRef}
+        type="email"
+        size="small"
+        autoComplete="username"
+        value={email}
+        onChange={(event) => setEmail(event.target.value)}
+        disabled={busy}
+        error={Boolean(fieldErrors.email)}
+        helperText={fieldErrors.email}
+      />
+    </AuthForm>
   )
 }
