@@ -45,6 +45,15 @@ public record LocalUserQuery(
   }
 
   public LocalUserQuery {
+    requirePage(page, size);
+    if (sort == null) {
+      sort = Sort.DISPLAY_NAME;
+    }
+    query = normalizedQuery(query);
+  }
+
+  /** Rejects a page or page size outside the bounds; the account list shares them. */
+  static void requirePage(int page, int size) {
     if (page < 0 || page > MAX_PAGE) {
       throw new ValidationException(
           "Die Seitennummer muss zwischen 0 und " + MAX_PAGE + " liegen.");
@@ -53,13 +62,15 @@ public record LocalUserQuery(
       throw new ValidationException(
           "Die Seitengröße muss zwischen 1 und " + MAX_PAGE_SIZE + " liegen.");
     }
-    if (sort == null) {
-      sort = Sort.DISPLAY_NAME;
-    }
-    query = query == null || query.isBlank() ? null : query.trim();
-    if (query != null && query.length() > MAX_QUERY_LENGTH) {
+  }
+
+  /** The trimmed search term, {@code null} when blank; rejects one over the length bound. */
+  static String normalizedQuery(String query) {
+    String normalized = query == null || query.isBlank() ? null : query.trim();
+    if (normalized != null && normalized.length() > MAX_QUERY_LENGTH) {
       throw new ValidationException(
           "Der Suchbegriff darf höchstens " + MAX_QUERY_LENGTH + " Zeichen lang sein.");
     }
+    return normalized;
   }
 }
