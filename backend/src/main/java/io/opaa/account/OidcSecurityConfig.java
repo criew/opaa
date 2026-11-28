@@ -1,5 +1,6 @@
 package io.opaa.account;
 
+import io.opaa.auth.ApiAuthorizationRules;
 import io.opaa.auth.SelfDisclosureDownloadFraming;
 import io.opaa.auth.UserProvisioningFilter;
 import io.opaa.auth.UserService;
@@ -132,89 +133,38 @@ public class OidcSecurityConfig {
         .headers(SelfDisclosureDownloadFraming.frameHeaders())
         .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
         .authorizeHttpRequests(
-            auth ->
-                auth.requestMatchers("/api/health")
-                    .permitAll()
-                    .requestMatchers(
-                        "/actuator/health",
-                        // the two probes a load balancer or a container health check reads; they
-                        // answer a status, never details
-                        "/actuator/health/readiness",
-                        "/actuator/health/liveness",
-                        "/actuator/info")
-                    .permitAll()
-                    // Metrics name paths, libraries and load: open on a management port of their
-                    // own, which a network policy opens to the scraper alone, else only signed in.
-                    .requestMatchers(ManagementPortMetrics.onManagementPort(managementPortMetrics))
-                    .permitAll()
-                    .requestMatchers(ManagementPortMetrics.anyPort())
-                    .authenticated()
-                    // Every other health group needs a token: the endpoint computes its
-                    // contributors before it decides what to show, so an anonymous call to
-                    // embedding-model or vector-store would trigger a real embedding call and a
-                    // real similarity search - outside the rate limit, which only covers /api. Two
-                    // stars, not one: the health endpoint selector matches all remaining path
-                    // segments, so a single star would leave /actuator/health/<group>/<component>
-                    // on anyRequest().permitAll().
-                    .requestMatchers("/actuator/health/**")
-                    .authenticated()
-                    // Everything else of the actuator - its link list and any endpoint an operator
-                    // exposes on top (env, heapdump) - needs a sign-in, on every port.
-                    .requestMatchers("/actuator", "/actuator/**")
-                    .authenticated()
-                    .requestMatchers("/api/v1/auth/config")
-                    .permitAll()
-                    // ADR-0033: the local sign-in, the two cookie-bearing session endpoints and
-                    // the self-service (link redemption, e-mail confirmation) have no
-                    // bearer token yet (or no longer); change-password stays bearer-only.
-                    // ADR-0033, Entscheidung 12: the two handover endpoints must stay
-                    // bearer-free - a provider token in the header would be provisioned into a new
-                    // account by UserProvisioningFilter before the controller runs, which is the
-                    // one thing the redemption has to find absent. They verify the provider token
-                    // from the body themselves (LocalHandoverService).
-                    .requestMatchers(
-                        HttpMethod.POST,
-                        LOCAL_LOGIN,
-                        LOCAL_REFRESH,
-                        LOCAL_LOGOUT,
-                        LOCAL_SET_PASSWORD,
-                        LOCAL_CONFIRM_REGISTRATION,
-                        LOCAL_HANDOVER_PREVIEW,
-                        LOCAL_HANDOVER_REDEEM)
-                    .permitAll()
-                    // The two switchable flows are public only while they are switched on; switched
-                    // off they fall through to /api/** below - see servedFlow above.
-                    .requestMatchers(
-                        servedFlow(
-                            LOCAL_FORGOT_PASSWORD,
-                            LocalSelfServiceAvailability::isPasswordResetAvailable),
-                        servedFlow(
-                            LOCAL_REGISTER,
-                            LocalSelfServiceAvailability::isSelfRegistrationAvailable))
-                    .permitAll()
-                    // Branding is readable without authentication. The sign-in page is the first
-                    // thing a user sees and has to carry the operator's own product name, claim,
-                    // logo and background - it renders before there is a session, so an
-                    // authenticated-only endpoint could not brand it at all. What this exposes is
-                    // deliberate and bounded: the name, claim, accent colour and images of the
-                    // deployment - that is, which Behörde runs it, which anyone reaching its
-                    // sign-in page in the first place can already tell. No user, space, library or
-                    // configuration data is reachable through these paths.
-                    .requestMatchers(
-                        "/api/v1/branding",
-                        "/api/v1/branding/logo",
-                        "/api/v1/branding/login-logo",
-                        "/api/v1/branding/login-background")
-                    .permitAll()
-                    // The browser downloads the self-disclosure by a native form submission, which
-                    // carries no bearer token; the one-time ticket in the body is its only
-                    // credential, issued after a recent sign-in (SelfDisclosureService).
-                    .requestMatchers(HttpMethod.POST, "/api/v1/me/self-disclosure/download")
-                    .permitAll()
-                    .requestMatchers("/api/**")
-                    .authenticated()
-                    .anyRequest()
-                    .permitAll())
+            auth -> {
+              ApiAuthorizationRules.leading(auth, managementPortMetrics);
+              // ADR-0033: the local sign-in, the two cookie-bearing session endpoints and
+              // the self-service (link redemption, e-mail confirmation) have no
+              // bearer token yet (or no longer); change-password stays bearer-only.
+              // ADR-0033, Entscheidung 12: the two handover endpoints must stay
+              // bearer-free - a provider token in the header would be provisioned into a new
+              // account by UserProvisioningFilter before the controller runs, which is the
+              // one thing the redemption has to find absent. They verify the provider token
+              // from the body themselves (LocalHandoverService).
+              auth.requestMatchers(
+                      HttpMethod.POST,
+                      LOCAL_LOGIN,
+                      LOCAL_REFRESH,
+                      LOCAL_LOGOUT,
+                      LOCAL_SET_PASSWORD,
+                      LOCAL_CONFIRM_REGISTRATION,
+                      LOCAL_HANDOVER_PREVIEW,
+                      LOCAL_HANDOVER_REDEEM)
+                  .permitAll()
+                  // The two switchable flows are public only while they are switched on; switched
+                  // off they fall through to /api/** below - see servedFlow above.
+                  .requestMatchers(
+                      servedFlow(
+                          LOCAL_FORGOT_PASSWORD,
+                          LocalSelfServiceAvailability::isPasswordResetAvailable),
+                      servedFlow(
+                          LOCAL_REGISTER,
+                          LocalSelfServiceAvailability::isSelfRegistrationAvailable))
+                  .permitAll();
+              ApiAuthorizationRules.trailing(auth);
+            })
         // ADR-0025: one AuthenticationManager per enabled provider, resolved per request from the
         // token's issuer (io.opaa.auth.OidcProviderRegistry) - not a single static JwtDecoder.
         .oauth2ResourceServer(
