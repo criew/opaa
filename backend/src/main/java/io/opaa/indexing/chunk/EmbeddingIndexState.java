@@ -7,14 +7,10 @@ import java.util.function.Supplier;
 import org.springframework.stereotype.Component;
 
 /**
- * Whether the vector index matches the configured embedding model, held in the process (ADR-0053).
- * While it does not ({@link #isStale()}), the vector search is suspended. Which column a vector
- * goes to is not decided here but by the generation of its model against the database ({@link
- * EmbeddingIndexStore#lockGenerations}, ADR-0061, Entscheidung 6); this state is the early answer
- * of the search and the page.
- *
- * <p>Writers run under {@link #whileWriting}, the switch from target to embedding column under
- * {@link #exclusively}: a writer never names a column the switch of this instance has just removed.
+ * Whether the vector index matches the configured embedding model, held in the process (ADR-0053);
+ * while {@link #isStale()} vector search is suspended. The target column is decided by generation in
+ * the database ({@link EmbeddingIndexStore#lockGenerations}, ADR-0061, Entscheidung 6). Writers run
+ * under {@link #whileWriting}, the column switch under {@link #exclusively}.
  */
 @Component
 public class EmbeddingIndexState {

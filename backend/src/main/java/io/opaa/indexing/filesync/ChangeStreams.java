@@ -12,12 +12,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Reads the change streams of one {@link FileSync} run - a change run, or the end of a round proven
- * by the change log. A reported file goes the run's way at once; a reported removal waits until
- * every stream is read ({@link #applyRemovals()}) and counts only for a document of its stream's
- * containers while they are reachable. The last report of a file is its state: a later report of it
- * as present withdraws an earlier removal, and a stream not read to its last page reports none. The
- * removal itself stays with the run ({@link Sink#remove}).
+ * Reads the change streams of one {@link FileSync} run. A reported file goes the run's way at once;
+ * removals wait until every stream is read ({@link #applyRemovals()}) and apply only to documents of
+ * the stream's reachable containers. The last report of a file is its state; a stream not read to its
+ * last page reports no removals.
  */
 final class ChangeStreams {
 
@@ -61,11 +59,9 @@ final class ChangeStreams {
   /**
    * One stream's read.
    *
-   * @param cleanStart the cursor the next read starts at, set only when the stream was read to its
-   *     last page with every container reachable and no file failing transiently
-   * @param message the source's message when the read did not end {@link Ending#READ}
-   * @param quotaHeld whether an entry of this read was rejected at a storage quota: the read still
-   *     proves what it reports, but the stream's cursor must not pass that entry
+   * @param cleanStart next cursor, set only when read to the last page with all containers reachable
+   *     and no transient file failure
+   * @param quotaHeld an entry was rejected at a storage quota, so the cursor must not pass it
    */
   record StreamRead(Ending ending, String cleanStart, String message, boolean quotaHeld) {}
 

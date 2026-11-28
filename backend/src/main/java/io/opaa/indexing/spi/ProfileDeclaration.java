@@ -10,13 +10,10 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * How a connector stands to connection profiles ("Profilangabe", ADR-0038): whether it admits them,
- * the sign-ins a profile chooses from, what its server address may be and which settings it may
- * set. A connector admitting profiles offers at least one sign-in; one without profiles has no
- * defaults and names a sign-in only where the core signs in for a library's own key.
+ * How a connector stands to connection profiles ("Profilangabe", ADR-0038).
  *
- * @param requirementGap what a profile does not bind once the type is usable only through one, in
- *     German - a target reached besides its server address; {@code null} when it binds every target
+ * @param requirementGap in German, what a profile does not bind once the type is usable only through
+ *     one; {@code null} when it binds every target
  */
 public record ProfileDeclaration(
     ConnectionProfileSupport support,

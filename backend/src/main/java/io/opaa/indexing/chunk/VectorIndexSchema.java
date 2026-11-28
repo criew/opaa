@@ -232,13 +232,10 @@ public class VectorIndexSchema {
   }
 
   /**
-   * Makes the target column the embedding column in one transaction, under {@link
-   * #lockSchemaChanges}: the old column and its index go, the target column and its index take
-   * their names. Nothing changes when {@code stillWanted}, asked under the lock, says no. Fails
-   * rather than waits when a table lock is not granted within {@value #SWITCH_LOCK_TIMEOUT};
-   * nothing has changed then.
+   * Makes the target column the embedding column in one transaction under {@link #lockSchemaChanges};
+   * no change when {@code stillWanted}, asked under the lock, says no. Fails rather than waits beyond
+   * {@value #SWITCH_LOCK_TIMEOUT}, changing nothing. {@code afterSwitch} runs in the same transaction.
    *
-   * @param afterSwitch runs in the same transaction, after the columns were switched
    * @return whether the columns were switched
    */
   public boolean switchToTarget(BooleanSupplier stillWanted, Runnable afterSwitch) {

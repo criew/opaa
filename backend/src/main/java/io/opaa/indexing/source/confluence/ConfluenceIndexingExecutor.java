@@ -41,17 +41,11 @@ import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Async;
 
 /**
- * Executes indexing runs for {@link ConfluenceSourceConnector#TYPE} (ADR-0023). A full sync lists
- * every selected space completely (identifiers, titles and versions, no body), visits each page
- * ({@link #visitPage}), and reports a complete listing so the run frame reconciles. An incremental
- * run asks CQL for what changed since the anchor, a webhook run fetches exactly the reported pages;
- * neither ever reconciles. {@link #defaultRunMode} picks between full and incremental.
- *
- * <p>What may delete is narrow (Entscheidung 4): credentials are verified before the first listing,
- * an unlistable space removes nothing, an unreadable page stays indexed, and only {@code trashed}
- * or a page found under a new space's URL removes a page outside the reconciliation. An interrupted
- * full sync resumes from {@link SourceSyncState}, unfinished spaces first; a spent request budget
- * ends the run through the frame, which notes where the next run continues.
+ * Runs for {@link ConfluenceSourceConnector#TYPE} (ADR-0023): a full sync lists every selected space
+ * and reports a complete listing; incremental (CQL since the anchor) and webhook runs never
+ * reconcile. Deletion is narrow (Entscheidung 4): credentials are verified first, an unlistable
+ * space removes nothing, only {@code trashed} or a move removes a page outside reconciliation. An
+ * interrupted full sync resumes from {@link SourceSyncState}.
  */
 public class ConfluenceIndexingExecutor implements SourceIndexingExecutor {
 
@@ -446,12 +440,10 @@ public class ConfluenceIndexingExecutor implements SourceIndexingExecutor {
   }
 
   /**
-   * The one page visit of every run mode. The version decides before any body is fetched (ADR-0017,
-   * Entscheidung 2); attachments of an unchanged page are still listed, since they do not bump its
-   * version - except in a resumed full sync, where the done part must cost nothing. A trashed page
-   * goes with its attachments (the instance's own finding), a page the account cannot read stays as
-   * it is, a page without text keeps its attachments, and a page the run could not store stays
-   * present without being reprocessed, so the reconciliation preserves its attachments.
+   * The page visit of every run mode: the version decides before the body is fetched (ADR-0017,
+   * Entscheidung 2); attachments of an unchanged page are still listed, except in a resumed full sync.
+   * A trashed page goes with its attachments, an unreadable one stays, an unstored one stays present
+   * without being reprocessed.
    */
   void visitPage(ConfluenceRun run, ConfluencePageSummary summary, PageVisitPolicy policy)
       throws InterruptedException {

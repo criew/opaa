@@ -11,15 +11,11 @@ import java.util.function.Supplier;
 public sealed interface AttachmentSource {
 
   /**
-   * A remote attachment the indexer must download itself, exactly what RSS ({@code
-   * AttachmentProfile}) discovers: a link, resolved into the {@link HttpClient}/{@code
-   * Authorization} header the caller has already picked for it (whether the header goes to the
-   * link's origin is a decision only the caller's own run context can make - see {@code
-   * RssFeedRunContext#authHeaderFor}, not something this package re-derives).
+   * A remote attachment the indexer downloads itself, with the {@link HttpClient} and {@code
+   * Authorization} header the caller picked for it ({@code RssFeedRunContext#authHeaderFor}).
    *
-   * @param authHeader asked right before the download is sent, so it carries the secret valid then;
-   *     answers {@code null} for none
-   * @param requestDelayMs the politeness delay applied before this download; {@code 0} for none
+   * @param authHeader asked right before the download; answers {@code null} for none
+   * @param requestDelayMs politeness delay before this download; {@code 0} for none
    */
   record Download(
       String url,
@@ -30,24 +26,12 @@ public sealed interface AttachmentSource {
       implements AttachmentSource {}
 
   /**
-   * An attachment whose bytes are already on disk, no download step needed - the case Mail needs:
-   * {@code EmlReader}/{@code MsgReader} already extracted the attachment into a temporary file
-   * before this path ever sees it - and the case of a source whose own access layer downloads
-   * (Confluence: the download goes through {@code ConfluenceClient}, which owns the edition-aware
-   * redirect policy, the request budget and the credentials; only the bytes reach this path). The
-   * caller owns the file and deletes it once {@code AttachmentIndexer#indexAll} returns.
+   * An attachment already on disk (a Mail attachment, a Confluence download). The caller owns the
+   * file and deletes it once {@code AttachmentIndexer#indexAll} returns.
    *
-   * @param fileName the attachment's own, human-readable name (e.g. {@code "anlage.pdf"}) - never
-   *     used as identity, only for display and format detection, mirroring {@link
-   *     Download#suggestedFileName()}
-   * @param filePathIdentity the unique {@code file_path} this attachment is stored under (ADR-0022,
-   *     Entscheidung 2) - distinct from {@code fileName} because a Mail attachment has no URL of
-   *     its own: the caller resolves a stable, collision-free identity (e.g. the parent document's
-   *     own {@code file_path} plus a positional disambiguator) before constructing this record
-   * @param remoteVersion the source's own change marker for this attachment, recorded as {@code
-   *     Document#getLastModifiedRemote()} so the caller's pre-download check can skip it unchanged
-   *     on the next run (a Confluence attachment's version number); {@code null} for a source
-   *     without one (Mail)
+   * @param fileName display name for format detection, never identity
+   * @param filePathIdentity the unique {@code file_path} it is stored under (ADR-0022, Entscheidung 2)
+   * @param remoteVersion the source's change marker, or {@code null} for a source without one
    */
   record LocalFile(Path file, String fileName, String filePathIdentity, String remoteVersion)
       implements AttachmentSource {

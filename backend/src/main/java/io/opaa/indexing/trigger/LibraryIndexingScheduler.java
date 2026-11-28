@@ -26,21 +26,11 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 /**
- * Triggers a due connector library's indexing run on the schedule stored on the library itself. A
- * periodic tick, not a per-library registered trigger, so nothing has to be kept in sync when a
- * schedule changes or the application restarts.
- *
- * <p><b>One due time, one run, whichever instance ticks</b> (ADR-0053, Entscheidung 7): the tick
- * books the due time on the library with a conditional {@code UPDATE} ({@link
- * KnowledgeLibraryRepository#bookScheduledRun}) and only the booking call triggers. {@code
- * uk_indexing_jobs_library_running} still keeps two runs of one library from overlapping; the
- * booking keeps a short run from starting again for the same due time.
- *
- * <p>The tick looks back {@link #CATCH_UP} from the database clock for a schedule it booked before,
- * so a tick that comes late - a scheduler thread held up by another run, a minute without any tick
- * - still books the due time it would have missed; a due time older than that is skipped, not
- * caught up. A schedule never booked under its current cron looks back one {@link #TICK_INTERVAL}
- * only, so a schedule just set does not fire for a due time that lay before it was set.
+ * Triggers due connector runs per stored library schedule on a periodic tick. One due time, one run
+ * (ADR-0053, Entscheidung 7): only the call that books it via {@link
+ * KnowledgeLibraryRepository#bookScheduledRun} triggers. Looks back {@link #CATCH_UP} from the
+ * database clock for late ticks; a schedule never booked under its current cron only one {@link
+ * #TICK_INTERVAL}, so a new schedule does not fire for a past due time.
  */
 @Component
 public class LibraryIndexingScheduler {

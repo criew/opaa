@@ -11,14 +11,8 @@ import java.util.UUID;
 import org.springframework.data.domain.Persistable;
 
 /**
- * A single skipped/rejected item or error an indexing run recorded - the "why" behind a lower
- * documentsSkipped/documentsFailed count than the number of items the source offered.
- *
- * <p>Belongs to exactly one {@link IndexingJob} via a plain {@code jobId}, deleted in bulk by
- * {@code fk_indexing_run_events_job}'s {@code ON DELETE CASCADE}. Implements {@link Persistable}
- * with {@link #isNew()} always {@code true}, like {@code io.opaa.audit.AuditLogEntry}: the id is
- * client-generated, so without it every {@code save} would take an extra {@code SELECT} through
- * {@code merge} on the hot path of every per-item recording.
+ * One skipped or rejected item or error a run recorded, deleted by cascade with its {@link
+ * IndexingJob}. {@link #isNew()} is always {@code true}, so {@code save} needs no {@code SELECT}.
  */
 @Entity
 @Table(name = "indexing_run_events")

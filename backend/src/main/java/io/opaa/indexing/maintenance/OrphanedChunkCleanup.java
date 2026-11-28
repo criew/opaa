@@ -18,16 +18,10 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 import org.springframework.stereotype.Component;
 
 /**
- * Nightly, on one instance at a time (ADR-0053): removes the chunks of documents whose row no
- * longer exists - unreachable through any document, yet still found by the search of their library
- * - and clears the proposed values of rejected model extractions, which are no longer written.
- *
- * <p>A document id goes only if it is still orphaned after {@link #SETTLE_TIME}: the run lists the
- * candidates, waits, and removes those a second look finds orphaned too, so a chunk set seen in the
- * middle of a write or a deletion is left alone. Nothing is kept between runs. The candidates come
- * from {@code chunk_full_text}, whose {@code document_id} index answers the anti-join without
- * reading the vector table. The wait runs on its own scheduler thread, not on the shared tick. A
- * failure is logged and leaves the next run to try again.
+ * Nightly, on one instance at a time (ADR-0053): removes chunks of deleted documents and clears
+ * proposed values of rejected model extractions. A document id goes only if still orphaned after
+ * {@link #SETTLE_TIME}, so a write or deletion in progress is left alone. The wait runs on its own
+ * scheduler thread; a failure is logged and retried next run.
  */
 @Component
 public class OrphanedChunkCleanup {

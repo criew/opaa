@@ -11,15 +11,10 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.PlatformTransactionManager;
 
 /**
- * The lock every {@code @Scheduled} run takes before it starts (ADR-0053, Entscheidung 7): a row of
- * the {@code shedlock} table per run, compared by the database clock, so that one due time of a run
- * executes on one instance only. The lock is taken on the method proxy, so a direct call through
- * the bean is locked too; a run that finds the lock held is skipped, not queued.
- *
- * <p>The lock alone does not promise "exactly once": a run longer than its {@code lockAtMostFor}
- * can start a second time. Every effect a run has outside its own process therefore also stands
- * behind a marker committed in the database. The lock periods and their reasons: {@link
- * ScheduledRunLocks}.
+ * Lock every {@code @Scheduled} run takes (ADR-0053, Entscheidung 7): a {@code shedlock} row per run,
+ * by database clock, taken on the method proxy; a run finding it held is skipped, not queued. Not
+ * "exactly once": a run longer than {@code lockAtMostFor} can start twice, so every external effect
+ * stands behind a committed database marker. Lock periods: {@link ScheduledRunLocks}.
  */
 @Configuration
 @EnableSchedulerLock(defaultLockAtMostFor = ScheduledRunLocks.DEFAULT_AT_MOST_FOR)

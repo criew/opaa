@@ -4,12 +4,10 @@ import java.net.URI;
 import java.net.URISyntaxException;
 
 /**
- * Everything an adapter needs to talk to one Confluence instance on behalf of one library: the
- * normalised base address, the edition and the credentials.
+ * Base address, edition and credentials for one library's Confluence instance.
  *
- * @param baseUrl normalised by {@link #normalizeBaseUrl}: no trailing slash, no query/fragment, no
- *     user info; for Cloud a trailing {@code /wiki} is removed because the Cloud adapter adds it
- * @param credentials {@code null} only for the credential-free probes (edition detection)
+ * @param baseUrl normalised by {@link #normalizeBaseUrl}; for Cloud without trailing {@code /wiki}
+ * @param credentials {@code null} only for credential-free probes (edition detection)
  */
 public record ConfluenceConnection(
     URI baseUrl, ConfluenceEdition edition, ConfluenceCredentials credentials) {

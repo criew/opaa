@@ -30,16 +30,9 @@ import java.util.stream.Collectors;
 import org.springframework.core.task.TaskRejectedException;
 
 /**
- * Orchestrates triggering an indexing run for a single knowledge library, reading its own stored
- * quellentyp and quellkonfiguration (ADR-0018). The trigger is "index this library": no
- * caller-chosen target and no per-request configuration - a library carries at most one quelle, so
- * the run always writes into the library it reads its configuration from. The endpoint only needs
- * {@code EDITOR} on the library being indexed (see {@link #requireEditableLibrary}), no additional
- * {@code SYSTEM_ADMIN} requirement.
- *
- * <p>Concurrency is per library, not global: {@link IndexingJobService#isJobRunning(UUID, UUID)}
- * only ever asks about the one library this call targets, so runs of different libraries execute in
- * parallel instead of queuing behind a single global lock.
+ * Triggers an indexing run of one library from its stored source configuration (ADR-0018); needs
+ * only {@code EDITOR} on the library. Concurrency is per library, so runs of different libraries
+ * execute in parallel.
  */
 public class DocumentIndexingService {
 
@@ -140,12 +133,9 @@ public class DocumentIndexingService {
   }
 
   /**
-   * Triggers a scheduled run for {@code library}, called only by {@link LibraryIndexingScheduler}:
-   * there is no caller to authorize, since the library was selected by its own stored schedule.
-   * Otherwise the same shape as {@link #triggerIndexing}, except that a conflict simply propagates
-   * as the 409 {@code startJob} already throws for the TOCTOU case. A locked library and one being
-   * erased start no run and yield {@code null}; a locked one's detail carries the lock notice
-   * instead of a failed run per tick.
+   * Triggers a scheduled run, called only by {@link LibraryIndexingScheduler}, without authorisation.
+   * A conflict propagates as {@code startJob}'s 409. A locked or erasing library starts no run and
+   * yields {@code null}.
    */
   public IndexingJob triggerScheduledIndexing(KnowledgeLibrary library) {
     if (library.isErasureRequested() || connectionResolver.isLocked(library)) {
@@ -168,11 +158,9 @@ public class DocumentIndexingService {
   }
 
   /**
-   * The current or most recently completed run for {@code libraryId}, for whoever can at least read
-   * the library. Uses {@link LibraryAccessService#requireRole} rather than a plain {@code
-   * canRead}/403 check, so a caller with no grant gets a 404 rather than a 403 that gives away the
-   * library's existence. {@link IndexingStatusView#canSeeErrorDetail()} reports whether the caller
-   * may see a {@code FAILED} run's raw message ({@link AssetRole#MANAGER}).
+   * Current or last run of {@code libraryId} for anyone who can read the library; a caller without
+   * grant gets 404, not 403 ({@link LibraryAccessService#requireRole}). {@link
+   * IndexingStatusView#canSeeErrorDetail()} requires {@link AssetRole#MANAGER}.
    */
   public IndexingStatusView getStatus(UUID libraryId, CurrentUser caller) {
     UUID currentUserId = caller.id();

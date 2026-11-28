@@ -64,12 +64,9 @@ public final class IndexingRunProgress implements AttachmentProgressSink {
   }
 
   /**
-   * Maps one item's {@link DocumentIngestResult} onto the counters and the protocol: a rejection
-   * ({@code QUOTA_EXCEEDED}, {@code PERSONAL_QUOTA_EXCEEDED}, {@code NO_EXTRACTABLE_TEXT}, {@code
-   * FILE_PATH_TOO_LONG}, {@code MALWARE_FOUND}) and {@code SKIPPED} count as skipped, {@code
-   * FAILED} as failed, {@code PROCESSED} as processed; a rejection at either quota also counts
-   * towards {@link #quotaRejections()}. The protocol entry, if any, is the one {@link
-   * DocumentIngestOutcomes#record} writes.
+   * Maps one item's {@link DocumentIngestResult} onto counters and protocol: rejections and {@code
+   * SKIPPED} count as skipped, {@code FAILED} as failed; quota rejections also count towards {@link
+   * #quotaRejections()}.
    *
    * @return whether the item was processed
    */

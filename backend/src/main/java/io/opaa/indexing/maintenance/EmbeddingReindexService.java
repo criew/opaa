@@ -60,20 +60,11 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 /**
- * The runs of the vector index, in the background (ADR-0061, Entscheidung 4). A re-embedding fills
- * the target column under the target generation, document by document through {@link
- * ContextPrefixRerunService#reembedInPlace} - chunks, ids and stored text stay - and switches the
- * columns when every chunk carries a target vector. A refill, after a discarded change, fills the
- * chunks without a vector in the embedding column under its generation and never switches. Which
- * column a vector goes to follows its generation, so both kinds share the write path.
- *
- * <p>Progress is what the column holds, so a stop - cancelled, failed or the process ended - loses
- * nothing. The run belongs to the instance that started or took it over, recorded in {@code
- * embedding_index} together with its kind and generation (ADR-0053, Entscheidung 8): any instance
- * may cancel it there, and a worker stops after its current document once owner, kind or generation
- * are no longer its own. A run whose owner is dead is taken over by the next instance that looks,
- * at its start or every {@value #TAKE_OVER_SWEEP_MILLIS} ms after; the worker itself is held in the
- * process (ADR-0053).
+ * Background runs of the vector index (ADR-0061, Entscheidung 4): a re-embedding fills the target
+ * column via {@link ContextPrefixRerunService#reembedInPlace} and switches when complete; a refill
+ * after a discard fills missing vectors and never switches. Progress is the column itself, so a stop
+ * loses nothing. Owner, kind and generation live in {@code embedding_index} (ADR-0053, Entscheidung
+ * 8); a dead owner's run is taken over every {@value #TAKE_OVER_SWEEP_MILLIS} ms. Worker per process.
  */
 @Service
 public class EmbeddingReindexService {

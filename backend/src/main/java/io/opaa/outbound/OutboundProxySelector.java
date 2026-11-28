@@ -16,14 +16,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * The JVM-wide route of every outgoing connection: through the outbound proxy, or {@link
- * Proxy#NO_PROXY}. Every client that asks the default {@link ProxySelector} - the JDK {@code
- * HttpClient} built without {@code .proxy()}, {@code HttpURLConnection}, OkHttp - asks this one per
- * connection, so a change takes effect without a restart.
- *
- * <p>Invariant: only {@code http} and {@code https} ever go through the proxy. Every other scheme -
- * above all {@code socket://}, which {@code new Socket()} asks for SMB, SMTP and JDBC - is always
- * direct, and so are loopback targets and the exclusion list.
+ * JVM-wide route of every outgoing connection: the outbound proxy or {@link Proxy#NO_PROXY}, asked
+ * per connection, so a change applies without restart. Invariant: only {@code http} and {@code
+ * https} go through the proxy; every other scheme ({@code socket://} for SMB, SMTP, JDBC), loopback
+ * and the exclusion list always go direct.
  */
 public final class OutboundProxySelector extends ProxySelector {
 

@@ -29,10 +29,8 @@ public class ConfluenceConnectionService {
   /**
    * What the connection test needs to know about one Confluence instance.
    *
-   * @param credentialsVerified {@code false} when the instance refused the credentials or none were
-   *     usable as given (missing, malformed); {@code true} once it accepted them, also with a
-   *     {@code 403} on the verification; {@code null} when they were not judged (address, edition,
-   *     TLS, network, server error)
+   * @param credentialsVerified {@code false} when refused or unusable, {@code true} once accepted
+   *     (also with a {@code 403}), {@code null} when not judged
    */
   public record Probe(
       boolean reachable,
@@ -151,14 +149,11 @@ public class ConfluenceConnectionService {
   }
 
   /**
-   * Creation-time re-check (ADR-0023, Entscheidung 2): the stored edition must be the one the
-   * instance actually is. Confirms the expected edition's own signature with the fewest probes (one
-   * request for Cloud, one or two for Data Center, each bounded by the detection timeout) and runs
-   * the full detection only to name the actual edition when the confirmation fails - so the
-   * invariant never depends on what a client sent, at the cost of one short request per creation.
+   * Creation-time re-check that the stored edition is the instance's actual one (ADR-0023,
+   * Entscheidung 2), with the fewest probes; full detection only to name the actual edition.
    *
    * @throws ValidationException naming the detected edition on a mismatch; {@link
-   *     SourceTargetRefusedException} naming the instance problem when nothing could be detected
+   *     SourceTargetRefusedException} when nothing could be detected
    */
   public void requireEdition(String normalizedUrl, ConfluenceEdition expected) {
     ConfluenceEditionDetector detector = clientFactory.editionDetector();

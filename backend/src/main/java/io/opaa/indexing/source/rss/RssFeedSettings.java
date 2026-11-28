@@ -13,13 +13,10 @@ import org.jsoup.select.QueryParser;
 import org.jsoup.select.Selector;
 
 /**
- * The connector settings of one feed library ({@code source_settings}, ADR-0038): the CSS selector
- * of a detail page's content areas and the {@link AttachmentProfile}. Either may be absent; absent
- * means the factory default in code, there is no installation-wide value (ADR-0060, Entscheidung
- * 1). A selector runs against every element of a page the feed operator controls, so only type, id,
- * class and attribute selectors joined by space, {@code >} or comma pass, bounded in length,
- * combinators and groups: every pseudo-class and the sibling combinators can cost more than linear
- * in the elements of a page.
+ * Connector settings of a feed library (ADR-0038): content selector and {@link AttachmentProfile},
+ * absent means the code default (ADR-0060, Entscheidung 1). The selector runs on operator-controlled
+ * pages, so only type, id, class and attribute selectors joined by space, {@code >} or comma pass,
+ * bounded in length; pseudo-classes and sibling combinators can cost more than linear.
  */
 record RssFeedSettings(String mainContentSelector, AttachmentProfile attachmentProfile) {
 

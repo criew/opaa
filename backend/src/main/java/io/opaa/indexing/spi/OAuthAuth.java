@@ -5,15 +5,10 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
- * The sign-in "OAuth" a connector offers: the authorization code grant with PKCE (RFC 6749, 4.1;
- * RFC 7636) against {@code authorization} and {@code token}, renewed with the refresh token at
- * {@code token} and revoked as {@code revocation} says. The profile's client id and secret prove
- * the client as {@code clientAuth} names; the connector gets the access token alone. {@code
- * defaultScopes} stand where the profile names none, {@code authorizationParams} are added to every
- * authorization request (such as {@code token_access_type=offline}). {@code issuer} is the
- * authorization server's issuer the response's {@code iss} must not contradict (RFC 9207), {@code
- * null} where none is known; {@code issuerParameterSupported} says it announced {@code
- * authorization_response_iss_parameter_supported}, so every response must name it.
+ * Sign-in "OAuth": authorization code with PKCE (RFC 6749, 4.1; RFC 7636), refresh at {@code token},
+ * revocation per {@code revocation}; the connector gets the access token alone. {@code issuer} must
+ * not be contradicted by the response's {@code iss} (RFC 9207), {@code null} if unknown; with {@code
+ * issuerParameterSupported} every response must name it.
  */
 public record OAuthAuth(
     Endpoint authorization,

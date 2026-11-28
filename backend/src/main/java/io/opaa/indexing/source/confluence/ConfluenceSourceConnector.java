@@ -35,12 +35,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * A Confluence instance (ADR-0023). The edition is required, confirmed against the instance at
- * creation and permanent afterwards; {@code sourceUrl} is stored in the edition's normalised form;
- * the credentials must parse for the edition. The space selection is configuration, replaced as a
- * whole, and a library may lengthen the instance-wide full-sync rhythm to 1-365 days - all three in
- * {@link ConfluenceSourceSettings}. A changed address or selection discards the sync state, so the
- * next run is a full one (Entscheidung 4).
+ * A Confluence instance (ADR-0023). The edition is confirmed at creation and permanent; {@code
+ * sourceUrl} is stored normalised. Space selection and full-sync rhythm (1-365 days) live in {@link
+ * ConfluenceSourceSettings}. A changed address or selection discards the sync state (Entscheidung 4).
  */
 public class ConfluenceSourceConnector
     implements SourceConnector, SourceBrowser, PushIntakeHandler {

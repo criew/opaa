@@ -13,14 +13,10 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * {@link InstallationCounters} in {@code installation_counters}: one row per key and window length,
- * written by one upsert per counted event. The row lock of the upsert serialises the instances, and
- * Postgres re-evaluates the condition of a waiting upsert on the row its predecessor left, so a
- * bound is never exceeded by a race. Every point in time comes from {@code clock_timestamp()}
- * inside the statement (ADR-0053, Entscheidung 9).
- *
- * <p>A statement runs in a transaction of its own when the caller holds one - a read-only caller
- * could not write the count, and a rollback of the caller must not take a counted request back.
+ * {@link InstallationCounters} in {@code installation_counters}: one upsert per counted event; its
+ * row lock serialises the instances, so a bound is never exceeded by a race. Times come from {@code
+ * clock_timestamp()} (ADR-0053, Entscheidung 9). Runs in a transaction of its own, so a read-only
+ * caller can count and a caller's rollback does not take a counted request back.
  */
 @Component
 public class JdbcInstallationCounters implements InstallationCounters {

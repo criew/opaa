@@ -52,12 +52,10 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
 
 /**
- * An S3-compatible object store (ADR-0027). {@code sourceUrl} is the endpoint, stored normalised;
- * the credentials are required as {@code accessKey:secretKey[:sessionToken]}; the scopes and
- * patterns are the connector settings, read as {@link S3SourceSettings}. Before anything is stored,
- * the endpoint and - under virtual-host addressing - every bucket host pass the target validation
- * (Entscheidung 8). A changed endpoint or changed settings discard the resumption state, so the
- * next run lists every scope from scratch (Entscheidung 3).
+ * An S3-compatible object store (ADR-0027): {@code sourceUrl} is the normalised endpoint,
+ * credentials {@code accessKey:secretKey[:sessionToken]}, settings {@link S3SourceSettings}. Endpoint
+ * and bucket hosts pass target validation before storing (Entscheidung 8); a changed endpoint or
+ * settings discard the resumption state (Entscheidung 3).
  */
 public class S3SourceConnector
     implements SourceConnector, SourceBrowser, OriginalAccess, PushIntakeHandler {

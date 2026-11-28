@@ -23,30 +23,12 @@ import org.springframework.transaction.event.TransactionalEventListener;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * Compares the installed embedding model with the one the vector index was built with, at the start
- * right after this instance was admitted to the instance register and before it serves requests or
- * runs a task. Never refuses the start and never starts a run.
- *
- * <p>Several instances share the vector table (ADR-0053, Entscheidung 8): the comparison runs in
- * one transaction under {@link VectorIndexSchema#lockSchemaChanges}, and only an instance of the
- * newest live version changes the table or the record. An older one, such as a pod of the previous
- * version restarting during a rolling update, takes the index as recorded. The model is a row of
- * the database, so every instance compares the same one.
- *
- * <p>Vectors are comparable under the same model, size and generation (ADR-0061, Entscheidung 2). A
- * model row matching the target column keeps a running change; one matching neither column was
- * changed outside the guided way: it gets a new generation, the index turns stale and gets an empty
- * target column of that generation, so the two columns never share one, and any running run ends, a
- * refill as well. An empty table is resized in place. An index without a recorded identity takes
- * the configuration's when its size matches. Going back to the model of the index drops the target
- * column and ends a re-embedding; a refill keeps running. A target generation left without a target
- * model by the completed switch of a version that does not know generations is taken over as the
- * generation of the embedding column when the model and the size match, at the start and as soon as
- * the bus reports the record changed.
- *
- * <p>Without an installed embedding model there is no vector table and nothing to compare. It runs
- * one phase after the start-up of the installation, which installs the model of the {@code dev}
- * mode, and again after the commit of every later installation on this instance.
+ * Compares the installed embedding model with the one the vector index was built with, at start
+ * after registration and before serving, and after every later installation; never refuses the
+ * start. Runs under {@link VectorIndexSchema#lockSchemaChanges}, and only an instance of the newest
+ * live version changes table or record (ADR-0053, Entscheidung 8). A model matching neither column
+ * gets a new generation and a stale index; generations never share a column (ADR-0061, Entscheidung
+ * 2). An empty table is resized in place.
  */
 @Component
 public class EmbeddingIndexReconciler implements SmartLifecycle {

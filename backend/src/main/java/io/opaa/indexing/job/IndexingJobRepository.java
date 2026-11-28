@@ -26,20 +26,16 @@ public interface IndexingJobRepository extends JpaRepository<IndexingJob, UUID> 
       UUID libraryId, UUID organizationId);
 
   /**
-   * The most recent run for {@code libraryId} that assessed its source listing - {@code
-   * listing_complete IS NOT NULL}, written only by a successful, non-truncated full sync.
-   * Deliberately not the most recent run overall: an incremental or webhook run in between never
-   * assesses the listing, and the warning at the library must survive it.
+   * The most recent run of {@code libraryId} that assessed its listing ({@code listing_complete IS NOT
+   * NULL}), so the library's warning survives incremental and webhook runs in between.
    */
   Optional<IndexingJob>
       findTopByLibraryIdAndOrganizationIdAndListingCompleteIsNotNullOrderByStartedAtDesc(
           UUID libraryId, UUID organizationId);
 
   /**
-   * Whether a run for {@code libraryId} within {@code organizationId} is currently {@link
-   * JobStatus#RUNNING}: runs of different libraries never block each other, so this is scoped to
-   * one library rather than the whole {@code indexing_jobs} table. {@code organizationId} is the
-   * same second guard {@link #findTopByLibraryIdAndOrganizationIdOrderByStartedAtDesc} documents.
+   * Whether a run of {@code libraryId} within {@code organizationId} is {@link JobStatus#RUNNING};
+   * runs of different libraries never block each other.
    */
   boolean existsByStatusAndLibraryIdAndOrganizationId(
       JobStatus status, UUID libraryId, UUID organizationId);
@@ -80,13 +76,8 @@ public interface IndexingJobRepository extends JpaRepository<IndexingJob, UUID> 
   }
 
   /**
-   * The status of the newest run per library in one grouped query - the overview's "Letzte
-   * Aktualisierung" needs it because {@link #findLastCompletedByLibraryIdIn} above only ever sees
-   * successful runs, leaving a failed last run indistinguishable from none at all. Native because
-   * {@code DISTINCT ON} picks the newest row per library in one pass; JPQL has no equivalent that
-   * avoids a correlated subquery per row. Deliberately not schema-qualified (ADR-0034) - the
-   * search_path of the connection resolves {@code indexing_jobs}. A library without any run simply
-   * has no row here.
+   * Status of the newest run per library in one {@code DISTINCT ON} query; a library without runs has
+   * no row. Not schema-qualified (ADR-0034).
    */
   @Query(
       value =
@@ -107,10 +98,8 @@ public interface IndexingJobRepository extends JpaRepository<IndexingJob, UUID> 
   }
 
   /**
-   * The last {@value IndexingJobService#MAX_RETAINED_RUNS_PER_LIBRARY} runs for {@code libraryId}
-   * within {@code organizationId}, newest first - bounded at the query itself rather than by
-   * truncating an unbounded list in Java. {@code organizationId} is the same second guard {@link
-   * #findTopByLibraryIdAndOrganizationIdOrderByStartedAtDesc} documents.
+   * The last {@value IndexingJobService#MAX_RETAINED_RUNS_PER_LIBRARY} runs of {@code libraryId}
+   * within {@code organizationId}, newest first, bounded in the query.
    */
   List<IndexingJob> findTop10ByLibraryIdAndOrganizationIdOrderByStartedAtDesc(
       UUID libraryId, UUID organizationId);
@@ -200,13 +189,10 @@ public interface IndexingJobRepository extends JpaRepository<IndexingJob, UUID> 
   Optional<IndexingJob> findByIdForUpdate(@Param("id") UUID id);
 
   /**
-   * Fails every {@link JobStatus#RUNNING} row whose {@link IndexingJob#getLastProgressAt()}
-   * heartbeat is older than {@code cutoff} - the only guard against a run orphaned without a
-   * restart. Filters on {@code lastProgressAt}, not {@code startedAt}, since a genuinely active run
-   * can exceed {@code staleJobTimeout} in wall-clock age alone.
+   * Fails every {@link JobStatus#RUNNING} row whose {@link IndexingJob#getLastProgressAt()} heartbeat is
+   * older than {@code cutoff}.
    *
-   * @return the number of rows recovered, purely for logging - the caller does not otherwise act on
-   *     it
+   * @return the number of rows recovered
    */
   @Modifying
   @Transactional
@@ -220,12 +206,10 @@ public interface IndexingJobRepository extends JpaRepository<IndexingJob, UUID> 
       @Param("completedAt") Instant completedAt);
 
   /**
-   * Completes {@code id} only if it is still {@link JobStatus#RUNNING}. Without the guard, a job
-   * the stale-run sweep or startup recovery already failed would be flipped back from {@code
-   * FAILED} to {@code COMPLETED} by its own, unaware executor thread.
+   * Completes {@code id} only while it is {@link JobStatus#RUNNING}, so a recovered job stays {@code
+   * FAILED}.
    *
-   * @return the number of rows updated - 0 means the row was not {@code RUNNING} any more (already
-   *     recovered) or does not exist; the caller distinguishes the two via {@link #existsById}
+   * @return rows updated; 0 means not {@code RUNNING} or missing ({@link #existsById} tells which)
    */
   @Modifying
   @Transactional

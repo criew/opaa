@@ -18,13 +18,9 @@ import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * The instance register in {@code backend_instances} (ADR-0053, Entscheidung 3). Every point in
- * time is taken and compared by the database clock inside the statement, so a host clock that runs
- * ahead or behind neither keeps a dead instance alive nor declares a live one dead.
- *
- * <p>Registration is serialised over the installation by a transaction-scoped advisory lock: two
- * instances starting at the same moment each see the other's row, or neither starts with a
- * fingerprint the other has not checked.
+ * The instance register in {@code backend_instances} (ADR-0053, Entscheidung 3). All times are taken
+ * and compared by the database clock. Registration is serialised by a transaction-scoped advisory
+ * lock, so two instances starting at once never skip each other's fingerprint check.
  */
 public class InstanceRegistry {
 

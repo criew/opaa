@@ -27,13 +27,10 @@ import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * The files of a Nextcloud user as the {@link FileStore} of a full sync: a container is a
- * configured folder, a page one {@code PROPFIND} with depth 1 on one folder, walked depth first in
- * name order, and a folder whose ETag equals the recalled one is reported unchanged instead of
- * listed - its whole tree then costs no request (ADR-0045, Entscheidung 11). A page's checkpoint is
- * the path of its folder; resuming lists the folders on that path once more to find what follows. A
- * file's identity is its {@code oc:fileid} behind the address that opens it in the web interface,
- * so renaming and moving keep the document.
+ * Nextcloud files as a full-sync {@link FileStore}: a container is a configured folder, a page one
+ * depth-1 {@code PROPFIND}, depth first in name order; a folder with the recalled ETag is reported
+ * unchanged (ADR-0045, Entscheidung 11). The checkpoint is the folder path. Identity is {@code
+ * oc:fileid}, so rename and move keep the document.
  */
 final class NextcloudFileStore implements FileStore {
 

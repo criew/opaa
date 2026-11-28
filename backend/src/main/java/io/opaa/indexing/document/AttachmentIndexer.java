@@ -30,22 +30,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Indexes the attachments of a parent document into their own {@link io.opaa.knowledge.Document}
- * rows (ADR-0022) - the shared path RSS, Mail and Confluence all use. It depends on no connector
- * package: a caller supplies an {@link AttachmentAccess} and a list of {@link AttachmentSource}.
- *
- * <p>An attachment failure never propagates: a lost attachment is logged and skipped with no effect
- * on the parent's outcome, but marks {@link AttachmentAccess#markDeferred()} so a later conditional
- * {@code GET} cannot suppress the retry. What ends the run - an interruption, a spent request
- * budget - is not an attachment failure and passes through ({@link RunEndingFailures#rethrow}).
- * Every attachment created or confirmed unchanged becomes a child of {@code parentDocumentId}
- * (Entscheidung 4) and its {@code file_path} is returned, for a caller that folds those paths into
- * its own reconciliation set (Entscheidung 3).
- *
- * <p>Every attachment handed in is counted exactly once on {@link AttachmentAccess#progress()}:
- * {@code PROCESSED} when it became a document, {@code SKIPPED} when nothing was attempted for it
- * (unchanged, unsupported, rejected by a limit or policy), {@code FAILED} when an attempt did not
- * succeed (download, read or processing error, quota).
+ * Indexes a parent's attachments into their own {@link io.opaa.knowledge.Document} rows (ADR-0022,
+ * Entscheidungen 3 und 4), independent of any connector. An attachment failure never propagates; it
+ * is logged, skipped and marks {@link AttachmentAccess#markDeferred()}; run-ending failures pass
+ * through ({@link RunEndingFailures#rethrow}). Each attachment counts exactly once on {@link
+ * AttachmentAccess#progress()} as {@code PROCESSED}, {@code SKIPPED} or {@code FAILED}.
  */
 @DataFlow("source-attachment")
 public class AttachmentIndexer {
@@ -104,17 +93,11 @@ public class AttachmentIndexer {
   }
 
   /**
-   * Indexes every attachment {@code sources} lists, up to {@link AttachmentLimits#maxPerParent()}
-   * and as far as the budget of the root document allows ({@link
-   * AttachmentProperties#maxPerRoot()}, {@link AttachmentProperties#maxBytesPerRoot()}), which
-   * counts every level of nesting together. A {@link AttachmentSource.Download}'s own politeness
-   * delay applies before it; an {@link AttachmentSource.LocalFile} makes no request.
+   * Indexes every attachment of {@code sources} up to {@link AttachmentLimits#maxPerParent()} and the
+   * root document's budget over all nesting levels ({@link AttachmentProperties#maxPerRoot()}, {@link
+   * AttachmentProperties#maxBytesPerRoot()}).
    *
-   * @param parentDocumentId the row every indexed attachment becomes a child of
-   * @param parentPath the parent document's own {@code file_path} - recorded on every attachment
-   *     via {@code sourceEntryUrl}, alongside {@code parentDocumentId}
-   * @return the {@code file_path} of every attachment created or confirmed unchanged this call,
-   *     never {@code null}
+   * @return the {@code file_path} of every attachment created or confirmed unchanged, never {@code null}
    */
   public List<String> indexAll(
       AttachmentAccess access,
@@ -481,14 +464,9 @@ public class AttachmentIndexer {
   }
 
   /**
-   * The {@link DocumentIngestService#ingest} call and outcome handling both branches share. {@code
-   * remoteVersion} is the source's change marker for the attachment ({@link
-   * AttachmentSource.LocalFile#remoteVersion()}), {@code null} for a download; {@code access}
-   * carries the parent's {@link AttachmentAccess#sourceContext()} to the attachment.
-   *
-   * <p>Whatever the outcome, an attachment that reached this point is present in its parent and is
-   * reported so - without that, a transient failure of an already-indexed attachment of a re-parsed
-   * parent would let the caller's reconciliation delete its row permanently.
+   * Ingest and outcome handling shared by both branches; {@code remoteVersion} is {@code null} for a
+   * download. Whatever the outcome, the attachment is reported as present, so a transient failure
+   * cannot make the caller's reconciliation delete an indexed attachment.
    */
   private Optional<String> storeAttachment(
       AttachmentAccess access,

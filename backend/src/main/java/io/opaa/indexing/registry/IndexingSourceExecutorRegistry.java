@@ -12,15 +12,9 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * Resolves the {@link SourceIndexingExecutor} responsible for a given {@link SourceType} (ADR-0017,
- * decision 3). Populated from whatever {@link SourceIndexingExecutor} beans Spring finds - each
- * connector declares its own in its package's {@code @Configuration} - so a new source type becomes
- * reachable by adding one more bean, without touching this class or any of the call sites that use
- * it.
- *
- * <p>Completeness is checked at construction: the executors serve exactly the types whose connector
- * declares an indexing run, so a gap is a wiring bug that fails startup instead of the first
- * trigger.
+ * Resolves the {@link SourceIndexingExecutor} of a {@link SourceType} (ADR-0017, Entscheidung 3) from
+ * the executor beans. Startup fails unless exactly the types whose connector declares an indexing
+ * run are served.
  */
 public class IndexingSourceExecutorRegistry {
 

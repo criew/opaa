@@ -11,10 +11,8 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 
 /**
- * Forces HTTP/1.1 for all RestClient connections when enabled. Required for OpenAI-compatible
- * servers like vLLM that do not support HTTP/2 (Uvicorn/ASGI limitation).
- *
- * <p>Enable via: {@code opaa.http.force-http1=true}
+ * Forces HTTP/1.1 for all RestClient connections when {@code opaa.http.force-http1=true}, for
+ * OpenAI-compatible servers like vLLM without HTTP/2 support.
  *
  * @see <a href="https://github.com/spring-projects/spring-ai/issues/2042">Spring AI #2042</a>
  */

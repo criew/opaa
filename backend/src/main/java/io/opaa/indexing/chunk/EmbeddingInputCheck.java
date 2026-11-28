@@ -4,18 +4,11 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * What {@link VectorChunkStore#checkInputs} found for the chunks whose embedding input could reach
- * the configured input limit; every other chunk is in none of the three.
+ * What {@link VectorChunkStore#checkInputs} found for chunks whose input could reach the limit.
  *
- * @param vectors the vector of every checked input the endpoint embedded whole or without saying,
- *     keyed by the input text, for reuse instead of a second call
- * @param overlong the chunks the endpoint proved too long, in chunk order
- * @param unverified positions of chunks embedded without a token count from the endpoint, so a
- *     silent cut can neither be shown nor ruled out
- * @param cutVectors the vector the endpoint returned for an overlong input it cut instead of
- *     refusing, keyed by the input text; only a path that cannot split writes one
- * @param generation the generation of the model that embedded {@code vectors}; they may be reused
- *     only under the same one
+ * @param vectors vectors of inputs embedded whole, keyed by input text, for reuse
+ * @param unverified positions of chunks embedded without a token count from the endpoint
+ * @param generation the model generation of {@code vectors}; reuse only under the same one
  */
 public record EmbeddingInputCheck(
     Map<String, float[]> vectors,

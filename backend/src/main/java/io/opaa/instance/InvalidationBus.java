@@ -1,13 +1,10 @@
 package io.opaa.instance;
 
 /**
- * The invalidation bus between the instances of an installation (ADR-0053, Entscheidung 5): a
- * change of what a cache holds is announced on a Postgres channel, and every instance - the sending
- * one too - drops the caches bound to the announced topic.
- *
- * <p>A table-backed cache needs no {@link #publish}: a trigger of its table announces every change,
- * in the transaction that makes it and from whichever instance or version writes it. {@link
- * #publish} is for changes that live in no table of their own.
+ * Invalidation bus between the instances (ADR-0053, Entscheidung 5): a change is announced on a
+ * Postgres channel and every instance, the sender too, drops the caches bound to the topic. A
+ * table-backed cache needs no {@link #publish}, a table trigger announces each change in its
+ * transaction; {@link #publish} is for changes that live in no table of their own.
  */
 public interface InvalidationBus {
 

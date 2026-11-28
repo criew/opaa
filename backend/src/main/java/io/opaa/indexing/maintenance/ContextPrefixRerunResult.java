@@ -1,15 +1,10 @@
 package io.opaa.indexing.maintenance;
 
 /**
- * What one {@link ContextPrefixRerunService#rerunBatch} call did. {@link #isEmpty()} is the signal
- * to stop calling - the same "advanced nothing means drained" contract {@code
- * MetadataBackfillResult} uses, and it ignores {@link #skippedDocuments()} for the same reason: a
- * call that only skipped would retry the same unreachable documents forever.
+ * What one {@link ContextPrefixRerunService#rerunBatch} call did. {@link #isEmpty()} signals to stop
+ * calling and ignores {@link #skippedDocuments()}, else a call that only skips would repeat forever.
  *
- * @param processedDocuments documents re-embedded under the current Kontextpraefix: their chunks
- *     were rewritten in place under their own ids and the prefix version was recorded
- * @param skippedDocuments documents this call could not advance; nothing about them changed, they
- *     keep their old chunks and stay pending
+ * @param skippedDocuments documents not advanced; unchanged, they keep their chunks and stay pending
  */
 public record ContextPrefixRerunResult(int processedDocuments, int skippedDocuments) {
 

@@ -1,11 +1,7 @@
 /**
- * The run frame. A run starts by hand or on a library's schedule through {@code indexing.trigger},
- * on a push notification through {@link io.opaa.indexing.run.SourceEventIntake}. Every executor
- * runs its body inside {@link io.opaa.indexing.run.IndexingRunTemplate}: the frame owns progress,
- * protocol, result mapping, failure translation, reconciliation by absence and the run's cost, and
- * a body only enumerates its source and hands each item to processing through {@link
- * io.opaa.indexing.run.IndexingRun}. Connectors call this package; it resolves target and secret
- * through {@code indexing.credentials} and reaches a connector through {@code indexing.registry},
- * neither of which a connector uses.
+ * The run frame: every executor runs its body inside {@link io.opaa.indexing.run.IndexingRunTemplate},
+ * which owns progress, protocol, failure translation, reconciliation and cost; a body only
+ * enumerates its source via {@link io.opaa.indexing.run.IndexingRun}. Connectors call this package,
+ * never {@code indexing.credentials} or {@code indexing.registry}.
  */
 package io.opaa.indexing.run;

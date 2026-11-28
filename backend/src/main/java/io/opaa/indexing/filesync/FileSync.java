@@ -55,16 +55,11 @@ import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
 
 /**
- * The file sync of one library over one open {@link FileStore} (ADR-0045): every listed entry is
- * present whatever its outcome, and the change feature decides before any download. A full sync is
- * a round that may span several runs ({@link ScanRound}); it is {@link ListingOutcome.Complete}
- * when this run listed every container whole or the round's {@link AbsenceProof} covers the runs
- * before. An unlistable container keeps its bestand; a {@link FileAccessException.RunEnding} fails
- * the run. Downloads run concurrently but are ingested in listing order; {@link #close()} ends
- * every download thread and deletes every temp file. Every access to the store first asks the run's
- * credentials, so a refused source ends the run there. A state written under other settings is
- * discarded first ({@link IndexingRun#adopt}), and a run whose settings changed meanwhile removes
- * nothing itself ({@link IndexingRun#settingsUnchanged}).
+ * File sync of one library over one open {@link FileStore} (ADR-0045): every listed entry is present
+ * whatever its outcome, and the change feature decides before any download. A full sync may span
+ * runs ({@link ScanRound}). An unlistable container keeps its stock; {@link
+ * FileAccessException.RunEnding} fails the run. Downloads run concurrently but are ingested in listing
+ * order; {@link #close()} ends every download thread and deletes every temp file.
  */
 public final class FileSync implements AutoCloseable {
 
@@ -328,13 +323,8 @@ public final class FileSync implements AutoCloseable {
   }
 
   /**
-   * The event run: one {@link FileStore#head} per reported file, then the full sync's own visit for
-   * a present file and a removal with attachments for a {@link FileAccessException.Gone}. No
-   * listing and {@link ListingOutcome#partial()}, so the frame reconciles nothing; an open round
-   * learns what it confirmed.
-   *
-   * @param outside reported references outside every container, counted as skipped
-   * @param dropped references the connector dropped before, noted once
+   * The event run: one {@link FileStore#head} per reported file, then a visit or, for {@link
+   * FileAccessException.Gone}, a removal with attachments. Returns {@link ListingOutcome#partial()}.
    */
   public ListingOutcome refresh(List<FileReference> references, int outside, int dropped)
       throws InterruptedException {
@@ -366,17 +356,10 @@ public final class FileSync implements AutoCloseable {
   }
 
   /**
-   * The change run (ADR-0045, Entscheidung 3): every stream is read from its stored cursor. A
-   * reported file goes the full sync's way; a deselected one and a reported removal take the
-   * document with its attachments - a removal only for a document of the stream's own containers,
-   * and only while all of them are reachable. A stream's new cursor is kept unless a file failed
-   * transiently or was rejected at a storage quota; a durable failure (an unreadable format) does
-   * not hold it. The cursors move only once every stream is read and the removals are applied, so a
-   * run that ends early loses none. A change of structure, an expired cursor or a stream without a
-   * cursor make the next run a full sync. The folder memory of every container the run changed is
-   * dropped. A new container on an existing stream has no full listing behind it: the connector
-   * discards the run state when its containers change. No listing, no reconciliation: {@link
-   * ListingOutcome#partial()}.
+   * The change run (ADR-0045, Entscheidung 3) from every stream's stored cursor. Removals apply only
+   * to documents of the stream's reachable containers. Cursors move only once every stream is read and
+   * removals are applied, and stay on a transient or quota failure. A structural change or expired
+   * cursor makes the next run a full sync. Returns {@link ListingOutcome#partial()}.
    */
   public ListingOutcome runChanges() throws InterruptedException {
     ChangeFeed feed =
@@ -425,14 +408,9 @@ public final class FileSync implements AutoCloseable {
   }
 
   /**
-   * The end of a round over several runs under {@link AbsenceProof#CHANGE_FEED}: every stream is
-   * read from the cursor held when the round began to its last page, a reported file going the
-   * listing's way. Only once every stream was read cleanly are the reported removals applied, so a
-   * file that moved into a part the round had already listed is present. A change of structure or
-   * an expired cursor ends the round unproven, a passing failure keeps it open; a container out of
-   * reach counts as not listed, and no stream is read then. None of them removes anything. A file
-   * rejected at a storage quota closes the round, but its stream keeps the cursor held at the
-   * round's start.
+   * Ends a multi-run round under {@link AbsenceProof#CHANGE_FEED} by reading every stream from the
+   * round's start cursor; removals apply only once every stream was read cleanly. A structural change
+   * or expired cursor ends the round unproven, a passing failure keeps it open.
    */
   private Closing closeByChangeLog() throws InterruptedException {
     closingRound = true;
@@ -839,12 +817,8 @@ public final class FileSync implements AutoCloseable {
   }
 
   /**
-   * One listed entry: present from the first look, then skipped for what the listing already shows
-   * (no document, an unsupported extension, unavailable, oversize), skipped without a download when
-   * the change feature is already stored, rejected without one when its file path exceeds the
-   * stored identity or its listed size finds no room in a storage quota, otherwise fetched and
-   * handed to the document path. A name without an extension costs one {@link FileStore#head} whose
-   * media type decides.
+   * One listed entry: present at once, then skipped, rejected (path limit, quota) or fetched and
+   * ingested. A name without an extension costs one {@link FileStore#head}.
    */
   private void visit(FileEntry entry, int page) throws InterruptedException {
     String filePath = entry.filePath();
@@ -1231,11 +1205,8 @@ public final class FileSync implements AutoCloseable {
   }
 
   /**
-   * Records one entry's result. A rejection at a quota since {@code quotaRejectionsBefore} - the
-   * entry's own or one of its attachments', at either quota - holds the cursor and the folder
-   * memory, so the entry comes again once there is room; unlike a transient failure it does not
-   * keep a round from closing. Met in a full sync's listing, the entry is not in the change log
-   * after the round, so the round makes the next run a full sync.
+   * Records one entry's result. A quota rejection since {@code quotaRejectionsBefore} holds cursor and
+   * folder memory so the entry comes again, without keeping a round from closing.
    *
    * @return whether the entry was processed
    */
@@ -1268,12 +1239,9 @@ public final class FileSync implements AutoCloseable {
   }
 
   /**
-   * What one entry's failed check or download means: a confirmed absence leaves the reconciliation
-   * set, a refused read or an unavailable or oversize file keeps the stored version, a {@link
-   * FileAccessException.RunEnding} fails the run, and anything else counts as failed while the run
-   * goes on.
-   *
-   * @return always {@code false}: the entry is not admitted to a download
+   * Maps a failed check or download: confirmed absence leaves the reconciliation set, a refused,
+   * unavailable or oversize file keeps the stored version, {@link FileAccessException.RunEnding} fails
+   * the run, anything else counts as failed. Always returns {@code false}.
    */
   private boolean handleFailure(String filePath, FileAccessException e) {
     switch (e) {

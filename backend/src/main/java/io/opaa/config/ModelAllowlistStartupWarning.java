@@ -21,12 +21,9 @@ import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
 /**
- * Warns at start about stored model endpoints whose host only the sources' allowlist names: model
- * addresses are checked against {@code OPAA_MODEL_TARGET_VALIDATION_ALLOWLIST} alone, so such an
- * endpoint keeps working and stays editable unchanged, but a new address on its host is refused,
- * and the sources' entry is no longer needed for it. Also names entries of the sources' allowlist
- * whose port is outside 1-65535, which admit nothing. Only warns and never refuses the start; each
- * instance warns for its own environment (ADR-0053).
+ * Warns at start about stored model endpoints whose host only the sources' allowlist names (models
+ * are checked against {@code OPAA_MODEL_TARGET_VALIDATION_ALLOWLIST} alone), and about source
+ * allowlist entries with a port outside 1-65535. Never refuses the start; per instance (ADR-0053).
  */
 @Component
 class ModelAllowlistStartupWarning {

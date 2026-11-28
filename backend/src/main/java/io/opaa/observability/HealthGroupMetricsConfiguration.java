@@ -27,16 +27,11 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * The status of every health group as {@code opaa.health.group.status} with {@code health_group}
- * (ADR-0071): {@code 1} up, {@code 0} down or out of service, {@code -1} unknown. An alert can
- * watch a group without a probe from outside. Read on a thread of its own, each group within {@link
- * #TIME_LIMIT}, else {@code NaN}. The two probe groups, every {@link LocalHealthGroup} and every
- * {@link PassiveHealthGroup} are read every {@link #LOCAL_INTERVAL}, so the read during the start,
- * before readiness is up, soon gives way; every other group only every {@link #INTERVAL}, since its
- * probe may call a foreign service and count towards its outbound metrics. A passive group, whose
- * probe calls a model, is not probed: it shows the last result of at most {@link #PASSIVE_MAX_AGE},
- * else {@code -1}. The tag is not {@code group}, which names a group of persons ({@code
- * ForbiddenMetricTags}).
+ * Status of every health group as {@code opaa.health.group.status}, tag {@code health_group}
+ * (ADR-0071): {@code 1} up, {@code 0} down or out of service, {@code -1} unknown; each read on its own
+ * thread within {@link #TIME_LIMIT}, else {@code NaN}. Probe groups and {@link LocalHealthGroup}s are
+ * read every {@link #LOCAL_INTERVAL}, others every {@link #INTERVAL}; a {@link PassiveHealthGroup} is
+ * not probed and shows its last result up to {@link #PASSIVE_MAX_AGE}, else {@code -1}.
  */
 @Configuration(proxyBeanMethods = false)
 public class HealthGroupMetricsConfiguration {

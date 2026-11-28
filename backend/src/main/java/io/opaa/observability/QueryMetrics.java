@@ -374,10 +374,8 @@ public class QueryMetrics {
   }
 
   /**
-   * The model found nothing to search for in the message - an instruction on the answer form, a
-   * statement about the asking person, thanks. The turn is still searched with the single-query
-   * fallback, but only the answer is told why, so this has its own counter rather than a reason on
-   * {@code opaa.query.decomposition.fallback}.
+   * The model found nothing to search for in the message; the turn is still searched with the
+   * single-query fallback, but only the answer is told why.
    */
   public void recordNoSearchDecomposition() {
     noSearchDecompositionCounter.increment();

@@ -7,17 +7,10 @@ import io.opaa.knowledge.KnowledgeLibrary;
 import io.opaa.knowledge.SourceDocumentContext;
 
 /**
- * The {@link AttachmentAccess} of an {@link IndexingRun} that reconciles by absence (ADR-0022,
- * Entscheidung 8): every attachment the shared attachment path reports enters the run's
- * reconciliation set, and every attachment stored through it inherits {@code context} - a
- * Confluence page's space and hierarchy, {@link SourceDocumentContext#NONE} for a source without
- * that notion.
- *
- * <p>{@link #markDeferred()} suppresses nothing: such a run keeps no conditional-GET state, and a
- * lost attachment is retried once its parent is re-processed. An attachment rejected at either
- * storage quota is counted on {@link #progress()}, and that count is what makes the parent's intake
- * leave its change marker unset, so the next run re-processes it. The attachment path counts each
- * attachment's outcome itself, through {@link #progress()}.
+ * {@link AttachmentAccess} of a run reconciling by absence (ADR-0022, Entscheidung 8): reported
+ * attachments enter the reconciliation set and inherit {@code context}. {@link #markDeferred()}
+ * suppresses nothing; a quota-rejected attachment counted on {@link #progress()} leaves the parent's
+ * change marker unset.
  */
 public final class ReconcilingAttachmentAccess implements AttachmentAccess {
 

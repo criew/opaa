@@ -34,13 +34,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Async;
 
 /**
- * Executes indexing runs for {@link S3SourceConnector#TYPE} (ADR-0027): exactly one mode, the full
- * sync ({@link S3FullSync}) that lists every scope completely, fetches what its change feature says
- * has changed, and reports a complete listing so the run frame removes what it did not meet. The
- * key prefixes below each scope are mirrored as read-only folders (ADR-0020, ADR-0027 Entscheidung
- * 5) and pruned after the reconciliation. The run's store is bounded by the request budget and
- * closed with the run; its request meter is handed to the frame, which reports throttling and cost
- * whether the sync succeeded or not.
+ * Runs for {@link S3SourceConnector#TYPE} (ADR-0027) in one mode, the full sync ({@link S3FullSync})
+ * reporting a complete listing. Key prefixes are mirrored as read-only folders (ADR-0020, ADR-0027
+ * Entscheidung 5). The store is budget-bounded and closed with the run; its meter goes to the frame.
  */
 public class S3IndexingExecutor implements SourceIndexingExecutor {
 

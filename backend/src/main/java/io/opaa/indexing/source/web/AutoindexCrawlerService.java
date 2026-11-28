@@ -37,12 +37,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Crawls HTTP directory-listing pages and returns discovered file entries. Understands the
- * autoindex layouts a plain HTTP server is realistically going to serve: Apache mod_autoindex with
- * {@code IndexOptions HTMLTable} (a {@code <table>} of {@code <tr>} rows), plain Apache
- * mod_autoindex ({@code <pre>} listing with icons), nginx's {@code autoindex on} ({@code <pre>}
- * listing without icons) and the plain {@code <ul>} layout used by both {@code IndexOptions
- * -FancyIndexing} and Python's {@code http.server}.
+ * Crawls HTTP directory listings: Apache mod_autoindex (table and {@code <pre>}), nginx {@code
+ * autoindex} and the plain {@code <ul>} layout (Apache without FancyIndexing, Python {@code
+ * http.server}).
  */
 @DataFlow("source-web")
 public class AutoindexCrawlerService {
@@ -80,13 +77,9 @@ public class AutoindexCrawlerService {
   }
 
   /**
-   * The outcome of {@link #crawl}. {@code depthLimitReached}/{@code entryLimitReached} say whether
-   * a configured limit cut the crawl short; {@code incomplete} is the distinct, non-limit reason
-   * that at least one subdirectory could not be fetched at all. {@link #truncated()} deliberately
-   * keeps the two apart, since only the second decides whether deleting by absence is safe. {@code
-   * rejectedLinks} carries every link {@link #resolveFollowableUrl} refused to follow; {@code
-   * redirectedOutside} every directory page a redirect moved out of the start URL's subtree (each
-   * of which also makes the crawl {@code incomplete}).
+   * Outcome of {@link #crawl}. Limit flags and {@code incomplete} (a subdirectory unfetchable) stay
+   * apart, since only {@code incomplete} decides whether deletion by absence is safe; {@code
+   * redirectedOutside} pages also make the crawl incomplete.
    */
   public record CrawlResult(
       List<CrawledFileEntry> entries,
@@ -414,9 +407,8 @@ public class AutoindexCrawlerService {
   }
 
   /**
-   * The upper bound on a single directory page, deliberately a fixed value rather than a further
-   * configuration knob: an autoindex listing of {@link CrawlProperties#maxEntries} entries stays
-   * far below this even with verbose markup, so an operator has no reason to tune it.
+   * Fixed upper bound on one directory page, far above a listing of {@link CrawlProperties#maxEntries}
+   * entries.
    */
   static final int MAX_LISTING_BYTES = 8 * 1024 * 1024;
 
@@ -492,14 +484,10 @@ public class AutoindexCrawlerService {
   }
 
   /**
-   * Fetches one directory page with the shared {@code User-Agent}, waiting out a {@code 429} under
-   * the shared {@link SourceRequestPolicy} and telling {@code rateLimitListener}. A redirect keeps
-   * {@code authHeader} only while its target stays inside {@link #credentialScope} of {@code
-   * startUrl}; a page that ends up outside {@link #staysInsideStartSubtree} is a {@link
-   * RedirectedOutsideSubtreeException} before its status or body is looked at. The returned {@link
-   * DirectoryPage#url} is the hop the page actually came from. A directory page is read under a
-   * fixed cap, never unbounded: an oversized page is an {@link IOException} like any other fetch
-   * failure, so a subdirectory is marked incomplete and the root fails the run with a message.
+   * Fetches one directory page, waiting out {@code 429}. A redirect keeps {@code authHeader} only
+   * inside {@link #credentialScope}; a page outside {@link #staysInsideStartSubtree} throws {@link
+   * RedirectedOutsideSubtreeException}. Read under a fixed cap; an oversized page is an {@link
+   * IOException}. {@link DirectoryPage#url} is the hop the page came from.
    */
   DirectoryPage fetchPage(
       HttpClient httpClient,
@@ -798,10 +786,8 @@ public class AutoindexCrawlerService {
   }
 
   /**
-   * Whether {@code absoluteHref} (an already-absolute {@code http://}/{@code https://} link found
-   * on the page fetched from {@code baseUrl}) targets the same origin as {@code baseUrl} - mirrors
-   * {@link RedirectFollowingFetcher#sameOrigin}'s own reasoning for redirect targets, applied here
-   * to links the listing page itself contains rather than a {@code 3xx} response.
+   * Whether the absolute link {@code absoluteHref} on the page from {@code baseUrl} targets the same
+   * origin, like {@link RedirectFollowingFetcher#sameOrigin}.
    */
   private static boolean isSameOriginAsBase(String baseUrl, String absoluteHref) {
     try {

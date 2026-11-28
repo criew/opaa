@@ -6,11 +6,9 @@ import java.util.Map;
 /**
  * The head of one object, as {@link S3ObjectStore#headObject} reports it.
  *
- * @param contentType the stored {@code Content-Type}; {@code null} when the store sent none
- * @param eTag the entity tag without its surrounding quotes; {@code null} when the store sent none
- * @param archived whether the object needs a restore before it can be read ({@link S3ArchiveState})
- * @param metadata the user metadata ({@code x-amz-meta-*}, keys without the prefix) - carried for
- *     the target state of ADR-0024, not evaluated in the first increment
+ * @param eTag the entity tag without quotes; {@code null} when the store sent none
+ * @param archived whether the object needs a restore before reading ({@link S3ArchiveState})
+ * @param metadata user metadata ({@code x-amz-meta-*} without prefix), not evaluated yet
  */
 public record S3ObjectHead(
     String contentType,

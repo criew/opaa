@@ -10,12 +10,9 @@ import java.util.Set;
 import org.springframework.stereotype.Component;
 
 /**
- * Binds {@link EmbeddingIndexState} to the {@link InvalidationBus} (ADR-0053, Entscheidung 5): when
- * another instance changes the model row or the index record - a model change, a discard, a switch,
- * an endpoint change - this instance re-reads both, under the same exclusion as a local switch. The
- * configured identity is the one of the model row, never the one this instance started with. While
- * the bus does not listen, both are re-read at every check of the bus. A target generation a switch
- * of the previous version left behind is adopted right after, by a reconciliation.
+ * Binds {@link EmbeddingIndexState} to the {@link InvalidationBus} (ADR-0053, Entscheidung 5): a
+ * change of model row or index record on another instance makes this one re-read both, under the
+ * same exclusion as a local switch; while the bus does not listen, at every bus check.
  */
 @Component
 class EmbeddingIndexStateRefresh implements InvalidationSubscriber {

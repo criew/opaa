@@ -13,19 +13,10 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Supplier;
 
 /**
- * Everything a single RSS indexing run shares across every entry and attachment it processes, in
- * one object instead of a 9-10-parameter signature threaded through {@link
- * RssFeedIndexingExecutor}.
- *
- * <p>{@link #authHeaderFor} withholds {@code Authorization} for any target outside the feed's own
- * origin - an entry's {@code <link>} is content the feed operator controls; {@link #httpClient}
- * checks every certificate; {@link #authHeader} answers the header valid now, {@code null} for
- * none, and is asked before every request. {@link #requestBudget} counts and bounds every request
- * of the run - feed, detail pages, attachments. {@link #anyEntryDeferred} is the only mutable
- * field: set by the executor or {@code AttachmentIndexer} on any deferral, never reset, and read
- * once before deciding whether the conditional-GET state may be saved. {@link #extraction} are the
- * library's settings for every detail page; {@link #reprocessing} lets no entry be skipped as
- * unchanged, since the stored ones were extracted under other settings.
+ * Everything one RSS run shares across entries and attachments. {@link #authHeaderFor} withholds
+ * {@code Authorization} outside the feed's origin; {@link #authHeader} is asked before every request.
+ * {@link #requestBudget} bounds every request of the run. {@link #anyEntryDeferred} is the only
+ * mutable field, never reset, and decides whether the conditional-GET state may be saved.
  */
 public record RssFeedRunContext(
     HttpClient httpClient,

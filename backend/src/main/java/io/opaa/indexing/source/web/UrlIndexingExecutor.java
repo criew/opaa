@@ -44,16 +44,10 @@ import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Async;
 
 /**
- * Executes indexing runs for {@link HttpDirectorySourceConnector#TYPE} via Apache mod_autoindex
- * crawling (ADR-0017). The crawled directory structure is mirrored into {@code library_folders}
- * (ADR-0020) through the same {@link SourceFolderMirror} the FILESYSTEM executor uses.
- *
- * <p>The listing is complete only when the crawl was neither {@link
- * AutoindexCrawlerService.CrawlResult#truncated()} nor {@link
- * AutoindexCrawlerService.CrawlResult#incomplete()}; only then does the run frame reconcile, and
- * only then are the folders pruned afterwards. Every request of a run - directory pages, detection
- * prefixes, downloads - counts on the run's {@link RequestBudget} under the shared {@link
- * SourceRequestPolicy}'s bounds; reaching one ends the run through the frame as truncated.
+ * Runs for {@link HttpDirectorySourceConnector#TYPE} by autoindex crawling (ADR-0017), mirroring
+ * folders via {@link SourceFolderMirror} (ADR-0020). The listing is complete, so the frame reconciles
+ * and folders are pruned, only when the crawl was neither truncated nor incomplete. Every request
+ * counts on the run's {@link RequestBudget}.
  */
 @DataFlow("source-web")
 public class UrlIndexingExecutor implements SourceIndexingExecutor {
@@ -199,14 +193,9 @@ public class UrlIndexingExecutor implements SourceIndexingExecutor {
   }
 
   /**
-   * One crawled entry. Whether it is indexed at all is decided from its actual content, not from
-   * its name in the listing - but only a bounded prefix is read to decide, never the whole file: a
-   * directory listing routinely sits next to files nobody meant for indexing, and downloading each
-   * of those in full before rejecting them would fill the temp partition. The one exception is a
-   * prefix that ended inside an unresolved container, which carries no verdict at all - see {@link
-   * SupportedDocumentFormats#decideForPrefix}; that transfer, like every other one here, is capped
-   * at {@link CrawlProperties#maxFileSizeBytes()}. Every request counts on {@code budget}, whose
-   * bound - like an interruption - ends the run rather than this entry.
+   * One crawled entry, admitted by its content from a bounded prefix ({@link
+   * SupportedDocumentFormats#decideForPrefix}), never by name; every transfer is capped at {@link
+   * CrawlProperties#maxFileSizeBytes()}. The budget's bound or an interruption ends the run.
    */
   private void processEntry(
       IndexingRun run,
@@ -437,11 +426,9 @@ public class UrlIndexingExecutor implements SourceIndexingExecutor {
   }
 
   /**
-   * Decides whether a crawled entry is supported from its content, never from {@code entryName} -
-   * the same decision {@link #processEntry} makes. A leading byte sample normally settles it; only
-   * a prefix ending inside an unresolved container makes {@code completeContent} download in full.
-   * Public so the cross-package parity test exercises this call rather than a reimplementation;
-   * {@code supportedFormats} is this executor's own, the application's single derived admission.
+   * Decides support of a crawled entry from its content, never from {@code entryName}, as {@link
+   * #processEntry} does; only a prefix ending inside an unresolved container downloads in full. Public
+   * for the cross-package parity test.
    */
   public static SupportedDocumentFormats.ContentDecision decideForEntry(
       SupportedDocumentFormats supportedFormats,

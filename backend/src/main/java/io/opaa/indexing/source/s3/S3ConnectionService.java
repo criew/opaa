@@ -14,17 +14,10 @@ import java.util.Set;
 import org.springframework.stereotype.Service;
 
 /**
- * The connection test and the bucket listing for an S3 library (ADR-0027, Entscheidung 8), on top
- * of the access layer: every scope is probed in three steps - bucket reachable, listing allowed,
- * reading allowed - through {@link S3ObjectStore#testAccess}, and a store problem is the test's
- * <em>result</em>, never an exception; only a caller's own mistake (an address that is no endpoint,
- * missing settings) is a 400.
- *
- * <p>The probe is bounded like every other synchronous connection test: its store uses {@link
- * S3ClientFactory#createForProbe} (short timeout, one retry) and the whole test stops after {@link
- * #PROBE_DEADLINE}, reporting the remaining scopes as not probed - so a caller cannot bind a
- * request thread for long against a store that swallows packets. Messages come from the access
- * layer and are German and credential-free by its contract.
+ * Connection test and bucket listing of an S3 library (ADR-0027, Entscheidung 8): every scope is
+ * probed in three steps via {@link S3ObjectStore#testAccess}; a store problem is the result, never an
+ * exception, only a caller mistake is a 400. Bounded by {@link S3ClientFactory#createForProbe} and
+ * {@link #PROBE_DEADLINE}; remaining scopes are reported as not probed.
  */
 @Service
 public class S3ConnectionService {
@@ -49,12 +42,9 @@ public class S3ConnectionService {
   }
 
   /**
-   * @param credentialsVerified {@code false} when the store refused the key or none was usable as
-   *     given (missing, malformed); {@code true} once any scope got an answer that presupposes a
-   *     valid signature, also {@code AccessDenied}; {@code null} when no scope got that far
-   *     (blocked, unreachable, TLS, region or addressing style, clock, throttling, server error)
-   * @param objectCount the objects the first page of every scope showed, {@code null} unless every
-   *     scope passed
+   * @param credentialsVerified {@code false} when refused or unusable, {@code true} once any scope got
+   *     an answer presupposing a valid signature, {@code null} when none got that far
+   * @param objectCount the first-page objects of every scope, {@code null} unless every scope passed
    */
   public record Probe(
       boolean reachable,

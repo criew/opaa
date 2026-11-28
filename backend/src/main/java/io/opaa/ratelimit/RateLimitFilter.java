@@ -34,19 +34,13 @@ import org.springframework.web.util.UrlPathHelper;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * The path-keyed rate limits: the first {@link Rule} whose method and pattern match the request is
- * applied - the client's own budget first, then the global ceiling, which only requests that passed
- * their client budget take a token from - and a refusal is {@code 429} with {@code Retry-After} and
- * the one German message. The filter runs before the security chain; which requests keep the tokens
- * they took once answered is the rule's {@link Counting}. Rules match the decoded path within the
- * application ({@link UrlPathHelper#getPathWithinApplication}), the same path the handler mapping
- * sees: a percent-encoded spelling or a forwarded prefix ({@code X-Forwarded-Prefix}, which moves
- * the prefix into the context path) cannot reach a handler past its rule. The client address comes
- * from {@link ClientIpResolver} (ADR-0033, Entscheidung 9), never from a header a client can set
- * itself; IPv6 clients are keyed by their /64, because a single host commonly owns a whole /64.
- * CORS preflights are not counted. The filter runs before the firewall of the security chain, so a
- * decoded path with a control character is refused here with {@code 400}, and a logged path goes
- * through {@link LogText}.
+ * Path-keyed rate limits: the first matching {@link Rule} applies, the client budget first, then the
+ * global ceiling; a refusal is {@code 429} with {@code Retry-After}. Rules match the decoded path
+ * within the application ({@link UrlPathHelper#getPathWithinApplication}), the path the handler
+ * mapping sees, so no encoding or {@code X-Forwarded-Prefix} slips past a rule. The client address
+ * comes from {@link ClientIpResolver} (ADR-0033, Entscheidung 9); IPv6 clients are keyed by their
+ * /64. CORS preflights are not counted. Runs before the security firewall, so a path with a control
+ * character is refused here with {@code 400}, and a logged path goes through {@link LogText}.
  */
 public class RateLimitFilter extends OncePerRequestFilter {
 
@@ -96,30 +90,14 @@ public class RateLimitFilter extends OncePerRequestFilter {
   }
 
   /**
-   * One rule. {@code pathPattern} is a regular expression matched against the decoded path within
-   * the application with {@link Matcher#find()} - callers anchor with {@code ^} (and, where the
-   * match must not consume an unrelated sub-path, {@code $}) themselves. If the pattern contains a
-   * capture group (as the per-library indexing rule does), it captures a library id: a well-formed
-   * UUID, in any letter case, is appended to the client key ({@code clientKey + ":" + libraryId});
-   * anything else counts under the client key alone, so made-up segments buy no fresh budget. The
-   * global limiter always uses one fixed key; in production it counts for the whole installation
-   * ({@link InstallationRateLimit}), the per-client one per instance. {@code global} may be {@code
-   * null} for a rule without a global ceiling.
-   *
-   * <p>{@code served} answers, per request, whether the endpoint behind the rule exists at all
-   * right now; it is {@link #ALWAYS_SERVED} for every rule whose endpoint cannot be switched off. A
-   * rule that reports its endpoint as unserved is matched but <b>not counted</b>: such a request is
-   * answered exactly like an unknown route, and an unknown route has no budget - a 429 here against
-   * a 401 there would be the one difference a probe would find.
-   *
-   * <p>{@code perAccount} may be {@code null}; otherwise, for a rule counting {@link
-   * Counting#AUTHENTICATED}, it is keyed by the account the security chain authenticated, or by the
-   * access token apart from its account, and checked behind the chain by {@link
-   * AuthenticatedRequestMarkerFilter} - whatever address the request came from.
-   *
-   * @param name the stable label of the rule in logs and metrics
-   * @param method the HTTP method the rule applies to, several separated by {@code |}, or {@code
-   *     null} for every method; a request with another method is matched against the rules after it
+   * One rule. {@code pathPattern} is matched with {@link Matcher#find()} against the decoded path;
+   * callers anchor it themselves. A capture group captures a library id: a well-formed UUID is
+   * appended to the client key, anything else counts under the client key alone. {@code global} may
+   * be {@code null}. {@code served} says per request whether the endpoint exists; an unserved
+   * endpoint is matched but not counted, so it answers exactly like an unknown route. {@code
+   * perAccount} may be {@code null}; for {@link Counting#AUTHENTICATED} it is keyed by account (or
+   * token) and checked behind the chain by {@link AuthenticatedRequestMarkerFilter}. {@code method}
+   * lists HTTP methods separated by {@code |}, {@code null} for every method.
    */
   public record Rule(
       String name,

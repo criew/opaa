@@ -17,13 +17,9 @@ import java.util.List;
 import java.util.stream.Stream;
 
 /**
- * Writes a truststore holding the CAs of the Java runtime plus every certificate of the given PEM
- * files: the init step of the Helm chart for extraCACertificates, run as a plain main class because
- * the image has no shell. The store is written anew on every run, so a repeated run and an image
- * update with new public CAs both yield the expected content.
- *
- * <p>Arguments: the target file, then PEM files or directories; in a directory every regular file
- * not starting with "." is read (a mounted ConfigMap keeps its bookkeeping entries there).
+ * Writes a truststore with the Java runtime CAs plus every certificate of the given PEM files: the
+ * Helm init step for extraCACertificates (the image has no shell). Rewritten on every run.
+ * Arguments: the target file, then PEM files or directories; files starting with "." are skipped.
  */
 public final class TrustStoreBuilder {
 

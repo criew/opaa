@@ -10,14 +10,11 @@ import java.util.regex.Pattern;
 import org.springframework.core.io.ClassPathResource;
 
 /**
- * The version of an instance and the oldest version it may run next to during a rolling update
- * (ADR-0053, Entscheidung 4). Two versions run side by side when the older one is at least the
- * oldest version the newer one names; outside that window an instance does not start, whether it is
- * the older or the newer one.
+ * Version of an instance and the oldest version it may run next to during a rolling update
+ * (ADR-0053, Entscheidung 4); outside that window neither the older nor the newer instance starts.
  *
  * @param version the semantic version of the build, {@code 0.0.0-dev} outside a release
- * @param oldestCompatible the oldest version this build runs next to; the version itself at a
- *     version boundary without rolling update
+ * @param oldestCompatible the oldest version this build runs next to
  */
 record InstanceVersion(String version, String oldestCompatible) {
 

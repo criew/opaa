@@ -6,15 +6,10 @@ import io.opaa.knowledge.SourceDocumentContext;
 import io.opaa.sourceaccess.RateLimitListener;
 
 /**
- * The narrow, source-agnostic slice of a connector run {@code AttachmentIndexer} needs (ADR-0022,
- * Entscheidung 8) - replaces the direct dependency on RSS's own {@code RssFeedRunContext}/{@code
- * RssPoliteness}. A connector implements (or adapts to) this interface instead of this package
- * depending on a single source's run-state type; {@code RssFeedRunContext} implements it directly
- * today. {@link #events()}/{@link #progress()} are declared against the narrow {@link
- * IndexingEventSink}/{@link AttachmentProgressSink} interfaces, not the full, job-bound {@code
- * IndexingRunEventRecorder}/{@code IndexingRunProgress} - a caller with no run/job of its own (a
- * single document upload, {@code LibraryDocumentService}) supplies a lightweight implementation
- * instead of standing up a job it does not have.
+ * The source-agnostic slice of a connector run {@code AttachmentIndexer} needs (ADR-0022,
+ * Entscheidung 8). Declared against the narrow {@link IndexingEventSink} and {@link
+ * AttachmentProgressSink}, so a caller without a run of its own (an upload) can supply a lightweight
+ * implementation.
  */
 public interface AttachmentAccess {
 
@@ -32,16 +27,10 @@ public interface AttachmentAccess {
   void markDeferred();
 
   /**
-   * Called once for every attachment {@code AttachmentIndexer} encountered in the parent this run,
-   * at any nesting depth - created, confirmed unchanged, or present but failed (quota, rejected,
-   * transient read error) - the channel a caller that runs {@code
-   * StaleDocumentCleanupService#cleanupVanished} uses to fold the attachment's {@code file_path}
-   * into its {@code currentFilePaths} (ADR-0022, Entscheidung 3): only an attachment actually
-   * removed from its parent goes unreported and falls away. {@code reprocessed} is {@code true}
-   * when the attachment's content was actually re-parsed this call (so its own child attachments
-   * were freshly enumerated too) and {@code false} otherwise (checksum-confirmed or failed - its
-   * existing children were <em>not</em> rediscovered and must be preserved from the database
-   * instead). Default no-op for a caller that never cleans up by path (RSS).
+   * Called once per attachment encountered in the parent at any depth - created, unchanged or failed -
+   * so a caller reconciling by path keeps it (ADR-0022, Entscheidung 3); only an attachment removed
+   * from its parent goes unreported. {@code reprocessed} is {@code false} when its content was not
+   * re-parsed, so its existing children must be preserved from the database. Default no-op.
    */
   default void recordIndexedAttachment(String filePath, boolean reprocessed) {}
 

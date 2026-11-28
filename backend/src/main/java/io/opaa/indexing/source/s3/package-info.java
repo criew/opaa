@@ -1,12 +1,7 @@
 /**
  * Access layer of the S3 connector (ADR-0027): the port {@link
- * io.opaa.indexing.source.s3.S3ObjectStore} with its one adapter on the AWS SDK for Java v2,
- * listing, full sync, run executor and event intake - and the connector settings ({@link
- * io.opaa.indexing.source.s3.S3SourceSettings}) the library stores as its {@code source_settings}.
- *
- * <p>Client build, connection values, per-request guard, failure translation and the German,
- * credential-free failures come from {@code io.opaa.s3}, shared with the S3 storage of uploaded
- * originals (ADR-0030, Entscheidung 8). What stays here: the byte ceiling while a download streams,
- * the request meter and the run's request budget.
+ * io.opaa.indexing.source.s3.S3ObjectStore}, listing, full sync, executor, event intake and settings.
+ * Client, guard and failure translation come from {@code io.opaa.s3} (ADR-0030, Entscheidung 8);
+ * byte ceiling, request meter and budget stay here.
  */
 package io.opaa.indexing.source.s3;

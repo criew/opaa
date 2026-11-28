@@ -24,21 +24,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Streams the original of a URL-fetched document from the source URL stored at indexing time - no
- * part of the request decides which URL is fetched. The target validation is applied again on every
- * hop, a redirect is only followed within the same origin, and the resolved credentials and TLS
- * switch apply as for a run; the credentials reach only the outbound {@code Authorization} header.
- *
- * <p>The stored URL is content the source operator controls (a feed entry's link), so the
- * credentials follow only a URL on the origin of the library's own {@code sourceUrl} ({@link
- * RedirectFollowingFetcher#sameOrigin}); a connector with a path scope applies its crawl's rule
- * instead. Any other original is fetched without them, and a redirect out of the scope drops them.
- *
- * <p>The body is bounded by {@link RemoteContentProperties#maxBytes()} while streaming, each hop by
- * {@link RemoteContentProperties#timeoutSeconds()} and the whole transfer by {@link
- * RemoteContentProperties#transferTimeoutSeconds()}: a reader waits on this click, not an
- * unattended run. Every failure - source offline, target refused, invalid stored configuration - is
- * "no original", never a 5xx that would suggest an OPAA-side error.
+ * Streams the original of a URL-fetched document from its stored source URL; nothing in the request
+ * picks the URL. Target validation on every hop, same-origin redirects only; credentials only on the
+ * origin of the library's {@code sourceUrl} ({@link RedirectFollowingFetcher#sameOrigin}) or within
+ * the connector's path scope. Bounded by {@link RemoteContentProperties}; every failure is "no
+ * original", never a 5xx.
  */
 @DataFlow("source-original")
 public class RemoteOriginalAccess implements OriginalAccess {

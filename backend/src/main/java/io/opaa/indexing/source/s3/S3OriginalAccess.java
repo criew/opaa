@@ -10,17 +10,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Reads one already indexed object back out of its library's store - the citation jump onto an S3
- * document (ADR-0027, Entscheidung 5), the only read path outside an indexing run. Whether the
- * reader may see the document is decided by the caller before this class is reached; it decides
- * only whether the row still names an object of this library's own configuration.
- *
- * <p>Bounded like a probe rather than like a run ({@link S3ClientFactory#createForProbe}): a
- * waiting reader's request thread hangs on this call, not an unattended run. The endpoint passes
- * the target validation of {@link S3ClientFactory} on every call, so an address the deployment has
- * since blocked stops being readable. The download stays capped at {@code
- * opaa.indexing.s3.max-object-size-bytes}, so an object swapped in the bucket for a larger one
- * cannot fill the temp directory.
+ * Reads an indexed object back for the citation jump (ADR-0027, Entscheidung 5); reader permission
+ * is the caller's. Bounded like a probe ({@link S3ClientFactory#createForProbe}); the endpoint is
+ * validated on every call, the download capped at {@code opaa.indexing.s3.max-object-size-bytes}.
  */
 public class S3OriginalAccess {
 
@@ -44,20 +36,11 @@ public class S3OriginalAccess {
   }
 
   /**
-   * The object {@code filePath} names, downloaded with the library's resolved {@code source} into a
-   * temp file <b>the caller deletes</b>, or empty when this library resolves it to no object at
-   * all: a path that is no {@code s3://bucket/key}, a missing or defective S3 configuration, a key
-   * outside every configured scope (the scopes can be narrowed after indexing), and an object the
-   * store reports as gone, archived or above the size bound.
+   * Downloads the object {@code filePath} names into a temp file <b>the caller deletes</b>, or empty
+   * when it resolves to no object of this library: bad path or configuration, key outside the scopes,
+   * object gone, archived, oversize, or {@code 403} on the object (AWS without {@code s3:ListBucket}).
    *
-   * <p>A {@code 403} on the object is "not there" too, the same way {@code
-   * io.opaa.knowledge.S3UploadedOriginalStore} resolves one: without {@code s3:ListBucket} - a
-   * right a policy can lose after indexing - AWS answers a missing key with {@code 403} instead of
-   * {@code 404}, so answering it as a store failure would turn a deleted object into "store
-   * unreachable".
-   *
-   * @throws S3AccessException when the store cannot be reached or refuses the request as a whole -
-   *     deliberately not folded into the empty result, because that is not "there is no original"
+   * @throws S3AccessException when the store is unreachable or refuses the request as a whole
    */
   public Optional<S3Download> download(
       KnowledgeLibrary library, SourceSettings source, String filePath)

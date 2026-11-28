@@ -14,13 +14,10 @@ import java.util.UUID;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Where a file sync keeps what outlasts its run: the sync state with the round's progress, the
- * presence the round has seen and the revisits of documents deleted by hand. A state and the
- * presence written with it are committed together or not at all, and a state deleted while a run
- * held it is never written again. Every write names the job of the writing run and happens only
- * while that job is {@code RUNNING}, its row locked against the recovery until the write commits: a
- * run another instance took over cannot overwrite the state of the run that followed it (ADR-0053,
- * Entscheidung 8).
+ * Persists what a file sync keeps across runs: sync state, round presence and revisits; a state and
+ * its presence commit together. Every write names the writing run's job and happens only while it is
+ * {@code RUNNING}, its row locked, so a taken-over run cannot overwrite its successor's state
+ * (ADR-0053, Entscheidung 8).
  */
 public class ScanJournal {
 

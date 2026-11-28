@@ -12,19 +12,12 @@ import java.util.Set;
 import java.util.regex.Pattern;
 
 /**
- * The connector settings of a Dropbox library in {@code source_settings}: one to fifty {@code
- * folders} of the connected account, each read with everything below it ({@code /} is the whole
- * Dropbox), whether they lie in the team space instead of the member's own folder ({@code
- * teamSpace}), and the optional own full-sync rhythm {@code fullSyncIntervalDays}. Under a profile
- * marked {@code teamApp} - its default, never the library's own - the library reads one to fifty
- * {@code teamFolders} of the team instead, each a namespace id with the name it was chosen under.
- * No secret.
+ * Connector settings of a Dropbox library: 1-50 {@code folders} (with {@code teamSpace}) or, under a
+ * profile marked {@code teamApp}, 1-50 {@code teamFolders} by namespace, plus {@code
+ * fullSyncIntervalDays}. No secret.
  *
- * @param folders normalised absolute paths, none lying in another (compared without case, as
- *     Dropbox compares them); empty for team folders
- * @param teamFolders the team folders by namespace; empty for folders
- * @param teamApp whether the settings came with the profile's mark of a team app; a request read on
- *     its own carries none
+ * @param folders normalised absolute paths, none inside another (case-insensitive)
+ * @param teamApp the profile's team-app mark; a request read on its own carries none
  */
 record DropboxSettings(
     List<String> folders,

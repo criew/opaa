@@ -4,17 +4,11 @@ import io.opaa.s3.S3AccessException;
 import io.opaa.sourceaccess.SourceRequestMeter;
 
 /**
- * The port every S3 run, the connection test and the bucket listing talk to (ADR-0027, Entscheidung
- * 9) - one adapter on the AWS SDK, created by {@link S3ClientFactory}. An instance is bound to one
- * library's connection, holds an HTTP connection pool and must be closed.
- *
- * <p>Contract, guarded by {@code AwsSdkS3ObjectStoreTest} and the S3 suite: a listing follows
- * continuation tokens page by page and never a body; {@code 503 SlowDown}/{@code 429} are retried
- * with backoff and counted, never silently; every failure surfaces as an {@link S3AccessException}
- * whose German message names bucket, key and cause but never a credential; the target of every
- * request passes {@code TargetAddressValidator} before it is sent. A run's store refuses the call
- * that would exceed its request budget with a {@link
- * io.opaa.indexing.job.RequestBudgetExhaustedException}, before it is sent.
+ * Port of every S3 run, connection test and bucket listing (ADR-0027, Entscheidung 9), created by
+ * {@link S3ClientFactory}; holds a connection pool and must be closed. Contract ({@code
+ * AwsSdkS3ObjectStoreTest}): listings never return bodies; throttling is retried and counted;
+ * failures are credential-free German {@link S3AccessException}s; every target is validated; a run's
+ * store refuses a call beyond its budget before sending.
  */
 public interface S3ObjectStore extends AutoCloseable {
 
@@ -39,8 +33,7 @@ public interface S3ObjectStore extends AutoCloseable {
 
   /**
    * Downloads one object into a temporary file <b>the caller must delete</b>, capped at {@code
-   * maxBytes} while streaming: a declared oversize length is refused before the first byte, an
-   * undeclared one the moment the ceiling is crossed - the partial file never survives.
+   * maxBytes} while streaming; a partial file never survives.
    *
    * @throws S3AccessException.ObjectTooLarge when the object exceeds {@code maxBytes}
    * @throws S3AccessException.Archived when the object lies in an archive class without a restore

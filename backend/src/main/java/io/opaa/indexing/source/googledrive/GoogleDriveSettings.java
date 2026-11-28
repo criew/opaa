@@ -11,12 +11,9 @@ import java.util.Set;
 import java.util.regex.Pattern;
 
 /**
- * The connector settings of a Google Drive library in {@code source_settings} (ADR-0040,
- * Entscheidungen 4 and 5): one to fifty {@code scopes} or {@code allScopes} - every shared drive
- * the account sees and, with an imitated account, its "Meine Ablage" -, the optional imitated
- * account {@code subject} and the optional own full-sync rhythm {@code fullSyncIntervalDays}. No
- * secret. Under {@code allScopes} the stored scopes are empty; a run puts what it found there
- * ({@link #resolvedTo}).
+ * Connector settings of a Google Drive library (ADR-0040, Entscheidungen 4 und 5): 1-50 {@code
+ * scopes} or {@code allScopes}, optional imitated {@code subject} and {@code fullSyncIntervalDays}.
+ * No secret. Under {@code allScopes} stored scopes are empty, a run fills them ({@link #resolvedTo}).
  */
 record GoogleDriveSettings(
     List<GoogleDriveScope> scopes,

@@ -14,16 +14,11 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * The curated pattern list behind the lexical path's identifier protection (ADR-0065, Entscheidung
- * 2): paragraph references, file numbers, Erlass-/Drucksachen numbers, email addresses,
- * letter-digit codes and technical field names become <b>undecomposed lexemes</b>, so "§ 34" and "§
- * 35" stay distinguishable under stemming and {@code AB-08} meets {@code AB08}. Write and query
- * path call this same method, or the two sides would build different lexemes and never match.
- *
- * <p>Every lexeme is lowercase ASCII alphanumeric with an {@code x…} type prefix, so it can neither
- * collide with a stemmer lexeme nor carry an operator into {@code to_tsquery}. Every keyword-led
- * pattern has a keyword-free counterpart, and a candidate must satisfy {@link
- * #looksLikeIdentifier}.
+ * Identifier protection of the lexical path (ADR-0065, Entscheidung 2): paragraph references, file
+ * numbers, email addresses, letter-digit codes and field names become undecomposed lexemes. Write
+ * and query path must call the same method. Every lexeme is lowercase ASCII alphanumeric with an
+ * {@code x…} prefix, so it neither collides with a stemmer lexeme nor injects a {@code to_tsquery}
+ * operator.
  */
 public final class FullTextIdentifiers {
 
@@ -143,27 +138,18 @@ public final class FullTextIdentifiers {
               + "(\\d{1,6}\\s*[-/]\\s*\\d{1,6}(?:\\s*[-/]\\s*\\d{1,6})?)");
 
   /**
-   * An email address (the format chapter of the Handbuch). PostgreSQL keeps one as a single {@code
-   * email} token already; the gap is on the question side, where {@code
-   * FullTextChunkSearch#wordTokens} splits it at every non-alphanumeric character. Local part and
-   * domain are ASCII-only, so an umlaut ends the match early - a missed address, never a false
-   * positive, and symmetric because both sides apply this same pattern. The runs are capped near
-   * the RFC 5321 limits so a long run without {@code @} costs linear time.
+   * An email address, which question-side tokenisation would split. ASCII-only, so an umlaut ends the
+   * match early (symmetric on both sides); runs are capped near RFC 5321 limits for linear time.
    */
   private static final Pattern EMAIL_ADDRESS =
       Pattern.compile(
           "\\b([A-Za-z0-9][A-Za-z0-9._%+-]{0,63}@[A-Za-z0-9.-]{1,253}\\.[A-Za-z]{2,63})\\b");
 
   /**
-   * A letter-digit code in any of its spellings - {@code AB08}, {@code AB-08}, {@code AB–08},
-   * {@code ab_08}, {@code AB 08}, {@code AB.08} - all reduced to one lexeme. Directly joined or
-   * joined by hyphen, en dash or underscore, any letter block counts (groups 1 and 2). Joined by a
-   * space, a no-break space or a dot, only two to six uppercase letters that are not {@link
-   * #SPACED_CODE_STOPWORDS} and one to three digits count (groups 3 and 4), and not before "Uhr": a
-   * year ({@code STAND 2024}), an area code ({@code FAX 0711}) and lowercase prose ("ab 08 Uhr")
-   * stay text. Neither block may continue into a letter, a digit or a separator with a further
-   * letter or digit, so a longer chain ({@code AB-08-15}), a version ({@code v2.1}) or a time
-   * ({@code AB 18:00}) is never shortened to a code it does not name.
+   * A letter-digit code in any spelling ({@code AB08}, {@code AB-08}, {@code ab_08}, {@code AB 08},
+   * {@code AB.08}), reduced to one lexeme. Space- or dot-joined only for 2-6 uppercase letters (not
+   * {@link #SPACED_CODE_STOPWORDS}) and 1-3 digits, not before "Uhr"; neither block may continue, so
+   * {@code AB-08-15}, {@code v2.1} or {@code AB 18:00} is never shortened to a code.
    */
   private static final Pattern LETTER_DIGIT_CODE =
       Pattern.compile(
@@ -207,9 +193,8 @@ public final class FullTextIdentifiers {
       Pattern.compile("[A-Za-zÄÖÜẞäöüß0-9]*[a-zäöüß][A-ZÄÖÜẞ][A-Za-zÄÖÜẞäöüß0-9]*");
 
   /**
-   * {@code VORORT}, {@code INHAUS}: an all-uppercase word of at least five letters. Deliberately
-   * without an exception list, so acronyms such as {@code ELSTER} are field-name lexemes as well;
-   * the query path searches such a word form at weight {@code A} only where it is rare enough.
+   * An all-uppercase word of at least five letters ({@code VORORT}, {@code ELSTER}), without exception
+   * list; the query path searches it at weight {@code A} only where it is rare enough.
    */
   private static final Pattern UPPERCASE_WORD = Pattern.compile("[A-ZÄÖÜẞ]{5,}");
 
@@ -354,15 +339,9 @@ public final class FullTextIdentifiers {
   }
 
   /**
-   * One lexeme per technical field or element name: a word run of {@link #UPPER_SNAKE_CASE}, {@link
-   * #CAMEL_CASE} or {@link #UPPERCASE_WORD} shape. Collected last, so under {@link #MAX_LEXEMES}
-   * the other identifier kinds keep their place. A lexeme from {@link #UPPERCASE_WORD} goes into
-   * {@code wordForms}, one from any other shape into {@code structural}.
-   *
-   * <p>A law abbreviation that is part of a paragraph reference ({@code § 35 BauGB}, {@code § 35
-   * Abs. 1 Nr. 4 BauGB}) yields none: the paragraph lexemes already carry it qualified, and a bare
-   * {@code xfldbaugb} on the question side would match every section naming the law at the weight
-   * that keeps § 34 and § 35 apart.
+   * One lexeme per technical field name ({@link #UPPER_SNAKE_CASE}, {@link #CAMEL_CASE}, {@link
+   * #UPPERCASE_WORD}), collected last under {@link #MAX_LEXEMES}. A law abbreviation inside a
+   * paragraph reference ({@code § 35 BauGB}) yields none, so it cannot blur § 34 and § 35.
    */
   private static void collectFieldNames(
       String text,

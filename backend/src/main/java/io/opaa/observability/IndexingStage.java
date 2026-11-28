@@ -6,12 +6,8 @@ import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 
 /**
- * The steps of the indexing pipeline {@code opaa.indexing.stage.duration} times per document as
- * {@code stage}: {@link #FETCH} the download of a file from its source, {@link #PARSE} reading and
- * cutting it in its format (attachments excluded), {@link #OCR} the text recognition of a scan,
- * {@link #CHUNK} preparing the chunks (metadata, context prefix), {@link #EMBED} the embedding
- * calls, {@link #STORE} the write into the index. Measured through the global registry, to which
- * Spring Boot binds the application's, so classes built per run need no registry of their own.
+ * Pipeline steps {@code opaa.indexing.stage.duration} times per document as {@code stage}. Measured
+ * through the global registry, so classes built per run need no registry of their own.
  */
 public enum IndexingStage {
   FETCH,

@@ -8,30 +8,23 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * The port every Confluence run, the connection test and the space listing talk to (ADR-0023,
- * Entscheidung 2) - one adapter per {@link ConfluenceEdition}, created by {@link
- * ConfluenceClientFactory}. An instance is bound to one library's connection and is not
- * thread-safe.
- *
- * <p>Contract shared by both adapters and guarded by {@code ConfluenceClientContractTest}: listings
- * and searches return identifiers and metadata but never a body; pagination follows the instance's
- * own {@code _links.next} to the end, bounded, and refuses a link off its origin; {@code 429} with
- * {@code Retry-After} slows a call down instead of failing it; and no exception, cause or log line
- * ever carries the credentials.
+ * Port of every Confluence run, connection test and space listing (ADR-0023, Entscheidung 2), one
+ * adapter per {@link ConfluenceEdition}; bound to one library's connection, not thread-safe. Contract
+ * ({@code ConfluenceClientContractTest}): listings never return bodies, pagination follows {@code
+ * _links.next} bounded and same-origin, {@code 429} slows down instead of failing, and no exception
+ * or log line carries credentials.
  */
 public interface ConfluenceClient {
 
   ConfluenceEdition edition();
 
   /**
-   * Verifies the credentials with the cheapest authenticated call the edition offers. Data Center
-   * serves an unknown or revoked token anonymously with HTTP 200, so every listing path calls this
-   * first: an anonymous, empty listing is otherwise indistinguishable from a complete one, and a
-   * full run must never mistake it for a deletion finding (ADR-0023, Entscheidung 4).
+   * Verifies the credentials with the cheapest authenticated call. Every listing path calls this
+   * first, since Data Center serves a revoked token anonymously with 200 and an empty listing must not
+   * become a deletion finding (ADR-0023, Entscheidung 4).
    *
    * @throws ConfluenceAccessException.Authentication when the instance rejects them
-   * @throws ConfluenceAccessException.EditionMismatch when the instance does not answer like this
-   *     client's edition
+   * @throws ConfluenceAccessException.EditionMismatch when the instance is not this client's edition
    */
   void verifyCredentials() throws ConfluenceAccessException, InterruptedException;
 
@@ -48,20 +41,18 @@ public interface ConfluenceClient {
    * Every current page of {@code spaceKey}, fully paginated, without bodies.
    *
    * @throws ConfluenceAccessException.Forbidden when the instance refuses the space ({@code 403})
-   * @throws ConfluenceAccessException.NotFound when the instance does not show the space - which
-   *     Cloud also answers for a space the credentials may not see; callers treat both as "space
-   *     not readable", never as "space empty"
+   * @throws ConfluenceAccessException.NotFound when the space is not shown; both mean "not readable",
+   *     never "empty"
    */
   List<ConfluencePageSummary> listPages(String spaceKey)
       throws ConfluenceAccessException, InterruptedException;
 
   /**
-   * One page with body, ancestors and status. A trashed page comes back with {@link
-   * ConfluencePageStatus#TRASHED} in both editions - the positive finding a deletion needs
-   * (ADR-0023, Entscheidung 4). Empty when the instance answers {@code 404} for every status, which
-   * means "gone" as much as "not readable with these credentials" and is therefore no finding.
+   * One page with body, ancestors and status; a trashed page comes back as {@link
+   * ConfluencePageStatus#TRASHED}, the finding a deletion needs (ADR-0023, Entscheidung 4). Empty on
+   * {@code 404}, which is no finding.
    *
-   * @throws ConfluenceAccessException.Forbidden when the instance says so explicitly ({@code 403})
+   * @throws ConfluenceAccessException.Forbidden on an explicit {@code 403}
    */
   Optional<ConfluencePage> fetchPage(String pageId)
       throws ConfluenceAccessException, InterruptedException;

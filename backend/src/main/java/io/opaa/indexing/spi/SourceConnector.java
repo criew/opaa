@@ -6,16 +6,10 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * One kind of library source, registered as a Spring bean in its connector package and reached by
- * the administration only through the {@code SourceConnectorRegistry}. The connector owns the
- * validation of its configuration, its connector settings (ADR-0038), the connection test and the
- * state its settings imply; the administration owns permissions, persistence and the audit.
- * Optional abilities are further interfaces the same bean implements ({@link SourceBrowser}, {@link
- * OriginalAccess}, {@link PushIntakeHandler}).
- *
- * <p>A parameter named {@code stored} is always the effective configuration of the stored library:
- * its own merged with the defaults of its profile. Only {@link #applyChange} gets its own part.
- * Every method that refuses input throws {@link io.opaa.common.ValidationException} (German).
+ * One kind of library source as a Spring bean, reached only via {@code SourceConnectorRegistry}. Owns
+ * validation, connector settings (ADR-0038) and connection test; the administration owns permissions,
+ * persistence and audit. A parameter {@code stored} is always the effective configuration (own merged
+ * with profile defaults). Refused input throws {@link io.opaa.common.ValidationException} (German).
  */
 public interface SourceConnector {
 
@@ -104,14 +98,9 @@ public interface SourceConnector {
   SourceSettings validate(SourceSettings requested);
 
   /**
-   * Validates a change of a library's configuration against {@code stored}, its current effective
-   * one as the core resolved it. The connection fields are only meaningful when {@code
-   * replacesConnection}; absent connector settings, or an absent part of them, stay as stored.
-   * Returns what {@link #applyChange} applies, the connection fields normalised.
-   *
-   * <p>By default a new connection passes {@link #validate} with the requested settings, or the
-   * stored ones when the request keeps them, and the result carries settings only when requested;
-   * settings changed on their own pass {@link #readSettings}.
+   * Validates a configuration change against {@code stored}; connection fields matter only when {@code
+   * replacesConnection}, absent settings stay as stored. Returns what {@link #applyChange} applies. By
+   * default a new connection passes {@link #validate}, settings alone pass {@link #readSettings}.
    */
   default SourceSettings validateChange(
       SourceSettings stored, SourceSettings requested, boolean replacesConnection) {

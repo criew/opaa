@@ -8,15 +8,10 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 
 /**
- * A sliding-window limiter over one kind of key (client address, account, hashed address): each
- * instance is one scope, so the same literal key in two scopes never collides. Idle keys expire and
- * the key space is capped, so a high-cardinality key space (an attacker inventing addresses) cannot
- * grow memory without bound. The cap fails open: beyond it the least valuable keys are forgotten
- * and their next request counts as the first of a fresh window - which is why the cap is far above
- * any legitimate client count and why the login endpoint carries a global ceiling as well.
- *
- * <p>The window lives in this process (ADR-0053): with N instances each holds its own, so a budget
- * per key is configured as the installation's budget divided by N (ADR-0053, Entscheidung 12).
+ * Sliding-window limiter over one kind of key; each instance is one scope. Idle keys expire and the
+ * key space is capped; beyond the cap it fails open by forgetting the least valuable keys. The window
+ * lives in this process (ADR-0053): a per-key budget is the installation's budget divided by N
+ * (ADR-0053, Entscheidung 12).
  */
 public class RateLimitService implements RequestLimiter {
 

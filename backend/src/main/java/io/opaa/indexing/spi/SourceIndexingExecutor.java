@@ -8,15 +8,9 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * A run-based way of getting documents into the index (ADR-0017, decision 3). Every implementation
- * declares the single {@link SourceType} it serves and is registered with the {@code
- * IndexingSourceExecutorRegistry} as a Spring bean - a new source type is added by implementing
- * this interface and declaring the bean in the connector package's own {@code @Configuration},
- * never by editing the indexing core, an existing implementation or the registry itself.
- *
- * <p>An executor takes target, secret and settings from the {@code IndexingRun} its frame hands
- * over ({@code IndexingRun#settings()}, {@code IndexingRun#credentials()}), never from the library
- * (ADR-0041, Entscheidung 3a), and asks for the secret before every request or sign-in.
+ * A run-based way into the index (ADR-0017, Entscheidung 3) for one {@link SourceType}, registered
+ * as a bean in its connector package. Takes target, secret and settings only from the {@code
+ * IndexingRun} (ADR-0041, Entscheidung 3a) and asks for the secret before every request or sign-in.
  */
 public interface SourceIndexingExecutor {
 

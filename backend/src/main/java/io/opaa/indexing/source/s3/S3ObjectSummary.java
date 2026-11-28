@@ -3,12 +3,10 @@ package io.opaa.indexing.source.s3;
 import java.time.Instant;
 
 /**
- * One entry of a {@code ListObjectsV2} page. The listing carries no content type - that costs a
- * {@link S3ObjectStore#headObject} (ADR-0027, Entscheidung 5).
+ * One {@code ListObjectsV2} entry; content type costs a {@link S3ObjectStore#headObject} (ADR-0027,
+ * Entscheidung 5).
  *
- * @param eTag the entity tag without its surrounding quotes; {@code null} when the store sent none
- * @param storageClass the store's own class name ({@code STANDARD}, {@code GLACIER}, ...); {@code
- *     null} when the store sent none
+ * @param eTag the entity tag without quotes; {@code null} when the store sent none
  */
 public record S3ObjectSummary(
     String key, String eTag, long size, Instant lastModified, String storageClass) {

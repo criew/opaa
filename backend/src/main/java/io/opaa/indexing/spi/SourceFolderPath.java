@@ -4,16 +4,10 @@ import io.opaa.knowledge.LibraryFolderService;
 import java.util.List;
 
 /**
- * The folder chain a source item maps to, judged once for every connector that mirrors a directory
- * structure through {@link SourceFolderMirror}: a segment no {@code library_folders} row can carry
- * rejects the whole path (the item lands at the library's root), a chain a connector caps is cut at
- * {@link #MAX_DEPTH}. The connector derives the raw segments (a URL path, an S3 key, a file path);
- * this record only says whether they can become folders.
+ * Folder chain of a source item: a segment no {@code library_folders} row can carry rejects the whole
+ * path (the item lands at the root); a capped chain is cut at {@link #MAX_DEPTH}.
  *
- * @param segments the folder names outermost first; empty means the library's root
- * @param rejectedSegment the segment that made this path unusable, or {@code null}; a rejected path
- *     always has empty {@link #segments()} - half a path is worse than none
- * @param truncated whether the chain was cut at {@link #MAX_DEPTH}
+ * @param rejectedSegment the offending segment or {@code null}; a rejected path has no segments
  */
 public record SourceFolderPath(List<String> segments, String rejectedSegment, boolean truncated) {
 

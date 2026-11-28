@@ -4,13 +4,10 @@ import io.opaa.ratelimit.RateLimitService.Decision;
 import java.time.Duration;
 
 /**
- * Counters every instance of an installation shares (ADR-0053, Entscheidung 12): one per key and
- * window length, counted by the clock of the database. A counter estimates its sliding window from
- * the current and the previous fixed window, weighting the previous one by the share of it that
- * still lies inside the sliding window - the same estimate on every instance, whichever counted.
- *
- * <p>A key names a limit or a channel, never a client, a token or a person: a persisted count per
- * person would be a usage datum about her.
+ * Counters all instances share (ADR-0053, Entscheidung 12): one per key and window length, by
+ * database clock; the sliding window is estimated from the current and the weighted previous fixed
+ * window, identically on every instance. A key names a limit or a channel, never a client, token or
+ * person, so no per-person usage is persisted.
  */
 public interface InstallationCounters {
 

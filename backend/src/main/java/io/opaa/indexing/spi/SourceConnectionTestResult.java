@@ -1,17 +1,11 @@
 package io.opaa.indexing.spi;
 
 /**
- * The outcome of a {@link SourceConnector#testConnection} probe - the domain counterpart of the
- * generated {@code SourceConnectionTestResponse}.
+ * Outcome of a {@link SourceConnector#testConnection} probe; {@code message} is German, never a raw
+ * exception message, {@code documentCount} is {@code null} when unreachable.
  *
- * @param message German, user-facing text, never a raw exception message.
- * @param documentCount {@code null} when {@code reachable} is {@code false} - a failed probe never
- *     reports a count for the source it could not read.
- * @param credentialsVerified {@code false} when the source rejected the secret or none was usable
- *     as given (missing, malformed); {@code true} once it accepted it, also with a permission,
- *     scope or consent missing; {@code null} when the probe did not get that far (blocked target,
- *     TLS, network, clock, server error) or does not tell.
- * @param details the connector's own findings, {@code null} for none (ADR-0038)
+ * @param credentialsVerified {@code false} when the secret was rejected or unusable, {@code true}
+ *     once accepted, {@code null} when the probe did not get that far or cannot tell
  */
 public record SourceConnectionTestResult(
     boolean reachable,

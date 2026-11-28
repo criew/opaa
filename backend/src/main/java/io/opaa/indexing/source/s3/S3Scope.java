@@ -6,14 +6,9 @@ import java.util.List;
 import java.util.regex.Pattern;
 
 /**
- * One scope of an S3 library (ADR-0027, Entscheidung 2): a bucket and an optional key prefix.
- * Normalised on construction - the bucket follows the AWS naming rules MinIO and Ceph adopt, the
- * prefix carries no leading slash and, when not empty, ends with one, so {@code 2025/protokolle}
- * means the "folder" and never {@code 2025/protokolle-alt/...}. An empty prefix is the whole
- * bucket.
- *
- * <p>Two scopes of one library must not overlap ({@link #requireValidSelection}): the same key
- * under two scopes would collide on {@code uk_documents_library_path}.
+ * One scope (ADR-0027, Entscheidung 2): a bucket and an optional key prefix, normalised so a
+ * non-empty prefix ends with {@code /}; empty means the whole bucket. Scopes of one library must not
+ * overlap ({@link #requireValidSelection}), or keys would collide on {@code uk_documents_library_path}.
  */
 public record S3Scope(String bucket, String prefix) {
 

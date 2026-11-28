@@ -11,13 +11,11 @@ import org.springframework.core.convert.ConversionException;
 import org.springframework.core.env.Environment;
 
 /**
- * The retired settings that once set a deletion period the administration now holds in the database
- * (ADR-0060, Entscheidungen 1 und 13). Their value is never taken over, it only brakes: while a
- * live instance still sets one to a longer period, switches the deletion off or sets what the
- * former binding could not read, the deletion it governs pauses until the administration sets a
- * value of its own. Each instance reports its environment into the register after registering, and
- * every run asks the register across all live instances, so the instance that wins the run lock
- * decides the same (ADR-0053).
+ * Retired settings that once set a deletion period now held in the database (ADR-0060,
+ * Entscheidungen 1 und 13). Their value is never taken over, it only brakes: while a live instance
+ * sets a longer period, switches deletion off or sets an unreadable value, that deletion pauses
+ * until the administration sets its own. Evaluated across all live instances via the register
+ * (ADR-0053).
  */
 public class RetiredRetentionVariables implements SmartLifecycle {
 

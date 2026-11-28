@@ -48,21 +48,11 @@ import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Async;
 
 /**
- * Executes indexing runs for {@link RssFeedSourceConnector#TYPE} (ADR-0017): fetches the feed,
- * resolves every entry's detail page and hands the page's main content - not the whole page - as
- * HTML into {@link DocumentIngestService#ingest}, naming the HTML pipeline, so an entry is cut into
- * sections like a {@code .html} file. Transport, page reduction and attachments belong to {@link
- * FeedFetcher}, {@link DetailPageExtractor} and {@link AttachmentIndexer}; this class keeps the
- * orchestration and the per-run state ({@link RssFeedRunContext}).
- *
- * <p>Change detection is three-staged: a conditional {@code GET} on the feed, each entry's stored
- * {@code pubDate}, then the SHA-256 checksum. The first two are skipped while the feed state names
- * other extraction settings than the library's ({@link RssFeedSettings}), until a complete run.
- * <b>No deletion by absence</b> (decision 5): a feed's window is a property of the feed. A rejected
- * or unreachable entry never aborts the run, and an attachment failure only marks the run as having
- * deferred something. Every request of a run counts on its {@link RequestBudget} under the shared
- * {@link SourceRequestPolicy}'s bounds; reaching one ends the run through the frame as truncated,
- * with the feed state unsaved so no entry is hidden behind a later {@code 304}.
+ * Runs for {@link RssFeedSourceConnector#TYPE} (ADR-0017): fetches the feed and ingests each entry's
+ * main detail-page content as HTML. Change detection: conditional {@code GET}, stored {@code pubDate},
+ * checksum; the first two are skipped while the feed state names other extraction settings. <b>No
+ * deletion by absence</b> (Entscheidung 5). A failed entry never aborts the run; a spent {@link
+ * RequestBudget} ends it truncated with the feed state unsaved.
  */
 @DataFlow("source-rss")
 public class RssFeedIndexingExecutor implements SourceIndexingExecutor {
@@ -357,12 +347,8 @@ public class RssFeedIndexingExecutor implements SourceIndexingExecutor {
   }
 
   /**
-   * Fetches {@code entryUrl}'s detail page, translating every failure into a run event and {@link
-   * Optional#empty()} - shared by {@link #processEntry} and {@link #processUnchangedEntry}, whose
-   * five exception branches differ only in wording ({@code backfill} selects the phrasing used when
-   * re-fetching an unchanged entry's page for attachments alone) and in whether the entry itself
-   * still needs {@code recordSkipped()} - already called before backfilling. An interruption is the
-   * run's end, not the entry's failure, and passes through.
+   * Fetches the detail page, turning every failure into a run event and empty; {@code backfill}
+   * selects the wording for an unchanged entry. An interruption passes through.
    */
   private Optional<DetailPageExtractor.DetailPage> fetchDetailPageForEntry(
       RssFeedRunContext ctx, String entryUrl, boolean backfill) throws InterruptedException {

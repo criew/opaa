@@ -43,28 +43,12 @@ import org.springframework.aop.support.AopUtils;
 import org.springframework.dao.DataIntegrityViolationException;
 
 /**
- * The frame every connector run shares: it refuses a body not defined by the executor class
- * registered for the library's source type or a job not started for the library, starts the job's
- * progress and protocol, rejects a run mode the executor does not declare, resolves the library's
- * source through the {@link SourceConnectionResolver}, runs the connector's body, reconciles by
- * absence when the body listed the source completely and the mode allows it, notes throttling and a
- * spent budget from the run's request meter, persists the listing assessment and the run's cost,
- * and ends the job exactly once - completed, or failed with a German message.
- *
- * <p>A body ends its run early by throwing {@link IndexingRunFailedException} with the message the
- * job should carry. A {@link RunAbandonedException} - the run no longer holds its job - ends it
- * without any further write, before anything is reconciled. A {@link
- * RequestBudgetExhaustedException} ends the run as truncated - noted with the body's {@link
- * IndexingRun#budgetContinuation continuation}, never failed. A run that rejected an item at a
- * storage quota (its library's or its owner's) goes on to its end and is completed as incomplete
- * with the category {@link RunFailureCategory#QUOTA_EXHAUSTED}. An {@link InterruptedException}
- * fails the run as interrupted, a {@link SourceConnectionBlockedException} from {@link
- * IndexingRun#credentials} with the block's notice, a {@link SourceCredentialsRejectedException}
- * with its message after telling the port, a {@link LibraryErasureRequestedException} once the
- * library is being erased, a {@link ConnectionReconnectedException} once the connection was
- * connected anew since the run began ({@link SourceConnectionResolver#connectionGeneration}), a
- * {@link DataIntegrityViolationException} as "library deleted during the run" (the only way a
- * foreign key to the library can break mid-run), any other exception with its own message.
+ * Frame of every connector run: checks executor and job, resolves the source, runs the body,
+ * reconciles by absence when listing and mode allow, persists assessment and cost, and ends the job
+ * exactly once. {@link RunAbandonedException} ends without further writes; {@link
+ * RequestBudgetExhaustedException} and quota rejections end the run incomplete, never failed. Every
+ * other exception fails it with a German message, a {@link DataIntegrityViolationException} as
+ * "library deleted during the run".
  */
 public class IndexingRunTemplate {
 
@@ -511,12 +495,9 @@ public class IndexingRunTemplate {
   }
 
   /**
-   * What a fully listing run mode does with its listing: a complete one reconciles and is assessed
-   * complete, one with unreadable areas reconciles all but their retained documents and is assessed
-   * incomplete, an incomplete one is assessed as such and reconciles nothing, a truncated one
-   * leaves the previous assessment standing. A partial listing is a contract violation of the
-   * executor. A listing whose settings changed while it went reconciles nothing and is assessed
-   * incomplete: what it did not meet under the old settings may exist under the new ones.
+   * Applies a full listing: complete reconciles; with unreadable areas reconciles all but their
+   * documents, assessed incomplete; incomplete reconciles nothing; truncated keeps the previous
+   * assessment. Changed settings meanwhile reconcile nothing. A partial listing is a contract violation.
    */
   private void finishCompleteListing(
       IndexingRun run, SourceIndexingExecutor executor, ListingOutcome listing) {

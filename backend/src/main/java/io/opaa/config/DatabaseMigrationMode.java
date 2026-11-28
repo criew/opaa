@@ -24,14 +24,10 @@ import org.springframework.core.env.SimpleCommandLinePropertySource;
 import org.springframework.core.env.StandardEnvironment;
 
 /**
- * The start modes {@code OPAA_MODE} ({@code opaa.mode}) besides serving. {@code migrate} applies
- * the Flyway migrations to the configured database and ends with exit code 0 - no web server, no
- * scheduler, no seed, no model client. It is the migration step before the instances of a rolling
- * update start with {@code SPRING_FLYWAY_ENABLED=false}. {@code await-migration} only reads: it
- * ends with exit code 0 once the database records every migration of this version, so an instance
- * started after it never meets an older schema. Without a mode ({@code serve}) every start migrates
- * as before. Read from the command line, the system properties and the environment only, since it
- * decides which application starts before any configuration file is read.
+ * Start modes of {@code OPAA_MODE} besides serving: {@code migrate} applies the Flyway migrations and
+ * exits 0 without web server, scheduler, seed or model client; {@code await-migration} only reads and
+ * exits 0 once every migration of this version is recorded. Read from command line, system
+ * properties and environment only, since it is decided before any configuration file is read.
  */
 public final class DatabaseMigrationMode {
 

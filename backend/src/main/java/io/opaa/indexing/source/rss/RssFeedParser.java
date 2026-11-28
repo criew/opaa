@@ -21,16 +21,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Parses a standard RSS 2.0 feed (ADR-0017) into its {@link RssFeedEntry} items, using only the
- * JDK's own StAX implementation. Scope stops at "a list of content elements with a name, a
- * reference to the origin and a change marker" - {@code title}/{@code link}/{@code
- * description}/{@code pubDate}; resolving a {@code <link>} is a separate, later step, which keeps
- * this class a pure transformation checkable against fixtures.
- *
- * <p>DTDs and external entities are disabled: a feed is attacker-controlled third-party content,
- * and the JDK's default StAX settings would let it read local files over a DOCTYPE entity. Unknown
- * and foreign-namespace elements are skipped, an item without a {@code <link>} entirely; a document
- * that is not XML fails with a German, user-facing {@link RssFeedParseException}.
+ * Parses an RSS 2.0 feed (ADR-0017) into {@link RssFeedEntry} items with the JDK's StAX. DTDs and
+ * external entities are disabled, since a feed is attacker-controlled. Unknown elements and items
+ * without {@code <link>} are skipped; non-XML fails with a German {@link RssFeedParseException}.
  */
 public class RssFeedParser {
 
@@ -60,13 +53,9 @@ public class RssFeedParser {
           Map.entry("PDT", "-0700"));
 
   /**
-   * A two-digit-year variant of RFC 822/2822, tried before {@link
-   * DateTimeFormatter#RFC_1123_DATE_TIME} - that formatter also accepts a two-digit year but
-   * resolves it literally (e.g. {@code "24"} becomes the year 24, not 2024). {@link
-   * java.time.format.DateTimeFormatterBuilder#appendValueReduced} maps the two parsed digits into
-   * the century-spanning window {@code [1970, 2069]}, the same windowing scheme {@code strptime}'s
-   * {@code %y} uses. A four-digit year does not match this formatter at all, so trying this first
-   * never misinterprets an ordinary four-digit date.
+   * Two-digit-year RFC 822/2822 variant, tried before {@link DateTimeFormatter#RFC_1123_DATE_TIME},
+   * which would read {@code "24"} as year 24; maps into {@code [1970, 2069]}. Four-digit years never
+   * match.
    */
   private static final DateTimeFormatter TWO_DIGIT_YEAR_DATE_TIME =
       new DateTimeFormatterBuilder()
@@ -106,10 +95,8 @@ public class RssFeedParser {
     try {
       return readEntries(reader);
     } catch (XMLStreamException e) {
-      // Only a genuine XML well-formedness failure is reported this way - RssFeedParseException
-      // thrown deliberately inside readEntries (e.g. the wrong-root-element check below) is a
-      // RuntimeException and passes through this catch untouched, keeping its own specific
-      // message instead of being overwritten with the generic one here.
+      // Only XML well-formedness failures land here; an RssFeedParseException from readEntries passes
+      // through with its own message.
       throw new RssFeedParseException(
           "Der RSS-Feed konnte nicht gelesen werden: kein gültiges XML.", e);
     } finally {
@@ -221,9 +208,7 @@ public class RssFeedParser {
     }
     String normalized = normalizeZoneAbbreviation(rawValue.trim());
 
-    // Tried first, deliberately: RFC_1123_DATE_TIME below also accepts a two-digit year, but
-    // resolves it literally rather than into a sensible century (see TWO_DIGIT_YEAR_DATE_TIME's
-    // own Javadoc).
+    // Tried first: RFC_1123_DATE_TIME would resolve a two-digit year literally.
     try {
       return Optional.of(ZonedDateTime.parse(normalized, TWO_DIGIT_YEAR_DATE_TIME).toInstant());
     } catch (DateTimeException e) {

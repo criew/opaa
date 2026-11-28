@@ -29,13 +29,10 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * The one place both adapters send requests through: adds {@code Authorization}, {@code Accept} and
- * the shared {@code User-Agent}, follows redirects under the shared target validation, waits out
- * {@code 429}/{@code Retry-After} under Confluence's own rate-limit numbers while charging every
- * attempt to the run's {@link RequestBudget}, bounds every response body, and maps every failure to
- * a {@link ConfluenceAccessException} whose message names resource and status but never a header
- * value or a raw upstream body. A spent budget leaves as {@link RequestBudgetExhaustedException},
- * untouched by the failure mapping.
+ * The one request path of both adapters: adds headers, follows redirects under target validation,
+ * waits out {@code 429} charging every attempt to the {@link RequestBudget}, bounds bodies, and maps
+ * failures to {@link ConfluenceAccessException}s that never carry a header value or raw upstream
+ * body. A spent budget leaves as {@link RequestBudgetExhaustedException}, unmapped.
  */
 @DataFlow("source-confluence")
 final class ConfluenceHttp {
@@ -93,13 +90,9 @@ final class ConfluenceHttp {
   }
 
   /**
-   * {@code requestBudget} &gt; 0 bounds the calls this client may make - set by {@link
-   * ConfluenceClientFactory#createForRun} for a run's client, never for the wizard's probes and the
-   * edition detection, which have no run to continue in. Counted are calls, not wire requests: a
-   * redirect chain the fetcher follows counts once, a retry after a {@code 429} counts again.
-   * {@code requestPolicy} contributes {@code User-Agent} and sleeper; the rate-limit numbers are
-   * {@code properties}' own, and of its per-run bounds only the one of hosts applies - Confluence
-   * has its own budget and no cap on the waiting time.
+   * {@code requestBudget} &gt; 0 bounds the calls (set only for a run's client by {@link
+   * ConfluenceClientFactory#createForRun}); a redirect chain counts once, a retry after {@code 429}
+   * again. Of {@code requestPolicy}'s per-run bounds only the host bound applies.
    */
   ConfluenceHttp(
       HttpClient httpClient,
@@ -366,13 +359,10 @@ final class ConfluenceHttp {
   }
 
   /**
-   * Resolves a link the instance handed out ({@code _links.next}, an attachment's download link)
-   * against the connection's base URL and refuses anything that leaves the instance's own origin:
-   * every request this class sends carries the credentials, so a link to another host - from a
-   * compromised or spoofed instance - would carry them there too.
+   * Resolves a link the instance handed out against the base URL and refuses anything off the
+   * instance's origin, since every request carries the credentials.
    *
-   * @param contextRelativeLink an already context-prefixed relative path (starting with {@code /})
-   *     or an absolute URL
+   * @param contextRelativeLink a context-prefixed relative path (starting with {@code /}) or absolute URL
    */
   String resolveLink(String contextRelativeLink, String resource) throws ConfluenceAccessException {
     URI uri;

@@ -13,14 +13,9 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
 /**
- * The queryable full-text index fill state (ADR-0065, Entscheidung 8), behind the administration
- * page's index status. Read-only counterpart of {@link FullTextChunkStore}.
- *
- * <p>A row is counted as indexed only at {@link FullTextChunkStore#CURRENT_TSV_VERSION} and as
- * outdated at any other version: it lacks the lexemes the current version adds, so counting it as
- * indexed would report a library whose re-index is still outstanding as up to date. The lexical
- * search path itself does not apply this filter (ADR-0028) - the fill state reports what still
- * needs the re-index, not what is unsearchable.
+ * Queryable full-text fill state (ADR-0065, Entscheidung 8), read-only counterpart of {@link
+ * FullTextChunkStore}: a row counts as indexed only at {@link FullTextChunkStore#CURRENT_TSV_VERSION};
+ * search itself does not filter on it (ADR-0028).
  */
 @Component
 public class FullTextIndexFillStateService {
@@ -76,11 +71,9 @@ public class FullTextIndexFillStateService {
   }
 
   /**
-   * The fill state of each of {@code libraryIds} with at least one chunk on either side - a {@code
-   * FULL OUTER JOIN} rather than one query per library, so a library with chunks on only one side
-   * is still reported instead of silently missing. Libraries without any chunk do not appear; the
-   * caller supplies the zero state and always passes only the libraries it may display, since the
-   * query would otherwise aggregate across every organization.
+   * Fill state of each of {@code libraryIds} with a chunk on either side ({@code FULL OUTER JOIN});
+   * libraries without chunks are absent. The caller must pass only libraries it may display, since the
+   * query is not scoped to an organization.
    */
   public List<FullTextIndexFillState> fillStateForLibraries(Collection<UUID> libraryIds) {
     Set<UUID> distinct = new LinkedHashSet<>(libraryIds);
@@ -131,10 +124,8 @@ public class FullTextIndexFillStateService {
   }
 
   /**
-   * Counts only rows whose chunk still exists - a primary-key lookup. {@code VectorChunkStore}
-   * deletes the two stores in sequence rather than in one transaction, so a half-failed delete can
-   * leave a {@code chunk_full_text} row behind; counted, such a row would put its library into a
-   * backlog no re-index can clear, because the re-index selects over {@code vector_store}.
+   * Counts only rows whose chunk still exists, so a {@code chunk_full_text} row left by a half-failed
+   * delete does not create a backlog the re-index cannot clear.
    */
   private static String chunkStillPresent(String vectorStoreTable) {
     return " AND EXISTS (SELECT 1 FROM " + vectorStoreTable + " v WHERE v.id = f.chunk_id)";

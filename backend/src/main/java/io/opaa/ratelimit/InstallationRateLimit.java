@@ -8,15 +8,10 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.transaction.TransactionException;
 
 /**
- * A global ceiling of {@link RateLimitFilter} for the whole installation (ADR-0053, Entscheidung
- * 12): one counter in {@link InstallationCounters} per rule, whichever instance a request reaches,
- * so N instances together admit the configured {@code global-max-requests}, not N times as many.
- * The key a request is counted under does not matter; there is one budget per rule.
- *
- * <p>Fails open: a counter the database cannot answer admits the request with a {@code WARN} line.
- * The ceiling protects the endpoints behind it against volume, and a request that reaches them
- * without a database fails there anyway; refusing every request on a hiccup would turn an outage of
- * the counter into an outage of the sign-in.
+ * Global ceiling of {@link RateLimitFilter} for the whole installation (ADR-0053, Entscheidung 12):
+ * one counter per rule in {@link InstallationCounters}, so N instances together admit {@code
+ * global-max-requests}. Fails open: a counter the database cannot answer admits the request with a
+ * {@code WARN} line.
  */
 public final class InstallationRateLimit implements RequestLimiter {
 

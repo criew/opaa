@@ -7,17 +7,11 @@ import java.util.Objects;
 /**
  * One file as a listing, a single check or a change reports it.
  *
- * @param id the file's identity within {@code container}, what {@link FileStore#head} and {@link
- *     FileStore#fetch} address it by
- * @param filePath the document's identity in the library ({@code documents.file_path}); a path
- *     beyond {@link io.opaa.knowledge.FilePathLimit} is rejected before the download
- * @param fileName the name the format is judged by; empty only together with an {@code exclusion}
- * @param folder the mirrored folder chain, already capped by the store
- * @param context container key and hierarchy path the document carries
- * @param size in bytes, {@code -1} when the source does not know it before the download
- * @param changeMarker the change feature compared before any download; {@code null} when the
- *     listing has none, then {@link FetchedFile#changeMarker()} is stored
- * @param mediaType the content type, {@code null} when the source reports none
+ * @param id the file's identity within {@code container} for {@link FileStore#head}/{@link
+ *     FileStore#fetch}
+ * @param size in bytes, {@code -1} when unknown before the download
+ * @param changeMarker compared before any download; {@code null} stores {@link
+ *     FetchedFile#changeMarker()} instead
  * @param exclusion why the entry is not fetched, {@code null} for an ordinary file
  */
 public record FileEntry(

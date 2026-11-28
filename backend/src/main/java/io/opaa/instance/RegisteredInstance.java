@@ -5,16 +5,11 @@ import java.util.Objects;
 import java.util.UUID;
 
 /**
- * One row of the instance register (ADR-0053, Entscheidung 3), read with its liveness judged by the
- * database clock.
+ * One row of the instance register (ADR-0053, Entscheidung 3); times and liveness by database clock.
  *
- * @param id the identity of one process start; a restarted pod has a new one
- * @param hostName the host or pod name, for display only
- * @param startedAt when the instance registered, database clock
- * @param heartbeatAt its last heartbeat, database clock
- * @param stoppedAt when it signed off at an orderly stop; {@code null} while it has not
- * @param alive whether it signed off neither nor missed its heartbeat for longer than {@code
- *     opaa.instance.dead-after}
+ * @param id the identity of one process start
+ * @param stoppedAt when it signed off; {@code null} while it has not
+ * @param alive neither signed off nor missed its heartbeat beyond {@code opaa.instance.dead-after}
  */
 public record RegisteredInstance(
     UUID id,

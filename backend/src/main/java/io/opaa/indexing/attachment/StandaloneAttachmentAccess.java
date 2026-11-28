@@ -6,12 +6,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * The {@link AttachmentAccess} for a caller with no run/job of its own: a single document upload
- * ({@code LibraryDocumentService}) and the operator-triggered pipeline re-index ({@code
- * PipelineReindexService}). Events are only logged, progress is a no-op, and {@link
- * #markDeferred()} has no per-run state to suppress - a lost attachment is retried the next time
- * its parent is re-processed (a re-upload, a pipeline re-index). {@code recordIndexedAttachment}
- * keeps its no-op default: neither caller reconciles by absence.
+ * {@link AttachmentAccess} for a caller without a run (an upload, the pipeline re-index): events are
+ * only logged, progress and {@link #markDeferred()} are no-ops; a lost attachment is retried when its
+ * parent is processed again.
  */
 public record StandaloneAttachmentAccess(KnowledgeLibrary targetLibrary, String logContext)
     implements AttachmentAccess {

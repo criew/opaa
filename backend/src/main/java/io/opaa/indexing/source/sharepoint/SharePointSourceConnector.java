@@ -58,12 +58,9 @@ import org.slf4j.LoggerFactory;
 import tools.jackson.databind.JsonNode;
 
 /**
- * SharePoint document libraries as the source of a library (ADR-0047). The address is fixed ({@code
- * apiBase}); only a profile signs in, with the client credentials of an app registration in Entra,
- * and the connector sees the access token alone. The libraries, their optional folders and the
- * full-sync rhythm are the connector settings ({@link SharePointSettings}); a changed address or
- * selection discards the run state. Documents carry no deep link - the original comes through
- * Graph.
+ * SharePoint document libraries as a library source (ADR-0047): fixed address, only a profile signs
+ * in (Entra client credentials), the connector sees the access token alone. Settings: {@link
+ * SharePointSettings}; a changed address or selection discards the run state. No deep links.
  */
 @DataFlow("source-sharepoint")
 public class SharePointSourceConnector implements SourceConnector, SourceBrowser, OriginalAccess {

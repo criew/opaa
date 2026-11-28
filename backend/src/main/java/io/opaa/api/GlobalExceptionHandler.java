@@ -116,12 +116,9 @@ public class GlobalExceptionHandler implements FailureDescriber {
   }
 
   /**
-   * A started body (a streamed download) can take no answer any more. A write the response refused
-   * goes back unchanged: Spring logs the client that went away at {@code DEBUG} and completes the
-   * request. Every other failure must break the connection so that the truncated body does not end
-   * cleanly: it goes back unchanged unless Spring would take it for a client that went away (a read
-   * failure such as {@code EOFException}); then a failure of this handler, carrying no cause, makes
-   * Spring pass the original on to the container, which logs it and breaks the connection.
+   * For a committed response: a refused write is rethrown unchanged (Spring logs a gone client). Any
+   * other failure must break the connection: rethrown unchanged unless Spring would take it for a gone
+   * client, then replaced by a cause-less failure so the container breaks the connection.
    */
   private static void rethrowIfCommitted(Throwable failure) {
     if (!responseCommitted()) {
@@ -176,10 +173,7 @@ public class GlobalExceptionHandler implements FailureDescriber {
   }
 
   /**
-   * Without a bound request - a unit test invoking a branch directly - a body is written. The
-   * direction is deliberate rather than an enumeration of cases: the opposite one would silently
-   * strip the body from every direct call, the 45 assertions of {@code GlobalExceptionHandlerTest}
-   * among them.
+   * Without a bound request (a branch invoked directly, as in unit tests) a body is written.
    */
   private boolean acceptsErrorBody() {
     RequestAttributes attributes = RequestContextHolder.getRequestAttributes();

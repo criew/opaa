@@ -10,12 +10,9 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * The connector settings of a SharePoint library in {@code source_settings} (ADR-0047): one to
- * fifty entries under {@code libraries} and the optional own full-sync rhythm {@code
- * fullSyncIntervalDays}. No secret. An entry is a document library, or {@code {"site": ...}}
- * without a drive for every document library the site has when a run starts ({@link #sites}); a run
- * puts those it found among the {@link #libraries} ({@link #resolvedTo}). Stored entries are either
- * all whole sites or all single libraries, never a mix.
+ * Connector settings of a SharePoint library (ADR-0047): 1-50 {@code libraries}, each a document
+ * library or a whole {@code site} ({@link #sites}), never mixed, and {@code fullSyncIntervalDays}. A
+ * run puts a site's libraries among {@link #libraries} ({@link #resolvedTo}). No secret.
  */
 record SharePointSettings(
     List<SharePointLibrary> libraries, Integer fullSyncIntervalDays, List<SharePointSite> sites) {

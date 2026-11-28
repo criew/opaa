@@ -5,13 +5,9 @@ import java.net.URI;
 /**
  * An attachment of a page.
  *
- * @param downloadUrl the absolute address to fetch the bytes from, exactly as the instance handed
- *     it out (Cloud appends volatile query parameters such as {@code modificationDate} and {@code
- *     cacheVersion} that change with every version)
- * @param stableUrl {@link #downloadUrl} without its query - stable across versions and unique per
- *     instance, and therefore the attachment document's {@code file_path} (ADR-0022, Entscheidung
- *     2); the version itself is the change marker, not part of the identity
- * @param mediaType the instance's media type, {@code null} if it did not say
+ * @param downloadUrl the address exactly as handed out (Cloud adds volatile query parameters)
+ * @param stableUrl {@link #downloadUrl} without query, the attachment's {@code file_path} (ADR-0022,
+ *     Entscheidung 2)
  * @param fileSize bytes as reported by the instance, {@code -1} if unknown
  */
 public record ConfluenceAttachment(

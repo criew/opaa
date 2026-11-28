@@ -28,16 +28,10 @@ import org.springframework.context.annotation.Configuration;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Wires the rate limits. The client-address resolution and the metrics exist in every profile and
- * whether or not limiting is switched on - the resolution also serves the network restriction of
- * local system administrators (ADR-0033, Entscheidung 9); only the filter itself honours {@code
- * opaa.rate-limit.enabled}.
- *
- * <p>The two switchable self-service rules ask {@link SelfServiceEndpointAvailability} whether
- * their endpoint is served at all.
- *
- * <p>The global ceilings count for the whole installation in {@link InstallationCounters}, the
- * budgets per client per instance (ADR-0053, Entscheidung 12).
+ * Wires the rate limits. Client-address resolution and metrics exist in every profile, the resolution
+ * also serves the network restriction of local system administrators (ADR-0033, Entscheidung 9); only
+ * the filter honours {@code opaa.rate-limit.enabled}. Global ceilings count installation-wide, client
+ * budgets per instance (ADR-0053, Entscheidung 12).
  */
 @Configuration
 @EnableConfigurationProperties(RateLimitProperties.class)
@@ -138,13 +132,8 @@ public class RateLimitConfiguration {
       ObjectProvider<SelfServiceEndpointAvailability> selfServiceFlows,
       InstallationCounters counters,
       Clock clock) {
-    // The per-library indexing trigger (POST /api/v1/libraries/{libraryId}/indexing) carries a
-    // variable path segment, so its rule is a regex rather than a plain prefix - see
-    // RateLimitFilter.Rule's Javadoc. The trailing $ deliberately excludes the sibling status
-    // endpoint (GET .../indexing/status), which - like the old GET /api/v1/indexing/status - was
-    // never rate-limited. The capture group around the library id lets RateLimitFilter key the
-    // per-IP limiter by library, so triggering indexing for one library doesn't block a different
-    // library from the same client.
+    // The capture group keys the per-IP budget by library; the trailing $ excludes the unlimited
+    // sibling status endpoint (GET .../indexing/status).
     String indexingTriggerPattern = "^/api/v1/libraries/([^/]+)/indexing$";
     // No capture group here (unlike the indexing trigger above): these probes carry no library -
     // there is none yet - so the per-IP limiter is keyed by the client alone. The alternation is
@@ -152,10 +141,8 @@ public class RateLimitConfiguration {
     // the outbound probe budget. The listing of a source before it is saved is the same kind of
     // synchronous outbound probe as the connection test and shares its limit.
     String sourceTestPattern = "^/api/v1/(?:libraries/source-test|source-types/[^/]+/browse)$";
-    // A flat pattern, mirroring source-test above rather than the per-library indexing trigger's
-    // capture group - unlike triggering an indexing run, "Im Dokument öffnen" is a routine
-    // per-document click any VIEWER can make on any document, so keying the limiter by document id
-    // would let the same caller bypass the limit simply by clicking a different document each time.
+    // Not keyed by document id: a routine per-document click, so per-document keys would let a
+    // caller bypass the limit by clicking different documents.
     String documentContentPattern = "^/api/v1/documents/[^/]+/content$";
     // The push intake is the only POST under /api/v1 reachable without a session. The capture
     // group keys the per-IP limiter by library, like the indexing trigger: one source notifying
@@ -323,9 +310,8 @@ public class RateLimitConfiguration {
   }
 
   /**
-   * Resolved through the provider on every request, not once at wiring time: forcing the bean here
-   * would pull the whole local account management into the creation of this filter. No context
-   * without the bean is known today; the fallback is there to fail closed rather than to serve one.
+   * Resolved per request through the provider, so the filter does not pull in local account
+   * management; fails closed without the bean.
    */
   private static BooleanSupplier served(
       ObjectProvider<SelfServiceEndpointAvailability> flows,

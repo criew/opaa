@@ -76,18 +76,14 @@ public class DetailPageExtractor {
   }
 
   /**
-   * Fetches {@code entryUrl} and extracts its main content, following redirects only within {@code
-   * entryUrl}'s own origin ({@link RedirectFollowingFetcher.RedirectPolicy#REJECT_OFF_ORIGIN}) - an
-   * entry's {@code <link>} is content the feed operator controls, so a redirect leaving that origin
-   * is refused outright rather than followed anonymized. {@code rateLimitListener} is told about
-   * every wait and retry on a {@code 429}. Content areas and attachments follow {@code extraction}.
+   * Fetches {@code entryUrl} and extracts its main content per {@code extraction}; redirects only
+   * within its own origin ({@link RedirectFollowingFetcher.RedirectPolicy#REJECT_OFF_ORIGIN}), since
+   * the link is feed-operator content.
    *
-   * @throws RejectedByRemoteException if the remote end declined outright (403, or 429 past the
-   *     {@link SourceRequestPolicy}'s retries) or a redirect would leave {@code entryUrl}'s own
-   *     origin or downgrade the protocol
+   * @throws RejectedByRemoteException on 403, 429 past the retries, an off-origin redirect or a
+   *     protocol downgrade
    * @throws UnsupportedContentTypeException if the response's {@code Content-Type} is not HTML
-   * @throws IOException if the page exceeds {@link RssFeedProperties#maxPageSizeBytes()} or any
-   *     other transport failure
+   * @throws IOException beyond {@link RssFeedProperties#maxPageSizeBytes()} or on transport failure
    */
   public DetailPage fetch(
       HttpClient httpClient,
@@ -168,18 +164,9 @@ public class DetailPageExtractor {
   }
 
   /**
-   * Sends the detail-page request for {@code entryUrl}, following up to {@link
-   * RedirectFollowingFetcher#MAX_REDIRECTS} same-origin redirects via the shared {@link
-   * RedirectFollowingFetcher#sendFollowingRedirects} - {@code httpClient} (built with {@code
-   * Redirect.NEVER}) never follows one on its own. A redirect off origin (different host/scheme, or
-   * a protocol downgrade) is rejected under {@link
-   * RedirectFollowingFetcher.RedirectPolicy#REJECT_OFF_ORIGIN}, before the foreign target is
-   * contacted - remapped here to a {@link RejectedByRemoteException} with the identical wording, so
-   * this class's own rejection handling stays uniform regardless of cause.
-   *
-   * <p>{@code authHeader} is sent on every hop this loop reaches - a foreign host is always
-   * rejected before its request is built, so the header is never resent outside {@code entryUrl}'s
-   * own origin. A {@code 429} is waited out under the shared {@link SourceRequestPolicy}.
+   * Sends the detail-page request, following up to {@link RedirectFollowingFetcher#MAX_REDIRECTS}
+   * same-origin redirects; an off-origin one is rejected before contact and remapped to {@link
+   * RejectedByRemoteException}. {@code authHeader} therefore never leaves {@code entryUrl}'s origin.
    */
   private HttpResponse<InputStream> sendDetailPageRequest(
       HttpClient httpClient,
@@ -234,12 +221,9 @@ public class DetailPageExtractor {
   }
 
   /**
-   * Thrown when the remote end itself declined to hand over a detail page (403, a 429 past every
-   * retry, a redirect to a foreign host, or a refused protocol downgrade) - kept distinct from an
-   * ordinary {@link IOException} so the caller can log and count it separately from a processing
-   * failure. {@link #userMessage()} is a German, cause-specific, sanitized run-log text, distinct
-   * from this exception's own message, which stays the unsanitized, developer-facing detail for the
-   * log only.
+   * The remote end declined the detail page (403, 429 past retries, foreign redirect, downgrade),
+   * counted apart from processing failures. {@link #userMessage()} is the sanitised German run-log
+   * text; {@link #getMessage()} the unsanitised developer detail for the log only.
    */
   public static final class RejectedByRemoteException extends RuntimeException {
     private final String userMessage;
