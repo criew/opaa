@@ -6,27 +6,21 @@ import FormField from '@/shared/ui/form/FormField'
 import WizardLayout from '@/shared/ui/wizard/WizardLayout'
 import WizardReview from '@/shared/ui/wizard/WizardReview'
 import { useFieldError } from '@/shared/ui/wizard/useFieldError'
+import { useWizardSteps } from '@/shared/ui/wizard/useWizardSteps'
 import { STEP_MASTER_DATA, STEP_REVIEW } from '@/shared/ui/wizard/wizardSteps'
 import {
-  AssetOwnerFields,
-  AssetRightsFields,
-  RESPONSIBLE_REQUIRED,
-  ResponsibleUnitField,
+  AssetSharingStep,
   applyPendingGrantsAfterCreation,
-  responsibleDraftOfGroup,
   responsibleRequest,
   sharingReview,
-  type PendingGrant,
-  type ResponsibleDraft,
+  useAssetSharing,
 } from '@/features/asset'
-import { useMyGroups } from '@/features/principal'
 import { useMyCapabilities } from '@/shared/session/useMyCapabilities'
 import { capabilityMissingMessage } from '@/shared/utils/labels'
 import { confirmAction } from '@/shared/stores/confirmStore'
 import { notify } from '@/shared/stores/notificationStore'
 import { CATALOG_ROUTE, agentRoute } from '@/shared/routes'
 import { apiFieldErrors } from '@/shared/api/apiErrorDetails'
-import type { AssetOwnerType, GroupListResponse } from '@/shared/api/types'
 import { useAgentStore } from '../stores/agentStore'
 import { fieldMessages } from '../components/fieldMessages'
 import { NAME_MAX, NAME_PLACEHOLDER, PURPOSE_HELP, PURPOSE_MAX } from '../components/agentTexts'
@@ -45,22 +39,14 @@ export default function AgentCreatePage() {
   const navigate = useNavigate()
   const create = useAgentStore((s) => s.createAgent)
   const { isMissing } = useMyCapabilities()
-  const myGroups = useMyGroups()
 
-  const [activeStep, setActiveStep] = useState(0)
-  const [returnToReview, setReturnToReview] = useState(false)
+  const wizard = useWizardSteps(STEPS.length)
+  const { activeStep } = wizard
   const [name, setName] = useState('')
   const nameCheck = useFieldError('Name fehlt')
   const [purpose, setPurpose] = useState('')
-  const [ownerType, setOwnerType] = useState<AssetOwnerType>('USER')
-  const [selectedGroup, setSelectedGroup] = useState<GroupListResponse | null>(null)
-  const groupCheck = useFieldError('Gruppe fehlt')
-  const [pendingGrants, setPendingGrants] = useState<PendingGrant[]>([])
-  const [responsible, setResponsible] = useState<ResponsibleDraft | null>(null)
-  const responsibleCheck = useFieldError(RESPONSIBLE_REQUIRED)
-  // Follows the chosen owner group, else the person's first group, until the person edits it.
-  const prefill = selectedGroup ?? myGroups.groups.find((group) => !group.deactivated)
-  const responsibleDraft = responsible ?? responsibleDraftOfGroup(prefill ?? undefined)
+  const sharing = useAssetSharing()
+  const { pendingGrants, responsibleDraft } = sharing
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
@@ -84,20 +70,13 @@ export default function AgentCreatePage() {
 
   function handleNext() {
     if (activeStep === 0 && !nameCheck.check(name.trim() !== '')) return
-    if (activeStep === STEP_SHARING) {
-      // both fields report at once; the focus goes to the first one missing
-      const unitThere = responsibleCheck.check(responsibleRequest(responsibleDraft) !== null)
-      const groupThere = groupCheck.check(ownerType !== 'GROUP' || selectedGroup !== null)
-      if (!groupThere || !unitThere) return
-    }
-    setActiveStep((step) => (returnToReview ? STEPS.length - 1 : step + 1))
-    setReturnToReview(false)
+    if (activeStep === STEP_SHARING && !sharing.check(true)) return
+    wizard.next()
   }
 
   function changeAt(step: number) {
-    setReturnToReview(true)
     setError(null)
-    setActiveStep(step)
+    wizard.changeAt(step)
   }
 
   async function handleCreate() {
@@ -108,8 +87,8 @@ export default function AgentCreatePage() {
       const id = await create({
         name: name.trim(),
         description: purpose.trim() || null,
-        ownerType,
-        ownerId: ownerType === 'GROUP' ? (selectedGroup?.id ?? null) : null,
+        ownerType: sharing.ownerType,
+        ownerId: sharing.ownerId,
         responsible: responsibleRequest(responsibleDraft),
       })
       await applyPendingGrantsAfterCreation('AGENT', id, pendingGrants)
@@ -119,18 +98,18 @@ export default function AgentCreatePage() {
       // A refused field takes the server's word to its step and field; anything else stays here.
       const fromServer = fieldMessages(apiFieldErrors(err))
       if (fromServer.name) {
-        setActiveStep(0)
+        wizard.setActiveStep(0)
         nameCheck.fail(fromServer.name)
       } else if (fromServer.ownerId) {
-        setActiveStep(STEP_SHARING)
-        groupCheck.fail(fromServer.ownerId)
+        wizard.setActiveStep(STEP_SHARING)
+        sharing.groupCheck.fail(fromServer.ownerId)
       } else if (fromServer.responsible) {
-        setActiveStep(STEP_SHARING)
-        responsibleCheck.fail(fromServer.responsible)
+        wizard.setActiveStep(STEP_SHARING)
+        sharing.responsibleCheck.fail(fromServer.responsible)
       } else {
         setError(errorMessage(err, 'Der Agent konnte nicht angelegt werden.'))
       }
-      setReturnToReview(true)
+      wizard.returnToReviewNext()
       setSubmitting(false)
     }
   }
@@ -140,26 +119,15 @@ export default function AgentCreatePage() {
       object="Neuer Agent"
       steps={STEPS}
       activeStep={activeStep}
-      failed={
-        nameCheck.error !== null || groupCheck.error !== null || responsibleCheck.error !== null
-      }
+      failed={nameCheck.error !== null || sharing.failed}
       createBlockedBy={missingCapability}
       error={error}
-      footerNote={
-        activeStep === STEP_SHARING && pendingGrants.length > 0
-          ? pendingGrants.length === 1
-            ? '1 Freigabe vorgemerkt'
-            : `${pendingGrants.length} Freigaben vorgemerkt`
-          : null
-      }
-      footerSeparated={activeStep !== STEPS.length - 1}
+      footerNote={activeStep === STEP_SHARING ? sharing.pendingNote : null}
+      footerSeparated={!wizard.isReview}
       submitting={submitting}
       createAnnouncement="Agent wird angelegt"
       onCancel={() => void handleCancel()}
-      onBack={() => {
-        setReturnToReview(false)
-        setActiveStep((step) => step - 1)
-      }}
+      onBack={wizard.back}
       onNext={handleNext}
       onCreate={() => void handleCreate()}
     >
@@ -204,49 +172,16 @@ export default function AgentCreatePage() {
         </>
       )}
       {activeStep === STEP_SHARING && (
-        <>
-          <AssetOwnerFields
-            idPrefix={ID}
-            assetType="AGENT"
-            ownerType={ownerType}
-            onOwnerTypeChange={(next) => {
-              groupCheck.clear()
-              setOwnerType(next)
-            }}
-            myGroups={myGroups}
-            selectedGroup={selectedGroup}
-            onSelectedGroupChange={(group) => {
-              groupCheck.clear()
-              setSelectedGroup(group)
-            }}
-            groupError={groupCheck.error}
-            groupInputRef={groupCheck.ref}
-          />
-          <ResponsibleUnitField
-            id={`${ID}-responsible`}
-            groups={myGroups.groups}
-            value={responsibleDraft}
-            onChange={(next) => {
-              responsibleCheck.clear()
-              setResponsible(next)
-            }}
-            error={responsibleCheck.error}
-            inputRef={responsibleCheck.ref}
-          />
-          <AssetRightsFields
-            pendingGrants={pendingGrants}
-            onPendingGrantsChange={setPendingGrants}
-          />
-        </>
+        <AssetSharingStep idPrefix={ID} assetType="AGENT" sharing={sharing} withResponsible />
       )}
-      {activeStep === STEPS.length - 1 && (
+      {wizard.isReview && (
         <WizardReview
           entries={[
             { label: 'Name', value: name.trim(), onChange: () => changeAt(0) },
             { label: 'Zweck', value: purpose.trim(), onChange: () => changeAt(0) },
             ...sharingReview({
-              ownerType,
-              selectedGroup,
+              ownerType: sharing.ownerType,
+              selectedGroup: sharing.selectedGroup,
               pendingGrants,
               onChangeSharing: () => changeAt(STEP_SHARING),
             }),
