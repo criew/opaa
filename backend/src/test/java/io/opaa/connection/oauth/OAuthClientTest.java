@@ -1,5 +1,6 @@
 package io.opaa.connection.oauth;
 
+import static io.opaa.connection.oauth.OAuthWire.query;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
@@ -17,11 +18,8 @@ import io.opaa.security.TargetAddressValidator;
 import io.opaa.test.FakeAuthorizationServer;
 import io.opaa.test.FakeAuthorizationServer.Request;
 import java.net.URI;
-import java.net.URLDecoder;
-import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
@@ -367,16 +365,5 @@ class OAuthClientTest {
         false,
         endpoints,
         0);
-  }
-
-  private static Map<String, String> query(URI url) {
-    Map<String, String> query = new LinkedHashMap<>();
-    for (String pair : url.getRawQuery().split("&")) {
-      int equals = pair.indexOf('=');
-      query.put(
-          URLDecoder.decode(pair.substring(0, equals), StandardCharsets.UTF_8),
-          URLDecoder.decode(pair.substring(equals + 1), StandardCharsets.UTF_8));
-    }
-    return query;
   }
 }

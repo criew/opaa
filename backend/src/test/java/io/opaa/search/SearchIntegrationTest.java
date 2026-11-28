@@ -1,5 +1,6 @@
 package io.opaa.search;
 
+import static io.opaa.test.DevRequests.devUser;
 import static io.opaa.test.PassageDocuments.passage;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -14,7 +15,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import io.opaa.api.types.SystemRole;
 import io.opaa.auth.CurrentUser;
-import io.opaa.auth.DevAuthFilter;
 import io.opaa.auth.User;
 import io.opaa.auth.UserRepository;
 import io.opaa.chat.ChatSource;
@@ -54,7 +54,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
 /**
  * The reading path without generation, end to end against a real Postgres: the hits, their parity
@@ -506,12 +505,5 @@ class SearchIntegrationTest {
   private UUID insertDocument(UUID library, String fileName, List<Passage> passages) {
     return PassageDocuments.insert(
         documents, vectorStore, DEFAULT_ORGANIZATION_ID, library, fileName, passages);
-  }
-
-  private RequestPostProcessor devUser(String subject) {
-    return request -> {
-      request.addHeader(DevAuthFilter.DEV_USER_HEADER, subject);
-      return request;
-    };
   }
 }

@@ -1,5 +1,6 @@
 package io.opaa.externalaccess.token;
 
+import static io.opaa.test.DevRequests.devUser;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -10,7 +11,6 @@ import com.jayway.jsonpath.JsonPath;
 import io.opaa.api.types.DocumentStatus;
 import io.opaa.auth.CurrentUser;
 import io.opaa.auth.CurrentUserArgumentResolver;
-import io.opaa.auth.DevAuthFilter;
 import io.opaa.auth.User;
 import io.opaa.auth.UserRepository;
 import io.opaa.externalaccess.ExternalAccessNetworkPolicy;
@@ -407,13 +407,6 @@ class ExternalAccessSearchIntegrationTest {
     List<Document> chunks = new ArrayList<>();
     chunks.add(new Document(text, metadata));
     vectorStore.add(chunks);
-  }
-
-  private RequestPostProcessor devUser(String subject) {
-    return request -> {
-      request.addHeader(DevAuthFilter.DEV_USER_HEADER, subject);
-      return request;
-    };
   }
 
   private RequestPostProcessor bearer(String value) {

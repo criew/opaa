@@ -1,5 +1,6 @@
 package io.opaa.connection.account;
 
+import static io.opaa.test.DevRequests.as;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.tuple;
@@ -20,7 +21,6 @@ import io.opaa.api.types.ConnectionOwnership;
 import io.opaa.api.types.SystemRole;
 import io.opaa.asset.AssetShellService;
 import io.opaa.auth.CurrentUser;
-import io.opaa.auth.DevAuthFilter;
 import io.opaa.auth.UserRepository;
 import io.opaa.connection.profile.ConnectionProfileService;
 import io.opaa.connection.profile.ConnectionProfileValues;
@@ -54,7 +54,6 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
@@ -778,12 +777,5 @@ class ConnectedAccountIntegrationTest {
 
   private UUID userIdOf(String email) {
     return jdbc.queryForObject("SELECT id FROM users WHERE email = ?", UUID.class, email);
-  }
-
-  private static MockHttpServletRequestBuilder as(
-      String user, MockHttpServletRequestBuilder request) {
-    return request
-        .header(DevAuthFilter.DEV_USER_HEADER, user)
-        .contentType(MediaType.APPLICATION_JSON);
   }
 }

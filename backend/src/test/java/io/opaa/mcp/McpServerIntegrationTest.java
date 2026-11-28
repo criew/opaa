@@ -1,5 +1,6 @@
 package io.opaa.mcp;
 
+import static io.opaa.test.DevRequests.devUser;
 import static io.opaa.test.PassageDocuments.passage;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -952,12 +953,5 @@ class McpServerIntegrationTest {
   private UUID insertDocument(UUID library, String fileName, List<Passage> passages) {
     return PassageDocuments.insert(
         documents, vectorStore, DEFAULT_ORGANIZATION_ID, library, fileName, passages);
-  }
-
-  private RequestPostProcessor devUser(String subject) {
-    return request -> {
-      request.addHeader(DevAuthFilter.DEV_USER_HEADER, subject);
-      return request;
-    };
   }
 }

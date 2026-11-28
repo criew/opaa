@@ -1,5 +1,6 @@
 package io.opaa.externalaccess.token;
 
+import static io.opaa.test.DevRequests.devUser;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -15,7 +16,6 @@ import io.opaa.api.types.SystemRole;
 import io.opaa.auth.AccountUsability;
 import io.opaa.auth.CurrentUser;
 import io.opaa.auth.CurrentUserArgumentResolver;
-import io.opaa.auth.DevAuthFilter;
 import io.opaa.auth.User;
 import io.opaa.auth.UserRepository;
 import io.opaa.externalaccess.ExternalAccessNetworkPolicy;
@@ -797,13 +797,6 @@ class ServiceAccountIntegrationTest {
         .plusHours(12)
         .toInstant()
         .truncatedTo(ChronoUnit.SECONDS);
-  }
-
-  private RequestPostProcessor devUser(String subject) {
-    return request -> {
-      request.addHeader(DevAuthFilter.DEV_USER_HEADER, subject);
-      return request;
-    };
   }
 
   private RequestPostProcessor bearer(String value) {
