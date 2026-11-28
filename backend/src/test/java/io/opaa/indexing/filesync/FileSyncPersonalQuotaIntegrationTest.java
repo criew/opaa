@@ -3,32 +3,15 @@ package io.opaa.indexing.filesync;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import io.opaa.api.types.DocumentStatus;
-import io.opaa.api.types.IndexingRunMode;
 import io.opaa.api.types.SystemRole;
 import io.opaa.asset.AssetShellService;
-import io.opaa.indexing.credentials.LibrarySourceConnectionResolver;
 import io.opaa.indexing.document.DocumentIngestService;
-import io.opaa.indexing.job.IndexingEventCategory;
 import io.opaa.indexing.job.IndexingJob;
-import io.opaa.indexing.job.IndexingJobRepository;
-import io.opaa.indexing.job.IndexingJobService;
 import io.opaa.indexing.job.IndexingRunEvent;
-import io.opaa.indexing.job.IndexingRunEventRepository;
 import io.opaa.indexing.job.JobStatus;
-import io.opaa.indexing.job.JobTriggerSource;
-import io.opaa.indexing.maintenance.StaleDocumentCleanupService;
-import io.opaa.indexing.run.IndexingRunTemplate;
-import io.opaa.indexing.spi.ConnectorData;
-import io.opaa.indexing.spi.ScanJournal;
-import io.opaa.indexing.spi.SourceIndexingExecutor;
-import io.opaa.indexing.spi.SourceSyncState;
-import io.opaa.indexing.spi.SourceSyncStateRepository;
-import io.opaa.indexing.spi.VanishedDocumentPolicy;
 import io.opaa.knowledge.Document;
-import io.opaa.knowledge.DocumentRepository;
 import io.opaa.knowledge.KnowledgeLibrary;
 import io.opaa.knowledge.KnowledgeLibraryRepository;
-import io.opaa.knowledge.LibraryFolderService;
 import io.opaa.knowledge.LibraryStorageQuotaService;
 import io.opaa.knowledge.PersonalStorageQuota;
 import io.opaa.knowledge.QuotaVerdict;
@@ -38,11 +21,8 @@ import io.opaa.organization.Organization;
 import io.opaa.test.LibraryShells;
 import io.opaa.test.OpaaIntegrationTest;
 import io.opaa.test.OwnLibraryFixtures;
-import io.opaa.test.ProductionDocumentFormats;
 import io.opaa.test.SourceTypes;
-import java.time.Clock;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
@@ -63,24 +43,16 @@ import org.springframework.transaction.support.TransactionTemplate;
  * binding check.
  */
 @OpaaIntegrationTest
-class FileSyncPersonalQuotaIntegrationTest {
+class FileSyncPersonalQuotaIntegrationTest extends FileSyncIntegrationRuns {
 
   private static final SourceType TYPE = SourceTypes.S3;
   private static final long QUOTA = 1000;
   private static final String CONTAINER = "A";
 
   @Autowired private DocumentIngestService documentIngestService;
-  @Autowired private IndexingJobService indexingJobService;
-  @Autowired private IndexingJobRepository indexingJobRepository;
-  @Autowired private IndexingRunEventRepository eventRepository;
-  @Autowired private DocumentRepository documentRepository;
   @Autowired private KnowledgeLibraryRepository libraryRepository;
-  @Autowired private LibraryFolderService folderService;
   @Autowired private LibraryStorageQuotaService quotaService;
   @Autowired private PersonalStorageQuota personalQuota;
-  @Autowired private StaleDocumentCleanupService cleanupService;
-  @Autowired private SourceSyncStateRepository syncStateRepository;
-  @Autowired private ScanJournal scanJournal;
   @Autowired private AssetShellService shellService;
   @Autowired private TransactionTemplate transactionTemplate;
   @Autowired private OwnLibraryFixtures ownLibraryFixtures;
@@ -362,77 +334,12 @@ class FileSyncPersonalQuotaIntegrationTest {
         .toList();
   }
 
-  private List<IndexingRunEvent> rejectionsOf(IndexingJob job) {
-    return eventRepository.findByJobIdOrderByCreatedAtAsc(job.getId()).stream()
-        .filter(event -> event.getCategory() == IndexingEventCategory.REJECTED)
-        .filter(event -> event.getReference() != null)
-        .toList();
-  }
-
   private IndexingJob run(InMemoryFileStore store) {
-    IndexingJob job =
-        indexingJobService.startJob(
-            library.getId(),
-            Organization.DEFAULT_ID,
-            JobTriggerSource.MANUAL,
-            IndexingRunMode.FULL);
-    IndexingRunTemplate template =
-        new IndexingRunTemplate(
-            indexingJobService,
-            eventRepository,
-            cleanupService,
-            documentRepository,
-            quotaService,
-            new LibrarySourceConnectionResolver(),
-            Clock.systemUTC());
-    SourceSyncState state =
-        syncStateRepository
-            .findByLibraryId(library.getId())
-            .orElseGet(() -> new SourceSyncState(library.getId()));
-    template.run(
-        job.getId(),
+    return run(
         library,
-        IndexingRunMode.FULL,
-        EXECUTOR,
-        frame -> {
-          frame.recordRequestCost(store.meter());
-          try (FileSync sync =
-              new FileSync(
-                  frame,
-                  store,
-                  new FileSyncSettings(1024 * 1024, 1_000, 1, "personal-quota-download-", null),
-                  FileSyncHarness.WORDING,
-                  documentIngestService,
-                  documentRepository,
-                  folderService,
-                  state,
-                  scanJournal,
-                  Clock.systemUTC(),
-                  ProductionDocumentFormats.supportedFormats())) {
-            return sync.run();
-          }
-        });
-    return indexingJobRepository.findById(job.getId()).orElseThrow();
+        store,
+        documentIngestService,
+        quotaService,
+        new FileSyncSettings(1024 * 1024, 1_000, 1, "personal-quota-download-", null));
   }
-
-  private static final SourceIndexingExecutor EXECUTOR =
-      new SourceIndexingExecutor() {
-        @Override
-        public Map<IndexingRunMode, VanishedDocumentPolicy> runModes() {
-          return Map.of(IndexingRunMode.FULL, VanishedDocumentPolicy.REMOVE_ON_ABSENCE);
-        }
-
-        @Override
-        public IndexingRunMode defaultRunMode(KnowledgeLibrary library, ConnectorData settings) {
-          return IndexingRunMode.FULL;
-        }
-
-        @Override
-        public SourceType sourceType() {
-          return TYPE;
-        }
-
-        @Override
-        public void execute(UUID jobId, KnowledgeLibrary targetLibrary, IndexingRunMode mode) {}
-      };
 }
