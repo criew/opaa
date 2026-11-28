@@ -50,18 +50,11 @@ import { confirmAction } from '@/shared/stores/confirmStore'
 import { useLibraryStore } from '../stores/libraryStore'
 import { useIndexingStore } from '../stores/indexingStore'
 import { useMyCapabilities } from '@/shared/session/useMyCapabilities'
-import { useMyGroups } from '@/features/principal'
-import { AssetNameFields } from '@/features/asset'
-import { applyPendingGrantsAfterCreation, type PendingGrant } from '@/features/asset'
+import { AssetNameFields, useAssetSharing } from '@/features/asset'
+import { applyPendingGrantsAfterCreation } from '@/features/asset'
 import { capabilityMissingMessage } from '@/shared/utils/labels'
 import { documentSourceTypeDescription } from '../components/sources/sourceLabels'
-import type {
-  Capability,
-  SourceTypeKey,
-  GroupListResponse,
-  AssetOwnerType,
-  PendingSourceConnection,
-} from '@/shared/api/types'
+import type { Capability, SourceTypeKey, PendingSourceConnection } from '@/shared/api/types'
 import {
   CONSENT_REQUIRED,
   NOTHING_CREATABLE,
@@ -113,12 +106,12 @@ export default function LibraryCreatePage() {
   const [name, setName] = useState(draft?.name ?? '')
   const nameCheck = useFieldError('Name fehlt')
   const [description, setDescription] = useState(draft?.description ?? '')
-  const [ownerType, setOwnerType] = useState<AssetOwnerType>(draft?.ownerType ?? 'USER')
-  const [selectedGroup, setSelectedGroup] = useState<GroupListResponse | null>(
-    draft?.selectedGroup ?? null,
-  )
-  const myGroups = useMyGroups()
-  const groupCheck = useFieldError('Gruppe fehlt')
+  const sharing = useAssetSharing({
+    ownerType: draft?.ownerType,
+    selectedGroup: draft?.selectedGroup,
+    pendingGrants: draft?.pendingGrants,
+  })
+  const { ownerType, selectedGroup, groupCheck, pendingGrants } = sharing
 
   const [chosenType, setSourceType] = useState<SourceTypeKey>(draft?.sourceType ?? 'UPLOAD')
   // The entered values of every source form by type key, kept across tile changes.
@@ -135,7 +128,6 @@ export default function LibraryCreatePage() {
   )
   // The first run starts right after creation unless switched off.
   const [startFirstRun, setStartFirstRun] = useState(draft?.startFirstRun ?? true)
-  const [pendingGrants, setPendingGrants] = useState<PendingGrant[]>(draft?.pendingGrants ?? [])
   // The consent given at the provider, by the profile it was given on; it waits for the creation.
   const [pending, setPending] = useState<{
     profileId: string
@@ -376,12 +368,7 @@ export default function LibraryCreatePage() {
       }
     }
     if (currentStep === STEP_MASTER_DATA && !nameCheck.check(name.trim() !== '')) return
-    if (
-      currentStep === STEP_SHARING &&
-      !groupCheck.check(ownerType !== 'GROUP' || selectedGroup !== null)
-    ) {
-      return
-    }
+    if (currentStep === STEP_SHARING && !sharing.check(false)) return
     setError(null)
     setStepFailed(false)
     if (currentStep === STEP_SOURCE_TYPE && !returnToReview) setInitialRow('connection')
@@ -535,16 +522,10 @@ export default function LibraryCreatePage() {
       object="Neue Wissensbibliothek"
       steps={steps}
       activeStep={activeStep}
-      failed={stepFailed || nameCheck.error !== null || groupCheck.error !== null}
+      failed={stepFailed || nameCheck.error !== null || sharing.failed}
       createBlockedBy={missingCapability}
       error={error}
-      footerNote={
-        currentStep === STEP_SHARING && pendingGrants.length > 0
-          ? pendingGrants.length === 1
-            ? '1 Freigabe vorgemerkt'
-            : `${pendingGrants.length} Freigaben vorgemerkt`
-          : null
-      }
+      footerNote={currentStep === STEP_SHARING ? sharing.pendingNote : null}
       // Rows end in their own line; a second above the buttons would double it.
       footerSeparated={currentStep !== STEP_SOURCE_SETUP && currentStep !== STEP_REVIEW}
       // Back from the provider, the focus lands on the step the person left.
@@ -674,14 +655,14 @@ export default function LibraryCreatePage() {
           ownerType={ownerType}
           onOwnerTypeChange={(next) => {
             groupCheck.clear()
-            setOwnerType(next)
+            sharing.setOwnerType(next)
             setError(null)
           }}
-          myGroups={myGroups}
+          myGroups={sharing.myGroups}
           selectedGroup={selectedGroup}
           onSelectedGroupChange={(group) => {
             groupCheck.clear()
-            setSelectedGroup(group)
+            sharing.setSelectedGroup(group)
           }}
           groupError={groupCheck.error}
           groupInputRef={groupCheck.ref}
@@ -690,7 +671,7 @@ export default function LibraryCreatePage() {
           responsibleIsGroup={responsibleIsGroup}
           onResponsibleIsGroupChange={setResponsibleIsGroup}
           pendingGrants={pendingGrants}
-          onPendingGrantsChange={setPendingGrants}
+          onPendingGrantsChange={sharing.setPendingGrants}
         />
       )}
 
