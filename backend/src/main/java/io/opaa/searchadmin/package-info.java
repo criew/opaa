@@ -1,12 +1,7 @@
 /**
- * The read-only operational view of retrieval: which model roles and search paths are active, how
- * far each library's indexes are built, and what the pipeline actually did with one test question
- * (ADR-0065, Entscheidung 8).
- *
- * <p>This package changes no domain data. It writes protocol entries only: a diagnosis run with a
- * rights profile goes into the audit trail, a "Sicht als" run into the diagnostic protocol through
- * {@code io.opaa.diagnosticaccess}. It is deliberately not part of {@code io.opaa.retrieval}: the
- * pipeline answers questions, this package only observes it - and it reads the pipeline's own
- * explanation protocol rather than reproducing any of its decisions.
+ * Read-only operational view of retrieval (ADR-0065, Entscheidung 8): model roles, search paths,
+ * index state and the pipeline's own protocol for one test question. Writes only protocol entries
+ * (audit for profile runs, {@code io.opaa.diagnosticaccess} for "Sicht als"); observes, never
+ * reproduces, the pipeline.
  */
 package io.opaa.searchadmin;

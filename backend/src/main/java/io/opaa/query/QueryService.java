@@ -66,24 +66,11 @@ import org.springframework.ai.document.Document;
 import org.springframework.stereotype.Service;
 
 /**
- * Answers one question end to end (docs/handbuch/referenz/wie-die-suche-arbeitet.md): resolves the
- * search scope, runs the {@link RetrievalPipeline} over it, has the answer generated, validates the
- * citations and has the source rows built.
- *
- * <p>A query always reads with the calling user's own rights - no system-admin bypass, no second
- * rights context - and the permission filter is part of every search query itself, the {@code
- * VectorChunkSearch#similaritySearch} call and the full-text query alike, never a post-filter, so
- * an unauthorized chunk is never loaded or ranked. An empty search scope short-circuits to answer
- * generation with zero chunks, the same path a genuinely empty result takes, so the answer cannot
- * distinguish "no permission on anything" from "nothing matched".
- *
- * <p>A message the decomposition found nothing to search for is searched like any other; only the
- * answer is told, so that it does not claim to have found nothing. That signal depends on the
- * message alone, never on what the caller may read.
- *
- * <p>An answer that claims something is missing from the sources is checked once by {@link
- * AbsenceRecheck} against the same scope and filter; passages found there that the answer had not
- * seen are added and the answer is given once more, never a third time.
+ * Answers one question end to end (docs/handbuch/referenz/wie-die-suche-arbeitet.md). A query
+ * always reads with the caller's own rights; the permission filter is part of every search query,
+ * never a post-filter. An empty scope answers with zero chunks, indistinguishable from "nothing
+ * matched". An answer claiming something is missing is rechecked once by {@link AbsenceRecheck},
+ * never twice.
  */
 @Service
 public class QueryService {
@@ -155,20 +142,11 @@ public class QueryService {
   }
 
   /**
-   * Answers {@code question} against the libraries {@code caller} may read.
-   *
-   * <p>A chat {@code chatId} names and {@code caller} authored governs the turn entirely: search
-   * scope and filter come from the chat's own settings - {@code useKnowledge} and {@code
-   * requestedLibraryIds} are then ignored, not merely defaulted - the conversation window is read
-   * from its persisted history on every turn, and question and answer are persisted. Otherwise the
-   * query runs ephemerally and, having no space, searches no knowledge at all: {@code useKnowledge}
-   * and {@code requestedLibraryIds} widen nothing, and the answer is marked {@code noSpaceContext}.
-   *
-   * <p>Deliberately <em>not</em> {@code @Transactional}: an ambient transaction would hold one JDBC
-   * connection for the whole call, LLM round trip included, while the write phase afterwards needs
-   * a second one - under concurrent traffic that exhausts the pool into a deadlock rather than mere
-   * contention. Every repository call below is therefore independently transactional and releases
-   * its connection immediately.
+   * Answers {@code question} against the libraries {@code caller} may read. A chat {@code chatId}
+   * names and {@code caller} authored governs scope and filter ({@code useKnowledge} and {@code
+   * requestedLibraryIds} are ignored) and is persisted; otherwise the query runs ephemerally,
+   * searches nothing and is marked {@code noSpaceContext}. Not {@code @Transactional}: every
+   * repository call holds its own short connection, never one across the LLM round trip.
    */
   public QueryResult query(
       String question,
@@ -180,12 +158,10 @@ public class QueryService {
   }
 
   /**
-   * The same query with a core-field filter. Like the search scope, the filter of a persisted chat
-   * governs entirely - the chat's sticky filter is the Kontext der Unterhaltung - and only an
-   * ephemeral query takes {@code requestedMetadataFilter}. The effective filter is validated
-   * against the Dokumentart vocabulary (400 for an unknown code) and applied inside both search
-   * paths, subordinate to the permission filter; every returned source says whether it matched or
-   * was kept as "ohne Angabe".
+   * The same query with a core-field filter. A persisted chat's filter governs; only an ephemeral
+   * query takes {@code requestedMetadataFilter}. The filter is validated against the Dokumentart
+   * vocabulary (400 for an unknown code) and applied inside both search paths, subordinate to the
+   * permission filter.
    */
   public QueryResult query(
       String question,
@@ -283,12 +259,10 @@ public class QueryService {
   }
 
   /**
-   * The same query with the agent {@code agentId} chosen ({@code null}: none). A turn with an agent
-   * runs through the {@link AgentTurnHandler} instead of the ordinary path (ADR-0070): it needs a
-   * persisted chat of the caller and takes no new attachments (400 otherwise), and it is not
-   * streamed. Without an agent nothing changes - one search, one model call, no tool definitions.
-   * The question is answered and stored without invisible characters ({@link PromptText}); one with
-   * no visible character left is a 400.
+   * The same query with agent {@code agentId} ({@code null}: none). An agent turn runs through the
+   * {@link AgentTurnHandler} (ADR-0070), needs a persisted chat of the caller, takes no new
+   * attachments (400 otherwise) and is not streamed. A question with no visible character left is a
+   * 400.
    */
   public QueryResult query(
       String askedQuestion,
@@ -334,12 +308,10 @@ public class QueryService {
           ChatAttachmentContext attachments =
               chat.map(c -> chatService.attachmentContext(c, requestedAttachments, question))
                   .orElse(ChatAttachmentContext.NONE);
-          // A chatId that does not resolve to an owned persisted chat (including "none
-          // given") runs ephemerally rather than being rejected, reused as the in-memory
-          // conversation-cache key when the caller supplied one, or freshly generated
-          // otherwise. Always qualified with currentUserId, so one account never reads
-          // another's window, and an ephemeral key never equals a stored chat's key, so the id
-          // of a deleted chat never reads the window that chat left in this process.
+          // A chatId that resolves to no owned persisted chat runs ephemerally. The key is always
+          // qualified with currentUserId and an ephemeral key never equals a stored chat's key, so
+          // no account reads another's window and a deleted chat's id never reads its leftover
+          // window.
           UUID effectiveChatId =
               chat.map(Chat::getId).orElseGet(() -> chatId != null ? chatId : UUID.randomUUID());
           String conversationKey =
@@ -608,10 +580,8 @@ public class QueryService {
             metrics.recordStage(
                 QueryMetrics.Stage.PERSIST, Duration.ofNanos(System.nanoTime() - persistStarted));
           }
-          // The condensation of this turn's question, off the request thread and only once
-          // the turn is durably persisted - triggered here rather than inside appendTurn so
-          // the chat package's note services stay free of a dependency on ChatService, which
-          // needs the note itself for every chat it returns.
+          // Condenses this turn's question off the request thread, only once the turn is persisted;
+          // triggered here so the chat note services need no dependency on ChatService.
           chat.ifPresent(
               c -> chatNoteExtractionService.condenseAsync(c.getId(), c.getSpaceId(), question));
 
@@ -924,19 +894,11 @@ public class QueryService {
   }
 
   /**
-   * Replaces the conversation window of a persisted chat with its persisted history on every turn
-   * (ADR-0053, Entscheidung 10) - the mechanism that makes {@link SubQueryDecompositionStage} and
-   * {@link AnswerGenerationService#generateAnswer} see the history without either reading the
-   * database directly. {@code chat_messages} is the only source: a turn another backend instance
-   * answered is in the window even when this process still holds an older one. An ephemeral
-   * conversation has nothing persisted and keeps its process-local window (ADR-0053).
+   * Replaces a persisted chat's window with its persisted history on every turn, also one answered
+   * elsewhere (ADR-0053, Entscheidung 10), via {@link ConversationWindowMessages}. An ephemeral
+   * conversation keeps its process-local window (ADR-0053).
    *
-   * <p>This is the <b>second entrance into the conversation window</b>; it normalizes through the
-   * same {@link ConversationWindowMessages} the first one uses, which is what makes the same chat
-   * send the same prompt before and after a restart, a cache eviction or a change of instance.
-   *
-   * @return whether the chat holds more messages than the window, so older ones no longer reach the
-   *     model.
+   * @return whether older messages than the window no longer reach the model.
    */
   private boolean seedConversationMemoryFromPersistedHistory(
       Optional<Chat> chat, String conversationKey) {

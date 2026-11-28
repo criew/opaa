@@ -27,10 +27,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * The Bestandsliste of every access token and the two blocking levers, {@code SYSTEM_ADMIN} only.
- *
- * <p>The list takes exactly two filters - state and "runs out within N days" - and no ordering
- * parameter at all. There is no filter by person and no field carrying a usage date; see {@link
- * ExternalAccessTokenAdminService} for why that is a promise of the product rather than a gap.
+ * Filters by state and "runs out within N days" only, no ordering parameter, no person filter and
+ * no usage date ({@link ExternalAccessTokenAdminService}).
  */
 @ConditionalOnFeature(Feature.EXTERNAL_ACCESS)
 @RestController

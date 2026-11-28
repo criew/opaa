@@ -41,9 +41,8 @@ class ClamdClient {
 
   /**
    * The daemon's reply to {@code file}, without its terminating NUL. The timeout bounds the whole
-   * scan: when it runs out, the socket is closed and a blocked write or read fails. A daemon that
-   * closes the stream early (its {@code StreamMaxLength}) usually answers first; that answer is
-   * returned rather than the write error.
+   * scan. An answer sent before an early close ({@code StreamMaxLength}) is returned rather than
+   * the write error.
    *
    * @throws IOException when the daemon cannot be reached, closes early or does not answer in time
    */

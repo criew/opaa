@@ -30,29 +30,11 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Authenticates a bearer value carrying the access-token prefix (ADR-0035, Entscheidung 2) and
- * attaches the caller - the person plus the token id - to the request. Sits in its own filter chain
- * ({@link ExternalAccessSecurityConfig}), because the resource server's bearer filter would reject
- * an opaque value as a malformed JWT before it ever got here, and because {@code DevAuthFilter}
- * would authenticate the request as the development user under {@code local,dev}.
- *
- * <p>A refusal answers {@code 401} with the reason in {@code WWW-Authenticate}, the way the local
- * issuer does (ADR-0033, Entscheidung 8) - a tool that gets {@code channel_closed} waits, one that
- * gets {@code token_revoked} needs a new token, and neither has to guess. A path whose
- * specification demands another answer registers an {@link ExternalAccessRefusalStyle}; the MCP
- * endpoint is the one that does.
- *
- * <p><b>The caller a token call carries is never the person's full identity.</b> Neither the
- * authority ({@link #AUTHORITY}, never the system role) nor the {@link CurrentUser} of the request
- * carries it: the {@code CurrentUser} is built with the lowest system role, so an endpoint that
- * authorises out of {@code @Caller} rather than out of {@code @PreAuthorize} cannot hand a
- * Systemverwalterin her administrative rights through her access token.
- *
- * <p>"Zuletzt benutzt" is written <b>after</b> a successful chain, and only when the day is not
- * already recorded - a refused call is no use, and the check costs no query on the hot path because
- * the authenticator already read the value.
- *
- * <p>Nothing here logs the value or its prefix, on any level.
+ * Authenticates an access-token bearer value (ADR-0035, Entscheidung 2) in its own chain. A refusal
+ * is {@code 401} with the reason in {@code WWW-Authenticate} unless an {@link
+ * ExternalAccessRefusalStyle} claims the path. The {@link CurrentUser} carries the lowest system
+ * role and {@link #AUTHORITY}, never full rights. "Zuletzt benutzt" is written only after a
+ * successful chain, once per day. Never logs the value or its prefix.
  */
 public class ExternalAccessTokenAuthenticationFilter extends OncePerRequestFilter {
 

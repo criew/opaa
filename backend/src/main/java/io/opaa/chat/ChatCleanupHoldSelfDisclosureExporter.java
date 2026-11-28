@@ -19,12 +19,9 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.PlatformTransactionManager;
 
 /**
- * The category {@code chat-cleanup-holds} of the self-disclosure: since when, until when and for
- * which purpose of the closed list the deletion of the person's chats after a lock is held. Only
- * the administration sets a hold, so it is held by {@link SelfDisclosureLabels#OTHER_PERSON}. The
- * free-text reason stays out, as it may name an order the person is not yet to learn of. Request,
- * approval, rejection and end show with their purpose in the protocol part of the self-disclosure;
- * an ended hold removes the row.
+ * Self-disclosure category {@code chat-cleanup-holds}: since when, until when and for which purpose
+ * the deletion of the person's chats is held, held by {@link SelfDisclosureLabels#OTHER_PERSON}.
+ * The free-text reason stays out; it may name an order the person is not yet to learn of.
  */
 @Component
 public class ChatCleanupHoldSelfDisclosureExporter implements SelfDisclosureExporter {

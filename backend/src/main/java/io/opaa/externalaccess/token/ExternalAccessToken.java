@@ -21,15 +21,10 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 /**
- * One personal access token (ADR-0035, Entscheidung 2). The raw value is never stored - only its
- * HMAC lookup hash and the prefix. The library selection is set once, at construction, and has no
- * mutator: a changed selection is a new token, because the audit entry of the issuance would
- * otherwise prove something that no longer holds.
- *
- * <p>{@code lastUsedOn} is a day, not a time, is advanced at most once per day and is cleared with
- * every revocation - including the one the daily run writes for an expiry. {@code lapseRecordedAt}
- * marks that the {@code API_TOKEN_EXPIRED} entry has been written, so it is written exactly once
- * and so the Loeschfrist of the row has a start.
+ * One personal access token (ADR-0035, Entscheidung 2). Only HMAC lookup hash and prefix are
+ * stored. The library selection is immutable; a change is a new token. {@code lastUsedOn} is a day,
+ * advanced at most daily and cleared on every revocation; {@code lapseRecordedAt} marks the single
+ * {@code API_TOKEN_EXPIRED} entry and starts the Loeschfrist.
  */
 @Entity
 @Table(name = "external_access_tokens")

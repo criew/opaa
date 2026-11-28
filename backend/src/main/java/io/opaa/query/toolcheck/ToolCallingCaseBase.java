@@ -12,10 +12,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The frozen tool-calling case base, shipped as resources next to this class because the model
- * administration runs it too ({@code eval/corpus/tool-calling/SOURCE.md} describes it). {@link
- * #load()} refuses files that do not match {@code MANIFEST.sha256}, so a measurement never runs on
- * an edited case base under the old version number.
+ * The frozen tool-calling case base ({@code eval/corpus/tool-calling/SOURCE.md}). {@link #load()}
+ * refuses files that do not match {@code MANIFEST.sha256}.
  *
  * @param manifestSha256 SHA-256 of the manifest file, the fingerprint a report names
  */

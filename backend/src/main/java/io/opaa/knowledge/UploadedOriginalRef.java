@@ -6,14 +6,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * A reference to one uploaded original in {@link UploadedOriginalStore}: the organization and
- * library it belongs to and the locator {@code documents.file_path} carries for it. The locator's
- * form belongs to the adapter alone - no caller may parse, resolve or build one.
- *
- * @param organizationId the organization whose own storage area the original must lie in
- * @param libraryId the library whose own storage area inside that organization's must hold the
- *     original; every store operation rejects a locator that misses either segment (see {@link
- *     UploadedOriginalStore#belongsToLibrary})
+ * A reference to one uploaded original: organization, library and the opaque locator of {@code
+ * documents.file_path}, which only the adapter may parse or build. Every store operation rejects a
+ * locator outside the organization's and library's own area ({@link
+ * UploadedOriginalStore#belongsToLibrary}).
  */
 public record UploadedOriginalRef(UUID organizationId, UUID libraryId, String locator) {
 
@@ -32,16 +28,10 @@ public record UploadedOriginalRef(UUID organizationId, UUID libraryId, String lo
   }
 
   /**
-   * The reference to {@code document}'s uploaded original, or empty when the document has none at
-   * all: only a {@code UPLOAD} row with a {@code file_path}, a library and an organization names
-   * one. A {@code FILESYSTEM} or connector row names a file (or URL) this application does not own,
-   * and must never be routed into the store - neither to read nor to delete.
-   *
-   * <p>An {@code UPLOAD} row that does name a {@code file_path} but neither its library nor its
-   * organization is the one empty answer that is <b>not</b> ordinary: {@code documents.library_id}
-   * and {@code .organization_id} are {@code NOT NULL}, so it cannot come from a stored row, and on
-   * the delete path it would silently mean "no bytes to remove" and leave an orphan behind. It is
-   * logged rather than thrown - a delete must still remove the row.
+   * The reference to {@code document}'s uploaded original, or empty: only an {@code UPLOAD} row
+   * with {@code file_path}, library and organization names one; any other row must never reach the
+   * store. An {@code UPLOAD} row with a path but missing ids is logged, not thrown, so a delete
+   * still removes the row.
    */
   public static Optional<UploadedOriginalRef> of(Document document) {
     if (!SourceType.UPLOAD.equals(document.getSourceType())

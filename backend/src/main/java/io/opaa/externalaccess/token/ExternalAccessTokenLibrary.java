@@ -7,19 +7,9 @@ import java.util.Objects;
 import java.util.UUID;
 
 /**
- * One entry of a token's library selection. The selection is immutable, so the library id is set
- * once and never changes; {@code extinguishedAt} is the single fact that may still be written to an
- * entry.
- *
- * <p><b>Why an entry can be extinguished.</b> A library whose release is suspended or has run out
- * stops acting - and it must not come back to life on its own if the library is released again
- * later (ADR-0035, Entscheidung 4: a token whose scope grows without the person doing anything is
- * wrong from the same direction as a selection "all, including future ones"). The first call that
- * finds the release gone therefore marks the entry, and no later release undoes that mark. The
- * entry stays in the row so the person still sees what they once selected.
- *
- * <p>Equality is the library id alone: the mark is mutable, and a mutable field in {@code equals}
- * would break the element collection's set semantics the moment it is set.
+ * One entry of a token's immutable library selection; only {@code extinguishedAt} may still be
+ * written. The first call finding the library's release gone marks the entry, and no later release
+ * undoes it (ADR-0035, Entscheidung 4); the entry stays visible. Equality is the library id alone.
  */
 @Embeddable
 public class ExternalAccessTokenLibrary {

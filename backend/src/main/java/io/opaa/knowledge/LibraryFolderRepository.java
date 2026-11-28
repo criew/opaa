@@ -23,25 +23,16 @@ public interface LibraryFolderRepository extends JpaRepository<LibraryFolder, UU
   List<LibraryFolder> findByLibraryIdAndParentFolderIdIsNullOrderByNameAsc(UUID libraryId);
 
   /**
-   * Every folder in a library, in one query - backs {@code LibraryFolderPaths#loadFoldersById},
-   * which builds an in-memory {@code id -> folder} map so a page of documents can each derive its
-   * {@code folderPath} (and a folder-scoped listing its breadcrumb) without a per-row/per-ancestor
-   * query. A library's folder count is bounded by {@link LibraryFolderService#MAX_DEPTH}-deep,
-   * human-curated navigation trees, not an unbounded dataset, so loading it whole is cheaper than
-   * chasing each document's own parent chain individually.
+   * Every folder of a library in one query, for {@code LibraryFolderPaths#loadFoldersById}; the
+   * folder tree is small and depth-bounded ({@link LibraryFolderService#MAX_DEPTH}).
    */
   List<LibraryFolder> findByLibraryId(UUID libraryId);
 
   long countByLibraryId(UUID libraryId);
 
   /**
-   * Backs the root-level half of the create/rename conflict check ("Doppelte Namen im selben Parent
-   * liefern 409") - exact, case-sensitive match, mirroring the case-sensitive {@code
-   * uk_library_folders_root_name} partial unique index this is a pre-flight for. Split from {@link
-   * #findByLibraryIdAndParentFolderIdAndName(UUID, UUID, String)} rather than accepting a nullable
-   * {@code parentFolderId} in one method, the same explicit-{@code IsNull}-suffix convention {@code
-   * AssetGrantHistoryRepository}/{@code AssetVisibilityHistoryRepository} already use for their own
-   * nullable columns, instead of relying on a derived query's implicit null-parameter handling.
+   * Root-level half of the folder name conflict check (409): exact, case-sensitive, a pre-flight
+   * for the partial unique index {@code uk_library_folders_root_name}.
    */
   Optional<LibraryFolder> findByLibraryIdAndParentFolderIdIsNullAndName(
       UUID libraryId, String name);

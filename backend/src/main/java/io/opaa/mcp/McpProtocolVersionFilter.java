@@ -12,18 +12,9 @@ import org.springframework.http.MediaType;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
- * The half of the version promise that a JSON-RPC answer cannot keep (ADR-0035, Entscheidung 6b): a
- * request naming a revision this installation does not serve in its {@code MCP-Protocol-Version}
- * header is refused with {@code 400} before it reaches the server.
- *
- * <p>That header is how the specification from {@code 2026-07-28} negotiates - per request, without
- * an {@code initialize} at all. Without this check such a client would be served under a legacy
- * meaning of an ambiguous method, which is exactly the silent divergence the promise rules out.
- *
- * <p><b>The body is plain text and carries no JSON-RPC error object.</b> A dual-era client reads a
- * {@code 400} and looks for a modern error in the body: finding one, it retries with the revisions
- * listed there; finding none, it falls back to the {@code initialize} handshake - the way that
- * works here. The modern error form belongs to a server that speaks the modern negotiation.
+ * Refuses a request whose {@code MCP-Protocol-Version} header names an unserved revision with
+ * {@code 400} before it reaches the server (ADR-0035, Entscheidung 6b). The body is plain text
+ * without a JSON-RPC error, so a dual-era client falls back to the {@code initialize} handshake.
  */
 class McpProtocolVersionFilter extends OncePerRequestFilter {
 

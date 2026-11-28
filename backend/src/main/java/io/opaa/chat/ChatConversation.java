@@ -7,16 +7,8 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Domain counterpart of the generated {@code ChatDetail} - a {@link Chat} together with its full,
- * chronologically ordered message history. {@link ChatService#createChat}, {@link
- * ChatService#getChat} and {@link ChatService#updateChat} all return one of these; {@code
- * ChatController} maps it to the generated response via {@code ChatResponseMapper}.
- *
- * <p>Deliberately its own flattened bean rather than a {@code record(Chat chat, List<ChatTurn>
- * messages)} wrapper: mirroring {@code ChatDetail}'s own field/getter shape (including {@code
- * getUseKnowledge()}, not {@link Chat#isUseKnowledge()}) keeps every existing accessor a caller of
- * the old DTO-returning service already used - {@code getSpaceId()}, {@code getTitle()}, etc. -
- * unchanged.
+ * Domain counterpart of the generated {@code ChatDetail}: a {@link Chat} with its chronologically
+ * ordered message history, mirroring the DTO's getter shape.
  */
 public final class ChatConversation {
 

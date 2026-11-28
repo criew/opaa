@@ -14,15 +14,10 @@ import java.util.regex.Pattern;
 import org.springframework.ai.document.Document;
 
 /**
- * Turns the ready attachments of a chat into the passages of one answer. Up to {@code
- * inlineMaxChars} characters in all, every chunk goes in, in document order - the full text, so
- * "fasse zusammen" works. Above it, the chunks that share the most terms with the question go in up
- * to {@code excerptMaxChars}, again in document order; a question without a usable term gets the
- * opening chunks of each attachment in turn. Lexical on purpose: nothing is embedded, so a fresh
- * attachment is usable the moment its text is read.
- *
- * <p>Each passage carries the attachment's id as {@code document_id}, so citation marker, validator
- * and source rows treat it like any retrieved chunk.
+ * Turns a chat's ready attachments into passages of one answer: up to {@code inlineMaxChars} every
+ * chunk in document order, above it the chunks sharing most terms with the question up to {@code
+ * excerptMaxChars} (without a usable term the opening chunks). Lexical, nothing is embedded. Each
+ * passage carries the attachment's id as {@code document_id}, so citations treat it like any chunk.
  */
 final class ChatAttachmentPassages {
 

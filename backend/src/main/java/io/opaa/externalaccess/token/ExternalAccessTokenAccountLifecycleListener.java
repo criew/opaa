@@ -12,19 +12,10 @@ import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
 /**
- * Ends the access tokens of a person whose access itself ended - a locked account, a redeemed
- * handover; a token follows the lifecycle of its person - and of a local account whose sessions all
- * ended because its credentials or a session may be in someone else's hands: a token issued from a
- * taken-over session would otherwise outlive the clean-up.
- *
- * <p>After a lock or a handover the tokens are already refused per call by {@code
- * ExternalAccessTokenAuthenticator}; there this listener is the other half of the promise - without
- * it the token stays {@code ACTIVE} in the administration's Bestandsliste and its end produces no
- * entry. After the end of all sessions the account stays usable, so this listener is the only thing
- * that ends the tokens.
- *
- * <p>A plain {@code @EventListener}, so it runs inside the transaction of the act: that act and the
- * end of the tokens commit together or not at all.
+ * Ends the access tokens of a person whose access ended (lock, redeemed handover) and of a local
+ * account whose sessions all ended, so no token from a taken-over session outlives the clean-up. A
+ * plain {@code @EventListener}: runs in the act's transaction, so both commit together or not at
+ * all.
  */
 @Component
 public class ExternalAccessTokenAccountLifecycleListener {

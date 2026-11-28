@@ -14,30 +14,11 @@ import org.springframework.core.task.TaskExecutor;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 
 /**
- * The chat package's wiring: the two dedicated thread pools of its asynchronous LLM jobs ({@link
- * ChatTitleGenerationService#generateTitleAsync}, {@link ChatNoteExtractionService#condenseAsync}),
- * the note's configuration properties and the chat metrics. Both pools are separate from {@code
- * indexingTaskExecutor} ({@code io.opaa.indexing.IndexingConfiguration}) so a burst of indexing
- * work can never starve them, and vice versa. {@code @EnableAsync} itself is already declared on
- * {@code IndexingConfiguration} - one declaration anywhere in the application context enables
- * {@code @Async} processing for all of it, so it is deliberately not repeated here.
- *
- * <p>Deliberately tiny: both are a single short LLM call, never a queue-worthy background job.
- *
- * <p><b>{@code queueCapacity} of 0, not a large number.</b> {@link ThreadPoolTaskExecutor} only
- * grows past {@code corePoolSize} once its queue is full ({@link
- * java.util.concurrent.ThreadPoolExecutor}'s documented behaviour) - a sizeable queue capacity
- * would let every submission queue up behind the two core threads and {@code maxPoolSize} would
- * never actually be reached in practice, making it a dead setting. {@code 0} makes the queue a
- * direct hand-off ({@link java.util.concurrent.SynchronousQueue} under the hood): a submission
- * either gets a free thread immediately, grows the pool up to {@code maxPoolSize}, or - only once
- * even that is exhausted - is rejected. {@link #rejectionHandler(String, Runnable)} makes that
- * rejection an observable warning instead of {@link ThreadPoolExecutor.DiscardPolicy}'s silent
- * drop, and - for the condensation - a counted one; {@link ThreadPoolExecutor.CallerRunsPolicy} is
- * deliberately not used here even though it is the more common choice, because the caller is the
- * very request thread {@code @Async} exists to keep this LLM call off - running it there on
- * rejection would add a second model round trip to the answer exactly when the system is under
- * load.
+ * Wiring of the chat package: the two process-local pools of its async LLM jobs (ADR-0053),
+ * separate from {@code indexingTaskExecutor}, plus note properties and metrics. {@code
+ * queueCapacity} 0 makes a direct hand-off so {@code maxPoolSize} is reached; a rejection is logged
+ * as a warning, never run on the caller's request thread. {@code @EnableAsync} is declared on
+ * {@code IndexingConfiguration}.
  */
 @Configuration
 @EnableConfigurationProperties({
@@ -65,17 +46,9 @@ public class ChatConfiguration {
   }
 
   /**
-   * The pool of the Gesprächsnotiz condensation ({@link ChatNoteExtractionService#condenseAsync}) -
-   * separate from the title pool above, not because the two jobs differ in shape but because they
-   * differ in frequency: the title runs once per chat, the condensation once per <em>turn</em>, so
-   * a busy conversation would otherwise crowd out the one-off job through the deliberately
-   * queue-free hand-off both use.
-   *
-   * <p>That same frequency makes a rejection here worth counting, not only logging: a burst of
-   * concurrent turns is exactly when this pool overflows, and a rejected task never reaches {@link
-   * ChatNoteExtractionService} at all - so without {@link
-   * ChatMetrics#recordRejectedNoteExtraction()} the {@code opaa.chat.note.extraction} counter would
-   * stay clean precisely under load.
+   * The pool of the Gesprächsnotiz condensation, separate from the title pool because it runs once
+   * per turn. A rejection is counted via {@link ChatMetrics#recordRejectedNoteExtraction()}, since
+   * the task never reaches {@link ChatNoteExtractionService}.
    */
   @Bean
   TaskExecutor chatNoteTaskExecutor(ChatMetrics chatMetrics) {

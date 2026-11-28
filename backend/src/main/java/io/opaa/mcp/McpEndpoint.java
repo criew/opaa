@@ -10,14 +10,9 @@ import org.springframework.security.web.util.matcher.RequestMatcher;
 import org.springframework.stereotype.Component;
 
 /**
- * Where the MCP server listens. The value comes from {@code
- * spring.ai.mcp.server.streamable-http.mcp-endpoint} - <b>also in the stateless mode</b>, which has
- * no properties group of its own however much the reference documentation suggests one (ADR-0035,
- * Entscheidung 1).
- *
- * <p>Everything that must agree with the path - the filter chain rule, the positive list and the
- * refusal style - derives it from this bean, so a changed path cannot leave the endpoint
- * unprotected behind a rule pointing elsewhere.
+ * Where the MCP server listens: {@code spring.ai.mcp.server.streamable-http.mcp-endpoint}, also in
+ * the stateless mode (ADR-0035, Entscheidung 1). Filter chain rule, positive list and refusal style
+ * all derive the path from this bean, so they cannot diverge.
  */
 @ConditionalOnFeature(Feature.EXTERNAL_ACCESS)
 @Component
@@ -48,12 +43,9 @@ public class McpEndpoint implements ExternalAccessOwnedPath {
   }
 
   /**
-   * Whether {@code request} is aimed at the MCP endpoint, whatever it presents.
-   *
-   * <p>Decided by the same {@code PathPatternParser} the filter chain and the library's route use,
-   * never by the raw {@code getRequestURI()}: that string still carries matrix variables and
-   * percent escapes, so {@code /mcp;x=1} and {@code /%6Dcp} would be served by the endpoint while
-   * the version check and the refusal style of this package considered them a different path.
+   * Whether {@code request} is aimed at the MCP endpoint, decided by the same {@code
+   * PathPatternParser} as the filter chain and the route, never by raw {@code getRequestURI()}
+   * (matrix variables, percent escapes such as {@code /%6Dcp}).
    */
   public boolean matches(HttpServletRequest request) {
     return matcher.matches(request);

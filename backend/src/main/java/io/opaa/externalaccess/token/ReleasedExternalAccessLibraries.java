@@ -10,12 +10,9 @@ import java.util.UUID;
 import org.springframework.stereotype.Component;
 
 /**
- * The release of a library for external access as it is stored: the Reichweitenfeld on the library
- * itself, read per call.
- *
- * <p>{@link KnowledgeLibrary#isExternalAccessActive} is the one reader - it treats a Befristung
- * that has passed as gone the moment it passes, not when the daily run writes it down. An
- * installation may be down for days, and a release must not outlive its end for that long.
+ * The stored release of a library for external access, read per call via {@link
+ * KnowledgeLibrary#isExternalAccessActive}, which treats a passed Befristung as gone at once, not
+ * when the daily run records it.
  */
 @Component
 class ReleasedExternalAccessLibraries implements ExternalAccessLibraryRelease {

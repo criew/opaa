@@ -35,12 +35,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Create, read, change and delete prompt libraries. Every rights question goes to the asset shell:
- * the list is the formula's ({@link AssetAccessService#readableAssetIds}), a single library the
- * administration's ({@link AssetAuthorization#requireRole}, a system administrator counting as
- * {@code OWNER}) - {@code VIEWER} to read it, {@code MANAGER} to change it, {@code OWNER} to delete
- * it. Grants, release level, ownership and succession are the shell's alone; this class calls them
- * from its own create, update and delete paths.
+ * CRUD of prompt libraries; rights go to the asset shell ({@link
+ * AssetAccessService#readableAssetIds} for the list, {@link AssetAuthorization#requireRole} for
+ * one: {@code VIEWER} read, {@code MANAGER} change, {@code OWNER} delete, a system administrator
+ * counting as {@code OWNER}). Grants, release, ownership and succession are the shell's alone.
  */
 @Service
 @Transactional(readOnly = true)

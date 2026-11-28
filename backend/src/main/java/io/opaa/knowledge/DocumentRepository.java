@@ -160,10 +160,9 @@ public interface DocumentRepository extends JpaRepository<Document, UUID> {
   List<Document> findByLibraryIdAndSourceType(UUID libraryId, SourceType sourceType);
 
   /**
-   * Backs {@code io.opaa.knowledge.LibraryFolderService#deleteFolder}: every document directly
-   * inside a folder, cleaned up one by one through {@code LibraryDocumentService#deleteDocument}
-   * (chunks, stored file, row) rather than a bulk delete or a database cascade - see {@code
-   * documents.folder_id}'s {@code onDelete: RESTRICT} and ADR-0020, Entscheidung 5.
+   * Every document directly inside a folder, for {@code LibraryFolderService#deleteFolder}, which
+   * deletes them one by one ({@code documents.folder_id} is {@code RESTRICT}, ADR-0020,
+   * Entscheidung 5).
    */
   List<Document> findByFolderId(UUID folderId);
 
@@ -384,11 +383,8 @@ public interface DocumentRepository extends JpaRepository<Document, UUID> {
       UUID libraryId, String checksum);
 
   /**
-   * Backs {@code KnowledgeLibraryService#listLibraries}'s {@code documentCount} column: one grouped
-   * query for the whole page instead of one count per row. Libraries with no documents simply have
-   * no row here - the caller defaults those to zero. Top-level documents only, matching the
-   * document list's own parent-level totalElements - attachments show up inside their parent's
-   * group, not in this count.
+   * Top-level document counts per library in one grouped query; libraries without documents have no
+   * row, attachments do not count.
    */
   @Query(
       "select d.libraryId as libraryId, count(d) as documentCount from Document d"
@@ -404,10 +400,8 @@ public interface DocumentRepository extends JpaRepository<Document, UUID> {
   }
 
   /**
-   * Backs {@code LibraryStorageQuotaService}: the total bytes a library's documents occupy, as one
-   * aggregate query. The outer {@code coalesce} maps the {@code SUM} of an empty result to {@code
-   * 0} rather than {@code null}, so callers need no null check; the inner one states explicitly
-   * that a row without a recorded {@code file_size} counts as {@code 0}.
+   * Total bytes of a library's documents; {@code 0} for none, and a row without {@code file_size}
+   * counts as {@code 0}.
    */
   @Query(
       "select coalesce(sum(coalesce(d.fileSize, 0)), 0) from Document d where d.libraryId ="
@@ -447,13 +441,10 @@ public interface DocumentRepository extends JpaRepository<Document, UUID> {
   long sumFileSizeOfPrivateLibraries(@Param("organizationId") UUID organizationId);
 
   /**
-   * Conditionally transitions an asynchronously-processed upload to {@code FAILED}. Parsing and
-   * embedding can run for seconds, long enough for a concurrent delete to remove the row. A plain
-   * save would re-insert it as a zombie, since {@link Document} assigns its own id and carries no
-   * {@code @Version}; a conditional {@code UPDATE} either hits the row or nothing.
+   * Conditionally transitions an async upload to {@code FAILED}; a conditional {@code UPDATE} never
+   * re-inserts a row a concurrent delete removed.
    *
-   * @return the number of rows updated - {@code 0} means the row no longer exists, and the caller
-   *     must clean up any chunks it already wrote instead of trying to persist anything
+   * @return {@code 0} when the row no longer exists; the caller must then clean up its chunks
    */
   @Modifying
   @Transactional
@@ -463,11 +454,9 @@ public interface DocumentRepository extends JpaRepository<Document, UUID> {
   int markFailed(@Param("id") UUID id, @Param("errorMessage") String errorMessage);
 
   /**
-   * Like {@link #markFailed}, plus {@code chunk_count = 0}: for a document whose chunks were just
-   * removed because its new version is legitimately empty. {@link #markFailed} deliberately leaves
-   * {@code chunk_count} alone, which is right for a document that kept its previous chunks and
-   * wrong for one that has none left, so the column must say which of the two a {@code FAILED} row
-   * is.
+   * Like {@link #markFailed}, plus {@code chunk_count = 0}, for a document whose new version is
+   * legitimately empty and whose chunks were removed; {@link #markFailed} keeps {@code
+   * chunk_count}.
    */
   @Modifying
   @Transactional
@@ -518,11 +507,9 @@ public interface DocumentRepository extends JpaRepository<Document, UUID> {
   List<UUID> findInstancesProcessingPendingRows();
 
   /**
-   * Backs {@code UploadPendingRecoveryRunner}: every {@code PENDING} upload of the instance {@code
-   * instanceId}, which the caller found dead, is stuck for good - the task that would have finished
-   * it is gone. A bulk {@code UPDATE}, for the same reason as {@link #deleteByLibraryId}, scoped to
-   * {@code UPLOAD}: a connector run's transient {@code PENDING} row belongs to {@code
-   * indexing_jobs}' own recovery.
+   * Marks every {@code PENDING} upload of the dead instance {@code instanceId} {@code FAILED}
+   * ({@code UploadPendingRecoveryRunner}). Bulk {@code UPDATE}, scoped to {@code UPLOAD}: connector
+   * rows belong to {@code indexing_jobs}' own recovery.
    *
    * @return the number of rows transitioned to {@code FAILED}
    */
@@ -570,10 +557,9 @@ public interface DocumentRepository extends JpaRepository<Document, UUID> {
   List<String> findFilePathsByLibraryId(@Param("libraryId") UUID libraryId);
 
   /**
-   * Records which core-metadata extraction version last ran over a document (ADR-0024). A targeted
-   * {@code UPDATE} rather than an entity save: it runs from the ingest after the row's own insert
-   * has committed, and must not resurrect a row a concurrent delete already removed - the same
-   * zero-rows-means-the-row-is-gone contract as {@link #markIndexed(UUID, int, Instant)}.
+   * Records which core-metadata extraction version last ran over a document (ADR-0024). A
+   * conditional {@code UPDATE} that never resurrects a concurrently deleted row; zero rows means it
+   * is gone.
    */
   @Modifying
   @Transactional
@@ -653,13 +639,10 @@ public interface DocumentRepository extends JpaRepository<Document, UUID> {
       @Param("lastModifiedRemote") String lastModifiedRemote);
 
   /**
-   * Marks a document for reprocessing by its own connector run, by clearing <b>both</b> change
-   * markers a run consults. Clearing only the checksum would be a no-op for the remote paths, which
-   * decide from {@code last_modified_remote} plus {@link DocumentStatus#INDEXED} before
-   * downloading; the cleared checksum then stops the second gate from skipping the fresh download.
+   * Marks a document for reprocessing by its next connector run by clearing <b>both</b> change
+   * markers, checksum and {@code last_modified_remote}.
    *
-   * @return the number of rows updated - {@code 0} means the row was deleted meanwhile, which needs
-   *     no further action here
+   * @return {@code 0} when the row was deleted meanwhile, which needs no further action
    */
   @Modifying
   @Transactional

@@ -3,12 +3,8 @@ package io.opaa.chat;
 import java.util.Map;
 
 /**
- * Domain counterpart of the generated {@code ChunkLocation} - where one retrieved chunk sits within
- * its document. {@code ChatSourceAssembler} builds these while ranking search results; {@link
- * ChatService} persists them as part of a turn's sources ({@link ChatMessage#getSources()}) and
- * reads them back unchanged for {@code GET /chats/{chatId}}. Mutable, no-arg constructor included,
- * mirroring the generated DTO's bean shape: the JSON in {@code chat_messages.sources} uses the
- * DTO's {@code @JsonProperty} names, which the properties below match exactly.
+ * Domain counterpart of the generated {@code ChunkLocation}: where a chunk sits in its document.
+ * Persisted in a turn's sources JSON; property names match the DTO's {@code @JsonProperty} names.
  */
 public final class ChatSourceLocation {
 

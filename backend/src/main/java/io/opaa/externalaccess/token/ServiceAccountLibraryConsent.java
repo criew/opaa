@@ -11,13 +11,10 @@ import java.util.Objects;
 import java.util.UUID;
 
 /**
- * One interval of a library administration's consent to a named service account (ADR-0035,
- * Entscheidung 7). Historised like the Fremdzugangsfreigabe: a row is never deleted and never
- * reopened - a moved end closes it as {@link ServiceAccountConsentEndReason#REPLACED} and starts
- * the next one - so "could this Fachverfahren read this library in 2026?" stays answerable.
- *
- * <p>At most one row per pair is open ({@code ux_service_account_library_consents_open}); an open
- * row takes effect only while {@code expiresAt} lies ahead, read per call.
+ * One interval of a consent to a service account (ADR-0035, Entscheidung 7): never deleted or
+ * reopened; a moved end closes it as {@link ServiceAccountConsentEndReason#REPLACED}. At most one
+ * open row per pair ({@code ux_service_account_library_consents_open}), effective while {@code
+ * expiresAt} lies ahead.
  */
 @Entity
 @Table(name = "service_account_library_consents")

@@ -11,32 +11,11 @@ import java.util.function.Supplier;
 import org.springframework.stereotype.Component;
 
 /**
- * Bounds what the synchronous attachment re-extraction path can cost at once: re-extracting an
- * attachment parses - and, for a connector Bestand, downloads - its parent original, and every
- * VIEWER can trigger that repeatedly and in parallel.
- *
- * <p>Two guards, applied in this order:
- *
- * <ul>
- *   <li><b>Serialization per parent</b> - concurrent requests for attachments of the same parent
- *       document run one after the other, so a burst of clicks on one mail's attachments costs one
- *       parse at a time instead of one per request.
- *   <li><b>A global ceiling</b> ({@link AttachmentExtractionProperties#maxConcurrent()}) on how
- *       many re-extractions <em>run</em> at the same time. It bounds the parsing and downloading,
- *       not how long the extracted file then lives: the permit is released when the extraction
- *       returns, while its temp file is deleted only when the caller closes the response stream.
- *       The number of responses open at once is bounded by the rate limit on this endpoint, not
- *       here.
- * </ul>
- *
- * <p>Neither guard waits without limit: both are tried with {@link
- * AttachmentExtractionProperties#acquireTimeout()} each, so a request waits at most twice that
- * value before it is answered with 429 and a German message rather than holding a request thread.
- * The parent lock is taken before the global permit, so requests queued behind the same parent do
- * not occupy permits while they wait.
- *
- * <p>Only the request path uses this. The background re-index ({@code PipelineReindexService}) runs
- * on its own bounded executor and is deliberately not limited here.
+ * Bounds the request-path attachment re-extraction: requests for the same parent run serially, and
+ * {@link AttachmentExtractionProperties#maxConcurrent()} caps how many run at once (the permit ends
+ * with the extraction, not the response stream). The parent lock is taken first; each guard waits
+ * at most {@link AttachmentExtractionProperties#acquireTimeout()}, then 429. Process-local
+ * (ADR-0053); the background re-index is not limited here.
  */
 @Component
 public class AttachmentExtractionLimiter {

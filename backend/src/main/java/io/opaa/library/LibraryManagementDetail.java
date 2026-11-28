@@ -4,24 +4,11 @@ import io.opaa.api.types.AssetRole;
 import io.opaa.indexing.spi.ConnectorData;
 
 /**
- * The management-only half of a {@link LibraryDetail} - source configuration, schedule and storage
- * quota - always present, but with every field {@code null} unless the caller's {@code myRole} is
- * at least {@link AssetRole#MANAGER}: mirrors the generated {@code LibraryResponse}'s own optional
- * fields, which stay unset on the wire the same way rather than the whole object disappearing.
+ * The management-only half of a {@link LibraryDetail}: always present, every field {@code null}
+ * below {@link AssetRole#MANAGER}.
  *
- * @param sourceCredentialsSet whether a credential is stored, never the credential itself
- *     (ADR-0018) - ships even at this MANAGER threshold as a non-secret yes/no.
- * @param pushSecretSet whether the push secret is set, {@code null} for a type without push intake
- * @param connectorSettings the whole of the connector settings, administration detail included
- *     (ADR-0038)
- * @param fullSyncIntervalDefaultDays the connector's instance-wide full-sync rhythm in whole days,
- *     {@code null} for a connector whose every run is a full one
- * @param schedule {@code null} for an {@code UPLOAD} library (which cannot carry a schedule at all,
- *     {@code chk_knowledge_libraries_schedule}) even for a {@code MANAGER}, in addition to staying
- *     {@code null} below that threshold.
- * @param externalAccess the library's Freigabe fuer Fremdzugaenge, MANAGER-gated like the rest: it
- *     is set at this bar, and the token count it carries is an input of the annual renewal
- *     decision, not something a VIEWER needs.
+ * @param sourceCredentialsSet whether a credential is stored, never the credential (ADR-0018)
+ * @param schedule {@code null} for an {@code UPLOAD} library, also for a {@code MANAGER}
  */
 public record LibraryManagementDetail(
     String sourcePath,

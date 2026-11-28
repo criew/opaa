@@ -28,18 +28,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * The first asset type: a document container on the asset shell. Name, owner and release level are
- * the shell's ({@link Asset}, table {@code assets}); this entity and its table {@code
- * knowledge_libraries} carry only what a library alone has - its single quellentyp and
- * quellkonfiguration (ADR-0018), the release for Fremdzugaenge, the schedule and the index and
- * metadata switches. A document belongs to exactly one library; a library can be associated with
- * any number of spaces without that association granting any access.
- *
- * <p><b>{@code @DynamicUpdate} is part of the contract, not a tuning knob</b>: {@link
- * #sourceCredentials} and {@link #webhookSecret} read as {@code null} while their key is missing
- * (see {@link SourceCredentialsConverter}), so an UPDATE covering every column would write that
- * {@code null} over a ciphertext the returning key could still decrypt. Only columns whose value
- * actually changed are written, which leaves both untouched for any change that does not set them.
+ * The first asset type: a document container on the asset shell ({@link Asset}). This table carries
+ * only the library's own data: single quellentyp and quellkonfiguration (ADR-0018), external
+ * release, schedule, switches. An association with a space grants no access. {@code @DynamicUpdate}
+ * is part of the contract: {@link #sourceCredentials} and {@link #webhookSecret} read {@code null}
+ * without their key, and a full-column UPDATE would overwrite their ciphertext.
  */
 @Entity
 @DynamicUpdate
@@ -93,9 +86,8 @@ public class KnowledgeLibrary extends Asset {
   private Instant externalAccessSetAt;
 
   /**
-   * Who last set or took back the release - carried for the administration's Bestandsliste only,
-   * deliberately without a foreign key: deleting an account must neither fail nor drag the library
-   * with it, and the pseudonymised, binding record of the act is the audit entry, not this column.
+   * Who last set or took back the release, for the Bestandsliste only; no foreign key, so deleting
+   * the account neither fails nor cascades. The binding record is the audit entry.
    */
   @Column(name = "external_access_set_by_user_id")
   private UUID externalAccessSetByUserId;
@@ -109,13 +101,9 @@ public class KnowledgeLibrary extends Asset {
   private Instant externalAccessReminderSentAt;
 
   /**
-   * The library's single quellentyp (ADR-0018) - chosen at creation, never changed afterwards (see
-   * {@code KnowledgeLibraryService#updateLibrary}, which rejects a request that names a different
-   * one). Which of the connection fields a type carries, the type's connector validates; the
-   * database only keeps {@code UPLOAD} free of any configuration ({@code
-   * chk_knowledge_libraries_upload_without_source}). The <em>configuration</em>, unlike the type,
-   * can change after creation via {@link #updateSourceConfiguration} and {@link
-   * #updateSourceSettings}.
+   * The library's single quellentyp (ADR-0018), fixed at creation; its configuration may change via
+   * {@link #updateSourceConfiguration} and {@link #updateSourceSettings}. {@code UPLOAD} carries no
+   * configuration ({@code chk_knowledge_libraries_upload_without_source}).
    */
   @Column(name = "source_type", nullable = false, length = SourceType.MAX_LENGTH)
   private SourceType sourceType;
@@ -127,14 +115,10 @@ public class KnowledgeLibrary extends Asset {
   private String sourceUrl;
 
   /**
-   * Never exposed by the API in any response (ADR-0018, Entscheidung 4) - {@code
-   * KnowledgeLibraryService} must not read this field into any {@code LibraryResponse}/{@code
-   * LibraryListResponse}. Encrypted at rest via {@link SourceCredentialsConverter}, bound to this
-   * library ({@link #SOURCE_CREDENTIALS}) - the getter decrypts, unless the stored value can no
-   * longer be decrypted (key lost, corrupted value, a value of another row), in which case it logs
-   * a warning and reads as {@code null} rather than failing. The column itself holds the ciphertext
-   * (or a legacy cleartext value, see {@code CredentialsEncryptor}). The column is {@code text}:
-   * the API admits 4096 plaintext characters, which their encrypted encoding exceeds.
+   * Never exposed by the API (ADR-0018, Entscheidung 4). Encrypted at rest via {@link
+   * SourceCredentialsConverter}, bound to this library ({@link #SOURCE_CREDENTIALS}); the getter
+   * decrypts and reads {@code null} with a warning when that is no longer possible. Column {@code
+   * text}, since ciphertext of 4096 plaintext characters exceeds any shorter bound.
    */
   @Convert(converter = SourceCredentialsConverter.class)
   @Mutability(Immutability.class)
@@ -194,16 +178,9 @@ public class KnowledgeLibrary extends Asset {
 
   /**
    * Diagnosesperre (ADR-0065, Entscheidung 9e): while {@code true}, a search diagnosis in a
-   * <em>foreign</em> rights context ("Sicht als") yields nothing from this library - no hits, no
-   * titles, no counts. It says nothing about ordinary access; reading, searching and answering in
-   * one's own context are unaffected.
-   *
-   * <p>Initialised {@code true}, and the column defaults to {@code true} for every pre-existing
-   * row: the leitplanke requires Bestaende of Personalvertretung, Schwerbehindertenvertretung,
-   * Gleichstellung and Personalvorgaenge to be locked by default, and no reliable classification of
-   * those exists on an already-populated installation. The default is therefore the lock itself,
-   * lifted deliberately by the responsible owner - never by the administration, see {@code
-   * LibraryDiagnosticsLockService}.
+   * <em>foreign</em> rights context yields nothing from this library; ordinary access is
+   * unaffected. Defaults to {@code true}, also for pre-existing rows, and is lifted only by the
+   * responsible owner, never the administration ({@code LibraryDiagnosticsLockService}).
    */
   @Column(name = "diagnostics_locked", nullable = false)
   private boolean diagnosticsLocked = true;
@@ -489,14 +466,10 @@ public class KnowledgeLibrary extends Asset {
   }
 
   /**
-   * The release is a reach field with its own history interval ({@code
-   * AssetVisibilityHistoryService#recordExternalAccessChanged}), so whoever changes it must write
-   * that interval - in production code only the library administration's external-access services
-   * do.
-   *
-   * <p>{@code expiresAt} is required for {@link ExternalAccessState#ACTIVE} and kept as the date
-   * the release ran to for every other state except {@link ExternalAccessState#NEVER_SET}, which
-   * this method never produces - a library that was released once is never "never set" again.
+   * Changing the release requires writing its history interval ({@code
+   * AssetVisibilityHistoryService#recordExternalAccessChanged}). {@code expiresAt} is required for
+   * {@link ExternalAccessState#ACTIVE} and kept for every other state; {@link
+   * ExternalAccessState#NEVER_SET} is never produced here.
    */
   public void updateExternalAccess(
       ExternalAccessState state, Instant expiresAt, UUID actorUserId, Instant at) {

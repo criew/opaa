@@ -37,13 +37,10 @@ import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.ObjectMapper;
 
 /**
- * Writes a prepared transcript as one chat of its author, without any model call - the demo seed's
- * way to a space with many realistic chats. The caller is the author and needs the same space
- * membership as for {@link ChatService#createChat}; every source must be a document the author may
- * read, every citation marker must name a source of its own turn, and what a source shows is read
- * from that document exactly as a generated answer reads it, never taken from the transcript. Each
- * chat carries the caller's import key, by which {@link #listImportedChats} finds it again.
- * Reachable over HTTP only while {@code opaa.demo.chat-import.enabled} is set.
+ * Writes a prepared transcript as one chat of its author without a model call (demo seed). Needs
+ * the membership of {@link ChatService#createChat}; every source must be readable by the author and
+ * is read from the document, never from the transcript. Chats carry the caller's import key ({@link
+ * #listImportedChats}). HTTP only while {@code opaa.demo.chat-import.enabled}.
  */
 @Service
 public class ChatImportService {

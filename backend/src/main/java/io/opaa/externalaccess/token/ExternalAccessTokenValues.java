@@ -4,13 +4,9 @@ import java.security.SecureRandom;
 import java.util.Base64;
 
 /**
- * The shape of a raw access token (ADR-0035, Entscheidung 2): {@code opaa_pat_} followed by 256
- * bits of cryptographically secure randomness in base64url. The prefix is what a secret scanner
- * looks for in an accidentally committed configuration file and what a person recognises in a list;
- * {@link #prefixOf} is the part that is stored next to the hash.
- *
- * <p>The prefix is never written to a log - see the package Javadoc for why - so no method here
- * takes or returns anything a log statement is meant to consume.
+ * Shape of a raw access token (ADR-0035, Entscheidung 2): {@code opaa_pat_} plus 256 bits of secure
+ * randomness in base64url. {@link #prefixOf} is what is stored next to the hash; the prefix is
+ * never logged.
  */
 public final class ExternalAccessTokenValues {
 

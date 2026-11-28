@@ -46,14 +46,10 @@ import org.springframework.stereotype.Component;
 
 /**
  * Builds the source rows of one answer: one {@link ChatSource} per retrieved document, deduplicated
- * by {@code document_id} and ranked gap-free by first appearance in the selection, plus a synthetic
- * entry per invalid citation whose document id matches no retrieved chunk. {@code cited} reflects
- * valid citations only, so a merely pattern-matching citation never counts as genuine.
- *
- * <p>A synthetic entry never merges with a real one - merging would let a fabricated citation's
- * {@code cited}, score and link overwrite real values. It folds into a real entry of the same file
- * name by flipping that entry's {@code citationValid} to {@code false} and becomes its own row only
- * when no real entry shares its name.
+ * by {@code document_id} and ranked by first appearance, plus a synthetic entry per invalid
+ * citation to an unretrieved document id. {@code cited} reflects valid citations only. A synthetic
+ * entry never merges with a real one; it only flips {@code citationValid} of a real entry with the
+ * same file name.
  */
 @Component
 public class ChatSourceAssembler {
@@ -211,11 +207,9 @@ public class ChatSourceAssembler {
   }
 
   /**
-   * Resolves each cited chunk's {@code document_id} to its persisted {@link
-   * io.opaa.knowledge.Document} - the single {@link DocumentRepository} lookup {@link #mapSources}
-   * draws {@code indexedAt}, {@code sourceEntryUrl} and the source type from, rather than one
-   * lookup per field. The values are read from the document instead of being duplicated onto every
-   * chunk of the vector store.
+   * Resolves each cited chunk's {@code document_id} to its {@link io.opaa.knowledge.Document} in
+   * one lookup; {@link #mapSources} reads {@code indexedAt}, {@code sourceEntryUrl} and source type
+   * from it.
    */
   private Map<String, io.opaa.knowledge.Document> lookupSourceDocuments(List<Document> chunks) {
     Set<String> documentIds =
@@ -448,12 +442,9 @@ public class ChatSourceAssembler {
   }
 
   /**
-   * Builds one synthetic {@link ChatSource} per distinct file name an invalid citation claimed for
-   * a document id no retrieved chunk carries - the only way such a citation can be flagged, since
-   * no real entry would carry the flag. {@code relevanceScore} and {@code matchCount} are {@code
-   * 0}: there is no retrieved passage behind the entry, not merely a weak one. {@code cited = true}
-   * is deliberate - the citation is why the entry exists, so it must not be sorted into "checked
-   * but uncited", which would present a fabricated reference as a retrieved but unused document.
+   * One synthetic {@link ChatSource} per distinct file name an invalid citation claimed for an
+   * unretrieved document id, with score and match count {@code 0} and {@code cited = true}, so a
+   * fabricated reference is never shown as a retrieved but unused document.
    */
   private List<ChatSource> buildOrphanSourceReferences(
       List<CitationValidator.ValidatedCitation> validatedCitations,
@@ -470,12 +461,8 @@ public class ChatSourceAssembler {
   }
 
   /**
-   * Merges duplicate source references of the same <b>document</b> - the dedupe key is {@code
-   * document_id}, never {@code fileName} - keeping the higher-scoring one and marking the result
-   * cited if either side was: a cited chunk means the document contributed to the answer.
-   *
-   * <p>{@code a} and {@code b} therefore always share one underlying document row, so {@code
-   * documentId}, {@code sourceType} and {@code sourceUrl} are equal between them.
+   * Merges two references of the same document ({@code document_id}, never {@code fileName}),
+   * keeping the higher score; cited if either side was.
    */
   static ChatSource mergeSourceReferences(ChatSource a, ChatSource b) {
     ChatSource preferred = a.getRelevanceScore() >= b.getRelevanceScore() ? a : b;

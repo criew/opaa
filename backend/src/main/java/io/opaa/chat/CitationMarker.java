@@ -6,11 +6,9 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * One citation marker {@code 【source: <documentId>#<chunk> | <fileName>】} as it literally appears
- * in an answer text. {@link #PATTERN} is the one definition of the marker syntax that the answer
- * pipeline and the transcript import share. The file name ends at the next bracket or line end,
- * like {@link #CLAIMED_PATTERN}'s body, so a match attempt never scans past the next marker; its
- * surrounding blanks are trimmed by {@link #parse}.
+ * One citation marker {@code 【source: <documentId>#<chunk> | <fileName>】} as it appears in an
+ * answer. {@link #PATTERN} is the one definition of the syntax; the file name ends at the next
+ * bracket or line end, so a match never scans past the next marker.
  *
  * @param chunkIndex {@code -1} when the digits do not fit an {@code int}
  */

@@ -25,13 +25,9 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Reads the agent directory of the caller's organization, independent of the caller's rights on the
- * single objects; the right to the directory is {@link AgentDirectoryService}'s to check. A library
- * is read for its name only, never for its content, and a private library not at all: it does not
- * exist for anyone but its owner (ADR-0041), so it drops out of the list of an agent like a deleted
- * one, without a count and without a hint, while the agent still uses it for its owner. A lock is
- * read only for since when - its reason stays with the system administration and the managers of
- * the object.
+ * Reads the agent directory of the caller's organization regardless of rights on single objects
+ * ({@link AgentDirectoryService} checks). Libraries are read by name only; private ones not at all
+ * (ADR-0041), dropping out without hint. A lock is read only for its start, never its reason.
  */
 @Component
 class AgentDirectoryAssembler {

@@ -18,14 +18,10 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 
 /**
- * Hands out the agent directory to whoever holds {@link Capability#VIEW_AGENT_DIRECTORY}, the
- * system administration implicitly.
- *
- * <p><b>Every call is an audit event</b> ({@link AuditEventType#AGENT_DIRECTORY_ACCESSED}), a
- * refused one included, naming the form and never the content. A granted call is logged after the
- * directory was assembled and before it is handed out; when the event cannot be written, nothing is
- * handed out, and a directory that fails to assemble is logged as {@code FAILURE}. While agents are
- * switched off, the directory answers like an unknown address and nothing is logged.
+ * Hands out the agent directory to holders of {@link Capability#VIEW_AGENT_DIRECTORY}. Every call,
+ * refused ones included, is audited ({@link AuditEventType#AGENT_DIRECTORY_ACCESSED}) after
+ * assembly and before handing out; if the event cannot be written nothing is handed out. Agents
+ * off: answers like an unknown address, nothing logged.
  */
 @Service
 public class AgentDirectoryService {

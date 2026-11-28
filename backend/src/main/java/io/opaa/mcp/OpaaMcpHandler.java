@@ -17,32 +17,11 @@ import java.util.Map;
 import reactor.core.publisher.Mono;
 
 /**
- * The three per-request answers the library gives per server (ADR-0035, Umsetzungsrisiken 1 and 2),
- * plus the one notification every client sends. Everything else - {@code tools/call}, {@code ping},
- * the remaining notifications - passes straight through.
- *
- * <ul>
- *   <li><b>{@code tools/list}</b> is answered here, because {@code McpStatelessAsyncServer} answers
- *       it from the server-wide list it was built with and never looks at the request. The
- *       descriptions are built from the caller's effective view, so two tokens with different views
- *       see different descriptions - and no library outside a view is ever named.
- *   <li><b>{@code initialize} carries the instructions of the running installation</b>, read per
- *       request, instead of the value the server was built with: {@code
- *       spring.ai.mcp.server.instructions} is bound once at startup, and this text is an
- *       administration setting that must take effect without a restart.
- *   <li><b>An unknown protocol revision is refused</b> instead of silently answered with the
- *       server's highest, which is what the library does (a WARN line and a successful answer). The
- *       refusal names the supported revisions, and every successful {@code initialize} carries them
- *       too - a legacy client's only way to learn them.
- *   <li><b>{@code notifications/initialized} is accepted silently</b> instead of producing the
- *       library's "Missing handler" WARN on every connection: a stateless server has no session to
- *       mark initialized, and a line per connecting client is noise, not a finding.
- * </ul>
- *
- * <p>The refusal is deliberately {@code INVALID_PARAMS} and deliberately <b>not</b> {@code
- * UnsupportedProtocolVersionError} ({@code -32022}): that code is the marker of a server speaking
- * the per-request negotiation of {@code 2026-07-28}. Sent by a server that does not, it would tell
- * a dual-era client to retry modern instead of falling back to the handshake that works.
+ * Per-request answers the library cannot give (ADR-0035, Umsetzungsrisiken 1 und 2): {@code
+ * tools/list} from the caller's view, {@code initialize} with the installation's current
+ * instructions and supported revisions, refusal of an unknown revision with {@code INVALID_PARAMS}
+ * (not {@code -32022}, so dual-era clients fall back to the handshake), and silent acceptance of
+ * {@code notifications/initialized}. Everything else passes through.
  */
 class OpaaMcpHandler implements McpStatelessServerHandler {
 

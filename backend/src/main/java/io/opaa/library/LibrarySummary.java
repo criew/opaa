@@ -9,24 +9,11 @@ import io.opaa.permission.SuccessionFinding;
 import java.time.Instant;
 
 /**
- * A {@link KnowledgeLibrary} enriched with the caller's effective role, its document count, its
- * owner's resolved display name and the completion time of its last successful indexing run, as
- * returned by {@link KnowledgeLibraryService#listLibraries} - the domain counterpart of the
- * generated {@code LibraryListResponse}.
+ * A {@link KnowledgeLibrary} as {@link KnowledgeLibraryService#listLibraries} returns it.
  *
- * @param ownerName {@code null} when the owner (user or group) no longer exists or carries no
- *     display name.
- * @param lastIndexedAt {@code null} when the library has never completed an indexing run; failed or
- *     still-running runs never set it.
- * @param lastRunStatus the outcome of the newest run whatever it was, {@code null} when the library
- *     has never been indexed - the one thing {@code lastIndexedAt} cannot say, since a failed last
- *     run leaves it standing at the previous success.
- * @param succession the derived state "Nachfolge offen" (ADR-0036, Entscheidung 6), {@code null}
- *     while the library has a capable owner - the overview carries the marking as the detail view
- *     does, reduced to state and addressee by the mapper.
- * @param reach how far the library reaches right now, derived from its grants - the overview shows
- *     it as a badge instead of the former release level.
- * @param sourceBlock as {@link LibraryDetail#sourceBlock()}
+ * @param lastIndexedAt last successful completion; failed or running runs never set it
+ * @param lastRunStatus outcome of the newest run, {@code null} when never indexed
+ * @param succession "Nachfolge offen" (ADR-0036, Entscheidung 6), {@code null} with a capable owner
  */
 public record LibrarySummary(
     KnowledgeLibrary library,

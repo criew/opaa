@@ -53,28 +53,11 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 
 /**
- * Runs one test question through the real retrieval pipeline and hands on its explanation protocol
- * (ADR-0065, Entscheidung 8).
- *
- * <p>Three properties of this service are Baubedingung, not Ausbaustufe:
- *
- * <ul>
- *   <li><b>No search without a permission filter.</b> The scope is resolved through {@link
- *       LibraryAccessService} exactly as a chat query resolves it, then handed to the pipeline,
- *       which turns it into the {@code library_id} filter of every search stage. The diagnosis sets
- *       that filter differently from a chat query; it never omits it.
- *   <li><b>No chat is ever read.</b> The pipeline runs with an empty conversation history - there
- *       is no parameter on this service that could name an existing conversation.
- *   <li><b>The same retrieval a chat query runs.</b> The context comes from the same {@link
- *       RetrievalContextFactory} the chat path uses - production parameters and the rerank model
- *       role's current state. A diagnosis that differed from the real search in even one stage
- *       would answer "why these findings?" about findings no user ever got.
- *   <li><b>No reconstruction.</b> {@link RetrievalPipelineResult#explanation()} is passed through
- *       unchanged. Nothing here re-derives what a stage decided.
- * </ul>
- *
- * <p>Retrieval only: no answer is generated, so the run costs no answer-generation call and cannot
- * put a model's wording between the operator and what the search actually did.
+ * Runs one test question through the real retrieval pipeline and hands on its explanation
+ * (ADR-0065, Entscheidung 8). Never without permission filter (scope via {@link
+ * LibraryAccessService}); no chat is read; the context comes from the chat path's {@link
+ * RetrievalContextFactory}; {@link RetrievalPipelineResult#explanation()} passes unchanged. No
+ * answer is generated.
  */
 @Service
 public class SearchDiagnosisService {
@@ -238,13 +221,10 @@ public class SearchDiagnosisService {
   }
 
   /**
-   * The Suchbereich of a profile run in a space, and the protection that makes it admissible at all
-   * (ADR-0036 Entscheidung 7): the intersection of the space's libraries with the ones the profile
-   * may read, but only once the group reaches the space with at least {@link
-   * GroupSizeProperties#minimumGroupSize()} active accounts. The check runs <b>at the moment of the
-   * run</b>, not at selection: a group that was big enough yesterday may be a single person today,
-   * and a profile that names one person is a person context without its Vollmacht. Only a run that
-   * passes is protocolled - one entry, the group id as target, no person anywhere in it.
+   * Suchbereich of a profile run in a space (ADR-0036, Entscheidung 7): the space's libraries ∩ the
+   * profile's readable ones, only while the group reaches the space with at least {@link
+   * GroupSizeProperties#minimumGroupSize()} active accounts, checked at run time. Only a passing
+   * run is protocolled, with the group id as target and no person.
    */
   private Set<UUID> narrowToSpace(
       CurrentUser caller, DiagnosisQuery query, Set<UUID> readable, GroupDetail profile) {
@@ -263,9 +243,8 @@ public class SearchDiagnosisService {
   }
 
   /**
-   * One entry per run with a space context, never one per query, and never a person: {@code
-   * target_ref} carries the group id, so "kein Personenbezug im Protokoll" stays a property of the
-   * structure rather than of the payload (ADR-0036, Entscheidung 7).
+   * One entry per run with a space context, never per query and never naming a person: {@code
+   * target_ref} carries the group id (ADR-0036, Entscheidung 7).
    */
   private void recordProfileRun(
       CurrentUser caller, DiagnosisQuery query, GroupDetail profile, SpaceGroupContext context) {
@@ -347,9 +326,8 @@ public class SearchDiagnosisService {
   }
 
   /**
-   * Every chunk the run ever held, with the document it belongs to - taken from the verdicts
-   * themselves rather than recomputed from chunk metadata, so this mapping cannot disagree with the
-   * grouping the pipeline actually used.
+   * Every chunk the run held with its document, taken from the verdicts, so it matches the
+   * pipeline's own grouping.
    */
   private static Map<String, String> documentKeyByChunkId(RetrievalPipelineResult result) {
     Map<String, String> byChunkId = new HashMap<>();
@@ -422,19 +400,10 @@ public class SearchDiagnosisService {
   }
 
   /**
-   * The verdict on one specific document: in a locked area, outside the scope, never retrieved,
-   * displaced at a named stage, or selected. The stage named for a displaced document is the
-   * <b>last</b> one that dropped one of its chunks - see {@link TrackedDocumentVerdict}.
-   *
-   * <p>Resolved in the same rights and lock context the run searched in: a document outside {@code
-   * searchScope} is answered without its name and without its library, and a document in a
-   * diagnosegesperrte library is told apart from one the rights context may not read - calling the
-   * lock a Rechtefrage would be a wrong statement about a person (Leitplanke (e)).
-   *
-   * <p>{@link TrackedDocumentVerdict.Outcome#IN_LOCKED_AREA} follows from the library's lock state
-   * alone, never from the intersection of lock and target rights: an intersection would make the
-   * verdict differ between a person who may read the locked library and one who may not, and thus
-   * answer a question about that person the diagnosis refuses to answer.
+   * The verdict on one document; for a displaced one the <b>last</b> dropping stage ({@link
+   * TrackedDocumentVerdict}). Resolved in the run's rights and lock context: outside {@code
+   * searchScope} without name or library. {@link TrackedDocumentVerdict.Outcome#IN_LOCKED_AREA}
+   * follows from the lock alone, never from lock ∩ target rights (Leitplanke (e)).
    */
   private TrackedDocumentVerdict trackDocument(
       CurrentUser caller,
@@ -562,10 +531,8 @@ public class SearchDiagnosisService {
   public record PermissionProfile(UUID id, String name, int libraryCount) {}
 
   /**
-   * What one caller may choose as a diagnosis context: the organization's profiles, and the state
-   * of that caller's own "Sicht als" befugnis - which follows from no role. Holding one whose scope
-   * is currently too small is its own state: the interface has to say that rather than "Sie halten
-   * keine".
+   * What one caller may choose as a diagnosis context: the organization's profiles and the state of
+   * the caller's own "Sicht als" befugnis, including one whose scope is currently too small.
    */
   public record DiagnosisContextOptions(
       List<PermissionProfile> profiles, ImpersonationAvailability personContext) {

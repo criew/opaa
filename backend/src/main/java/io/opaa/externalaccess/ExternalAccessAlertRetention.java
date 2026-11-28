@@ -14,14 +14,8 @@ import org.springframework.stereotype.Component;
 
 /**
  * Deletes the mass-retrieval alerts of {@link ExternalAccessMassRetrievalAlarm} after a short,
- * fixed period - read or unread (ADR-0035).
- *
- * <p>This closes the one gap between the alert and the specification's promise. The count itself
- * lives in memory and is gone with its window, but the message has to be persisted or nobody would
- * ever see it - and a notification that stays forever is, sorted by its timestamp, precisely the
- * per-token history the specification rules out. The period is a constant, not a setting: it is not
- * an operating parameter but the bound that makes the alert compatible with "kein Verlauf". Acting
- * on an alert is a matter of days; anything beyond that is a record of behaviour.
+ * fixed period, read or unread (ADR-0035). The period is a constant: it is the bound that keeps the
+ * alerts from becoming a per-token history ("kein Verlauf").
  */
 @Component
 public class ExternalAccessAlertRetention {

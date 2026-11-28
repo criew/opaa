@@ -33,12 +33,8 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * The person's own access tokens (ADR-0035, Entscheidung 2): issue, list, revoke - the set of
- * libraries an issuance accepts, and the two channel values managing them needs.
- *
- * <p>There is deliberately <b>no update path</b>. The library selection of an issued token cannot
- * be changed - a change is a new token - so an attempt reaches no handler and is answered 405/404
- * by the framework rather than by a check someone could forget.
+ * The person's own access tokens (ADR-0035, Entscheidung 2): issue, list, revoke. There is no
+ * update path; an attempt is answered 405/404 by the framework.
  */
 @ConditionalOnFeature(Feature.EXTERNAL_ACCESS)
 @RestController

@@ -45,16 +45,11 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * The one erasure of a private library, for its owner's "Sofort löschen" and for the deletion run.
- * It first commits the marker, so no run starts and a running one ends at its next access to the
- * secret; while a run is still going it answers {@link Outcome#PENDING} and the next call
- * continues. Then, in one transaction, it deletes content, runs, references and the library, checks
- * that nothing of it is left and records the proof {@code PRIVATE_LIBRARY_ERASED} - or rolls back,
- * the marker staying for the next call. Repeatable: a library already gone is {@link
- * Outcome#ERASED}. Logs and proof name ids only, never a name or path; the proof tells of each kind
- * of content only whether there was any ({@link #NONE}/{@link #PRESENT}), the checks of what is
- * left stay exact. The proof's key of each reference holder it names for the event catalog itself
- * ({@link AuditPayloadKeys}).
+ * The one erasure of a private library, for "Sofort löschen" and the deletion run. Commits the
+ * marker first, so no run starts; while one still runs it answers {@link Outcome#PENDING}. Then one
+ * transaction deletes everything, checks nothing is left and records {@code
+ * PRIVATE_LIBRARY_ERASED}, or rolls back with the marker kept. Repeatable. Logs and proof name ids
+ * only, the proof per kind only {@link #NONE}/{@link #PRESENT}.
  */
 @Service
 public class PrivateLibraryErasure implements AuditPayloadKeys {

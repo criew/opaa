@@ -8,17 +8,11 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * What the filter interface needs for one person and one search scope: the Füllstand per filterable
- * core field with the entry condition applied, the Dokumentart values occurring in that scope and
- * the span of its Datum/Stand values. Built in the rights context of the asking person over the
- * libraries the next question would search - never a global aggregate (ADR-0024,
- * Rechte-Invariante).
+ * What the filter interface needs for one person and one search scope: Füllstand per filterable
+ * core field, occurring Dokumentart values and the Datum/Stand span. Built in the asking person's
+ * rights context over the libraries the next question would search, never globally (ADR-0024).
  *
- * @param totalDocuments indexed documents of the scope, the base of every share.
- * @param fields the two filterable fields in schema order.
- * @param documentTypes the Dokumentart values at least one document of the scope carries.
- * @param documentDateMin earliest Datum/Stand value in the scope, {@code null} without any.
- * @param documentDateMax latest, {@code null} without any.
+ * @param documentDateMin earliest Datum/Stand value, {@code null} without any; likewise the max.
  */
 public record MetadataFilterOptions(
     long totalDocuments,
@@ -57,12 +51,9 @@ public record MetadataFilterOptions(
   public record DocumentTypeOption(String code, String label, long documentCount) {}
 
   /**
-   * One filterable library field of the scope, with its own Füllstand and the values its documents
-   * actually carry. The base of {@link LibraryFieldOption#fillShare()} is the field's own library,
-   * not the whole scope: the field exists only there, and measuring it against libraries that
-   * cannot carry it would keep a well-maintained field of a small library permanently below the
-   * threshold. The offered values are an aggregate over documents and are therefore built in the
-   * rights context of the asking person - unlike the configured list, which is schema.
+   * One filterable library field of the scope with its own Füllstand and occurring values. The base
+   * of {@link LibraryFieldOption#fillShare()} is the field's own library, not the whole scope; the
+   * values are built in the asking person's rights context.
    */
   public record LibraryFieldOption(
       UUID libraryId,
@@ -95,11 +86,8 @@ public record MetadataFilterOptions(
   public record LibraryFieldValueOption(String code, String label, long documentCount) {}
 
   /**
-   * One filterable format field with the values the scope's documents actually carry. It is offered
-   * as soon as one document carries a value: a format field is filled deterministically for every
-   * document of its format and structurally absent for every other, so a share over a mixed bestand
-   * would measure the format mix rather than the metadata quality. The counts stay in the response
-   * so a person sees how large the filterable part of the scope is.
+   * One filterable format field with the values the scope's documents carry, offered as soon as one
+   * document carries a value (no fill threshold). The counts show the filterable part of the scope.
    */
   public record FormatFieldOption(
       FormatMetadataField field,

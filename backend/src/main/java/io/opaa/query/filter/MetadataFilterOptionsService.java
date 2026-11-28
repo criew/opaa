@@ -31,13 +31,10 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
 /**
- * The Füllstand and the offered values of the filterable core fields for one person's search scope
- * (ADR-0024): the scope is resolved by the same {@link SearchScopeResolver} a query uses - from the
- * chat's own settings, or for a chat not yet created from its space and the chip bar's {@code
- * useKnowledge}/{@code libraryIds}, always narrowed to what is associated and readable - and every
- * number is counted over that scope only. Without a chat and a space the scope is empty, like the
- * question's. No aggregate here ever exceeds the rights context of the asking person; the cache in
- * front keeps the same key.
+ * Füllstand and offered values of the filterable core fields for one person's search scope
+ * (ADR-0024), resolved by the same {@link SearchScopeResolver} a query uses and counted over that
+ * scope only. Without a chat and a space the scope is empty. No aggregate exceeds the asking
+ * person's rights.
  */
 @Service
 public class MetadataFilterOptionsService {

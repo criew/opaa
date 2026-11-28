@@ -157,9 +157,8 @@ public interface ExternalAccessTokenRepository extends JpaRepository<ExternalAcc
   int recordUseOn(@Param("id") UUID id, @Param("day") LocalDate day);
 
   /**
-   * Removes dead rows whose retention has run out. Bounded by {@code lapseRecordedAt} rather than
-   * by the expiry itself: the clock of the Loeschfrist starts when the token stopped working, and
-   * the row must outlive nothing but its own audit entry.
+   * Removes dead rows whose retention has run out, measured from {@code lapseRecordedAt}, when the
+   * token stopped working.
    */
   @Modifying
   @Query(

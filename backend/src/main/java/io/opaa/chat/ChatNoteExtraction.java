@@ -7,14 +7,9 @@ import java.util.Locale;
 import java.util.regex.Pattern;
 
 /**
- * The prompt of the Gesprächsnotiz condensation and the defensive parsing of its answer (ADR-0031)
- * - free of Spring and of the model call, so the rules below are testable without either.
- *
- * <p>Nothing here trusts the model's formatting: a leading bullet is stripped, a line whose kind
- * prefix is missing or unknown becomes {@link ChatNoteItemKind#ANTWORTFORM} (the kind that never
- * reaches the search, where a superfluous point does the least damage), a line longer than {@link
- * #MAX_TEXT_LENGTH} is shortened, and anything beyond {@link #MAX_POINTS_PER_TURN} lines is dropped
- * - a talkative message must not push the Rahmenangabe of turn 1 over the note's cap.
+ * Prompt and defensive answer parsing of the Gesprächsnotiz condensation (ADR-0031), free of
+ * Spring. A missing or unknown kind becomes {@link ChatNoteItemKind#ANTWORTFORM}, lines over {@link
+ * #MAX_TEXT_LENGTH} are shortened, lines beyond {@link #MAX_POINTS_PER_TURN} dropped.
  */
 public final class ChatNoteExtraction {
 
@@ -33,9 +28,8 @@ public final class ChatNoteExtraction {
       Pattern.compile("^[-*•]\\s+|^\\d+[.)]\\s+");
 
   /**
-   * Deliberately describes the output format instead of demonstrating it, for the same reason
-   * {@code QueryDecompositionService}'s prompt does: a small instruct model regularly returns an
-   * example sentence verbatim as if it were the answer.
+   * Describes the output format instead of demonstrating it, since a small instruct model returns
+   * example sentences verbatim.
    */
   static final String PROMPT_TEMPLATE =
       """

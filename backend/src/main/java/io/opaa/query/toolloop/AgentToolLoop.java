@@ -74,20 +74,11 @@ import org.springframework.stereotype.Service;
 import tools.jackson.databind.ObjectMapper;
 
 /**
- * The tool loop of an agent turn (ADR-0070). One run per request: it takes a place in the {@link
- * AgentWorkspace} before the first model call - a full workspace refuses the request, no run, no
- * partial result -, lets the model call the agent's switched-on tools until it answers or a limit
- * of the run is reached, and gives the place back at the end. A run ended at a limit answers with
- * what it has and a set-off end state, never with an error; a run that asks the person back ends
- * with the question as its answer. An agent with a plan step ends its first run with the plan,
- * without a tool; the person's next question to it starts the run that works the plan off.
- *
- * <p>The application executes the model's tool calls itself through a {@link ToolCallingManager}
- * rather than leaving them to a {@code ToolCallingAdvisor}: so it counts every call against the
- * run's limits before it runs. Citations are validated against the passages of all steps together:
- * a passage of step two stays citable in step four, an invented one is marked. The run never reads
- * the bestand except through the tools. What a tool opened for the run ({@link RunResource}, e.g. a
- * sandbox) hands its files over before the answer is kept and is closed when the run ends.
+ * The tool loop of an agent turn (ADR-0070). A run holds a place in the {@link AgentWorkspace}
+ * from before the first model call to its end (a full workspace refuses the request). Tool calls
+ * go through a {@link ToolCallingManager}, counted against the limits before running; a limit ends
+ * the run with what it has, never an error. Citations are validated against all steps' passages;
+ * {@link RunResource}s hand over their files before the answer is kept, then close.
  */
 @DataFlow("chat-model")
 @Service
@@ -605,12 +596,10 @@ class AgentToolLoop implements AgentTurnHandler {
   }
 
   /**
-   * The answer once more when {@code response} claims something is missing and the run's scope
-   * holds passages with the question's key terms that no step handed the model ({@link
-   * AbsenceRecheck}): they follow the answer as a message in the same loop, and the model answers
-   * once more without tools. The search is kept as a step of the run. {@code null} - the first
-   * answer stands - when there is nothing to recheck, the second answer is blank, or anything after
-   * the first answer fails; a reader that went away, a stopped run and a shutdown still end it.
+   * The answer once more when {@code response} claims something is missing and {@link
+   * AbsenceRecheck} finds unseen passages; the model answers once more without tools. {@code null}
+   * (first answer stands) when there is nothing to recheck, the second answer is blank or anything
+   * fails; a gone reader, a stopped run and a shutdown still end it.
    */
   private ChatResponse recheckAbsence(
       AgentTurn turn,

@@ -7,20 +7,11 @@ import java.net.URI;
 import java.util.UUID;
 
 /**
- * Parameters for {@link SourceConnectionTestService#test(SourceConnectionTest, CurrentUser)} -
- * replaces the generated {@code SourceConnectionTestRequest} at the service boundary, see AGENTS.md
- * "API &amp; DTO-Konvention".
+ * Parameters for {@link SourceConnectionTestService#test(SourceConnectionTest, CurrentUser)}.
  *
- * @param libraryId {@code null} for a standalone test; set to test an existing library's stored
- *     quellkonfiguration without resending a credential the caller does not know.
- * @param connectorSettings the connector settings the probe uses (ADR-0038), {@code null} for none
- *     - with {@code libraryId} the connector decides whether the stored ones stand in
- * @param connectionProfileId the profile the probe runs through; {@code null} for the library's
- *     current one, or without {@code libraryId} for its own address
- * @param privateLibrary without {@code libraryId}: probe the private library the caller would
- *     create through her connected account on {@code connectionProfileId}
- * @param pendingConnectionId without {@code libraryId}: the caller's pending source consent on
- *     {@code connectionProfileId} the probe signs in with, {@code null} for none
+ * @param libraryId {@code null} for a standalone test; set to probe stored credentials
+ * @param connectionProfileId {@code null}: the library's current one, without library own address
+ * @param privateLibrary without {@code libraryId}: probe via the caller's connected account
  */
 public record SourceConnectionTest(
     SourceType sourceType,

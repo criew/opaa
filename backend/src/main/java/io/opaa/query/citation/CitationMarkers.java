@@ -9,31 +9,17 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
- * Removes citation markers from a text: all of them on the way into the conversation window
- * (ADR-0031), only the malformed ones before an answer is evaluated and stored ({@link
- * CitationMarkerRepair}).
- *
- * <p><b>Only the marker and the whitespace it sat in.</b> The rest of the text comes back character
- * for character: the indentation of a YAML block, the nesting of a list, the two trailing spaces of
- * a hard Markdown line break. The window has to hold what the person read - the next turn is
- * answered against this text.
- *
- * <p><b>Well-formed markers survive persistence.</b> The persisted answer text is the truth for
- * footnotes, text anchors and the evidence drawer; only the copy that becomes conversation history
- * loses them, so a later turn cannot repeat a marker for a document that is no longer in context.
- *
- * <p>Removed, not replaced by a short form: a short form would be imitated by the model as the
- * citation format, and {@link CitationValidator} would then find no marker at all.
+ * Removes citation markers: all on the way into the conversation window (ADR-0031), only malformed
+ * ones before an answer is stored ({@link CitationMarkerRepair}). Only the marker and its
+ * surrounding whitespace go; the rest of the text comes back character for character. Markers are
+ * removed, not shortened, so the model cannot imitate a short form.
  */
 public final class CitationMarkers {
 
   /**
-   * A run of one or more markers together with the horizontal whitespace it sits in, and the line
-   * end when nothing follows it on that line. Built on {@link CitationMarker#CLAIMED_PATTERN}, so a
-   * malformed marker is part of a run like a well-formed one. Matching the surroundings as part of
-   * the marker is what keeps the removal local: no pass ever runs over the rest of the text. The
-   * pattern starts at the first marker; {@link #strip} walks back over the whitespace before it, so
-   * no match attempt scans a run of blanks that no marker follows.
+   * A run of one or more (also malformed) markers with its horizontal whitespace and, when nothing
+   * follows, the line end. Starts at the first marker; {@link #strip} walks back over leading
+   * whitespace.
    */
   private static final Pattern MARKER_RUN =
       Pattern.compile(

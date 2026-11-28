@@ -138,10 +138,9 @@ public interface ChatPersonalMarkRepository
   void deleteIfUnmarked(@Param("chatId") UUID chatId, @Param("userId") UUID userId);
 
   /**
-   * Moves every chat whose last activity, whose return from the archive and whose space's cleanup
-   * start all lie before {@code cutoff} into its author's chat archive, unless the author pinned or
-   * archived it already - also when that happens concurrently, so a pin never makes the statement
-   * fail. Only spaces with the automatic chat cleanup switched on take part.
+   * Moves every chat whose last activity, return from the archive and space cleanup start all lie
+   * before {@code cutoff} into its author's archive, unless pinned or archived (also concurrently),
+   * only in spaces with the automatic cleanup on.
    *
    * @return the number of chats archived
    */

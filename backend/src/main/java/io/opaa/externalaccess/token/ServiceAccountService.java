@@ -37,12 +37,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * The system administration's side of service accounts (ADR-0035, Entscheidung 7): create, change,
- * deactivate, and issue, list and revoke their tokens. Only the controller calls it, and it is
- * {@code SYSTEM_ADMIN} only there.
- *
- * <p>What it deliberately does not do: give a service account a library. That is the consent of the
- * library administration ({@link ServiceAccountConsentService}), and a token carries no selection
- * of its own. Audit entries name accounts and tokens by id, never by their free text.
+ * deactivate, issue, list and revoke tokens; {@code SYSTEM_ADMIN} only. Libraries come only from
+ * {@link ServiceAccountConsentService}. Audit names accounts and tokens by id, never free text.
  */
 @Service
 public class ServiceAccountService {

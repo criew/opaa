@@ -26,13 +26,11 @@ public interface Sandboxes {
   long MAX_OUTPUT_FILE_BYTES = 10L * 1024 * 1024;
 
   /**
-   * Starts a sandbox for one caller. The server removes it after {@code lifetime} (capped by the
-   * server's own maximum) even when {@link SandboxSession#close()} never runs.
+   * Starts a sandbox for one caller. The server removes it after {@code lifetime} (capped by its
+   * own maximum) even when {@link SandboxSession#close()} never runs.
    *
-   * @param readyWithin how long the caller waits for the sandbox to answer; past it the sandbox is
-   *     deleted and the call fails.
-   * @throws SandboxException when the sandbox server fails, cannot be reached or the sandbox is not
-   *     ready in time.
+   * @param readyWithin past it the sandbox is deleted and the call fails.
+   * @throws SandboxException when the server fails, is unreachable or the sandbox is not ready
    */
   SandboxSession open(Duration lifetime, Duration readyWithin);
 }

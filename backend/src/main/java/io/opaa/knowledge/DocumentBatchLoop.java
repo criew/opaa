@@ -7,19 +7,10 @@ import java.util.UUID;
 import java.util.function.Function;
 
 /**
- * The chargen loop of a resumable run over documents. Selection and processing unit are the
- * caller's; the loop owns only the mechanics every such run needs.
- *
- * <p><b>Every call terminates and every call makes progress.</b> A candidate the unit cannot
- * advance right now stays in the candidate set on purpose - nothing about it is falsified in the
- * database to hide it - so the loop scans past it with an offset instead of reselecting it forever,
- * and gives up for this call after {@link #MAX_SKIP_SCAN_FACTOR} times the batch size. The next
- * call starts over and reaches further only if earlier candidates became advanceable meanwhile. A
- * unit may also end the call outright by reporting the stop outcome of the overload below.
- *
- * <p>The loop holds no transaction: whether one unit, one batch or the whole run commits together
- * is the caller's decision. Every caller today commits per document, which is what makes an
- * interrupted run keep what it has done.
+ * The batch loop of a resumable run over documents; selection and processing unit are the caller's.
+ * Every call terminates and makes progress: a candidate that cannot advance stays selected and is
+ * skipped by offset, up to {@link #MAX_SKIP_SCAN_FACTOR} times the batch size per call. A unit may
+ * end the call with the stop outcome. Holds no transaction; the caller decides commit granularity.
  */
 public final class DocumentBatchLoop {
 

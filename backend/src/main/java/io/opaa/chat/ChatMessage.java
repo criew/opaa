@@ -14,23 +14,10 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 /**
- * One persisted question/answer turn of a {@link Chat}. The source of truth for conversation memory
- * - see {@code QueryService} - replacing the purely in-memory, TTL-evicted {@code
- * CaffeineChatMemoryRepository} for chats that have a persisted chat id; that cache may remain in
- * front of it as a pure read optimisation.
- *
- * <p>{@link #sources} is stored as a raw JSON string (the {@code chat_messages.sources} column is
- * {@code json}), shaped like {@link ChatSource} - it is (de)serialized by {@code ChatService}, not
- * mapped field by field here, so this entity does not need a dependency on the generated API DTOs.
- * {@link ChatSource}'s own Javadoc documents the resulting wire-compatibility invariant: its field
- * names deliberately match the generated {@code SourceReference}'s {@code @JsonProperty} names, so
- * rows holding serialized {@code SourceReference} JSON deserialize unchanged.
- *
- * <p>{@link #sequence} is an application-assigned, per-chat ordinal, strictly monotonically
- * increasing - gaps are possible after a deletion, duplicates are not. {@code created_at} alone is
- * not a reliable ordering for two messages of the same turn written moments apart, so every read
- * orders by {@code (chat_id, sequence)}, never by {@code created_at} alone. {@code
- * uk_chat_messages_chat_sequence} enforces uniqueness at the database level too.
+ * One persisted question/answer turn of a {@link Chat}, the source of truth for conversation
+ * memory. {@link #sources} is raw JSON shaped like {@link ChatSource}. {@link #sequence} is a
+ * per-chat ordinal, strictly increasing (gaps possible, enforced unique by {@code
+ * uk_chat_messages_chat_sequence}); every read orders by it, never by {@code created_at} alone.
  */
 @Entity
 @Table(name = "chat_messages")

@@ -24,14 +24,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * The one sandbox of a run (ADR-0073), shared by every sandbox tool of the run: {@code run_code}
- * and {@code fill_template} work in the same directory. {@link #finish()} takes as the asker's
- * attachments the files of the output directory whose name a tool that ran here admits ({@link
- * #admit}), and the files a tool read back itself ({@link #claim}); each one through every check of
- * an ordinary upload, a DOCX also through the check for active content. A file that cannot be read
- * back or that a check refuses is left out and counted in the log, without name, and never fails
- * the answer. {@link #close()} deletes the sandbox and appends one entry to the sandbox log: counts
- * and sizes, no script and no file name.
+ * The one sandbox of a run (ADR-0073), shared by every sandbox tool. {@link #finish()} takes the
+ * {@link #admit admitted} and {@link #claim claimed} files as attachments through every upload
+ * check; a refused file is left out and counted without name, never failing the answer. {@link
+ * #close()} deletes the sandbox and logs counts and sizes, no script and no file name.
  */
 final class RunSandbox implements RunResource {
 

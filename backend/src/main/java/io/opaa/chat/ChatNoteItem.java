@@ -12,19 +12,10 @@ import java.time.Instant;
 import java.util.UUID;
 
 /**
- * One persisted point of a {@link Chat}'s Gesprächsnotiz (ADR-0031): a single sentence condensed
- * from a user message of this chat, never from an answer.
- *
- * <p>{@link #position} is an application-assigned, per-chat ordinal, strictly increasing and never
- * reused - the same shape {@link ChatMessage#getSequence()} has and for the same reason: {@code
- * created_at} alone cannot order two points condensed from the same turn, and the note's cap drops
- * the <em>oldest</em> point, which needs a total order. {@code uk_chat_note_items_chat_position}
- * enforces it in the database too, so two concurrent condensations cannot both claim one position.
- *
- * <p>{@code organization_id} is deliberately absent from this class: a BEFORE INSERT trigger
- * derives it from the row's own {@code chat_id}, exactly as for {@code chat_library_references} -
- * see {@link Chat#getReferencedLibraryIds()}'s Javadoc for why that value must not be
- * application-settable.
+ * One persisted Gesprächsnotiz point of a {@link Chat} (ADR-0031), condensed from a user message.
+ * {@link #position} is a per-chat ordinal, strictly increasing and never reused, unique via {@code
+ * uk_chat_note_items_chat_position}. {@code organization_id} is set by a trigger from {@code
+ * chat_id}, never by the application (see {@link Chat#getReferencedLibraryIds()}).
  */
 @Entity
 @Table(name = "chat_note_items")

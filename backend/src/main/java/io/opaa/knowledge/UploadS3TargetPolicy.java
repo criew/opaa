@@ -9,11 +9,9 @@ import java.util.Locale;
 import software.amazon.awssdk.http.SdkHttpRequest;
 
 /**
- * The target check of the upload storage's client (ADR-0030, Entscheidung 8), after {@code
- * OidcAddressPolicy}: the configured endpoint is always allowed - by scheme, host <em>and</em>
- * port, so the exception releases exactly the one address the operator named and not the loopback
- * for every local service - and under virtual-host addressing the bucket's own host name on it.
- * Every other target passes the {@link TargetAddressValidator} built from {@code
+ * Target check of the upload storage's client (ADR-0030, Entscheidung 8): the configured endpoint
+ * (scheme, host <em>and</em> port) and, under virtual-host addressing, its bucket host are allowed;
+ * every other target passes the {@link TargetAddressValidator} of {@code
  * opaa.upload.s3.target-validation}.
  */
 final class UploadS3TargetPolicy implements S3RequestGuard.TargetPolicy {

@@ -8,14 +8,9 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 /**
- * The daily run of the Fremdzugangsfreigabe at 03:40 server time - off business hours, after the
- * local token cleanup. The scheduled-run lock lets one instance run it per night, and both services
- * claim each release under a row lock, so a second run sends and records nothing twice; the
- * schedule only decides when, the two services decide what.
- *
- * <p>The reminder runs before the expiry, in the same tick and deliberately in this order: a
- * release expiring today should have been announced while it still ran, not be reminded about after
- * it already stopped.
+ * Daily run of the Fremdzugangsfreigabe at 03:40 server time, one instance per night under the
+ * scheduled-run lock (ADR-0053); the services claim releases under a row lock. The reminder runs
+ * before the expiry, so a release expiring today was still announced.
  */
 @ConditionalOnFeature(Feature.EXTERNAL_ACCESS)
 @Component

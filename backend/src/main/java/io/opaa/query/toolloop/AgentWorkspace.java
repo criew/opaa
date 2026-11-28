@@ -13,17 +13,11 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * The workspace in front of the agent loop (ADR-0070, Entscheidung 6): one reservation per running
- * run in the database, carrying the person who started it, valid until a deadline taken from the
- * database clock, so the capacity holds across every instance (ADR-0053) and a crashed instance's
- * places free themselves. A reservation is taken under the lock of the fixed row of {@code
- * agent_workspace}: without it two requests under {@code READ COMMITTED} could both count a free
- * place and overbook. Unlike the caps of ADR-0053, Entscheidung 12, the workspace fails closed -
- * without the database there is no run anyway.
- *
- * <p>The reservation also carries the stop mark of a streamed run: the hash of its cancel token and
- * when the person asked to stop. Any instance sets it; the running one reads it before each tool
- * call and model call.
+ * The workspace in front of the agent loop (ADR-0070, Entscheidung 6): one database reservation per
+ * run, valid until a database-clock deadline, so capacity holds across instances (ADR-0053) and a
+ * crashed instance's places expire. Taken under the lock of the fixed {@code agent_workspace} row
+ * to prevent overbooking; fails closed. Also carries the stop mark (cancel-token hash) any instance
+ * sets.
  */
 @Component
 class AgentWorkspace implements AgentRunCancellation {

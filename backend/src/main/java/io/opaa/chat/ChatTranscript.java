@@ -14,14 +14,10 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * A chat as an export reads it: title, then every turn in order with its text and, for an answer,
- * the sources it cites. Each well-formed citation marker becomes a footnote {@code [n]} numbered
- * like the chat numbers it (first appearance per {@code documentId#chunk}); malformed markers are
- * dropped, never shown raw. Cited sources without a marker in the text follow without a number. The
- * Gesprächsnotiz comes along as its points' texts, oldest first.
- *
- * <p>Every pattern here scans a bounded stretch per match attempt (a marker stops at the next
- * opening bracket or line end), so preparing a transcript stays linear in the text.
+ * A chat as an export reads it. Well-formed citation markers become footnotes {@code [n]} numbered
+ * by first appearance per {@code documentId#chunk}; malformed ones are dropped; cited sources
+ * without a marker follow unnumbered. Every pattern scans a bounded stretch, so preparation stays
+ * linear.
  */
 record ChatTranscript(
     String title, Instant createdAt, List<String> notePoints, List<Entry> entries) {

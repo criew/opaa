@@ -32,15 +32,10 @@ import org.springframework.transaction.support.TransactionOperations;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * The reminders of a service account (ADR-0035, Entscheidung 7): before one of its tokens expires -
- * the lead times of a personal token - and before a library's consent to it ends - the lead of the
- * Fremdzugangsfreigabe, a setting of the external AI tools. Each goes to the responsible person and
- * to the system administration of the account's organization; without a usable responsible person,
- * to the administration alone.
- *
- * <p>Sent once per token and lead, and once per consent row: the claim is written in the
- * transaction that queues the mails, so a second run - on another instance - finds it claimed. A
- * moved end is a new consent row and earns a fresh reminder.
+ * Reminders of a service account (ADR-0035, Entscheidung 7) before a token expires or a consent
+ * ends, to the responsible person and the organization's system administration. Once per token and
+ * lead and per consent row: claimed in the mail-queuing transaction, so a run on another instance
+ * finds it.
  */
 @ConditionalOnFeature(Feature.EXTERNAL_ACCESS)
 @Component

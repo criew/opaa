@@ -13,12 +13,10 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 /**
- * The tables of {@link LockedAccountChatCleanupService}: the moment from which the period may
- * count, the holds and their requests, and the reading of which accounts are due. Two locks start a
- * period, each of {@link LockSource}: the administration's lock of a local account ({@code
- * local_credentials.locked_reason = 'ADMIN'}) and the directory sync's lock of a provider account
- * ({@code users.directory_locked_at}); an open anlassbezogene Klärung suspends it with the rule of
- * the account deletion ({@code UserRepository#countDeletionBlockers}).
+ * Tables of {@link LockedAccountChatCleanupService}. Two locks ({@link LockSource}) start a period:
+ * the administration's ({@code local_credentials.locked_reason = 'ADMIN'}) and the directory sync's
+ * ({@code users.directory_locked_at}); an open Klärung suspends it ({@code
+ * UserRepository#countDeletionBlockers}).
  */
 @Repository
 class LockedAccountChatCleanupStore {

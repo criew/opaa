@@ -40,16 +40,11 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * Deletes the chats of local accounts locked by the administration and of provider accounts locked
- * by the directory sync once the period after the lock ran out (ADR-0066, Entscheidung 8), and
- * holds that deletion per local account: one administrator requests a hold with a purpose of a
- * closed list, a second one approves it, and it ends by itself after the maximum duration of {@link
- * LockedAccountChatCleanupHoldProperties}. A lock for inactivity or failed sign-ins starts nothing;
- * an account held or named by an open Klärung keeps its chats until that ends. One run deletes at
- * most {@link #MAX_CHATS_PER_RUN} chats in batches of their own transaction; the rest follows the
- * next night. The log names totals only, the audit one entry per account and run without a count;
- * each run also names how many accounts become due within {@link #PREVIEW}, so the operation sees a
- * wave after a mass lock in advance.
+ * Deletes the chats of administratively or directory-locked accounts once the period ran out
+ * (ADR-0066, Entscheidung 8); a hold needs a second administrator's approval and ends after the
+ * maximum duration. Inactivity or sign-in locks start nothing; an open Klärung blocks. At most
+ * {@link #MAX_CHATS_PER_RUN} per run in batches of own transactions. Log totals only; one audit
+ * entry per account and run.
  */
 @Service
 public class LockedAccountChatCleanupService {
@@ -250,9 +245,8 @@ public class LockedAccountChatCleanupService {
   }
 
   /**
-   * Files a request to hold the deletion for the account, or to extend the running hold, with a
-   * purpose of the closed list and a reason. It holds nothing until a second administrator approves
-   * it ({@link #approveHold}).
+   * Files a request to hold the deletion for the account, or to extend the running hold. It holds
+   * nothing until a second administrator approves it ({@link #approveHold}).
    *
    * @throws ValidationException without purpose or with a reason too short or too long
    * @throws ConflictException while a request for the account is pending
@@ -278,15 +272,12 @@ public class LockedAccountChatCleanupService {
   }
 
   /**
-   * Approves the pending request by a second administrator: the hold takes effect, or the running
-   * hold is extended, until now plus the maximum duration in force. The approval binds to the
-   * request {@code actor} saw, named by its {@code seenRequestedAt}, so a request withdrawn and
-   * filed anew in between is never approved unseen.
+   * Approves the pending request seen by {@code actor} ({@code seenRequestedAt}): the hold takes
+   * effect or is extended until now plus the maximum duration.
    *
    * @throws NotFoundException without a pending request
    * @throws ValidationException when {@code actor} filed the request (Selbstfreigabe)
-   * @throws ConflictException when the pending request is not the one seen, or is older than {@link
-   *     #REQUEST_VALID_FOR}
+   * @throws ConflictException when not the request seen, or older than {@link #REQUEST_VALID_FOR}
    */
   @Transactional
   public LockedAccountChatCleanup approveHold(

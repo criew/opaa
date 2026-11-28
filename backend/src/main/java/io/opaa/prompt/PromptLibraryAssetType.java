@@ -9,12 +9,9 @@ import io.opaa.permission.AssetType;
 import org.springframework.stereotype.Component;
 
 /**
- * The prompt library's declaration on the asset shell. It restricts no reach: a prompt binds no
- * knowledge, so every release level and the listing are open to its managers.
- *
- * <p>Active only while {@link Feature#PROMPT_LIBRARIES} is on; switched off, the type stays
- * registered so ownership transfer, group and account removal and the audit keep handling existing
- * prompt libraries.
+ * The prompt library's declaration on the asset shell; it restricts no reach. Active only while
+ * {@link Feature#PROMPT_LIBRARIES} is on; switched off, the type stays registered so ownership
+ * transfer, removals and audit still handle existing prompt libraries.
  */
 @Component
 class PromptLibraryAssetType implements AssetTypeDefinition {

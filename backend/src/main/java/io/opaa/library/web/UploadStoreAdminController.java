@@ -28,15 +28,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Admin-only maintenance of the storage of uploaded originals, {@code SYSTEM_ADMIN} only - the same
- * access bar {@link IndexingAdminController} establishes, and the same organization scoping: the
- * library comes from the request, the organization always from the caller.
- *
- * <p>The cleanup of orphaned originals is two calls, never one (ADR-0030 "Konsequenzen"): reporting
- * changes nothing and is not audited, deleting removes only the locators it is handed and leaves
- * exactly one audit event per call, executed or rejected. That holds for both runs - the one inside
- * a library and the one over the organization's whole storage area, which reaches the originals of
- * a library that was deleted before they were.
+ * Maintenance of the upload storage, {@code SYSTEM_ADMIN} only; the organization always comes from
+ * the caller. Orphan cleanup is two calls (ADR-0030): reporting is not audited, deleting removes
+ * only the given locators and writes exactly one audit event per call, executed or rejected.
  */
 @RestController
 @RequestMapping("/api/v1/admin/upload-store")

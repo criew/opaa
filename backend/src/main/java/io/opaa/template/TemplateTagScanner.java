@@ -13,17 +13,11 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Reads the placeholders of a template text written in the tag syntax of {@code docxtpl} ({@code {{
- * … }}}, {@code {% for … %}}, {@code {% if … %}}, with the paragraph and row modifiers {@code p},
- * {@code tr}, {@code tc}, {@code r}). It only reads the tags as text: nothing is evaluated, and no
- * template engine runs in the backend - filling happens in the sandbox alone.
- *
- * <p>Checks that every {@code for} and {@code if} is closed in order, and that a tag uses only what
- * fields, lists and conditions need: the statements of {@link #STATEMENTS}, the filters of {@link
- * #FILTERS} and the tests of {@link #TESTS} with constant arguments, no call of a function or
- * method, no assignment, no recursive loop, no multiplication, division or modulo, no slice, no
- * dict and no name, attribute or key that starts with an underscore. The filling script checks the
- * same on Jinja's syntax tree; refusing here tells the author at upload.
+ * Reads {@code docxtpl} placeholders ({@code {{ … }}}, {@code {% for/if … %}}, modifiers {@code p},
+ * {@code tr}, {@code tc}, {@code r}) as text, evaluating nothing. Checks blocks close in order and
+ * tags use only {@link #STATEMENTS}, {@link #FILTERS} and {@link #TESTS} with constant arguments:
+ * no calls, assignments, recursion, {@code * / %}, slices, dicts or underscore names. The filling
+ * script checks the same on Jinja's tree.
  */
 final class TemplateTagScanner {
 
