@@ -25,7 +25,7 @@ export default function ChangeImpactNotice({
   // Only the answer to the current operation is shown, so nothing has to be cleared synchronously.
   const { data, error } = useLoad(
     () => getMetadataChangeImpact(libraryId, fieldKey, change, valueCode),
-    [libraryId, fieldKey, change, valueCode],
+    [libraryId, fieldKey, change, valueCode ?? ''],
   )
   const impact = data ?? null
   const failed = error !== null
