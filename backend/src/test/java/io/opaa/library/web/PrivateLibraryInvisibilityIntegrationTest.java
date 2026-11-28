@@ -39,6 +39,7 @@ import io.opaa.permission.GroupSizeProperties;
 import io.opaa.searchadmin.SearchStatusProbes;
 import io.opaa.searchadmin.SearchStatusService;
 import io.opaa.space.SpaceAssetAssociationService;
+import io.opaa.test.BareLibraries;
 import io.opaa.test.ConnectorReleases;
 import io.opaa.test.OpaaIntegrationTest;
 import io.opaa.test.OwnLibraryFixtures;
@@ -1239,14 +1240,8 @@ class PrivateLibraryInvisibilityIntegrationTest {
             values.serverInstructions(),
             values.releaseReminderLeadDays()));
     UUID shared = UUID.randomUUID();
-    jdbc.update(
-        "WITH shell AS (INSERT INTO assets (id, asset_type, organization_id, name, owner_type,"
-            + " owner_user_id) VALUES (?, 'KNOWLEDGE_LIBRARY', ?, 'Freigegebene Ablage', 'USER', ?)"
-            + " RETURNING id, organization_id) INSERT INTO knowledge_libraries (id,"
-            + " organization_id, source_type) SELECT id, organization_id, 'UPLOAD' FROM shell",
-        shared,
-        Organization.DEFAULT_ID,
-        devUser);
+    BareLibraries.insertUpload(
+        jdbc, shared, Organization.DEFAULT_ID, "Freigegebene Ablage", devUser);
     libraries.add(shared);
     jdbc.update(
         "INSERT INTO asset_grants (id, asset_type, asset_id, organization_id, subject_type,"

@@ -25,6 +25,7 @@ import io.opaa.externalaccess.security.ExternalAccessTokenAuthenticationFilter;
 import io.opaa.knowledge.KnowledgeLibraryRepository;
 import io.opaa.library.LibraryExternalAccessService;
 import io.opaa.organization.Organization;
+import io.opaa.test.BareLibraries;
 import io.opaa.test.OpaaIntegrationTest;
 import jakarta.servlet.http.HttpServletRequest;
 import java.sql.Timestamp;
@@ -213,14 +214,8 @@ class ServiceAccountIntegrationTest {
     UUID foreignOwner = users.save(foreigner).getId();
     UUID foreignLibrary = UUID.randomUUID();
     try {
-      jdbc.update(
-          "WITH shell AS (INSERT INTO assets (id, asset_type, organization_id, name, owner_type,"
-              + " owner_user_id) VALUES (?, 'KNOWLEDGE_LIBRARY', ?, 'Fremde Bibliothek', 'USER',"
-              + " ?) RETURNING id, organization_id) INSERT INTO knowledge_libraries (id,"
-              + " organization_id, source_type) SELECT id, organization_id, 'UPLOAD' FROM shell",
-          foreignLibrary,
-          foreignOrganization,
-          foreignOwner);
+      BareLibraries.insertUpload(
+          jdbc, foreignLibrary, foreignOrganization, "Fremde Bibliothek", foreignOwner);
       consentRowByHand(foreignLibrary);
 
       assertThat(searchableLibraries(rawValue)).containsExactly(consentedLibraryId.toString());

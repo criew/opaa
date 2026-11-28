@@ -26,6 +26,7 @@ import io.opaa.space.Space;
 import io.opaa.space.SpaceMembership;
 import io.opaa.space.SpaceMembershipRepository;
 import io.opaa.space.SpaceRepository;
+import io.opaa.test.BareLibraries;
 import io.opaa.test.OpaaMockedDocumentServiceIntegrationTest;
 import io.opaa.test.OwnOrganizationFixtures;
 import java.time.Instant;
@@ -122,24 +123,9 @@ class ChatServiceIntegrationTest {
   /** A library {@code readerId} may actually read - i.e. also holds an explicit grant on. */
   private UUID createLibrary(UUID readerId) {
     UUID id = UUID.randomUUID();
-    jdbcTemplate.update(
-        "WITH shell AS (INSERT INTO assets (id, asset_type, organization_id, name, owner_type,"
-            + " owner_user_id) VALUES (?, 'KNOWLEDGE_LIBRARY', ?, 'Testbibliothek', 'USER', ?)"
-            + " RETURNING id, organization_id) INSERT INTO knowledge_libraries (id,"
-            + " organization_id, source_type) SELECT id, organization_id, 'UPLOAD' FROM shell",
-        id,
-        organizationA,
-        readerId);
     // Ownership alone does not grant read access - LibraryAccessService#readableLibraryIds only
     // ever consults asset_grants (plus group grants and ORGANIZATION visibility).
-    jdbcTemplate.update(
-        "INSERT INTO asset_grants (id, asset_type, asset_id, organization_id, subject_type,"
-            + " subject_user_id, role, created_at, updated_at)"
-            + " VALUES (?, 'KNOWLEDGE_LIBRARY', ?, ?, 'USER', ?, 'OWNER', now(), now())",
-        UUID.randomUUID(),
-        id,
-        organizationA,
-        readerId);
+    BareLibraries.insertOwnedUpload(jdbcTemplate, id, organizationA, "Testbibliothek", readerId);
     return id;
   }
 

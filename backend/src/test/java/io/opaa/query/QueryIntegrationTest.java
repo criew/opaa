@@ -25,6 +25,7 @@ import io.opaa.retrieval.KnowledgeRetrieval;
 import io.opaa.retrieval.RetrievalContextFactory;
 import io.opaa.retrieval.context.NeighborChunkExpansion;
 import io.opaa.retrieval.ranking.ChunkEmbeddingLookup;
+import io.opaa.test.BareLibraries;
 import io.opaa.test.OpaaMockedChatModelIntegrationTest;
 import java.util.ArrayList;
 import java.util.List;
@@ -120,22 +121,8 @@ class QueryIntegrationTest {
         "query-it@example.com",
         "Query IT User",
         DEFAULT_ORGANIZATION_ID);
-    jdbcTemplate.update(
-        "WITH shell AS (INSERT INTO assets (id, asset_type, organization_id, name, owner_type,"
-            + " owner_user_id) VALUES (?, 'KNOWLEDGE_LIBRARY', ?, 'IT-Bibliothek', 'USER', ?)"
-            + " RETURNING id, organization_id) INSERT INTO knowledge_libraries (id,"
-            + " organization_id, source_type) SELECT id, organization_id, 'UPLOAD' FROM shell",
-        libraryId,
-        DEFAULT_ORGANIZATION_ID,
-        userId);
-    jdbcTemplate.update(
-        "INSERT INTO asset_grants (id, asset_type, asset_id, organization_id, subject_type, subject_user_id,"
-            + " role, created_at, updated_at)"
-            + " VALUES (?, 'KNOWLEDGE_LIBRARY', ?, ?, 'USER', ?, 'OWNER', now(), now())",
-        UUID.randomUUID(),
-        libraryId,
-        DEFAULT_ORGANIZATION_ID,
-        userId);
+    BareLibraries.insertOwnedUpload(
+        jdbcTemplate, libraryId, DEFAULT_ORGANIZATION_ID, "IT-Bibliothek", userId);
   }
 
   @AfterEach
@@ -480,13 +467,11 @@ class QueryIntegrationTest {
         "other@example.com",
         "Other Owner",
         DEFAULT_ORGANIZATION_ID);
-    jdbcTemplate.update(
-        "WITH shell AS (INSERT INTO assets (id, asset_type, organization_id, name, owner_type,"
-            + " owner_user_id) VALUES (?, 'KNOWLEDGE_LIBRARY', ?, 'Verschlossene Bibliothek', 'USER', ?)"
-            + " RETURNING id, organization_id) INSERT INTO knowledge_libraries (id,"
-            + " organization_id, source_type) SELECT id, organization_id, 'UPLOAD' FROM shell",
+    BareLibraries.insertUpload(
+        jdbcTemplate,
         closedLibraryId,
         DEFAULT_ORGANIZATION_ID,
+        "Verschlossene Bibliothek",
         otherOwnerId);
 
     var doc =
@@ -569,14 +554,8 @@ class QueryIntegrationTest {
     // actually runs on this permission-filtered candidate pool rather than every granted document
     // holding exactly one chunk (the shape DocumentCompletion is a no-op for).
     UUID ungrantedLibraryId = UUID.randomUUID();
-    jdbcTemplate.update(
-        "WITH shell AS (INSERT INTO assets (id, asset_type, organization_id, name, owner_type,"
-            + " owner_user_id) VALUES (?, 'KNOWLEDGE_LIBRARY', ?, 'Fremde Bibliothek', 'USER', ?)"
-            + " RETURNING id, organization_id) INSERT INTO knowledge_libraries (id,"
-            + " organization_id, source_type) SELECT id, organization_id, 'UPLOAD' FROM shell",
-        ungrantedLibraryId,
-        DEFAULT_ORGANIZATION_ID,
-        userId);
+    BareLibraries.insertUpload(
+        jdbcTemplate, ungrantedLibraryId, DEFAULT_ORGANIZATION_ID, "Fremde Bibliothek", userId);
 
     List<Document> chunks = new ArrayList<>();
     for (int i = 0; i < 250; i++) {
@@ -718,14 +697,8 @@ class QueryIntegrationTest {
   @Test
   void queryFiltersEveryDecomposedSubQuerysSimilaritySearchByTheSameGrantedLibrary() {
     UUID ungrantedLibraryId = UUID.randomUUID();
-    jdbcTemplate.update(
-        "WITH shell AS (INSERT INTO assets (id, asset_type, organization_id, name, owner_type,"
-            + " owner_user_id) VALUES (?, 'KNOWLEDGE_LIBRARY', ?, 'Fremde Bibliothek', 'USER', ?)"
-            + " RETURNING id, organization_id) INSERT INTO knowledge_libraries (id,"
-            + " organization_id, source_type) SELECT id, organization_id, 'UPLOAD' FROM shell",
-        ungrantedLibraryId,
-        DEFAULT_ORGANIZATION_ID,
-        userId);
+    BareLibraries.insertUpload(
+        jdbcTemplate, ungrantedLibraryId, DEFAULT_ORGANIZATION_ID, "Fremde Bibliothek", userId);
 
     List<Document> chunks = new ArrayList<>();
     for (int i = 0; i < 250; i++) {
