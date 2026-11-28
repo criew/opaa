@@ -18,10 +18,9 @@ const TITLE_ID = 'quick-tour-hint-title'
 const TEXT_ID = 'quick-tour-hint-text'
 
 /**
- * The invitation of an empty chat, a modal dialog over a blurred page; nothing else opens on its
- * own. Only an answer closes it - "Rundgang starten", "Nicht jetzt" or Escape (like "Nicht jetzt"),
- * never a click beside it - and every answer sets the marker for good. Built on Modal like the
- * tour, because the dialogs of shared/ui/dialog close on a click beside them.
+ * The modal invitation of an empty chat. Only an answer closes it ("Rundgang starten",
+ * "Nicht jetzt", Escape), never a backdrop click, which is why it uses Modal directly; every
+ * answer sets the marker for good.
  */
 export default function QuickTourHint() {
   const visible = useQuickTourHintVisible()

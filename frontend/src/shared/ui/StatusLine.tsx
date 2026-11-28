@@ -20,21 +20,16 @@ interface StatusLineProps {
   tone?: StatusTone
   /** `h2` or `h3` where the line opens a section; a plain line by default. */
   component?: 'h2' | 'h3' | 'p'
-  /**
-   * Names the line as a landmark, where it stands for a state a reader should be able to jump to
-   * („Versandstatus"). Without this name the line is just text - the frame that used to make it
-   * a named area is gone, the semantics must not be.
-   */
+  /** Names the line as a landmark for a state a reader should be able to jump to
+   *  („Versandstatus"); without it the line is plain text. */
   label?: string
   /** Details under the line - typically a KeyValueList. */
   children?: ReactNode
 }
 
 /**
- * A state as a line: coloured dot, sentence, below it the reason — **no status card**.
- *
- * The colour is in the dot, never in the text (design guidelines 2.3). The dot is decorative and
- * hidden from screen readers — the statement is complete in the word.
+ * A state as a line: dot, sentence, reason below - no status card. The colour is in the
+ * decorative dot only (guidelines 2.3); the word carries the statement.
  */
 export default function StatusLine({
   headline,

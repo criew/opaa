@@ -28,10 +28,8 @@ interface NotificationState {
 let nextNotificationId = 1
 
 /**
- * Global popup notifications (guidelines 5.9): transient feedback on one-off actions - a failed
- * download, a started download, a finished background step - surfaces here and is rendered once
- * by {@link ../ui/feedback/NotificationHost}, never as an inline alert pushed above unrelated
- * content.
+ * Global popup notifications (guidelines 5.9) for one-off actions, rendered once by
+ * {@link ../ui/feedback/NotificationHost}, never as an inline alert.
  */
 export const useNotificationStore = create<NotificationState>((set) => ({
   queue: [],

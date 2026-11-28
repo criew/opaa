@@ -8,10 +8,8 @@ import { sectionState, type GlobalAreaSection } from './areaSections'
 const EDGE_FADE_PX = 32
 
 /**
- * The area navigation below 900 px (guidelines 4.7): one row of entries that scrolls sideways,
- * so the page starts right under it. The current entry is scrolled to the middle on every route
- * change; an edge fades out while there are entries beyond it. Entries stay ordinary links in a
- * list: tabbing scrolls them in. The only place that knows the narrow form of the navigation.
+ * The area navigation below 900 px (guidelines 4.7): one sideways-scrolling row of links, the
+ * current entry centred on route change, edges fading while entries lie beyond.
  */
 export default function AreaSectionRow({
   title,

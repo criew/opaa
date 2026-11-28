@@ -63,9 +63,8 @@ export interface ChatActionTexts {
 }
 
 /**
- * Something that contributes entries to the '/' menu. A new kind of action is one more source in
- * `CHAT_ACTION_SOURCES` (chatActionSources.ts); the chat input itself does not change. A source behind an
- * installation-wide feature (ADR-0044) contributes nothing while it is switched off.
+ * Contributes entries to the '/' menu; a new kind of action is one more source in
+ * `CHAT_ACTION_SOURCES`. A source behind a disabled feature (ADR-0044) contributes nothing.
  */
 export interface ChatActionSource {
   id: string

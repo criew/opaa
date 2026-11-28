@@ -153,10 +153,8 @@ async function blobErrorMessage(body: unknown): Promise<string | null> {
 }
 
 /**
- * The error a failed PDF export reports. With `responseType: 'blob'` a refusal arrives as a blob
- * too; its German message is read from it, anything unreadable becomes one generic message.
- * Separate from {@link exportChatPdf} because a blob response body hangs against msw/node in the
- * jsdom tests, so the mapping is tested with a constructed error instead.
+ * The error of a failed PDF export: a refusal arrives as a blob, its German message is read from
+ * it, else one generic message. Separate from {@link exportChatPdf} so it is testable without msw.
  */
 export async function chatPdfExportError(err: unknown): Promise<Error> {
   const message = axios.isAxiosError(err) ? await blobErrorMessage(err.response?.data) : null

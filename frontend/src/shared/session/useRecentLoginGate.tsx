@@ -8,10 +8,8 @@ import {
 import RecentLoginDialog from '../ui/RecentLoginDialog'
 
 /**
- * The page came back from a sign-in forced at the provider and the act that asked for it is still
- * to be repeated. Held until the next attempt of an act behind the gate settles, like the return
- * marker of `recentLogin.ts`: a refusal then says the provider did not confirm instead of asking
- * again, so a provider that ignores the demand cannot send the person round in circles.
+ * The page returned from a forced provider sign-in and the act is still to repeat. Held until
+ * the next gated attempt settles, so a provider ignoring the demand cannot loop the person.
  */
 let providerReturnPending = false
 
@@ -41,10 +39,8 @@ export function resetProviderReturn(): void {
 }
 
 /**
- * An act that demands a recent sign-in (`@RequiresRecentLogin` or `RecentLoginPolicy` in the
- * backend): `refusal` turns `RECENT_LOGIN_REQUIRED` into the confirmation dialog and repeats the act
- * once it is confirmed; `dialog` must be rendered. A page that can be returned to from the provider
- * takes the return with {@link useProviderReturn}.
+ * An act requiring a recent sign-in: `refusal` turns `RECENT_LOGIN_REQUIRED` into the
+ * confirmation dialog and repeats the act; `dialog` must be rendered.
  */
 export function useRecentLoginGate(purpose: string) {
   const [retry, setRetry] = useState<(() => void) | null>(null)

@@ -30,12 +30,9 @@ export async function sendQuery(
 }
 
 /**
- * The body of a question. libraryIds is only meaningful (and only sent) when useKnowledge is false
- * - the backend ignores it otherwise, so omitting it keeps the request honest about what it does.
- * When chatId names a chat the caller authored, useKnowledge/libraryIds are ignored server-side in
- * favour of the chat's own settings; metadataFilter follows the same rule, so it is only sent for
- * an ephemeral query. attachmentIds names the chat attachments sent with this question; agentId
- * the agent chosen for it, which replaces its search scope.
+ * The body of a question. libraryIds is only sent when useKnowledge is false. For a chat of the
+ * caller the server uses the chat's own settings, so metadataFilter is only sent for an ephemeral
+ * query. agentId replaces the search scope.
  */
 export function queryRequest(
   question: string,

@@ -100,13 +100,9 @@ function InitialFieldFocus({ contentRef }: { contentRef: RefObject<HTMLDivElemen
 }
 
 /**
- * A dialog that creates or changes something (guidelines 5.6): the title, the content and a
- * footer with fixed places - at most one secondary action on the left, „Abbrechen“ (quiet) and
- * the action (primary) on the right. It closes through „Abbrechen“ and has no ✕. The action is
- * a form submit and is unavailable only while it runs; it cannot be disabled for missing input.
- * Below 600 px viewport width the dialog fills the screen. It opens with the focus in its first
- * field; a confirmation (`tone`) and a dialog without a field keep it on the dialog or on
- * „Abbrechen“.
+ * A create/change dialog (guidelines 5.6): title, content, footer with at most one secondary
+ * action left and „Abbrechen“ plus the submit action right; no ✕. The action is never disabled
+ * for missing input. Fullscreen below 600 px; focus starts in the first field.
  */
 export default function FormDialog({
   open = true,

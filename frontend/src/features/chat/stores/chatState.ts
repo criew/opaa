@@ -40,10 +40,8 @@ export interface ChatState {
   returnedQuestion: RefusedQuestion | null
   /** The chip bar's state (backend default: 'all'). */
   scope: SearchScope
-  // Sticky per-chat @-references, meaningful only while scope === 'libraries'.
-  // Persisted via PATCH /api/v1/chats/{chatId} once a chat exists (see setScopeAll/
-  // addReferencedLibrary/removeReferencedLibrary); before that, they only shape the first
-  // message's implicit chat creation.
+  // Sticky per-chat @-references, meaningful only while scope === 'libraries'. Persisted once a
+  // chat exists; before that they shape the implicit chat creation.
   referencedLibraryIds: string[]
   /** The chat's sticky core-field filter, null without one. Persisted like the scope via
    * PATCH once a chat exists; before that it shapes the first message's implicit chat creation. */
@@ -55,21 +53,15 @@ export interface ChatState {
   archivedAt: string | null
   /** When the automatic chat cleanup of the space deletes the archived chat; null otherwise. */
   deletionDueAt: string | null
-  /** The in-flight PATCH (if any) from the most recently *started* setScopeAll/
-   * addReferencedLibrary/removeReferencedLibrary call across all chats - never rejects (failures
-   * are caught and turned into `error` + a local rollback). Exposed for tests/UI only; sendMessage
-   * itself awaits the current chat's own settingsUpdateChains entry, not this global slot, since a
-   * fast settings change on a *different* chat can already have cleared this back to null while
-   * the active chat's own chain is still running. */
+  /** The in-flight PATCH of the most recently started settings change across all chats; never
+   * rejects. For tests/UI only - sendMessage awaits the chat's own chain instead. */
   pendingSettingsUpdate: Promise<void> | null
   loadChat: (chatId: string) => Promise<void>
   startNewChat: (spaceId: string) => void
   /**
-   * `usedPrompt` names the prompt the question was built from. A question the server refuses (4xx,
-   * including a prompt that is no longer usable) resolves to a {@link RefusedQuestion}: nothing of
-   * it stays in the history, and the input gets it back to be corrected and sent again.
-   * `attachments` are the ready chat attachments sent along; the chat binds them with this turn.
-   * `agent` is the agent chosen for this question; it replaces the question's search scope.
+   * A refused question (4xx) resolves to a {@link RefusedQuestion} and leaves no history.
+   * `usedPrompt` is its source prompt, `attachments` are bound with this turn, and `agent`
+   * replaces the question's search scope.
    */
   sendMessage: (
     question: string,

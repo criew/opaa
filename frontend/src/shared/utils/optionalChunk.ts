@@ -6,10 +6,8 @@ export function isOptionalChunkLoading(): boolean {
 }
 
 /**
- * Loads a chunk that only adds to what the user is doing (the HTML flavour of a copied answer) and
- * has a fallback. While it loads, the page reload that answers a missing chunk after a deploy
- * (app/preloadErrorReload) stays off: the import is rejected instead, the caller falls back, and
- * the user's action completes without the page vanishing underneath it.
+ * Loads an optional chunk that has a fallback. Meanwhile the reload on a missing chunk
+ * (app/preloadErrorReload) stays off: the import rejects and the caller falls back instead.
  */
 export async function loadOptionalChunk<T>(load: () => Promise<T>): Promise<T> {
   loading += 1

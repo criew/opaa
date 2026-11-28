@@ -36,15 +36,9 @@ function walk(node: Root | Element, visitor: (heading: Element) => void): void {
 }
 
 /**
- * Normalises the heading levels of one rendered message: an assistant answer may start at
- * any Markdown level (### as the first heading is common), but the chat page already carries the
- * h1 - unchanged levels would land as h5/h6 right after it (axe heading-order, the same rule
- * static headings follow).
- *
- * Rank compression, not a fixed offset: the distinct levels that actually occur are mapped, in
- * order, onto h2, h3, ... - so "#" followed by "###" becomes h2/h3 rather than h2/h4, which would
- * just be a new skipped level. The original level survives as {@link MD_LEVEL_PROPERTY} so the
- * renderer keeps the visual gradation of the source Markdown untouched.
+ * Normalises heading levels of a message below the page's h1 (axe heading-order) by rank
+ * compression: the occurring levels map in order onto h2, h3, ... The original level survives as
+ * {@link MD_LEVEL_PROPERTY} for the visual gradation.
  */
 export default function rehypeNormalizeHeadings() {
   // Typed loosely on purpose: react-markdown's plugin signature expects unified's own types,

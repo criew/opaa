@@ -47,10 +47,8 @@ const PAGING_BUTTON_SX = {
 } as const
 
 /**
- * A short visible label followed by a part only assistive technology reads, so the accessible
- * name is complete and still starts with what is shown. The separating space stays outside the
- * hidden part: as an absolutely positioned box it counts as a block, and a block drops the
- * whitespace at its edges from the name.
+ * A visible label followed by a part only assistive technology reads. The separating space stays
+ * outside the hidden part: as an absolute box it is a block, whose edge whitespace is dropped.
  */
 function labelWithHiddenRest(visible: string, hiddenRest: string): ReactNode {
   return (
@@ -82,10 +80,8 @@ interface ChatListProps {
 }
 
 /**
- * A person's chats in one space (ADR-0066, Entscheidung 1): pinned chats first, then the most
- * recently used ones in pages of {@link RECENT_PAGE_SIZE}. The full-text search over every chat -
- * archived ones included - sits behind the search button in the head row; the list itself never
- * filters.
+ * A person's chats in one space (ADR-0066): pinned first, then recently used in pages of
+ * {@link RECENT_PAGE_SIZE}. The search over all chats sits behind the head row's button.
  */
 export default function ChatList({ spaceId, header, collapsibleGroups = false }: ChatListProps) {
   const navigate = useNavigate()
@@ -98,9 +94,7 @@ export default function ChatList({ spaceId, header, collapsibleGroups = false }:
   const deleteChatFromList = useChatListStore((s) => s.deleteChatFromList)
   const setChatPinned = useChatListStore((s) => s.setChatPinned)
   const setChatArchived = useChatListStore((s) => s.setChatArchived)
-  // An archived space accepts no new chats - the plus button is
-  // disabled rather than hidden, so it stays a stable click target and the reason is explained via
-  // its tooltip instead of the button silently vanishing.
+  // An archived space accepts no new chats: the plus button is disabled with a tooltip, not hidden.
   const isArchived = useSpaceStore((s) => s.spaces.find((space) => space.id === spaceId)?.archived)
 
   const [renamingChatId, setRenamingChatId] = useState<string | null>(null)
@@ -133,10 +127,8 @@ export default function ChatList({ spaceId, header, collapsibleGroups = false }:
   const [revealStatus, setRevealStatus] = useState('')
   const refocusRevealedChatIdRef = useRef<string | null>(null)
   const rowButtonRefs = useRef<Map<string, HTMLElement> | null>(null)
-  // A row's actions button is unmounted while the row is in rename mode, so focus can only
-  // return to it after the re-render that brings it back - hence the pending id is stashed in
-  // a ref and consumed once rename mode ends. Blur commits deliberately don't refocus: the
-  // user moved focus elsewhere.
+  // The actions button is unmounted in rename mode, so the id to refocus waits in a ref until it
+  // is back. A blur commit does not refocus.
   const refocusChatIdRef = useRef<string | null>(null)
   const actionButtonRefs = useRef<Map<string, HTMLButtonElement> | null>(null)
 
@@ -209,9 +201,8 @@ export default function ChatList({ spaceId, header, collapsibleGroups = false }:
     row.scrollIntoView?.({ block: 'nearest' })
   })
 
-  // Routes through the not-yet-persisted "new" chat state instead of eagerly creating a chat here
-  // - the first sent message is the only place a chat gets created (chatStore#sendMessage), so a
-  // chat that's never actually used never gets persisted either.
+  // Only the first sent message creates a chat (chatStore#sendMessage); an unused one is never
+  // persisted.
   function handleNewChat() {
     navigate(`/spaces/${spaceId}/chats/new`)
   }
@@ -398,8 +389,7 @@ export default function ChatList({ spaceId, header, collapsibleGroups = false }:
         >
           {isRenaming ? (
             <TextField
-              // The field appears only after the user chose "Umbenennen"; moving focus into it is
-              // the expected inline-edit behaviour.
+              // Appears only after the user chose "Umbenennen".
               // eslint-disable-next-line jsx-a11y-x/no-autofocus
               autoFocus
               size="small"

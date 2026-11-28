@@ -1,10 +1,8 @@
 import { fontFamily, fontSize } from '../../theme/tokens'
 
 /**
- * Fixed widths, because the content is not: addresses and names are arbitrarily long. A cell
- * stays on one line and cuts off instead of wrapping or running into its neighbour; a tooltip
- * names the value (guidelines 5.3). A head too wide for its column ends in „…“ as well; the
- * column widths are chosen so that this does not happen at 1280 px.
+ * Fixed widths: a cell stays on one line and cuts off with a tooltip (guidelines 5.3), heads too.
+ * The widths avoid cutting at 1280 px.
  */
 export const adminTableSx = {
   tableLayout: 'fixed',

@@ -64,11 +64,8 @@ export function focusFrameStyle(color: string) {
  */
 function resolveAccent(roles: SchemeRoles, branding?: BrandingOverrides) {
   const brandColor = branding?.primaryColor
-  // The OPAA standard colour counts as "not configured": the backend resolves branding
-  // field by field, so an unconfigured deployment still delivers '#1292EE' - but that value means
-  // "the tokens decide", and the tokens split the accent per scheme (blue-700 light, blue-500
-  // dark). Only a genuinely different operator colour overrides the roles.
-  // OPAA_BRANDING.primaryColor mirrors blue[500]; theme.test.ts pins that equivalence.
+  // The OPAA standard colour counts as "not configured": the tokens then decide and split the
+  // accent per scheme. OPAA_BRANDING.primaryColor equals blue[500] (pinned in theme.test.ts).
   if (!brandColor || brandColor.toUpperCase() === blue[500].toUpperCase()) {
     return {
       accent: roles.accent,
@@ -82,11 +79,9 @@ function resolveAccent(roles: SchemeRoles, branding?: BrandingOverrides) {
   // Hover/press derive from that surface, keeping the sampled -8%/-16% rhythm.
   const accentSurface = deriveAccentSurface(brandColor)
   return {
-    // The `accent` role colours text, links and indicators — there 4.5:1 applies against the
-    // ground of the respective scheme, and the roles' default values demonstrably meet it.
-    // A configured house colour used to bypass this guarantee: it was adopted
-    // unchanged. Now it is moved away from the ground as far as the threshold requires — no
-    // further. The surface is not affected (`accentSurface` above).
+    // `accent` colours text, links and indicators and needs 4.5:1 against the scheme's grounds; a
+    // configured house colour is moved away from the ground only as far as that requires. The
+    // surface is not affected (`accentSurface` above).
     accent: deriveAccentText(brandColor, [roles.bg1, roles.bg2, roles.bg3]),
     accentSurface,
     accentHover: darken(accentSurface, 0.08),
@@ -409,10 +404,8 @@ function buildTheme(mode: PaletteMode, roles: SchemeRoles, branding?: BrandingOv
                 borderColor: accent,
                 borderWidth: FIELD_FOCUS_OUTLINE_PX,
               },
-              // An error outranks hover and focus: the outline stays danger, also in its 2px
-              // focused width. The extra class (and `:not`) gives these
-              // rules a higher specificity than the hover/focus rules above, independent of order.
-              // A disabled field keeps MUI's grey disabled outline, even in error.
+              // An error outranks hover and focus, also at 2px; the extra class raises specificity.
+              // A disabled field keeps MUI's grey outline, even in error.
               '&.Mui-error:not(.Mui-disabled) .MuiOutlinedInput-notchedOutline': {
                 borderColor: roles.danger,
               },
@@ -485,10 +478,7 @@ function buildTheme(mode: PaletteMode, roles: SchemeRoles, branding?: BrandingOv
           },
         },
         /*
-         * Expandable entries carry their separation in a line, not in a frame:
-         * several framed cards stacked read as a pile of boxes instead of a list.
-         * The default is here and not in the pages, so that it applies to every expandable
-         * element of the application.
+         * Expandable entries separate by a line, not a frame, so stacked ones read as a list.
          */
         MuiAccordion: {
           defaultProps: {
@@ -534,11 +524,8 @@ function buildTheme(mode: PaletteMode, roles: SchemeRoles, branding?: BrandingOv
             },
           },
         },
-        // The ground behind a floating layer recedes instead of only getting darker: on
-        // the almost black ground of the dark scheme darkening alone stays almost
-        // without effect. `invisible` is excluded - menus and popovers deliberately bring none.
-        // The scrim carries the scheme's tone: navy in the light one, the neutral carbon in the
-        // dark one, whose ground knows no blue tint.
+        // The ground behind a floating layer recedes (darkening alone barely shows on the dark
+        // scheme); `invisible` is excluded. The scrim is navy in light, carbon in dark.
         MuiBackdrop: {
           styleOverrides: {
             root: {
@@ -633,9 +620,7 @@ function buildTheme(mode: PaletteMode, roles: SchemeRoles, branding?: BrandingOv
           },
         },
       },
-      // Overrides MUI's built-in English defaults (Autocomplete "No options"/"Loading…", the
-      // clear/open/close aria-labels, TablePagination texts, etc.) with the German translations -
-      // the project language requires German for all visible UI, including aria-label.
+      // German overrides of MUI's English defaults, aria-labels included.
     },
     deDE,
   )

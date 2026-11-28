@@ -62,10 +62,8 @@ const capabilityLabels: Record<Capability, string> = {
 }
 
 /**
- * The sentence a creation dialog shows for a missing Anlegerecht - word for word the one the
- * backend answers with, so the explanation before the attempt and the refusal after it do not
- * differ. `CapabilityService#requireCapability` holds the other copy; its wording is asserted in
- * `CapabilityEnforcementIntegrationTest`.
+ * The sentence for a missing Anlegerecht, word for word the backend's
+ * (`CapabilityService#requireCapability`, asserted in `CapabilityEnforcementIntegrationTest`).
  */
 export function capabilityMissingMessage(capability: Capability): string {
   return (

@@ -4,11 +4,9 @@ import { useRuntimeSwitchStore } from '@/shared/session/runtimeSwitches'
 import { listAvailableAgents } from '@/features/agent'
 
 /**
- * The agents the person can choose with '@' in a chat of the space, and the one chosen for the
- * next question. A chosen agent applies to that question only and replaces its search scope; while
- * agents are switched off nothing is offered. A failed load offers no agent rather than an error.
- * `followUp` names the agent the chat's latest answer waits on (a question back or a plan): it is
- * chosen once per key, so a removed chip stays removed for that answer.
+ * The agents choosable with '@' and the one chosen for the next question, which replaces its
+ * search scope. Nothing offered while agents are off or on load failure. `followUp` is chosen
+ * once per key, so a removed chip stays removed for that answer.
  */
 export function useChatAgentChoice(
   spaceId: string | null,

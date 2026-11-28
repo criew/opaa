@@ -24,10 +24,8 @@ import { fontFamily, fontSize, iconSize } from '../../theme/tokens'
 import { adminTableSx, definitionListSx, listCardSx } from './adminListStyles'
 
 /**
- * The one building block of every table in the application (guidelines 5.3): `AdminList` renders
- * the table from the `md` breakpoint and the card list below it, with head, row link, row action
- * and pager. Loading, empty and error states come from `shared/ui/states`. No theme imports
- * MUI's `Table` itself (ESLint).
+ * The building block of every table (guidelines 5.3): table from `md`, card list below. States
+ * come from `shared/ui/states`; no theme imports MUI's `Table` itself (ESLint).
  */
 
 export type SortDirection = 'asc' | 'desc'

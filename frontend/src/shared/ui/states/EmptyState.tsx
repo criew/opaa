@@ -18,12 +18,8 @@ interface Common {
 }
 
 /**
- * The three empty states of guidelines 5.7, told apart by `kind`:
- *
- * - `initial` (default): nothing exists yet. „Noch keine <Objekte>." plus the create action with
- *   the label of the page header; whoever may not create reads who can.
- * - `noMatch`: a search or filter hides every entry. „Keine Treffer." plus „Filter zurücksetzen".
- * - `noAccess`: the content exists but is withheld. What is missing and who is responsible.
+ * The empty states of guidelines 5.7: `initial` (nothing yet, plus create action or who can),
+ * `noMatch` (search/filter hides all, plus reset) and `noAccess` (withheld; what and who).
  */
 export type EmptyStateProps = Common &
   (

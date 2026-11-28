@@ -27,14 +27,9 @@ interface AreaTabsProps<T extends string> {
 }
 
 /**
- * The tabs of an area page — bar **and** panels.
- *
- * The areas are routes of their own, not states: a link should land in the right area,
- * and a reload should keep it. That is why every tab is a link and not a click handler.
- *
- * Every tab gets its panel, so that every `aria-controls` points to an existing element.
- * Only the active one's children are rendered, though — otherwise the invisible area's
- * requests would keep running in the background.
+ * Tab bar and panels of an area page. Every tab is a link, so links and reloads keep the area.
+ * Every tab has a panel for `aria-controls`, but only the active one renders its children, so
+ * hidden areas run no requests.
  */
 export default function AreaTabs<T extends string>({
   tabs,

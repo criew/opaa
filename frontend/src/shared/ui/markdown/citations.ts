@@ -1,19 +1,15 @@
 import type { ChunkAnchor, SourceReference } from '@/shared/api/types'
 
 /**
- * The backend's citation marker (QueryService): `【source: <documentId>#<chunk> | <fileName>】`.
- * `SourceReference.documentId` is the join key between the answer text and the source list;
- * the file name is only a fallback for persisted legacy messages without a documentId. Group 2
- * carries the file name with its surrounding blanks (trim it); it stops at the next bracket or
- * line end, so a match attempt never scans past the next marker.
+ * The backend's citation marker: `【source: <documentId>#<chunk> | <fileName>】`; documentId joins
+ * text and source list, fileName is a legacy fallback. Group 2 is the untrimmed file name and
+ * stops at the next bracket or line end.
  */
 export const CITATION_MARKER_RE = /【source:\s*([a-zA-Z0-9-]+#\d+)\s*\|([^】【\r\n]+)】/g
 
 /**
- * Everything that presents itself as a marker, well-formed or not - a superset of
- * {@link CITATION_MARKER_RE}. A malformed marker resolves to no footnote and is dropped like one
- * with an unknown key, never shown raw. The body stops at a line end and at another opening
- * bracket, so an opener without its closing bracket never reaches into the next marker.
+ * Everything claiming to be a marker, a superset of {@link CITATION_MARKER_RE}; a malformed one is
+ * dropped, never shown. The body stops at a line end or another opening bracket.
  */
 export const CLAIMED_MARKER_RE = /【source:[^】【\r\n]*】/g
 
@@ -136,14 +132,8 @@ export function buildCitationIndex(
   // source already has a row.
   const docIndexByRowKey = new Map<string, number>()
   const citedSources = (sources ?? []).filter((s) => s.cited)
-  // The text is the truth: a marker's file counts as cited even when the source list
-  // still flags it uncited, so one document never shows up in both groups.
-  //
-  // Two distinct documents can share a fileName (the backend keeps them apart), so a fileName-keyed
-  // map resolves "last wins" to the wrong SourceReference. The marker itself already carries the
-  // documentId (`CITATION_MARKER_RE` group 1, `<documentId>#<chunk>`), so resolve by documentId
-  // first and only fall back to fileName for persisted legacy messages (`chat_messages.sources` is
-  // a JSON snapshot; an old one carries no documentId at all).
+  // The text is the truth: a marked file counts as cited even when the list says uncited.
+  // Resolved by documentId, as file names may repeat; fileName only for legacy messages.
   const sourceByDocumentId = new Map(
     (sources ?? []).filter((s) => s.documentId != null).map((s) => [s.documentId as string, s]),
   )
@@ -283,10 +273,8 @@ export function describeEvidenceSummary(citations: CitationIndex): string | unde
 }
 
 /**
- * The mark of a hit the Leerwert rule kept - "ohne Angabe" - for a source whose document
- * carried no value for a filtered field (ADR-0024).
- * Undefined without an active filter and for a source that matched on every filtered field, so
- * the mark only ever appears where it makes a statement.
+ * The "ohne Angabe" mark of a hit the Leerwert rule kept (ADR-0024); undefined without an active
+ * filter or for a source matching every filtered field.
  */
 export function metadataFilterMatchLabel(source: SourceReference | undefined): string | undefined {
   return source?.metadataFilterMatch === 'NO_VALUE' ? 'ohne Angabe' : undefined

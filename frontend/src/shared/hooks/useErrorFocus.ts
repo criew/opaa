@@ -11,13 +11,9 @@ interface PendingFocus {
 }
 
 /**
- * Moves the focus to the first refused field - or, when the refusal names no field at all, to the
- * message above the form (accessibility.md 2.7). Returns the function a submit handler calls with
- * the errors it just received.
- *
- * Deliberately driven by an effect rather than by the handler itself: every field is disabled while
- * the request is in flight, a disabled input cannot take the focus, and the handler runs before
- * React has committed the state that re-enables them. The effect runs after that commit.
+ * Moves focus to the first refused field, or to the message above the form when none is named
+ * (accessibility.md 2.7). Effect-driven: fields are disabled in flight and only re-enabled after
+ * the commit.
  */
 export function useErrorFocus(
   fields: readonly string[],

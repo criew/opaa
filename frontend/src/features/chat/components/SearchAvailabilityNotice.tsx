@@ -12,11 +12,9 @@ const CHAT_MODELS_ROUTE = '/admin/models/chat'
 const EMBEDDING_MODEL_ROUTE = '/admin/models/embedding'
 
 /**
- * Hints in the chat about what limits the answers right now: no chat model yet - no question is
- * answered -, no embedding model yet - nothing is indexed or found -, or a vector search suspended
- * while the index moves to a new embedding model. System administrators get the way into the model
- * administration. An error while querying shows nothing - the hints are additional information,
- * not a prerequisite for the chat; a field the server leaves out counts as set up.
+ * Hints about what limits answers now: no chat model, no embedding model, or vector search
+ * suspended during a reindex; system administrators get a way to the models. A query error or a
+ * missing field shows nothing.
  */
 export default function SearchAvailabilityNotice() {
   const isSystemAdmin = useAuthStore((s) => s.user?.systemRole === 'SYSTEM_ADMIN')

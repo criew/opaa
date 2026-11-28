@@ -27,15 +27,9 @@ interface BrandMarkProps {
 }
 
 /**
- * The operator's mark: their logo where one is configured, their product name, and optionally their
- * claim (guidelines 7 - "Name, Claim und Logo werden nie hart eingebettet"). One component
- * rather than three copies, because the sidebar, the mobile header and the sign-in page all show
- * the same thing at different sizes, and three copies is how they would drift apart.
- *
- * Renders the product name as text next to the logo rather than relying on the logo to carry it:
- * an operator's logo is frequently a wordless emblem, and the name is what a screen reader user and
- * a narrow viewport both need. Where no logo is configured, the OPAA standard mark stands next to
- * the name.
+ * The operator's mark (guidelines 7): logo if configured (else the OPAA mark), product name as
+ * text and optional claim - one component for sidebar, mobile header and sign-in page. The name
+ * is always text, as logos are often wordless emblems.
  */
 export default function BrandMark({
   logoHeight = 28,

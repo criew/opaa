@@ -40,10 +40,9 @@ interface EvidenceFooterProps {
 }
 
 /**
- * The foot of an answer: a hairline, then the button to the Belegfenster and the count line beside
- * it; side actions sit at the right end. With a Belegstand the button carries its symbol and level
- * word and the count line leads with the reason; without one it reads "Belege anzeigen" over the
- * answer's footnote numbers. The level is always a word, so colour never carries it alone.
+ * The foot of an answer: the Belegfenster button with the count line, side actions at the right.
+ * With a Belegstand the button carries its symbol and level word; the level is always a word, so
+ * colour never carries it alone.
  */
 export default function EvidenceFooter({
   citations,

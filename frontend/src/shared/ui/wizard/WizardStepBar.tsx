@@ -8,11 +8,9 @@ interface WizardStepBarProps {
 }
 
 /**
- * The wizard step bar shared by the space and library assistants: a numbered
- * list on a hairline, the active step carrying text.primary at weight 500 with a 2px accent
- * underline overlapping the divider. Below the `sm` breakpoint only the active step shows its
- * name; the others show just their number, while the full "n · name" stays in the accessibility
- * tree, so the bar fits a 320 px viewport (WCAG 1.4.10).
+ * The wizard step bar: a numbered list on a hairline, the active step emphasised with an accent
+ * underline. Below `sm` only the active step shows its name; "n · name" stays accessible
+ * (WCAG 1.4.10).
  */
 export default function WizardStepBar({ steps, active }: WizardStepBarProps) {
   return (

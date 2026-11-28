@@ -19,10 +19,8 @@ interface DictationFieldProps {
 }
 
 /**
- * Stands in for the message field while recording and recognising: the typed draft, the live
- * text dimmed behind it, and the level of the microphone with the elapsed time - so a silent
- * microphone shows as a flat line, not as a lively animation. Not focusable; the buttons beside
- * it and Escape lead out.
+ * Stands in for the message field while recording: the draft, the dimmed live text and the real
+ * microphone level with elapsed time. Not focusable; the buttons beside it and Escape lead out.
  */
 export default function DictationField({ dictation, draft }: DictationFieldProps) {
   const recording = dictation.status === 'recording'

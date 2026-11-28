@@ -47,11 +47,9 @@ export interface AssetTypeDefinition {
 }
 
 /**
- * The asset types in the order of the catalog's filter and the type choice. A new type needs one
- * entry here to appear in the catalog, its type filter and under "Neuer Katalogeintrag", and for its pages to
- * render in the global frame under the rail's "Katalog" - no rail entry, no overview page of its
- * own. Its routes themselves still need registering in App.tsx. Every list the interface shows
- * reads the active types ({@link activeAssetTypes}, {@link useActiveAssetTypes}), never this one.
+ * The asset types in catalog order. One entry here adds a type to catalog, filter, "Neuer
+ * Katalogeintrag" and the global frame; its routes still go into App.tsx. Interface lists read
+ * the active types ({@link activeAssetTypes}, {@link useActiveAssetTypes}).
  */
 export const ASSET_TYPES: AssetTypeDefinition[] = [
   {

@@ -38,9 +38,8 @@ interface CopyAnswerButtonProps {
 }
 
 /**
- * The HTML flavour, loaded on demand. A missing chunk must not reload the page in the middle of
- * the copy, so the load is optional: it fails here and the copy falls back to plain text. A load
- * that answers without a module (a reload already running) fails the same way.
+ * The HTML flavour, loaded optionally: a missing chunk must not reload the page mid-copy, so the
+ * copy falls back to plain text.
  */
 async function htmlFor(
   markdown: string,

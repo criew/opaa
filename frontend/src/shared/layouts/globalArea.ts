@@ -1,11 +1,9 @@
 import { catalogScopePrefixes } from '../assetTypes'
 
 /**
- * Route prefixes that render inside the global frame - the navy space
- * column disappears there (AppShell checks this). Every prefix must correspond to a
- * GlobalAreaLayout route in App.tsx and vice versa; the catalog and the asset types' pages come
- * from the type registry, the rest is listed here. Lives outside GlobalAreaLayout.tsx so that file
- * only exports components (react-refresh/only-export-components).
+ * Route prefixes rendered in the global frame without the space column (AppShell). Each must
+ * match a GlobalAreaLayout route in App.tsx and vice versa; catalog and asset-type pages come from
+ * the type registry.
  */
 const OTHER_GLOBAL_AREA_PREFIXES = ['/admin', '/settings', '/revision']
 

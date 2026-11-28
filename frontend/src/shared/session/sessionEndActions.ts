@@ -8,9 +8,7 @@ import { readStorage, writeStorage } from '../utils/storage'
 import { FLOW_PROVIDER_STORAGE_KEY, LAST_PROVIDER_STORAGE_KEY } from './authState'
 import type { AuthState, AuthStoreContext } from './authState'
 
-// Module-scoped rather than store state - it is plumbing for renewToken()
-// below, not UI-observable state, and a Zustand field would need its own reset wiring for no
-// benefit (see resettableStores.ts, which this deliberately stays out of).
+// Module-scoped plumbing for renewToken(), deliberately outside the resettable stores.
 let inFlightRenew: Promise<boolean> | null = null
 
 export function createSessionEndActions(
@@ -23,10 +21,8 @@ export function createSessionEndActions(
   return {
     logout: async () => {
       const { userManager, mode, sessionKind, token } = get()
-      // First, before anything below can end the session - signoutRedirect() removes the user
-      // before it even looks for an end_session_endpoint, and a 401 while this waits on the server
-      // ends it through expireSession(). ProtectedRoute would otherwise record the page left behind
-      // as a return target in that very render.
+      // First: signoutRedirect() removes the user, and ProtectedRoute must not record the page
+      // left behind as return target in that render.
       set({ signedOut: true })
       // Resets every store registered via registerSessionStore(). Must run before
       // signoutRedirect below: that call navigates the browser away in OIDC mode, so anything
@@ -96,11 +92,8 @@ export function createSessionEndActions(
       await get().refreshPublicAuthConfig()
     },
 
-    // Read the token live from the UserManager rather than the store's own snapshot -
-    // the store field is only ever caught up by the UserLoaded listener in oidcSession.ts, one tick after
-    // oidc-client-ts itself already knows the renewed token, which is exactly the race the request
-    // interceptor (apiInterceptors.ts) can lose against an in-flight renew. In dev mode there is no
-    // userManager at all, so the (always-null) store token is the only thing to return.
+    // Read the token live from the UserManager: the store copy lags one tick behind a renewal.
+    // Dev mode has no manager, so the (null) store token is returned.
     getAccessToken: async () => {
       const { userManager, mode, token, sessionKind } = get()
       // The local access token lives in the store and nowhere else (ADR-0033, Entscheidung 7).
@@ -147,19 +140,15 @@ export function createSessionEndActions(
     },
 
     expireSession: (reason) => {
-      // Same store reset as logout(), but deliberately without signoutRedirect(): the IdP
-      // session must survive so a fresh signinRedirect() (or a manual reload) does not force the
-      // user to re-enter credentials for what was just an access-token hiccup.
+      // Same reset as logout(), but without signoutRedirect(): the IdP session survives, so a new
+      // sign-in needs no credentials.
       resetAllStores()
       clearDevUser()
       // The session ended for a reason, and that sentence is on the sign-in page next. An
       // automatic redirect would carry it away before anybody read it.
       spendSilentSignIn()
-      // Also drop the local OIDC session - removeUser() fires UserUnloaded (redundant
-      // with the reset below, harmless) and stops oidc-client-ts's automatic-silent-renew timer, so
-      // a background renewal already scheduled cannot resurrect the session this just tore down.
-      // Local-only: it clears the WebStorageStateStore entry in sessionStorage, not the IdP session
-      // itself - a fresh signinRedirect() still won't force new credentials.
+      // removeUser() also stops the silent-renew timer, so a scheduled renewal cannot resurrect
+      // the session. Local only; the IdP session remains.
       oidc.dropLocalSession()
       // Only a local session gives up the browser-wide note; a provider session ending here says
       // nothing about a local session in another tab.
@@ -172,11 +161,8 @@ export function createSessionEndActions(
         sessionKind: null,
         passwordChangeRequired: false,
         passwordChangeReason: null,
-        // Explain the redirect to the login page - without it this looks like a random logout,
-        // because this is exactly the branch a successfully-renewed-but-still-401ing request falls
-        // into (apiInterceptors.ts).
-        // ADR-0025/ADR-0033: every marker of the challenge has its own sentence - a disabled
-        // provider, a locked account, a revoked session are not an expired token.
+        // Explains the redirect to the login page; every challenge marker has its own sentence
+        // (ADR-0025, ADR-0033).
         error: sessionEndMessage(reason),
       })
       if (reason === 'unknown_issuer') {

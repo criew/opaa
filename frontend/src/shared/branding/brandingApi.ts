@@ -1,9 +1,8 @@
 import type { BrandingResponse, BrandingUpdateRequest } from '../api/types'
 import { apiClient as client, apiRequest, normalizeError } from '../api/api'
 
-// branding is readable by anyone, including the not-yet-signed-in visitor of the sign-in
-// page - the backend permits both read paths without authentication (see
-// BrandingController). Writing goes through the /v1/system paths below and stays SYSTEM_ADMIN-only.
+// Branding reads need no authentication (the sign-in page shows it, BrandingController); writes
+// go through the SYSTEM_ADMIN-only /v1/system paths below.
 export async function getBranding(): Promise<BrandingResponse> {
   return apiRequest(() => client.get<BrandingResponse>('/v1/branding'))
 }

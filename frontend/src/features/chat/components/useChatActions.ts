@@ -40,10 +40,8 @@ interface UseChatActionsOptions {
 }
 
 /**
- * The state behind the chat input's '/' menu, over every active action source: which fragment is
- * being typed, the entries it matches, the highlighted one, the form waiting for its values, and
- * the mark of the input's text. The entries are loaded on every opening, so one added or withdrawn
- * meanwhile is current; the previous list stays visible while it loads.
+ * State behind the '/' menu: typed fragment, matching entries, highlight, pending form and the
+ * input's mark. Entries reload on every opening; the previous list stays visible meanwhile.
  */
 export function useChatActions({ sources, spaceId, userName, insertText }: UseChatActionsOptions) {
   const [command, setCommand] = useState<ActiveSlashCommand | null>(null)

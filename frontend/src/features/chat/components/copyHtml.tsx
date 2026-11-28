@@ -6,12 +6,9 @@ import remarkGfm from 'remark-gfm'
 import { blockedImageText, isAllowedLinkTarget } from '@/shared/ui/markdown/linkPolicy'
 
 /**
- * The `text/html` part of a copied answer: the Markdown rendered as HTML (raw HTML inside the
- * answer is not interpreted, as in the chat), followed by a rule and the note as a visible
- * footer. React escapes the note. The pasted text honours the chat's link policy: an image is
- * never carried along as an image (its address could carry data out when the target program
- * fetches it), a link is clickable only for the own origin and the allowed link targets, and
- * footnotes keep neither the screen-reader heading nor the jump links of the default rendering.
+ * The `text/html` part of a copied answer: rendered Markdown (raw HTML not interpreted) plus the
+ * note as footer. Never carries an image (its address could leak data), links only to allowed
+ * targets, footnotes without jump links.
  */
 export function answerAsHtml(
   markdown: string,

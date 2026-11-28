@@ -55,12 +55,9 @@ function failureMessage(err: unknown): string {
 }
 
 /**
- * Confirms the person's identity before an operation that requires a recent sign-in: a local
- * session asks for the password, a provider session forwards to a sign-in forced at the provider,
- * and the development mode, which has no sign-in, only asks to continue. Usable by keyboard alone
- * (the dialog holds the focus, Enter submits); every change of state is announced in a polite
- * status region, a failure as an alert. Every opening starts afresh: no password, no error, no
- * earlier announcement.
+ * Confirms identity before an operation requiring a recent sign-in: password for a local session,
+ * forced provider sign-in for a provider session, plain confirmation in dev mode. Keyboard-only
+ * usable, state changes announced politely, failures as alert; every opening starts afresh.
  */
 export default function RecentLoginDialog({
   open,

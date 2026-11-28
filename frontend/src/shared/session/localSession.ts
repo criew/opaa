@@ -64,10 +64,8 @@ export function createLocalSession(set: AuthSet) {
   }
 
   /**
-   * Ends the local session of this browser: the tab's token and the note that gates the start-up
-   * refresh. Only for a session that is actually over - a backend that was briefly unreachable
-   * must keep the note, or no later reload would even try to restore the session, and a second tab
-   * would lose its renewal at the next 401.
+   * Ends the local session: the token and the start-up note. Only for a session that is really
+   * over; an unreachable backend must keep the note.
    */
   function endLocalSession() {
     localTokenExpiresAt = null

@@ -111,12 +111,9 @@ const NO_DISCOVERY = (): Promise<LlmModelDiscoveryResponse> =>
   Promise.reject(new Error('Kein Modellabruf für diese Rolle.'))
 
 /**
- * Endpoint and model of a model role, the same in the assistant's step and in the model
- * administration: provider, address and key, then the model from the endpoint's list. A role
- * without presets (reranking) starts at the address. The list is fetched once address and, where
- * the provider needs one, key are in - on leaving address or key, and when the form opens with a
- * stored endpoint. „Modelle abrufen“ fetches again and is always active: while nothing can be
- * fetched it puts the reason at the field in the way and the focus into it.
+ * Endpoint and model of a model role, shared by assistant and model administration. The model
+ * list is fetched once address (and key where needed) are in; „Modelle abrufen“ is always active
+ * and otherwise points focus at the missing field.
  */
 export default function ModelEndpointFields({
   purpose,
