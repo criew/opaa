@@ -1,23 +1,17 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useParams, useSearchParams } from 'react-router'
 import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
-import Button from '@mui/material/Button'
-import Menu from '@mui/material/Menu'
-import MenuItem from '@mui/material/MenuItem'
 import Typography from '@mui/material/Typography'
-import type { IndexingRunResponse } from '@/shared/api/types'
 import { confluenceSettingsOf } from '../utils/confluenceSource'
 import { sourceRegistration } from '../components/sources/registry'
 import { useAuthStore } from '@/shared/session/authStore'
 import { useLibraryStore } from '../stores/libraryStore'
-import { IDLE_RUN_STATE, useIndexingStore } from '../stores/indexingStore'
-import { assetRoleLabel, formatFileSize } from '@/shared/utils/labels'
+import { useIndexingStore } from '../stores/indexingStore'
+import { assetRoleLabel } from '@/shared/utils/labels'
 import { documentSourceTypeShortLabel } from '../components/sources/sourceLabels'
-import { AssetDetailHeader, HeaderFigure } from '@/features/asset'
+import { AssetDetailHeader } from '@/features/asset'
 import { responsibleParty } from '@/features/asset'
-// A stable empty history: a selector must not return a fresh array for an unchanged slice.
-const NO_RUNS: IndexingRunResponse[] = []
 import { ErasingMark, PrivateMark } from '@/features/asset'
 import { useMyPrivateStorage } from '../components/useMyPrivateStorage'
 import { useAssetCatalogEntry } from '@/features/asset'
@@ -35,6 +29,7 @@ import {
 } from '../components/libraryDetailAccess'
 import type { LibraryDetailTab } from '../components/libraryDetailAccess'
 import { useLibraryDeletion } from '../components/useLibraryDeletion'
+import { useDiagnosticsLockToggle } from '../components/useDiagnosticsLockToggle'
 import LibraryStateLink from '../components/LibraryStateLink'
 import { libraryState, runWord } from '../components/libraryState'
 import LibraryNextSteps from '../components/LibraryNextSteps'
@@ -44,13 +39,16 @@ import { contentWidth } from '@/shared/theme/tokens'
 import { useDocumentUpload } from '../hooks/useDocumentUpload'
 import { useDocumentStore } from '../stores/documentStore'
 import LibraryUploadInputs from '../components/LibraryUploadInputs'
+import LibraryUploadMenu from '../components/LibraryUploadMenu'
+import LibraryHeaderFigures from '../components/LibraryHeaderFigures'
+import { lastRunOf, runFromStatus } from '../components/libraryRunStatus'
+import { useLibraryRunTracking } from '../components/useLibraryRunTracking'
 import LibraryDetailTabBar from '../components/LibraryDetailTabBar'
 import LibraryMetadataTab from '../components/LibraryMetadataTab'
 import LibrarySharingTab from '../components/LibrarySharingTab'
 import { formatNumber } from '@/shared/utils/formatDate'
 import LoadError from '@/shared/ui/states/LoadError'
 import LoadingState from '@/shared/ui/states/LoadingState'
-import { errorMessage } from '@/shared/utils/errorMessage'
 
 export default function LibraryDetailPage() {
   const { libraryId } = useParams()
@@ -61,12 +59,9 @@ export default function LibraryDetailPage() {
   const loadLibraries = useLibraryStore((s) => s.loadLibraries)
   const loadLibraryDetails = useLibraryStore((s) => s.loadLibraryDetails)
   const updateExistingLibrary = useLibraryStore((s) => s.updateExistingLibrary)
-  const setLibraryDiagnosticsLock = useLibraryStore((s) => s.setLibraryDiagnosticsLock)
   const storeError = useLibraryStore((s) => s.error)
 
   const [localError, setLocalError] = useState<string | null>(null)
-  const [diagnosticsLockError, setDiagnosticsLockError] = useState<string | null>(null)
-  const [diagnosticsLockSaving, setDiagnosticsLockSaving] = useState(false)
   const [searchParams] = useSearchParams()
   const catalog = useAssetCatalogEntry('KNOWLEDGE_LIBRARY', libraryId ?? '')
   const [associationsVersion, setAssociationsVersion] = useState(0)
@@ -84,6 +79,7 @@ export default function LibraryDetailPage() {
   }, [libraryId, loadLibraryDetails])
 
   const library = details ?? listEntry
+  const diagnosticsLock = useDiagnosticsLockToggle(libraryId, details)
   // Only its owner ever reads a private library: no rights, transfer, external access or cap.
   const privateLibrary = Boolean(library?.privateLibrary)
   // A private library marked for erasure runs no more and takes in nothing; nothing is changed.
@@ -128,74 +124,16 @@ export default function LibraryDetailPage() {
     showMetadataTab,
   )
 
-  // Polling lives at page level, so a running run stays visible in the head on every tab
-  // (guidelines 5.7).
-  const run = useIndexingStore((s) =>
-    libraryId ? (s.runsByLibrary[libraryId] ?? IDLE_RUN_STATE) : IDLE_RUN_STATE,
-  )
   const triggerIndexing = useIndexingStore((s) => s.triggerIndexing)
-  const loadStatus = useIndexingStore((s) => s.loadStatus)
-  const stopPolling = useIndexingStore((s) => s.stopPolling)
   const retryStatusPolling = useIndexingStore((s) => s.retryStatusPolling)
-  const loadRunHistory = useIndexingStore((s) => s.loadRunHistory)
-  const runs = useIndexingStore((s) =>
-    libraryId ? (s.runHistoryByLibrary[libraryId] ?? NO_RUNS) : NO_RUNS,
-  )
-
   // The run history answers from MANAGER on only; below, the head reads the polled status.
   const mayReadRuns = canEdit
-  useEffect(() => {
-    if (!libraryId || !connectorSourceType) return
-    void loadStatus(libraryId, connectorSourceType)
-    // The head's state reads the newest run, so the history loads with the page.
-    if (mayReadRuns) void loadRunHistory(libraryId)
-    return () => stopPolling(libraryId)
-  }, [libraryId, connectorSourceType, mayReadRuns, loadStatus, loadRunHistory, stopPolling])
-
-  const isRunning = run.status === 'RUNNING'
-  const runProgressPercent =
-    run.totalDocuments > 0
-      ? Math.round(((run.documentCount + run.documentsSkipped) / run.totalDocuments) * 100)
-      : 0
-
-  // A finished run reloads the library head and bumps the documents area's refresh token.
-  const [documentsRefreshToken, setDocumentsRefreshToken] = useState(0)
-  const wasRunningRef = useRef(false)
-  useEffect(() => {
-    if (wasRunningRef.current && !isRunning && libraryId) {
-      void loadLibraryDetails(libraryId)
-      if (mayReadRuns) void loadRunHistory(libraryId)
-      else void loadLibraries()
-      setDocumentsRefreshToken((token) => token + 1)
-      setStorageRefreshToken((token) => token + 1)
-    }
-    wasRunningRef.current = isRunning
-  }, [isRunning, libraryId, mayReadRuns, loadLibraryDetails, loadLibraries, loadRunHistory])
-
-  // The running run's progress from the polled status - the head and the run row show this count.
-  const running =
-    connectorSourceType && isRunning && !run.statusUnknown
-      ? {
-          percent: runProgressPercent,
-          done: run.documentCount + run.documentsSkipped,
-          total: run.totalDocuments,
-        }
-      : null
-
-  // Each step of a running run moves rows between states; the filter counts follow, throttled in
-  // the store. The run's end recounts via refreshToken.
-  const refreshStatusCountsDuringRun = useDocumentStore((s) => s.refreshStatusCountsDuringRun)
-  const stopRunCounting = useDocumentStore((s) => s.stopRunCounting)
-  const runSteps = running ? running.done + run.documentsFailed : undefined
-  const lastRunStepsRef = useRef<number | undefined>(undefined)
-  useEffect(() => {
-    const previous = lastRunStepsRef.current
-    lastRunStepsRef.current = runSteps
-    if (!libraryId || runSteps === undefined || previous === undefined) return
-    if (previous === runSteps) return
-    void refreshStatusCountsDuringRun(libraryId)
-    return () => stopRunCounting(libraryId)
-  }, [libraryId, runSteps, refreshStatusCountsDuringRun, stopRunCounting])
+  const { run, runs, isRunning, running, documentsRefreshToken } = useLibraryRunTracking({
+    libraryId,
+    connectorSourceType,
+    mayReadRuns,
+    setStorageRefreshToken,
+  })
 
   const isUploadLibrary = details?.sourceType === 'UPLOAD'
   const uploadQuotaRejected = useDocumentStore((s) =>
@@ -209,7 +147,6 @@ export default function LibraryDetailPage() {
   const upload = useDocumentUpload(libraryId ?? '', mayManageDocuments, () => {
     if (libraryId) void loadLibraryDetails(libraryId)
   })
-  const [uploadMenu, setUploadMenu] = useState<HTMLElement | null>(null)
 
   /** The area's own address; other URL state (folder, Pflege-Anker filter) survives the change. */
   function tabSearch(tab: LibraryDetailTab): string {
@@ -246,20 +183,6 @@ export default function LibraryDetailPage() {
       await saveLibrary({ name: nextName, description: nextDescription })
     } catch (err) {
       throw new Error(successionAwareMessage(err, 'Aktualisierung fehlgeschlagen'), { cause: err })
-    }
-  }
-
-  // The endpoint takes the desired end state, always the opposite of the rendered one.
-  async function handleToggleDiagnosticsLock() {
-    if (!libraryId || !details) return
-    setDiagnosticsLockError(null)
-    setDiagnosticsLockSaving(true)
-    try {
-      await setLibraryDiagnosticsLock(libraryId, !details.diagnosticsLocked)
-    } catch (err) {
-      setDiagnosticsLockError(errorMessage(err, 'Diagnosesperre konnte nicht geändert werden'))
-    } finally {
-      setDiagnosticsLockSaving(false)
     }
   }
 
@@ -376,30 +299,11 @@ export default function LibraryDetailPage() {
           }`}
           // Storage figures reach MANAGER and above only; a full quota is the state, not a figure.
           figures={
-            <>
-              {details?.storageQuotaBytes != null && details.storageUsedBytes != null && (
-                <HeaderFigure>
-                  <span title="Belegtes Speicherkontingent dieser Bibliothek">
-                    {details.storageQuotaBytes > 0
-                      ? `${formatFileSize(details.storageUsedBytes)} von ${formatFileSize(details.storageQuotaBytes)}`
-                      : `${formatFileSize(details.storageUsedBytes)} belegt`}
-                  </span>
-                </HeaderFigure>
-              )}
-              {privateStorage && (
-                <HeaderFigure>
-                  {/* The private storage of all private libraries, not of this one. */}
-                  <span
-                    data-testid="private-storage-figure"
-                    title="Belegter Speicher aller privaten Bibliotheken"
-                  >
-                    {privateStorage.quotaBytes > 0
-                      ? `${formatFileSize(privateStorage.usedBytes)} von ${formatFileSize(privateStorage.quotaBytes)} privat`
-                      : `${formatFileSize(privateStorage.usedBytes)} privat`}
-                  </span>
-                </HeaderFigure>
-              )}
-            </>
+            <LibraryHeaderFigures
+              storageUsedBytes={details?.storageUsedBytes}
+              storageQuotaBytes={details?.storageQuotaBytes}
+              privateStorage={privateStorage}
+            />
           }
           spaceCount={catalog.entry?.spaceCount}
           spaceHref={tabSearch('zuordnungen')}
@@ -450,41 +354,7 @@ export default function LibraryDetailPage() {
           actions={
             // A connector library's „Jetzt indizieren" lives in the Reiter „Quelle" (or the „⋯").
             isUploadLibrary && mayManageDocuments ? (
-              <>
-                <Button
-                  variant="outlined"
-                  size="small"
-                  aria-haspopup="menu"
-                  onClick={(event) => setUploadMenu(event.currentTarget)}
-                  disabled={upload.isUploading}
-                >
-                  {upload.isUploading ? 'Wird hochgeladen …' : 'Hochladen'}
-                </Button>
-                <Menu
-                  anchorEl={uploadMenu}
-                  open={uploadMenu !== null}
-                  onClose={() => setUploadMenu(null)}
-                  anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-                  transformOrigin={{ vertical: 'top', horizontal: 'right' }}
-                >
-                  <MenuItem
-                    onClick={() => {
-                      setUploadMenu(null)
-                      upload.fileInputRef.current?.click()
-                    }}
-                  >
-                    Dateien auswählen …
-                  </MenuItem>
-                  <MenuItem
-                    onClick={() => {
-                      setUploadMenu(null)
-                      upload.folderInputRef.current?.click()
-                    }}
-                  >
-                    Ordner auswählen …
-                  </MenuItem>
-                </Menu>
-              </>
+              <LibraryUploadMenu upload={upload} />
             ) : undefined
           }
         />
@@ -607,10 +477,10 @@ export default function LibraryDetailPage() {
             canEdit={canEdit}
             externalAccessEnabled={externalAccessEnabled}
             onTransferred={() => reloadLibrary()}
-            diagnosticsLockSaving={diagnosticsLockSaving}
-            diagnosticsLockError={diagnosticsLockError}
-            onToggleDiagnosticsLock={() => void handleToggleDiagnosticsLock()}
-            onDismissDiagnosticsLockError={() => setDiagnosticsLockError(null)}
+            diagnosticsLockSaving={diagnosticsLock.diagnosticsLockSaving}
+            diagnosticsLockError={diagnosticsLock.diagnosticsLockError}
+            onToggleDiagnosticsLock={() => void diagnosticsLock.toggleDiagnosticsLock()}
+            onDismissDiagnosticsLockError={diagnosticsLock.dismissDiagnosticsLockError}
           />
         </Box>
 
@@ -636,54 +506,4 @@ export default function LibraryDetailPage() {
       </Box>
     </Box>
   )
-}
-
-/**
- * The newest run as the polled status tells a caller without history access: outcome, failed
- * documents and incompleteness, so the head says the same word. Below MANAGER the failure category
- * is withheld, so the word stays „Fehlgeschlagen“ or „Teilweise fehlgeschlagen“.
- */
-function runFromStatus(
-  status: {
-    status: string
-    documentCount: number
-    totalDocuments: number
-    documentsSkipped: number
-    documentsFailed: number
-    documentsIndexedTotal: number
-    failureCategory: string | null
-    incomplete: boolean
-    timestamp: string | null
-  },
-  lastIndexedAt: string | undefined,
-): IndexingRunResponse | null {
-  if (status.status !== 'COMPLETED' && status.status !== 'FAILED') return null
-  const at = (status.status === 'COMPLETED' ? lastIndexedAt : undefined) ?? status.timestamp ?? ''
-  return {
-    id: 'status',
-    status: status.status,
-    triggeredBy: 'MANUAL',
-    runMode: 'FULL',
-    documentCount: status.documentCount,
-    totalDocuments: status.totalDocuments,
-    documentsSkipped: status.documentsSkipped,
-    documentsFailed: status.documentsFailed,
-    documentsIndexedTotal: status.documentsIndexedTotal,
-    failureCategory: status.failureCategory,
-    incomplete: status.incomplete,
-    startedAt: at,
-    events: [],
-    eventsTruncatedCount: 0,
-  }
-}
-
-/** Before the status arrives, the list entry tells how the newest run ended. */
-function lastRunOf(
-  entry: { lastRunStatus?: string; lastIndexedAt?: string } | undefined,
-): { status: 'COMPLETED' | 'FAILED'; at: string | null } | null {
-  if (entry?.lastRunStatus === 'COMPLETED') {
-    return { status: 'COMPLETED', at: entry.lastIndexedAt ?? null }
-  }
-  if (entry?.lastRunStatus === 'FAILED') return { status: 'FAILED', at: null }
-  return null
 }
