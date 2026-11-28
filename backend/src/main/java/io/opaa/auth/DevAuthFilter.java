@@ -16,21 +16,10 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtAut
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
- * Authenticates every request as a configured development user by placing a synthetic {@link Jwt}
- * into the security context. No token is parsed and no signature is verified.
- *
- * <p>This is what makes the {@code dev} profile a real authentication mode rather than a hole in
- * the configuration: everything downstream of the filter chain — {@link UserProvisioningFilter},
- * method security, space permissions — sees exactly the same {@code Jwt} principal it would see
- * under {@code oidc}, so the application code has no notion of the active auth mode.
- *
- * <p>The user is selected per request via the {@value #DEV_USER_HEADER} header, which lets tests
- * exercise multiple users (including non-privileged ones) against a single running instance.
- * Without the header the configured default user is used. An unknown subject is rejected with 401
- * rather than silently falling back, so a typo in a test does not quietly run as the wrong user.
- *
- * <p>There is no sign-in to repeat, so every request counts as a recent one ({@code auth_time} =
- * now) for {@link RecentLoginPolicy}.
+ * Authenticates every request as a configured development user via a synthetic {@link Jwt}; no
+ * token is parsed or verified. Downstream code sees the same principal as under {@code oidc}. The
+ * user is chosen per request by {@value #DEV_USER_HEADER}, else the default; an unknown subject gets
+ * 401. Every request counts as a recent sign-in for {@link RecentLoginPolicy}.
  */
 public class DevAuthFilter extends OncePerRequestFilter {
 

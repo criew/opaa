@@ -4,14 +4,10 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Domain event for the shell's own double bookkeeping: creating an asset writes one {@link
- * AssetVisibilityHistoryService} interval and one audit entry, side by side - {@link
- * AssetHistoryListener} and {@link AssetAuditListener} each write their half. Published only by
- * {@link AssetShellService}, synchronously and inside its transaction, so both writes roll back
- * with the operation - the same contract as {@link AssetGrantChanged}.
- *
- * <p>The audit event of {@link Cause#CREATED} is the type's own ({@link
- * AssetTypeDefinition#createdAuditEventType()}).
+ * Domain event of the shell's double bookkeeping: creating an asset writes one {@link
+ * AssetVisibilityHistoryService} interval ({@link AssetHistoryListener}) and one audit entry ({@link
+ * AssetAuditListener}, the type's {@link AssetTypeDefinition#createdAuditEventType()}). Published only
+ * by {@link AssetShellService}, synchronously in its transaction, like {@link AssetGrantChanged}.
  */
 public record AssetChanged(
     Asset asset,

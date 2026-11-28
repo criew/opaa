@@ -3,19 +3,15 @@ package io.opaa.asset;
 import io.opaa.permission.AssetGrant;
 
 /**
- * A {@link AssetGrant} enriched with the subject's and granter's display names, resolved by {@link
- * AssetGrantService#toViews} - the domain counterpart of the generated {@code AssetGrantResponse},
- * mapped onto it by {@code AssetGrantResponseMapper}.
+ * An {@link AssetGrant} with the subject's and granter's display names ({@link
+ * AssetGrantService#toViews}).
  *
- * @param subjectDisplayName {@code null} if the subject row itself no longer exists, and {@code
- *     null} for a protected group, which appears in another person's list as a nameless row
+ * @param subjectDisplayName {@code null} if the subject no longer exists or is a protected group
  *     (ADR-0036, Entscheidung 9); {@code protectedGroup} tells the two apart.
- * @param grantedByDisplayName display name of whoever conferred the grant's current role (see
- *     {@link AssetGrant#updateRole}); {@code null} when the grant carries no {@code
- *     grantedByUserId} (a historical row from before that field existed) or that user no longer
- *     exists.
- * @param activeMemberCount the group's active accounts right now; {@code null} for a person, for
- *     "Alle Konten" and for a protected group, where the size is the actual disclosure.
+ * @param grantedByDisplayName who conferred the current role ({@link AssetGrant#updateRole}); {@code
+ *     null} without {@code grantedByUserId} or if that user no longer exists.
+ * @param activeMemberCount the group's active accounts; {@code null} for a person, "Alle Konten" and a
+ *     protected group.
  */
 public record AssetGrantView(
     AssetGrant grant,

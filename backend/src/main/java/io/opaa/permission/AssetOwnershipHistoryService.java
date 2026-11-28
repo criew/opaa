@@ -8,23 +8,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Records the ownership history of an asset as half-open intervals (ADR-0036 Entscheidung 8): "who
- * was responsible for this object on 3 March" stays answerable after the audit log's own retention
- * period has taken the event away.
- *
- * <p>Follows the interval contract of {@link PermissionHistoryService} and shares its {@link
- * PermissionHistoryClock}: successive intervals of the same asset have strictly increasing
- * boundaries, closing one and opening the next share a single boundary value, and the partial
- * unique index {@code uk_asset_ownership_history_open} - not the clock - is what stops two
- * concurrent transactions from leaving an interleaved chain behind.
- *
- * <p>An asset has exactly one owner at a time, so unlike a grant there is no terminal marker row: a
- * transfer closes one interval and opens the next, and the actor of the change is recorded on the
- * interval that opens. Only a deletion leaves a closed interval without a successor.
- *
- * <p><b>Writers.</b> The space and asset-shell modules, for creation and transfer alike. Every
- * method runs in the caller's own transaction, so the ownership change and its interval commit or
- * roll back together.
+ * Records the ownership history of an asset as half-open intervals (ADR-0036 Entscheidung 8), with
+ * the interval contract and {@link PermissionHistoryClock} of {@link PermissionHistoryService}; the
+ * partial unique index {@code uk_asset_ownership_history_open} stops interleaved chains. A transfer
+ * closes one interval and opens the next with the actor; no terminal marker except on deletion.
+ * Every method runs in the caller's transaction.
  */
 @Service
 public class AssetOwnershipHistoryService {
@@ -100,12 +88,9 @@ public class AssetOwnershipHistoryService {
   }
 
   /**
-   * Closes the open interval of a deleted asset and writes the zero-length marker that records the
-   * deletion itself, with its actor. {@code asset_id} carries no foreign key (ADR-0016) - without
-   * this call the deleted asset would keep reporting a current owner forever, and without the
-   * marker the deletion would be the one ownership event nobody is named for: the closed interval
-   * keeps the cause it was opened with, and that cause is somebody else's act. Same mechanics as
-   * {@code SpaceMembershipHistoryService#recordSpaceDeleted}.
+   * Closes the open interval of a deleted asset and writes a zero-length marker naming the actor of
+   * the deletion; {@code asset_id} has no foreign key (ADR-0016), so without this call the asset
+   * keeps a current owner forever.
    */
   public void recordAssetDeleted(
       AssetType assetType, UUID assetId, PermissionSubject lastOwner, UUID actorUserId) {

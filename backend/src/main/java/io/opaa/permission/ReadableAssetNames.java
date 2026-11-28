@@ -12,22 +12,11 @@ import java.util.UUID;
 import org.springframework.stereotype.Component;
 
 /**
- * The name of an asset, a space or a group as a person's own data shows it, in the self-disclosure
- * and in the own lists: the name today only while the person may see the object today, otherwise
- * the neutral {@link #UNREADABLE}. A reference to an object the person no longer sees - a favorite,
- * a former grant, a space she left, a group she was removed from - thus never discloses what it is
- * called now. No system-admin floor applies. The rules are the existing ones:
- *
- * <ul>
- *   <li>an asset: the rights formula of {@link AssetAccessService};
- *   <li>a space ({@link #SPACE}): a role in it, as {@link SpaceVisibility} answers;
- *   <li>a group ({@link #GROUP}): a membership in effect, or the group may be named as a subject
- *       ({@link GroupSubjectDirectory#isSelectableBy}) and is not protected.
- * </ul>
- *
- * <p>A record names its objects through {@link #mark} (one per name field); {@link #apply} removes
- * every mark and replaces the names. A mark without an id or type, or a name that is already {@code
- * null} (a deleted object), keeps its value.
+ * The name of an asset, space or group in a person's own data: today's name only while the person
+ * may see the object today (asset: {@link AssetAccessService}; space: {@link SpaceVisibility}; group:
+ * membership in effect, or selectable and not protected), else {@link #UNREADABLE}. No system-admin
+ * floor. {@link #mark} names a field, {@link #apply} replaces names; a mark without id or type, or a
+ * {@code null} name, keeps its value.
  */
 @Component
 public class ReadableAssetNames {

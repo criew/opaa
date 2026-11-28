@@ -20,29 +20,11 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 /**
- * Triggers a due provider's directory run. Without a schedule a revocation in the directory only
- * took effect the next time someone triggered a run by hand - the gap ADR-0036, Entscheidung 3
- * closes with "Pull statt Push".
- *
- * <p>A periodic tick over the enabled providers, not a trigger registered per provider, so nothing
- * has to be kept in sync when an interval changes or the application restarts - the same shape
- * {@code LibraryIndexingScheduler} uses. The tick only decides which providers are due; each run
- * itself goes to {@code directorySyncExecutor}, so the scheduler thread the other ticks share is
- * free again before the directory answers. One instance ticks per minute under the scheduled-run
- * lock (ADR-0053, Entscheidung 7); {@link DirectorySyncRunLock} keeps two runs of one provider
- * apart, and the run asks again under that lock whether the provider is still due, so a run that
- * another instance finished a moment earlier is not repeated.
- *
- * <p>Due means "the last run is at least one interval ago", by the database clock that also stamps
- * the last run (ADR-0053, Entscheidung 9), so a host clock running ahead does not make a provider
- * due early. A provider that has never run is due at once, which is what makes switching the run on
- * take effect without a further handle. A missed due time is not caught up: the next tick simply
- * finds the provider due again.
- *
- * <p>A failed run never switches its own schedule off, and one provider's failure never keeps the
- * others from running: each provider is ticked inside its own {@code try}. A failed run counts as a
- * run: {@link DirectorySyncService} records it as {@code FAILED}, so the next one waits for the
- * interval too.
+ * Triggers due providers' directory runs (ADR-0036, Entscheidung 3): a per-minute tick on one
+ * instance under the scheduled-run lock (ADR-0053, Entscheidung 7), runs on {@code
+ * directorySyncExecutor}; due is re-checked under {@link DirectorySyncRunLock}. Due means the last
+ * run is at least one interval ago by the database clock (Entscheidung 9); never-run is due at once;
+ * missed times are not caught up. Each provider is ticked in its own {@code try}; a failed run counts.
  */
 @Component
 @ConditionalOnProperty(

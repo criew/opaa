@@ -11,13 +11,10 @@ import java.time.Instant;
 import java.util.UUID;
 
 /**
- * The responsible unit of an agent or a document template and its lock. A unit is a group or a
- * function, never both and never a person alone. {@code missingSince} starts the period after which
- * the object is locked for a missing unit; the lock keeps the object, it never deletes it.
- *
- * <p>The row is written through {@link AssetResponsibilityService}; the period run changes {@code
- * missingSince} and the automatic lock by conditional statements of {@link
- * AssetResponsibilityRepository}, so two instances never lock or audit the same object twice.
+ * The responsible unit (a group or a function, never both, never a person alone) of an agent or a
+ * document template, and its lock. {@code missingSince} starts the lock period; a lock never deletes.
+ * The period run uses conditional statements of {@link AssetResponsibilityRepository}, so two
+ * instances never lock or audit the same object twice.
  */
 @Entity
 @Table(name = "asset_responsibilities")

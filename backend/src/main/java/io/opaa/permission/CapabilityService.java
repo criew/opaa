@@ -30,21 +30,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * The one evaluation of an installation-wide {@link Capability} (ADR-0036, Entscheidung 5): {@code
- * hasCapability(user, capability) = SYSTEM_ADMIN OR grant to ALL_ACCOUNTS OR grant to the account
- * OR grant to one of its groups}. A {@code CREATE_} capability opens a creation path and never an
- * existing content; {@code VIEW_AGENT_DIRECTORY} opens descriptions of agents and templates, never
- * knowledge - nothing in this class widens what {@code LibraryAccessService#readableLibraryIds}
- * returns, and the role {@code AUDITOR} confers no capability of its own.
- *
- * <p>{@code CREATE_CONNECTOR_LIBRARY} is granted per scope (ADR-0036, Entscheidung 5): every check
- * of it names the scope, and a check without one is a programming error. Which scopes exist and
- * what they are called answers {@link CapabilityScopeCatalog}.
- *
- * <p><b>Deliberately uncached</b>, unlike {@link AssetAccessService#effectiveRole}: a withdrawal
- * has to take effect without a new sign-in, and a check runs once per creation attempt - a handful
- * of requests per session against one indexed query. A cache would buy nothing measurable and would
- * add a second invalidation path that has to be right for the guarantee to hold. The group half
- * still goes through {@link GroupMembershipResolver}, whose cache is invalidated after commit.
+ * SYSTEM_ADMIN OR grant to ALL_ACCOUNTS OR to the account OR to one of its groups}. No capability
+ * widens readable knowledge; {@code AUDITOR} confers none. {@code CREATE_CONNECTOR_LIBRARY} is
+ * checked per scope ({@link CapabilityScopeCatalog}); a check without one is a programming error.
+ * Uncached, so a withdrawal takes effect without a new sign-in.
  */
 @Service
 public class CapabilityService {
@@ -488,15 +477,9 @@ public class CapabilityService {
   }
 
   /**
-   * The same "wirksame Gruppe" rule {@code AssetGrantService#requireGrantableGroup} applies to an
-   * asset grant (ADR-0036, Begriffe): a dissolved group, or one of a switched-off identity
-   * provider, keeps the rights it has but receives no new one.
-   *
-   * <p>The release of ADR-0036, Entscheidung 9 is deliberately <b>not</b> asked here: every caller
-   * of {@link #grant} is {@code SYSTEM_ADMIN}-only ({@code CapabilityController}, held by {@code
-   * CapabilityEnforcementIntegrationTest#managingCapabilitiesIsReservedToTheSystemAdministration}),
-   * and {@code GroupSubjectDirectory#isSelectableBy} answers true for a system administrator
-   * whatever the release says. Opening this path to another role means adding the check.
+   * The "wirksame Gruppe" rule of {@code AssetGrantService#requireGrantableGroup} (ADR-0036, Begriffe).
+   * The release of Entscheidung 9 is not checked because every caller of {@link #grant} is {@code
+   * SYSTEM_ADMIN}-only; opening this path to another role means adding that check.
    */
   private void requireEffectiveGroup(UUID groupId, UUID organizationId) {
     if (groupId == null) {

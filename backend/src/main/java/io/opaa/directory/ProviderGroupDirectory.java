@@ -3,13 +3,9 @@ package io.opaa.directory;
 import java.util.UUID;
 
 /**
- * What deleting an identity provider needs to know about its groups. Implemented by {@code
- * ProviderGroupDirectoryAdapter} over the repositories of {@code io.opaa.group}, so the provider
- * administration itself holds no group.
- *
- * <p>{@code groups.provider_id} is {@code ON DELETE RESTRICT} (ADR-0036, Entscheidung 2): a
- * provider is only deletable once its groups are gone. Groups without effect go with it; a group
- * that still carries a right refuses the deletion with a 409.
+ * What deleting an identity provider needs to know about its groups; implemented by {@code
+ * ProviderGroupDirectoryAdapter}. {@code groups.provider_id} is {@code ON DELETE RESTRICT} (ADR-0036,
+ * Entscheidung 2): groups without effect go with the provider, one carrying a right causes a 409.
  */
 public interface ProviderGroupDirectory {
 

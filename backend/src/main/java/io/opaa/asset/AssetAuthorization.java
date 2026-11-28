@@ -15,12 +15,9 @@ import java.util.UUID;
 import org.springframework.stereotype.Component;
 
 /**
- * The role a person holds on one asset for <b>administering</b> it: the rights formula of {@link
- * AssetAccessService} plus the one floor administration adds - a system administrator counts as
- * {@link AssetRole#OWNER}. The floor never reaches the search: {@link
- * AssetAccessService#readableAssetIds} knows no such branch, so administering an asset is never
- * reading it. An {@link Asset#isOwnerOnly() owner-only} asset has no such floor: the administration
- * reaches it only as its owner.
+ * The role a person holds on one asset for <b>administering</b> it: the formula of {@link
+ * AssetAccessService} plus a floor - a system administrator counts as {@link AssetRole#OWNER}. The
+ * floor never reaches the search, and not an {@link Asset#isOwnerOnly() owner-only} asset.
  */
 @Component
 public class AssetAuthorization {
@@ -78,11 +75,9 @@ public class AssetAuthorization {
   }
 
   /**
-   * Requires at least {@code required} on the asset's <b>content</b>, which the formula alone
-   * grants: a person the asset does not reach at all gets the {@code 404} of {@link #requireRole},
-   * one it reaches only through the administration or too weakly a {@code 403}. Reads the grants
-   * uncached, like {@link AssetAccessService#readableAssetIds}, so a revoked right stops on the
-   * next request.
+   * Requires at least {@code required} on the asset's <b>content</b> by the formula alone: 404 (as
+   * {@link #requireRole}) if not reached at all, 403 if reached only via the administration or too
+   * weakly. Reads grants uncached, so a revoked right stops on the next request.
    *
    * @return the caller's role by the formula, at least {@code required}.
    */

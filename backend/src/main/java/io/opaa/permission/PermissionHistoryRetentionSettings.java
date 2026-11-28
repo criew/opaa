@@ -7,32 +7,11 @@ import jakarta.persistence.Table;
 import java.time.Instant;
 
 /**
- * The single, installation-wide maximum retention period of the rights history (ADR-0036,
- * Entscheidung 8): how long a <em>closed</em> history interval is kept after it ended. {@code
- * retentionMonths} is bounded 12..120 by {@code chk_permission_history_retention_months} - the same
- * bounds as {@code chk_audit_retention_settings_months}, because the history follows the same
- * retention logic as the protocol (ADR-0059).
- *
- * <p>This is a second axis next to ADR-0016, not a replacement for it: the history still outlives
- * the deletion of the <em>object</em> it describes (library, group, grant), and its person columns
- * refuse the deletion of an account. Only time removes a row - and an account's own state intervals
- * go with the account, because alone they name no access.
- *
- * <p>{@code lastCutoff} carries the progress of {@link PermissionHistoryRetentionDeletionService},
- * not a configured value: the latest cutoff any pass has deleted by. It is a <b>high-water mark</b>
- * and only ever moves forward, so after a lengthening of the period it stays ahead of that period's
- * own cutoff - what is deleted does not come back. It is therefore also the boundary of what the
- * Stichtag reconstruction can still answer, which is why {@link
- * PermissionHistoryRetentionService#retentionCutoff()} hands it out without a rights check.
- *
- * <p>{@code accountStateCompleteSince} is the introduction of the complete account-state history:
- * from then on every way an account became unusable left an interval; before it only the
- * directory's locks did. Written once by its migration.
- *
- * <p>Read-only end to end - every field is {@code insertable = false, updatable = false} and there
- * is no setter, so the two write paths of {@link PermissionHistoryRetentionSettingsRepository} stay
- * the only ones: one writes the configured period, the other the run progress. A dirty-checked
- * {@code save} would blur that split by writing both from one call site.
+ * The installation-wide retention period of closed rights-history intervals (ADR-0036, Entscheidung
+ * 8; bounds as ADR-0059). {@code lastCutoff} is the forward-only high-water mark of {@link
+ * PermissionHistoryRetentionDeletionService} and bounds what a Stichtag reconstruction can answer;
+ * {@code accountStateCompleteSince} marks when account-state history became complete. Read-only
+ * entity: writes only via {@link PermissionHistoryRetentionSettingsRepository}.
  */
 @Entity
 @Table(name = "permission_history_retention_settings")

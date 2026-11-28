@@ -164,12 +164,8 @@ public class UserService {
   }
 
   /**
-   * @param user the user row, either freshly inserted by this call or read back after losing a
-   *     concurrent insert race - see {@link #createOrFetchUser}.
-   * @param createdHere {@code true} only if <em>this</em> call's own insert attempt won the race
-   *     and actually created {@code user}'s row - {@code false} both for an existing user found by
-   *     {@code findOrCreate}'s initial lookup and for a race loser that read a concurrent winner's
-   *     already-committed row.
+   * @param user the user row, freshly inserted or read back after losing a concurrent insert race
+   * @param createdHere {@code true} only if this call's own insert created the row
    */
   private record UserCreationResult(User user, boolean createdHere) {}
 
@@ -301,17 +297,11 @@ public class UserService {
   }
 
   /**
-   * Changes the system role and audits it in the same transaction. Object and subject of the entry
-   * are the same pseudonym and the label is {@code null}, so no plain id or e-mail sits next to the
-   * pseudonym. A user of another organization is a 404.
-   *
-   * <p>The AUDITOR role is never granted by the system administration alone: while the organization
-   * has an auditor, the grant becomes an open request ({@link AuditorRoles}) that an auditor
-   * confirms through {@link #confirmAuditorRequest}, and the role stays as it is; without one, only
-   * the local account {@link AuditorRoleProperties} names may become the first auditor (409 {@value
-   * AuditorRoles#AUDITOR_CONFIRMATION_UNAVAILABLE} otherwise). Its credentials are renewed and the
-   * link that sets its password goes to the server log after the commit - to the operations, never
-   * to the administrator who asked. Any other role ends an open request.
+   * Changes the system role and audits it in the same transaction (object and subject the same
+   * pseudonym, no label); another organization's user is a 404. AUDITOR becomes an open request while
+   * the organization has an auditor ({@link AuditorRoles}, {@link #confirmAuditorRequest}); otherwise
+   * only {@link AuditorRoleProperties}' account (409 {@value AuditorRoles#AUDITOR_CONFIRMATION_UNAVAILABLE}),
+   * whose renewed password link goes to the server log after commit. Any other role ends a request.
    */
   @Transactional
   public User updateRole(UUID userId, SystemRole role, CurrentUser actor) {
@@ -377,12 +367,10 @@ public class UserService {
   }
 
   /**
-   * Grants the AUDITOR role an administrator or a provider's claim asked for, under the confirming
-   * auditor: the request is read under a row lock, so of two concurrent decisions exactly one acts.
-   * The checks of {@link #updateRole} apply again - the account may have changed since the request
-   * - except that a provider's request is not refused for the provider managing the role. A local
-   * account's credentials are renewed; the link that sets its password is returned for the auditor
-   * to hand over, and sent nowhere else.
+   * Grants a requested AUDITOR role under the confirming auditor; the request is row-locked, so of two
+   * concurrent decisions exactly one acts. {@link #updateRole}'s checks apply again (a provider request
+   * is not refused for provider-managed roles). A local account's password link is returned to the
+   * auditor and sent nowhere else.
    */
   @Transactional
   public AuditorConfirmation confirmAuditorRequest(UUID requestId, CurrentUser auditor) {

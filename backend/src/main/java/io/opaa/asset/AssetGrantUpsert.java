@@ -6,10 +6,8 @@ import java.time.Instant;
 import java.util.UUID;
 
 /**
- * Parameters for {@link AssetGrantService#upsertGrant} - replaces the generated {@code
- * AssetGrantRequest} at the service boundary: domain services do not know {@code io.opaa.api.dto}
- * types, see AGENTS.md "API &amp; DTO-Konvention". Immutable, fluent {@code expiresAt} setter
- * mirrors {@code AssetGrantRequest}'s generated builder for a low-friction test call site.
+ * Parameters for {@link AssetGrantService#upsertGrant}, the domain counterpart of {@code
+ * AssetGrantRequest}.
  *
  * @param subjectId {@code null} exactly for {@link AssetGrantSubjectType#ALL_ACCOUNTS}, which names
  *     no row.

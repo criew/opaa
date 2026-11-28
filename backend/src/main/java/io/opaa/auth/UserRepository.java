@@ -148,18 +148,11 @@ public interface UserRepository extends JpaRepository<User, UUID> {
   }
 
   /**
-   * Per-table counts of the rows that deleting a local account has to be clear of, in one statement
-   * so the refusal can name the reason in the log. <b>Every new {@code ON DELETE RESTRICT}
-   * reference to {@code users} needs a sub-query here</b>; one this list misses is caught only by
-   * the constraint itself, without its name in the log - {@code
-   * io.opaa.auth.UserDeletionBlockerCoverageIntegrationTest} compares the list against the schema's
-   * delete rules, and every counted reference against the branch of {@code
-   * LocalUserService#blockers} that names it.
-   *
-   * <p>One count is a hold, not a constraint: the grants of the anlassbezogene Klärung let the
-   * account go ({@code ON DELETE SET NULL}, the person stays as a pseudonym), but an open request
-   * or a grant still usable at {@code now} keeps every person it names - until then the Klärung
-   * must be able to run against the live account.
+   * Per-table counts of the rows a local account deletion must be clear of, in one statement so the
+   * refusal can name the reason. <b>Every new {@code ON DELETE RESTRICT} reference to {@code users}
+   * needs a sub-query here</b> ({@code io.opaa.auth.UserDeletionBlockerCoverageIntegrationTest}). One
+   * count is a hold: an open request or still usable grant of the anlassbezogene Klärung keeps the
+   * persons it names.
    */
   @Query(
       value =

@@ -19,16 +19,9 @@ public interface PermissionTransferRepository
   }
 
   /**
-   * This record's part of the retention deletion (ADR-0036, Entscheidung 8). <b>A transfer is an
-   * event at one instant, not an interval</b>, so the cutoff is compared against {@code
-   * performed_at} - the one boundary every interval of that transfer carries. Without this, the
-   * name snapshot of the source group and the note at every touched object would outlive the
-   * intervals they belong to, unbounded; that permanence is exactly what Entscheidung 10 argues
-   * against for a person as the source.
-   *
-   * <p>{@code permission_transfer_objects} follows through {@code ON DELETE CASCADE}, and the
-   * {@code transfer_id} of the history rows through {@code ON DELETE SET NULL} - the intervals stay
-   * and keep answering, they only lose the id that grouped them.
+   * This record's part of the retention deletion (ADR-0036, Entscheidung 8): a transfer is an event,
+   * so the cutoff is compared against {@code performed_at}. {@code permission_transfer_objects}
+   * cascades; history rows keep existing with {@code transfer_id} set to null.
    */
   @Override
   @Modifying(clearAutomatically = true, flushAutomatically = true)

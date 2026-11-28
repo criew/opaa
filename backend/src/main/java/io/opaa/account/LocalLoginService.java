@@ -30,25 +30,13 @@ import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.util.Assert;
 
 /**
- * Verifies the credentials of a local sign-in (ADR-0033, Entscheidungen 1, 3, 4 and 9). The address
- * is matched case-insensitively among local accounts only. Exactly one {@link
- * PasswordEncoder#matches} runs per attempt - against {@link #DUMMY_HASH} when there is no account
- * or no password - so the response-time class never tells an unknown address from a wrong password.
- * Only an {@code ACTIVE} account signs in, and with the management switched off only a local {@code
- * SYSTEM_ADMIN}; every refusal is the same empty result. A wrong password of a known account is
- * logged once at INFO with the account id, then counted atomically and reported to every {@link
- * LocalLoginAttemptListener} - unless the account is locked, then nothing is counted; a successful
- * sign-in resets the counter. Account state comes from {@link LocalCredentials#state} alone - a
- * lock's stale {@code locked_at} after a lockout expired is not a lock. A local {@code
- * SYSTEM_ADMIN} signing in from outside {@link LocalAdminNetworkPolicy}'s networks is refused like
- * a wrong password - before the counter, so the account cannot be locked from there, and without
- * the listeners (ADR-0033, Entscheidung 9); the hash comparison still runs so the timing stays
- * alike.
- *
- * <p>The row read before the hash comparison only selects the hash. What the comparison decides is
- * settled afterwards on the row re-read under its row lock ({@code PESSIMISTIC_WRITE}): a lock set
- * by a concurrent attempt meanwhile turns a right password into the same refusal as a wrong one and
- * stops the count, so parallel attempts beyond the threshold in force reveal and count nothing.
+ * Verifies a local sign-in (ADR-0033, Entscheidungen 1, 3, 4, 9): address case-insensitive, local
+ * accounts only. Exactly one {@link PasswordEncoder#matches} per attempt ({@link #DUMMY_HASH} if
+ * needed), so timing never tells unknown from wrong. Only {@code ACTIVE} accounts (with management
+ * off only local {@code SYSTEM_ADMIN}s); every refusal is the same empty result. A wrong password is
+ * counted atomically and reported to {@link LocalLoginAttemptListener}s unless locked. A local admin
+ * outside {@link LocalAdminNetworkPolicy} is refused before counting. The decision is made on the row
+ * re-read under {@code PESSIMISTIC_WRITE}, so parallel attempts past the threshold reveal nothing.
  */
 @Service
 public class LocalLoginService {

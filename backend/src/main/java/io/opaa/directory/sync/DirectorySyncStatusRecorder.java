@@ -24,23 +24,9 @@ public class DirectorySyncStatusRecorder {
   }
 
   /**
-   * Deliberately <b>not</b> {@code @Transactional}. Each {@link DirectorySyncStatusRepository} call
-   * below already runs in its own implicit transaction (Spring Data's {@code SimpleJpaRepository}
-   * methods are individually {@code @Transactional}), so no explicit demarcation is needed - and
-   * one here would actively break {@link #insertOrUpdateOnRaceLost}: inside a shared, still-open
-   * transaction the failed insert marks that transaction rollback-only, so the fallback read would
-   * run on a poisoned transaction and the caller would still see an exception instead of a recorded
-   * status. The same reasoning as {@code UserService#findOrCreateUser}, which handles the identical
-   * race on {@code uq_users_subject_issuer}.
-   *
-   * <p>An inner {@code REQUIRES_NEW} transaction for the insert attempt is deliberately
-   * <em>not</em> used: it cannot see an uncommitted {@code users} row, can commit a status ahead of
-   * an apply that later rolls back, and makes each caller hold two connections at once.
-   *
-   * <p>Two callers updating an <em>existing</em> row concurrently remain last-writer-wins. That is
-   * the intended semantics of a table holding "the outcome of the most recent run" and is unchanged
-   * by this fix; the unserialised concurrent runs behind it are the known gap documented in {@link
-   * DirectorySyncService}'s class javadoc.
+   * Not {@code @Transactional}: each repository call runs in its own transaction, so the failed insert
+   * in {@link #insertOrUpdateOnRaceLost} does not poison a shared one (as {@code
+   * UserService#findOrCreateUser}). Concurrent updates of an existing row are last-writer-wins.
    */
   public void record(
       UUID organizationId,
@@ -59,18 +45,9 @@ public class DirectorySyncStatusRecorder {
   }
 
   /**
-   * Creates the organization's status row, tolerating the race of two concurrent <em>first</em>
-   * runs for the same provider getting past the {@code findByOrganizationIdAndProviderId} check in
-   * {@link #record} together. Only the first run of a provider can reach this method at all; every
-   * later run takes {@link #record}'s update branch.
-   *
-   * <p>Because {@link #record} is deliberately not {@code @Transactional} (see its javadoc), the
-   * {@code saveAndFlush} below runs in its own short-lived, implicit transaction. A {@link
-   * DataIntegrityViolationException} on {@code uk_directory_sync_status_organization_provider}
-   * rolls back only that insert; nothing else is poisoned by it, so the loser of the race can
-   * simply update the row the winner has by now committed instead of surfacing the violation to
-   * {@code DirectorySyncService.recordStatusSafely}, where it would be logged and the run's outcome
-   * lost. Same fallback-read pattern as {@code UserService#createOrFetchUser}.
+   * Creates the provider's status row; the loser of two concurrent first runs catches the
+   * {@link DataIntegrityViolationException} on {@code uk_directory_sync_status_organization_provider}
+   * and updates the winner's row instead.
    */
   private void insertOrUpdateOnRaceLost(
       UUID organizationId,

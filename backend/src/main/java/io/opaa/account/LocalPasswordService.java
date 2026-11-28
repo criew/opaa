@@ -25,15 +25,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * The person's own password writes (ADR-0033, Entscheidungen 8, 9 and 11): the change with the
- * current password and the setting through an invitation, reset or verification link. All check the
- * new password against the {@link PasswordPolicy}, replace the hash, clear a forced change,
- * invalidate every access token issued up to now and revoke every refresh family ({@code
- * PASSWORD_CHANGED} - the trace a later refused token names as its cause), and end what a session
- * could have created on the person's behalf ({@link LocalAccountSessionsEndedEvent}). One
- * transaction each: a failing revocation rolls the new hash back too, so the person never ends up
- * with a new password and old sessions still alive, and a policy refusal rolls the redemption of a
- * link back, so the link stays open.
+ * The person's own password writes (ADR-0033, Entscheidungen 8, 9 and 11): change with the current
+ * password, or set via invitation, reset or verification link. Each checks {@link PasswordPolicy},
+ * replaces the hash, clears a forced change, invalidates all access tokens, revokes every refresh
+ * family ({@code PASSWORD_CHANGED}) and publishes {@link LocalAccountSessionsEndedEvent} - in one
+ * transaction, so a failure rolls back the new hash and a policy refusal keeps the link open.
  */
 @Service
 public class LocalPasswordService {
@@ -107,14 +103,10 @@ public class LocalPasswordService {
   }
 
   /**
-   * Redeems a {@code SET_PASSWORD} (invitation) or {@code RESET_PASSWORD} link - exactly once - and
-   * sets the password. Every refused token is the same {@link
-   * LocalActionTokenService#invalidToken}: unknown, expired, consumed, of another purpose, or of an
-   * account that may no longer redeem a link ({@link LocalAccountAccess#mayRedeemLink}). An
-   * invitation link confirms the address - the invitation is the administrator's act of vouching
-   * for it, also when the administration answers an unconfirmed self-registration without password
-   * with one; a reset link confirms nothing. The act is audited as {@code LOCAL_PASSWORD_SET} with
-   * the link's purpose; see {@link #writePassword} for the rest.
+   * Redeems a {@code SET_PASSWORD} (invitation) or {@code RESET_PASSWORD} link exactly once and sets
+   * the password. Every refusal is the same {@link LocalActionTokenService#invalidToken}, including an
+   * account that may no longer redeem ({@link LocalAccountAccess#mayRedeemLink}). An invitation link
+   * confirms the address, a reset link does not. Audited as {@code LOCAL_PASSWORD_SET}.
    */
   @Transactional
   public User setPasswordByLink(String rawToken, String newPassword) {
@@ -176,13 +168,11 @@ public class LocalPasswordService {
   }
 
   /**
-   * The password write of a redeemed link, after every check has passed - a refusal throws before
-   * it, so the transaction rolls the redemption back and the link stays open: replaces the hash,
-   * clears a forced change, confirms the address unless the link is a reset, lifts a failed-login
-   * lockout, consumes every other open link that could set a password and ends every session issued
-   * up to now together with what it could have created ({@link LocalAccountSessionsEndedEvent}).
-   * The verification link is consumed only once the address counts as confirmed: a reset of a still
-   * unconfirmed registration leaves it open, as the only way left to confirm.
+   * The password write of a redeemed link, after every check (a refusal throws before, keeping the
+   * link open): replaces the hash, clears a forced change, confirms the address unless reset, lifts a
+   * failed-login lockout, consumes other password links and ends every session ({@link
+   * LocalAccountSessionsEndedEvent}). The verification link is consumed only once the address counts
+   * as confirmed.
    */
   private void writePassword(
       User user,

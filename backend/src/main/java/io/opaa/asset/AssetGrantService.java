@@ -42,45 +42,20 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Manages {@link AssetGrant}s on an asset of any type - the "who has which {@link AssetRole}" side
- * of the asset shell. The only grant service: no asset type brings its own. Every mutating method
- * requires {@link AssetRole#MANAGER} on the target asset, resolved through {@link
- * AssetAuthorization}.
- *
- * <p><b>Escalation guards, both directions:</b> a caller may never act on a role higher than their
- * own - neither grant it ({@link #upsertGrant}) nor change or remove an existing grant that carries
- * it ({@link #upsertGrant}'s update path, {@link #revokeGrant}). {@link #requireCallerRoleAtLeast}
- * enforces {@code callerRole >= otherRole} at each of these places.
- *
- * <p><b>The last active {@code OWNER} grant stays.</b> Removing or downgrading it - counted
- * <em>after</em> the intended change, including a new {@code expiresAt} - would leave nobody able
- * to manage the asset. The count runs under a per-asset advisory lock ({@link
- * AssetGrantRepository#lockAssetGrantsForMutation}) and as a plain scalar read ({@link
- * AssetGrantRepository#countOtherActiveOwnerGrants}), which is both deadlock- and staleness-safe.
- *
- * <p>No new or widened grant targets a group that is no effective grant target any more (dissolved,
- * provider disabled, unmaintained token group); existing grants to it keep working.
- *
- * <p><b>"Alle Konten" is a recipient here, not a level elsewhere</b> (ADR-0037): it is the subject
- * {@link AssetGrantSubjectType#ALL_ACCOUNTS}, reaching every account of the asset's organization.
- * It passes the same escalation guard and the same succession guard as any other recipient; who may
- * reach that far is decided by the right to create the asset, not by a ceiling per asset.
- *
- * <p>Every response carries {@code subjectDisplayName} and {@code grantedByDisplayName}, resolved
- * here - see {@link #toViews(List)}.
+ * Manages {@link AssetGrant}s on an asset of any type; every mutation requires {@link
+ * AssetRole#MANAGER} ({@link AssetAuthorization}), and nobody grants, changes or revokes a role above
+ * their own. The last active {@code OWNER} grant stays, counted under {@link
+ * AssetGrantRepository#lockAssetGrantsForMutation}. No new or widened grant targets an ineffective
+ * group; "Alle Konten" ({@link AssetGrantSubjectType#ALL_ACCOUNTS}, ADR-0037) passes the same guards.
  */
 @Service
 @Transactional(readOnly = true)
 public class AssetGrantService {
 
   /**
-   * The highest role "Alle Konten" may hold (ADR-0037 Entscheidung 1). {@link AssetRole#MANAGER}
-   * and {@link AssetRole#OWNER} are responsibilities - vergeben von Rechten, Eigentum, Nachfolge -
-   * and a responsibility is borne by a named person or group, never by everybody. The same
-   * reasoning already keeps an owning group at {@code MANAGER} instead of {@code OWNER} in {@link
-   * AssetShellService#registerCreated}; here it goes one rank further, because {@code
-   * countOtherActiveOwnerGrants} would otherwise count a grant that answers for nobody and let the
-   * last named owner be removed.
+   * The highest role "Alle Konten" may hold (ADR-0037 Entscheidung 1): {@code MANAGER} and {@code
+   * OWNER} are responsibilities of a named subject, and an {@code OWNER} grant to everybody would let
+   * the last named owner be removed.
    */
   private static final AssetRole HIGHEST_ROLE_FOR_ALL_ACCOUNTS = AssetRole.EDITOR;
 
@@ -586,14 +561,10 @@ public class AssetGrantService {
   }
 
   /**
-   * Resolves a group, enforces the organization boundary, and rejects a group that is no effective
-   * grant target - dissolved, belonging to a disabled identity provider (ADR-0036, Entscheidung 2),
-   * or a token group its provider no longer maintains (Entscheidung 3). Existing grants to such a
-   * group keep working; no new or updated grant may target it.
-   *
-   * <p>Takes the caller because the visibility of an internal group depends on them (ADR-0036,
-   * Entscheidung 9): one its stewards have not released is "not found" for anybody who is neither
-   * its member, nor one of its stewards, nor a system administrator - on every path.
+   * Resolves a group within the organization and rejects one that is no effective grant target
+   * (dissolved, disabled provider, unmaintained token group; ADR-0036, Entscheidungen 2, 3). An
+   * unreleased internal group is "not found" for anyone but its members, stewards and a system
+   * administrator (Entscheidung 9).
    */
   public void requireGrantableGroup(UUID groupId, UUID organizationId, CurrentUser caller) {
     GroupSubject group =

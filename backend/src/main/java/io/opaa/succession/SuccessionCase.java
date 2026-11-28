@@ -14,13 +14,9 @@ import java.time.Instant;
 import java.util.UUID;
 
 /**
- * The record behind one entry of the operational list (ADR-0036 Entscheidung 6) - <b>not the
- * state</b>: it carries when the state was first seen and when it ended, and nothing else. The
- * state itself stays derived, so no path can forget to clear it.
- *
- * <p>After the insert a record is only written through the conditional updates of {@link
- * SuccessionCaseRepository}: a sighting or close that loaded the record before a concurrent close
- * committed must not write the whole row back and reopen it.
+ * The record behind one list entry (ADR-0036 Entscheidung 6): only when the state was first seen and
+ * when it ended; the state stays derived. After the insert, written only through the conditional
+ * updates of {@link SuccessionCaseRepository}, so a concurrent close is never reverted.
  */
 @Entity
 @Table(name = "succession_cases")

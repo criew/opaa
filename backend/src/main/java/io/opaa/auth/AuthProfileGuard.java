@@ -5,15 +5,10 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
 
 /**
- * Refuses to start when no authentication profile is active.
- *
- * <p>Every authentication mode contributes its own {@code SecurityFilterChain} ({@code
- * io.opaa.account.OidcSecurityConfig}, {@link DevSecurityConfig}). Without one of them no chain
- * guards {@code /api/**} at all: the unconditional chain of the push intake ({@link
- * PushIntakeSecurityConfig}) - and that of the external-access channel ({@code
- * ExternalAccessSecurityConfig}) while the feature is on - already backs Spring Boot's generic
- * security auto-configuration off, so the application would start open instead of behind a
- * generated password. Failing loudly at startup beats either.
+ * Refuses to start when no authentication profile is active: without {@code
+ * io.opaa.account.OidcSecurityConfig} or {@link DevSecurityConfig} nothing guards {@code /api/**},
+ * since the unconditional push-intake chain ({@link PushIntakeSecurityConfig}) already disables
+ * Spring Boot's default security, and the application would start open.
  */
 @Configuration
 @Profile("!oidc & !dev")

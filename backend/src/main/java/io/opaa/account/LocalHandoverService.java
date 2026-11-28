@@ -18,21 +18,11 @@ import org.springframework.security.oauth2.server.resource.authentication.Bearer
 import org.springframework.stereotype.Service;
 
 /**
- * The handover as the API sees it (ADR-0033, Entscheidung 12): the preview the person reads before
- * the irreversible step, and the redemption - provider token verified here, the account write one
- * transaction in {@link LocalHandoverAccountService}, the confirmation mail after its commit.
- *
- * <p><b>Why the provider token travels in the body.</b> {@code UserProvisioningFilter} runs behind
- * {@code BearerTokenAuthenticationFilter} for every request with a {@code Jwt} principal and
- * <em>creates</em> an account for an unknown {@code (issuer, subject)}. A provider token in the
- * {@code Authorization} header would therefore create the very account this call must find absent,
- * before any controller runs. The endpoint is {@code permitAll} and does the verification itself -
- * through {@link OidcProviderRegistry}, so it is the same decoder with the same signature, issuer,
- * expiry and {@code azp} validation the resource server applies to any other token of that
- * provider. The subject comes from that verified token and from nowhere else.
- *
- * <p>Deliberately not {@code @Transactional}: the verification may have to fetch a provider's JWK
- * set, and the send afterwards runs into SMTP timeouts - neither may hold a database connection.
+ * The handover API (ADR-0033, Entscheidung 12): preview and redemption; the account write is one
+ * transaction in {@link LocalHandoverAccountService}, the mail follows the commit. The provider token
+ * travels in the body because {@code UserProvisioningFilter} would create the account from a header
+ * token; it is verified here via {@link OidcProviderRegistry} and is the only source of the subject.
+ * Not {@code @Transactional}: JWK fetch and SMTP must hold no database connection.
  */
 @Service
 public class LocalHandoverService {

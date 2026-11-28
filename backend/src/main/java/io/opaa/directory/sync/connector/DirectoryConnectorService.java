@@ -27,20 +27,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Stores, removes and probes the directory access of one identity provider (ADR-0036 Entscheidung
- * 3) - the write side of {@link ProviderDirectoryClient}'s read.
- *
- * <p><b>The realm is never an input.</b> It is derived from the provider's own issuer URI, so a run
- * structurally reads the realm this provider's tokens come from (ADR-0025). A provider whose issuer
- * is no Keycloak realm address therefore cannot get a Keycloak connector at all, and says so.
- *
- * <p><b>The secret leaves this class only downwards.</b> {@link DirectoryConnectorView}, which
- * every response is built from, has no field for it; the entity's converter encrypts it before the
- * database sees it, and no audit entry carries it either.
- *
- * <p><b>A row whose secret cannot be decrypted stays manageable.</b> Reading it yields {@code null}
- * rather than an exception ({@link DirectoryConnectorSecretConverter}), so the view, the list, the
- * re-store and the delete all keep working - the last two are the repair paths the handbook names.
- * Only {@link #probe} needs the value and refuses with a German message when it is absent.
+ * 3). The realm is never an input but derived from the issuer (ADR-0025). The secret never leaves
+ * this class upwards - not in views nor audit entries. An undecryptable row stays manageable; only
+ * {@link #probe} needs the secret and refuses with a German message when it is absent.
  */
 @Service
 public class DirectoryConnectorService {

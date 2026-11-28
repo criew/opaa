@@ -26,13 +26,10 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Forces the password change (ADR-0033, Entscheidung 8): a local access token with {@code pcr =
- * true} reaches nothing but {@code /api/v1/auth/local/} - every other request is answered {@code
- * 403} with code {@value #CODE} and the account's {@code password_change_reason}, which the SPA
- * shows as a plain sentence. Runs after {@code AuthorizationFilter}, so it sees the authenticated
- * token; the flag is read from the token (no lookup on the hot path) and stays correct because
- * every act that flips it also invalidates the account's tokens. The reason is read from the
- * database only on the refusal path.
+ * Forces the password change (ADR-0033, Entscheidung 8): a local token with {@code pcr = true}
+ * reaches only {@code /api/v1/auth/local/}, everything else gets 403 {@value #CODE} with the reason.
+ * Runs after {@code AuthorizationFilter}; the flag is read from the token, which every flipping act
+ * invalidates. The reason is read from the database only on refusal.
  */
 public class PasswordChangeRequiredFilter extends OncePerRequestFilter {
 

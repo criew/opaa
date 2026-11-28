@@ -5,13 +5,11 @@ import java.util.Objects;
 import java.util.UUID;
 
 /**
- * One group's membership as a grant giver may read it - the answer of {@link
- * GroupMemberDisclosureDirectory}, whose Javadoc carries the rule behind every withheld field.
+ * One group's membership as a grant giver may read it (rules: {@link GroupMemberDisclosureDirectory}).
  *
  * @param name null for a protected group.
  * @param activeMemberCount null for a protected group.
- * @param members the requested page, ordered by name so paging is stable; empty for a protected
- *     group.
+ * @param members the requested page, ordered by name; empty for a protected group.
  * @param responsible whom to ask about a protected group; empty for every other group.
  */
 public record GroupMemberDisclosure(

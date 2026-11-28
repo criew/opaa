@@ -4,13 +4,9 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Which internal groups a person is responsible for, and the one operation that hands that
- * responsibility over (ADR-0036, Entscheidungen 4 und 10). Declared here because {@link
- * PermissionTransferService} asks the question and implemented by {@code io.opaa.group}, which owns
- * the answer; the dependency direction stays {@code group} &rarr; {@code permission}.
- *
- * <p>Responsibility carries no read access, so it produces audit events and no history rows
- * (ADR-0036, Entscheidung 8) - which is why neither method takes an interval boundary.
+ * Which internal groups a person is responsible for, and the hand-over of that responsibility
+ * (ADR-0036, Entscheidungen 4 und 10); implemented by {@code io.opaa.group}. Responsibility carries
+ * no read access, so it produces audit events and no history rows (Entscheidung 8).
  */
 public interface GroupStewardshipDirectory {
 

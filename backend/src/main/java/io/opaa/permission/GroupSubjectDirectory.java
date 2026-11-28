@@ -17,12 +17,9 @@ public interface GroupSubjectDirectory {
   Optional<GroupSubject> find(UUID groupId);
 
   /**
-   * Whether {@code userId} may name this group as a grant subject at all (ADR-0036, Entscheidung
-   * 9). An internal group that its stewards have not released for use is invisible to everyone but
-   * its own members, its stewards and a system administrator - for anybody else it answers like a
-   * group that does not exist. Asked on <b>every</b> path that accepts a group id, including the
-   * one where a caller types the id by hand: in the selection list alone the rule would be
-   * cosmetics.
+   * Whether {@code userId} may name this group as a grant subject (ADR-0036, Entscheidung 9). An
+   * unreleased internal group is visible only to its members, stewards and a system administrator,
+   * and answers like a nonexistent group otherwise. Asked on <b>every</b> path accepting a group id.
    */
   boolean isSelectableBy(UUID groupId, UUID userId, boolean systemAdmin);
 

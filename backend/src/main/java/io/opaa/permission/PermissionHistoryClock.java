@@ -6,18 +6,10 @@ import org.springframework.jdbc.core.JdbcOperations;
 import org.springframework.stereotype.Component;
 
 /**
- * Strictly monotonic source of the interval boundaries every permission-history writer records
- * ({@link PermissionHistoryService}, {@code AssetVisibilityHistoryService} and the others share
- * this one bean, so the contract holds across all history tables): every call returns an instant
- * strictly greater than every boundary issued before it, by any instance of the installation, at
- * the microsecond resolution {@code timestamptz} stores.
- *
- * <p>The database issues the boundary ({@code permission_history_next_boundary()}, ADR-0032,
- * Entscheidung 3): its clock, not the host's, raised to one microsecond above the last boundary
- * when it does not exceed it. One sequence holds that last boundary for the whole installation, so
- * boundaries of different objects are globally ordered too, and a host clock that runs ahead or
- * behind has no say. Within one microsecond, and after the database clock steps back, a boundary
- * runs ahead of the database clock until it catches up.
+ * Strictly monotonic source of the interval boundaries of every permission-history writer: each call
+ * returns an instant greater than every boundary issued before, by any instance, at microsecond
+ * resolution. Issued by the database ({@code permission_history_next_boundary()}, ADR-0032,
+ * Entscheidung 3) from one installation-wide sequence; the host clock has no say.
  */
 @Component
 public class PermissionHistoryClock {

@@ -7,19 +7,11 @@ import java.io.IOException;
 import java.net.URI;
 
 /**
- * SSRF policy for every address the backend fetches for a provider (ADR-0025 Entscheidung 3): the
- * issuer, the JWK set override and the {@code jwks_uri} a discovery document names. Its {@link
- * TargetAddressValidator} is built from the anmeldeseitige block {@code
- * opaa.auth.oidc.target-validation} - deliberately not from the indexing one, so switching a
- * connector's check off never switches the sign-in check off. No address is exempt: an internal
- * provider, also the one of the installation, needs its host on the allowlist.
- *
- * <p>Applied at save time ({@code io.opaa.directory.OidcProviderService}), at use time ({@link
- * OidcProviderRegistry}, so a narrowed allowlist or a row edited directly in the database cannot
- * slip past), before the connection test sends anything ({@link OidcDiscoveryClient}) - and to the
- * admin API address of a provider's directory access, both when it is stored and every time a run
- * uses it ({@code DirectoryConnectorService} and {@code ProviderDirectoryClient} in the group
- * package).
+ * SSRF policy for every address fetched for a provider (ADR-0025 Entscheidung 3): issuer, JWK set
+ * override, discovered {@code jwks_uri} and the directory access's admin API address. Built from
+ * {@code opaa.auth.oidc.target-validation}, independent of the indexing check; no address is exempt.
+ * Applied at save time, at use time ({@link OidcProviderRegistry}, directory run) and before a
+ * connection test sends anything ({@link OidcDiscoveryClient}).
  */
 public class OidcAddressPolicy {
 

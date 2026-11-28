@@ -38,19 +38,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * The account writes of the handover (ADR-0033, Entscheidung 12), one transaction each: starting it
- * on the administration's request, and the redemption the person carries out. It is the second
- * write path of local accounts next to {@link LocalUserService} - for the same reason {@link
- * LocalSelfServiceAccountService} is the third: the act is not an administrative one, and the
- * invariant "a {@code local_credentials} row exists exactly for a {@code users} row of the local
- * issuer" is kept here too, by removing both sides of it at once.
- *
- * <p>No mail and no provider-token verification here - {@link LocalHandoverService} verifies before
- * the transaction opens (a decoder may have to fetch a JWK set) and sends after it committed.
- *
- * <p>The guard of Entscheidung 4 runs at <em>both</em> ends: weeks can pass between the request and
- * the redemption, and it is the redemption that actually takes the local administrator away. The
- * check at the request is the early, honest refusal; the one at the redemption is the binding one.
+ * The handover account writes (ADR-0033, Entscheidung 12), one transaction each: starting it and
+ * redeeming it; a write path besides {@link LocalUserService}, removing both {@code users}-issuer and
+ * credentials sides at once. No mail or token verification here ({@link LocalHandoverService}). The
+ * last-admin guard (Entscheidung 4) runs at request and, binding, at redemption.
  */
 @Service
 public class LocalHandoverAccountService {
@@ -202,12 +193,10 @@ public class LocalHandoverAccountService {
   }
 
   /**
-   * The redemption, in one transaction: the code is consumed atomically (a second call finds
-   * nothing), the identity is rewritten to {@code (issuer, subject)} of the person's own token, the
-   * credentials and every link and denylist row of the account are deleted and every refresh family
-   * is revoked as {@code HANDED_OVER}. Refuses when an account already exists under that identity
-   * (409, never a merge), for the emergency-anchor account and for the last login-capable system
-   * administrator.
+   * The redemption in one transaction: consumes the code atomically, rewrites the identity to the
+   * token's {@code (issuer, subject)}, deletes credentials, links and denylist rows, revokes every
+   * family as {@code HANDED_OVER}. Refuses an existing identity (409, never a merge), the
+   * emergency-anchor account and the last login-capable system administrator.
    *
    * @param subject the {@code sub} of the verified provider token - never an input of the
    *     administration
@@ -284,12 +273,9 @@ public class LocalHandoverAccountService {
   }
 
   /**
-   * The account's credentials, provided it may still redeem a link ({@link
-   * LocalAccountAccess#mayRedeemLink}) - the row that carries lock and expiry is the very row a
-   * redemption deletes, so without this gate a handover would lift an administrative lock, an
-   * inactivity lock or an expiry date on its way through. A running failed-login lockout does not
-   * count: it ends by itself, and holding the code plus an identity at the provider is a stronger
-   * proof than the one it asks for.
+   * The account's credentials, if it may still redeem a link ({@link LocalAccountAccess#mayRedeemLink});
+   * otherwise a handover would lift a lock or expiry by deleting the row. A running failed-login
+   * lockout does not block.
    */
   private LocalCredentials redeemableCredentials(UUID userId) {
     Instant now = clock.instant();

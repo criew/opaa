@@ -22,16 +22,11 @@ import java.util.UUID;
 import org.hibernate.annotations.DynamicUpdate;
 
 /**
- * A permission subject that groups users together, scoped to exactly one organization. A grant can
- * reference a group instead of a single user (see {@link PermissionSubject}); resolving which users
- * a group grant reaches goes through {@link GroupMembershipResolver}.
- *
- * <p>Optimistically locked ({@link #version}): a write from a stale read, a saved detached instance
- * included, fails instead of writing back a deactivation, dissolution, release or protection.
- * Memberships are rows of their own that own the link ({@code mappedBy}); adding or removing one
- * neither writes the group nor raises its version, so two members added at once never make each
- * other fail. Writing only the changed columns ({@code @DynamicUpdate}) keeps what a writer without
- * the version changed meanwhile, such as the predecessor version during a rolling update.
+ * A permission subject grouping users of exactly one organization; resolution goes through {@link
+ * GroupMembershipResolver}. Optimistically locked ({@link #version}), so a stale write fails instead
+ * of reverting a deactivation, dissolution, release or protection; membership rows own the link and
+ * never raise the version. {@code @DynamicUpdate} keeps columns changed meanwhile by an unversioned
+ * writer, such as the predecessor version during a rolling update.
  */
 @DynamicUpdate
 @Entity
@@ -54,12 +49,10 @@ public class Group {
   private String description;
 
   /**
-   * The provider this group originates from ({@code oidc_providers}), or null for an internal group
-   * - the group's origin as a real foreign key rather than a namespace in {@link #externalId}
-   * (ADR-0036, Entscheidung 2). Never set for {@link GroupKind#AD_HOC} and always set for {@link
-   * GroupKind#IDENTITY_PROVIDER} ({@code chk_groups_provider_kind}); for {@link GroupKind#ORG_UNIT}
-   * it names the provider the directory synchronisation runs for, which is absent while no default
-   * provider exists.
+   * The provider this group originates from ({@code oidc_providers}), null for an internal group
+   * (ADR-0036, Entscheidung 2). Never set for {@link GroupKind#AD_HOC}, always for {@link
+   * GroupKind#IDENTITY_PROVIDER} ({@code chk_groups_provider_kind}); for {@link GroupKind#ORG_UNIT} the
+   * provider of the directory run, absent while no default provider exists.
    */
   @Column(name = "provider_id")
   private UUID providerId;
@@ -97,13 +90,9 @@ public class Group {
   private Instant updatedAt;
 
   /**
-   * Set when directory synchronisation no longer sees this {@link GroupKind#ORG_UNIT} in the
-   * directory - a merge or reorganisation, not a deletion. Existing grants to a dissolved group
-   * keep working for its current members; the group's membership is simply frozen at its
-   * last-known-good state and never grows again through synchronisation. Always {@code false} for
-   * the other two kinds: synchronisation reads {@link GroupKind#ORG_UNIT} groups alone, an {@link
-   * GroupKind#AD_HOC} group has no directory counterpart to disappear from, and an {@link
-   * GroupKind#IDENTITY_PROVIDER} group simply stops being refreshed.
+   * Set when the directory run no longer sees this {@link GroupKind#ORG_UNIT}. Existing grants keep
+   * working; membership is frozen at its last-known-good state. Always {@code false} for the other
+   * kinds.
    */
   @Column(name = "dissolved", nullable = false)
   private boolean dissolved;

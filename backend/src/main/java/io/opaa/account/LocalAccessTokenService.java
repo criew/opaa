@@ -20,15 +20,10 @@ import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.stereotype.Service;
 
 /**
- * Mints the access tokens of local accounts (ADR-0033, Entscheidung 6): HS256 under the
- * access-token key, with {@code jti} (revocable), {@code iss}, {@code sub} = the account id, {@code
- * iat}, {@code exp} after {@code opaa.auth.local.access-token-ttl}, {@code email} and {@code name}
- * - read by {@code TokenClaims} like any provider's - {@code pcr} and {@value
- * #SESSION_GENERATION_CLAIM}, the account's session generation (ADR-0053, Entscheidung 6), and
- * {@code auth_time} only when the password was verified for this very token ({@link
- * #issueForSignIn}) - a refresh is no sign-in and never counts as a recent one. No role: roles come
- * from {@code users} on every request. The encoder is built on first use so a {@code dev} start
- * without a secret is unaffected.
+ * Mints local access tokens (ADR-0033, Entscheidung 6): HS256 with {@code jti}, {@code iss}, {@code
+ * sub} = account id, {@code iat}, {@code exp}, {@code email}, {@code name}, {@code pcr}, {@value
+ * #SESSION_GENERATION_CLAIM} (ADR-0053, Entscheidung 6), and {@code auth_time} only on sign-in
+ * ({@link #issueForSignIn}), never on refresh. No role claim. The encoder is built on first use.
  */
 @Service
 public class LocalAccessTokenService {

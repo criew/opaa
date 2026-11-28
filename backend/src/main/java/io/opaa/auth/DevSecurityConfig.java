@@ -19,12 +19,8 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.springframework.web.cors.CorsConfigurationSource;
 
 /**
- * Security configuration for local development and automated tests. Deliberately performs no
- * credential check at all — see {@link DevAuthFilter}.
- *
- * <p>Apart from how the principal is obtained, this chain is identical to {@code
- * io.opaa.account.OidcSecurityConfig}, which is the point: development and production exercise the
- * same authorization rules, the same user provisioning and the same method security.
+ * Security configuration for development and tests, without any credential check ({@link
+ * DevAuthFilter}); otherwise identical to {@code io.opaa.account.OidcSecurityConfig}.
  */
 @Configuration
 @Profile("dev")
@@ -87,13 +83,9 @@ public class DevSecurityConfig {
                     .permitAll()
                     .requestMatchers(ManagementPortMetrics.anyPort())
                     .authenticated()
-                    // Every other health group needs a token: the endpoint computes its
-                    // contributors before it decides what to show, so an anonymous call to
-                    // embedding-model or vector-store would trigger a real embedding call and a
-                    // real similarity search - outside the rate limit, which only covers /api. Two
-                    // stars, not one: the health endpoint selector matches all remaining path
-                    // segments, so a single star would leave /actuator/health/<group>/<component>
-                    // on anyRequest().permitAll().
+                    // Every other health group needs a token: computing it may call the embedding
+                    // model or vector store, outside the /api rate limit. Two stars so
+                    // /actuator/health/<group>/<component> is covered.
                     .requestMatchers("/actuator/health/**")
                     .authenticated()
                     // Everything else of the actuator - its link list and any endpoint an operator
@@ -102,14 +94,9 @@ public class DevSecurityConfig {
                     .authenticated()
                     .requestMatchers("/api/v1/auth/config")
                     .permitAll()
-                    // Branding is readable without authentication. The sign-in page is the first
-                    // thing a user sees and has to carry the operator's own product name, claim,
-                    // logo and background - it renders before there is a session, so an
-                    // authenticated-only endpoint could not brand it at all. What this exposes is
-                    // deliberate and bounded: the name, claim, accent colour and images of the
-                    // deployment - that is, which Behörde runs it, which anyone reaching its
-                    // sign-in page in the first place can already tell. No user, space, library or
-                    // configuration data is reachable through these paths.
+                    // Branding is public: the sign-in page renders before there is a session.
+                    // Exposes only name, claim, accent colour and images of the deployment, no
+                    // user, space, library or configuration data.
                     .requestMatchers(
                         "/api/v1/branding",
                         "/api/v1/branding/logo",

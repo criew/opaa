@@ -4,14 +4,9 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 
 /**
- * "Handlungsfähige Gruppe" as ADR-0036 defines it, in one place: an effective group - not
- * dissolved, its provider switched on, still maintained, not deactivated - with at least one
- * <b>active</b> account. The measure of whether a group can act as an owner or as a space {@code
- * ADMIN}, and the difference to "wirksam", which may be empty.
- *
- * <p>Counting active accounts rather than membership rows is the point: a group of twenty whose
- * eighteen are locked can act through two people, and one whose members are all locked can act
- * through nobody.
+ * "Handlungsfähige Gruppe" (ADR-0036): an effective group - not dissolved, provider switched on,
+ * still maintained, not deactivated - with at least one <b>active</b> account (not merely a
+ * membership row). Decides whether a group can act as an owner or as a space {@code ADMIN}.
  */
 @Service
 public class GroupCapabilityService {

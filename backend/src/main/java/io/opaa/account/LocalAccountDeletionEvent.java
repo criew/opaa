@@ -5,14 +5,10 @@ import io.opaa.auth.User;
 import java.util.Objects;
 
 /**
- * Published inside the transaction of a local account's deletion, after the deletion checks and
- * before the {@code users} row goes. Each listener removes or ends what the account holds in its
- * own package, so the deletion knows none of them.
- *
- * <p>A plain {@code @EventListener} runs in the publisher's transaction: everything a listener
- * writes commits with the deletion or not at all, and an exception from a listener fails the
- * deletion and stops the later ones. The listeners are independent; the order below only keeps the
- * audit entries in a stable sequence.
+ * Published inside the transaction of a local account's deletion, after its checks and before the
+ * {@code users} row goes; each listener removes what the account holds in its package. Listeners run
+ * in that transaction: an exception fails the deletion. They are independent; the order below only
+ * keeps the audit entries stable.
  */
 public record LocalAccountDeletionEvent(CurrentUser actor, User user) {
 

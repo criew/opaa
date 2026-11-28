@@ -15,20 +15,11 @@ import java.time.Instant;
 import java.util.UUID;
 
 /**
- * A grant of an {@link AssetRole} on one asset to a {@link PermissionSubject} - the actual
- * mechanism behind "readable assets". Every grant carries an optional {@code expiresAt}; an expired
- * grant grants nothing.
- *
- * <p><b>The asset is named by {@link AssetType} plus id, not by a column of one asset table</b>
- * (ADR-0036, Entscheidung 12): a second asset type needs no second rights logic. One composite
- * foreign key onto the asset shell, {@code fk_asset_grants_asset_organization}, holds for every
- * type that the asset exists, has the named type and belongs to the grant's organization.
- *
- * <p>The subject uses two nullable columns rather than one polymorphic id, so each column keeps a
- * real foreign key to its own target table instead of an unenforced UUID. {@code
- * chk_asset_grants_subject} enforces that exactly the column matching {@link #subjectType} is
- * non-null - and that both stay empty for {@link AssetGrantSubjectType#ALL_ACCOUNTS}, which names
- * no row at all (ADR-0037).
+ * A grant of an {@link AssetRole} on one asset to a {@link PermissionSubject}; an expired grant
+ * grants nothing. The asset is named by {@link AssetType} plus id (ADR-0036, Entscheidung 12),
+ * guarded by {@code fk_asset_grants_asset_organization}. {@code chk_asset_grants_subject} enforces
+ * that exactly the subject column matching {@link #subjectType} is set, and none for {@link
+ * AssetGrantSubjectType#ALL_ACCOUNTS} (ADR-0037).
  */
 @Entity
 @Table(name = "asset_grants")
@@ -173,19 +164,9 @@ public class AssetGrant {
   }
 
   /**
-   * Moves this grant to a new role, recording who conferred it. {@code granted_by_user_id} answers
-   * "who procured this role", not "who created this row" - {@code
-   * AssetAccessService#holdsIndependentOwnerRole} reads it to tell a self-issued {@link
-   * AssetRole#OWNER} from one somebody else issued, and without carrying the changer forward an
-   * administrator could raise a pre-existing foreign grant to {@code OWNER} and still appear as
-   * "not self-granted".
-   *
-   * <p>Two changes rewrite {@code granted_by_user_id}: an actual role change, and the revival of an
-   * already expired grant into an active one. Extending a still-running grant - or an identical
-   * upsert - leaves the original conferrer in place, so extending one's own grant does not turn its
-   * holder into its own conferrer. Revival must count, because an expired grant confers nothing:
-   * whoever makes it effective again procures the role it carries, exactly as if they had created
-   * the row.
+   * Moves this grant to a new role. {@code granted_by_user_id} is rewritten on a role change and on
+   * the revival of an expired grant, so {@code AssetAccessService#holdsIndependentOwnerRole} can tell
+   * a self-issued {@link AssetRole#OWNER}; extending a running grant keeps the original conferrer.
    *
    * @param now the reference instant deciding whether this grant was expired before the change
    */

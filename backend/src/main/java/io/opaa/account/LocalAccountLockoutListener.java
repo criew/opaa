@@ -20,20 +20,11 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 /**
- * The lockout after failed sign-ins (ADR-0033, Entscheidungen 9 and 13): once the atomically kept
- * counter reaches the threshold in force ({@link LocalAuthSettingsService#lockoutPolicy()}, read at
- * every attempt, ADR-0060, Entscheidung 17), the account is locked for the duration in force
- * ({@code locked_reason = FAILED_LOGINS}, ending by itself), audited once as {@code
- * LOCAL_ACCOUNT_LOCKED_AFTER_FAILED_LOGINS} under the {@code local-auth} system actor and counted
- * as a metric. The single failed attempt reaches the application log only ({@code
- * LocalLoginService}, with the account id and never the address). The lock resets the counter, so
- * an ended lockout leaves the full budget again; an account that is already locked - a lockout
- * still running, or an administrator's lock - is neither re-locked nor extended ({@code
- * LocalLoginService} counts nothing for it, this is the second line of defence). Decided under the
- * row lock taken by {@code LocalLoginService}; at most one call sees the threshold. No mail and no
- * session revocation: the validator refuses the tokens of a locked account by its state. A changed
- * rule moves no running lockout and locks no account by itself: a counter that already reaches a
- * lowered threshold locks at the next attempt.
+ * The lockout after failed sign-ins (ADR-0033, Entscheidungen 9, 13; ADR-0060, Entscheidung 17): at
+ * the threshold of {@link LocalAuthSettingsService#lockoutPolicy()} the account is locked for the
+ * duration in force ({@code FAILED_LOGINS}), audited once, metered, counter reset; never re-locked or
+ * extended. Decided under {@code LocalLoginService}'s row lock. No mail or session revocation; a
+ * changed rule moves no running lockout.
  */
 @Component
 public class LocalAccountLockoutListener implements LocalLoginAttemptListener {

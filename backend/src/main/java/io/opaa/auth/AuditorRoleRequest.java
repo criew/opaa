@@ -8,12 +8,10 @@ import java.time.Instant;
 import java.util.UUID;
 
 /**
- * A request for the AUDITOR role of one account, asked by a system administrator or by the roles
- * claim of an identity provider - exactly one of the two. The role takes effect only once an
- * auditor confirms. A decided request of the administration is deleted and lives on in the audit
- * log only; a declined request of a provider keeps {@code declinedAt}, so the same claim does not
- * reopen it at the next sign-in. At most one per account ({@code ux_auditor_role_requests_user}).
- * Written through {@link AuditorRoleRequestRepository#insertIfAbsent} only.
+ * A request for the AUDITOR role of one account, by a system administrator or a provider's roles
+ * claim; effective only once an auditor confirms. A decided admin request is deleted; a declined
+ * provider request keeps {@code declinedAt} so the claim does not reopen it. At most one per account,
+ * written only via {@link AuditorRoleRequestRepository#insertIfAbsent}.
  */
 @Entity
 @Table(name = "auditor_role_requests")

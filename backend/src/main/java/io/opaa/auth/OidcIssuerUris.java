@@ -6,14 +6,10 @@ import java.net.URISyntaxException;
 import java.util.Locale;
 
 /**
- * The one place an issuer URI is normalized and checked for shape (ADR-0025, Entscheidung 2). A
- * provider's issuer is <em>stored</em> exactly as the provider mints it (trimmed, trailing slash
- * included - Auth0 mints {@code iss} with one), because a token's {@code iss} is compared with it
- * byte for byte and {@code users.issuer} carries the same minted value. {@link #normalize} is the
- * <em>lookup key</em> only: the registry map, the uniqueness rule ({@code
- * ux_oidc_providers_issuer_uri_normalized}, the SQL twin of this method) and every "is this the
- * default provider's issuer?" comparison go through it, so two rows that differ by a trailing slash
- * cannot coexist and a lookup by either spelling finds the row.
+ * The one place an issuer URI is normalized and checked for shape (ADR-0025, Entscheidung 2). The
+ * issuer is stored exactly as minted and compared byte for byte; {@link #normalize} is the lookup
+ * key only (registry, {@code ux_oidc_providers_issuer_uri_normalized}, default comparisons), so rows
+ * differing only by a trailing slash cannot coexist.
  */
 public final class OidcIssuerUris {
 

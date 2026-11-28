@@ -72,17 +72,10 @@ public interface GroupRepository extends JpaRepository<Group, UUID> {
       UUID organizationId, UUID providerId, GroupKind kind);
 
   /**
-   * The groups of one organization whose name or source path contains {@code pattern}, matched
-   * case-insensitively - what the Subjekt-Auswahl searches in. Deliberately without the memberships
-   * fetch-join the list queries carry: the selection shows the number of active accounts, which is
-   * counted in the database and never derived from loaded rows.
-   *
-   * <p><b>The database caps the rows</b>, not the caller: this endpoint is open to every
-   * authenticated member of the organization, so it is never allowed to load the whole organization
-   * - the same deliberate bound {@code UserRepository#searchByOrganizationId} carries. {@code
-   * pattern} arrives ready to bind, with {@code %}, {@code _} and the escape character itself
-   * already neutralised by {@link io.opaa.common.LikePatterns}; without that, a query of two
-   * percent signs would match every row of the organization.
+   * The groups of one organization whose name or source path contains {@code pattern},
+   * case-insensitively (Subjekt-Auswahl); no memberships fetch-join. The database caps the rows, as
+   * the endpoint is open to every member. {@code pattern} must be escaped by {@link
+   * io.opaa.common.LikePatterns}.
    */
   @Query(
       "select g from Group g where g.organizationId = :organizationId"
@@ -96,12 +89,9 @@ public interface GroupRepository extends JpaRepository<Group, UUID> {
       Pageable pageable);
 
   /**
-   * The protected groups of one organization carrying exactly this name, matched
-   * case-insensitively. Their own query on purpose: a protected group is not findable by a
-   * substring (ADR-0036, Entscheidung 9), and asking for it separately keeps it out of the bounded
-   * window the substring search reads - otherwise a house with many same-prefixed groups could push
-   * the one exact hit out of the window, and the selection's answer would depend on how many other
-   * groups happen to match.
+   * The protected groups of one organization with exactly this name, case-insensitively. Separate from
+   * the substring search (ADR-0036, Entscheidung 9) so the exact hit cannot be pushed out of its
+   * bounded window.
    */
   @Query(
       "select g from Group g where g.organizationId = :organizationId"

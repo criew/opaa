@@ -6,13 +6,10 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 /**
- * Decides whether a newly provisioned account is the initial system administrator. The rule has
- * exactly one effect: in the {@code dev} mode the address {@code opaa.auth.dev.system-admin-email}
- * issued by the dev issuer becomes {@code SYSTEM_ADMIN}, so {@code dev-admin} is the administrator
- * of every development and test run (ADR-0005); a blank address falls back to the default dev
- * user's. In the {@code oidc} mode the rule grants nothing: the first administrator is the local
- * account of the installation (ADR-0060, Entscheidung 8), and provider accounts become
- * administrators by role assignment alone. Consulted only when an account is created.
+ * Decides whether a newly provisioned account is the initial system administrator: only in {@code
+ * dev} mode, for {@code opaa.auth.dev.system-admin-email} (blank: the default dev user's; ADR-0005).
+ * In {@code oidc} mode never - the first admin is the installation's local account (ADR-0060,
+ * Entscheidung 8). Consulted only on account creation.
  */
 @Component
 public class InitialAdminPolicy {

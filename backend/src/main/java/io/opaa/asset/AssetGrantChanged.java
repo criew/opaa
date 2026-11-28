@@ -7,20 +7,10 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Domain event for the {@link AssetGrant} permission-history/audit double bookkeeping: every grant
- * lifecycle change writes one {@link PermissionHistoryService} interval and one audit entry side by
- * side, never one without the other. Every writer of a grant publishes exactly one of these per
- * change; {@link AssetAuditListener} and {@link AssetHistoryListener} each write their half, in an
- * unspecified order - the two writes touch disjoint tables.
- *
- * <p>{@link Cause} carries its {@link AuditEventType}, so a cause and an event type can never
- * disagree.
- *
- * <p>Published synchronously from within the publisher's own transaction, so both listeners run in
- * it: a rollback of the triggering operation rolls both writes back.
- *
- * <p>{@code auditBefore}/{@code auditAfter} are precomputed by the publisher, so this event stays a
- * plain data carrier and the audit payload shape lives in exactly one place per caller.
+ * Domain event of the {@link AssetGrant} double bookkeeping: every grant change writes one {@link
+ * PermissionHistoryService} interval ({@link AssetHistoryListener}) and one audit entry ({@link
+ * AssetAuditListener}), never one without the other; writers publish exactly one per change,
+ * synchronously in their transaction. {@link Cause} carries its {@link AuditEventType}.
  */
 public record AssetGrantChanged(
     Asset asset,

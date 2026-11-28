@@ -18,13 +18,9 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 /**
- * One carried-out transfer of rights from one subject to another (ADR-0036 Entscheidung 10) - the
- * "Vorgangskennung" every history row written by it carries and every object it touched points at.
- *
- * <p>The subject ids deliberately carry no foreign key: the point of the operation is that the
- * source holds nothing afterwards and can be deleted. {@link #sourceLabel} is the name snapshot
- * that keeps the row readable once it is, and it stays {@code null} for a person - the name of
- * somebody who left is not repeated at every object they once owned.
+ * One carried-out transfer of rights between subjects (ADR-0036 Entscheidung 10), the
+ * "Vorgangskennung" of every history row and touched object. Subject ids carry no foreign key;
+ * {@link #sourceLabel} is a name snapshot of a source group, {@code null} for a person.
  */
 @Entity
 @Table(name = "permission_transfers")

@@ -5,35 +5,11 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * The members of a group for the person who granted it a right on an object - "wer ein Recht gibt,
- * sieht, an wen" (ADR-0036 Entscheidung 9). Declared here because the paths holding the object-side
- * right ask ({@code io.opaa.library}, {@code io.opaa.space}) and answered by {@code io.opaa.group},
- * so the dependency direction stays {@code group} &rarr; {@code permission} (Entscheidung 12).
- *
- * <p><b>This interface is the one place the disclosure rule is written down.</b> Three of the four
- * limits are properties of the group and decided by the implementation; the first belongs to the
- * caller and is enforced by each caller before it asks. The group's size limits nothing here
- * (ADR-0036, Entscheidung 9):
- *
- * <ul>
- *   <li><b>(a) the right held at the object</b> - <em>the caller's</em>: only while the group still
- *       holds a grant there or is still a member of the space.
- *   <li><b>(b) released for use</b>, with <b>(c) "not released" as the delivered default</b>. A
- *       provider group needs no release - its existence is not a decision of this house.
- *   <li><b>(d) never for a protected group</b>: no name, no size, no members - only the people to
- *       ask instead ({@link GroupMemberDisclosure#responsible()}).
- * </ul>
- *
- * <p>Every one of them answers {@link Optional#empty()} or a withheld field rather than an
- * explanation, and every caller turns the empty answer into the answer an unknown group gets,
- * {@code 404}.
- *
- * <p><b>A retrieval carried by the system role is an audit event</b> ({@code GROUP_MEMBERS_READ},
- * ADR-0036 Entscheidung 9 and Auflage A6), written by the implementation so both objects are
- * covered by one rule: a system administrator passes the threshold of every library and every
- * space, so the event hangs on the caller, not on the endpoint. A steward reading their own group
- * writes nothing, and so does a grant giver without the system role - they read whom they brought
- * to their own object, and the grant names them with a timestamp.
+ * The members of a group for whoever granted it a right on an object (ADR-0036 Entscheidung 9),
+ * implemented by {@code io.opaa.group}. Only (a) while the group holds a right at the caller's object
+ * (checked by the caller), (b) if released for use (provider groups need no release), and never (d)
+ * for a protected group, which yields {@link GroupMemberDisclosure#responsible()} only. Withheld means
+ * empty (callers answer 404); a retrieval via the system role writes {@code GROUP_MEMBERS_READ}.
  */
 public interface GroupMemberDisclosureDirectory {
 

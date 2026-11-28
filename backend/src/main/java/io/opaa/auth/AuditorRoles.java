@@ -27,12 +27,10 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * The separation of system administration and revision for the AUDITOR role: what an open request
- * is, who learns of it and of every grant, withdrawal and change of the mail channels. Neither a
- * system administrator nor a provider's roles claim grants the role alone - {@link
- * UserService#updateRole} and {@link TokenRoleSynchronizer} turn the grant into a request here
- * while the organization has an auditor, and only the local account {@link AuditorRoleProperties}
- * names may become the first one. Every write runs in the caller's transaction.
+ * Separation of system administration and revision for the AUDITOR role: open requests and who
+ * learns of every grant, withdrawal and mail-channel change. Neither an administrator nor a roles
+ * claim grants it alone; with an existing auditor a grant becomes a request, otherwise only the
+ * account {@link AuditorRoleProperties} names may become the first. Runs in the caller's transaction.
  */
 @Component
 public class AuditorRoles {

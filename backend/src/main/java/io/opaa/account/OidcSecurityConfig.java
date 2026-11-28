@@ -85,12 +85,8 @@ public class OidcSecurityConfig {
   }
 
   /**
-   * ADR-0033, Entscheidung 11: a switched-off self-service flow is not permitted here, so it falls
-   * through to the {@code /api/**} rule below - the very rule an unknown route falls under. Its
-   * answer is therefore not merely <em>like</em> the one an unknown route gets, it is produced by
-   * the same authorization decision and the same entry point, headers included. Whether a flow is
-   * served stays readable through {@code GET /api/v1/auth/config} alone; the path check comes
-   * first, so no other request pays for the switch lookup.
+   * ADR-0033, Entscheidung 11: a switched-off self-service flow is not permitted here and falls through
+   * to the {@code /api/**} rule, answered exactly like an unknown route. The path check comes first.
    */
   private RequestMatcher servedFlow(String path, Predicate<LocalSelfServiceAvailability> flow) {
     RequestMatcher route = PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, path);
@@ -149,13 +145,9 @@ public class OidcSecurityConfig {
                     .permitAll()
                     .requestMatchers(ManagementPortMetrics.anyPort())
                     .authenticated()
-                    // Every other health group needs a token: the endpoint computes its
-                    // contributors before it decides what to show, so an anonymous call to
-                    // embedding-model or vector-store would trigger a real embedding call and a
-                    // real similarity search - outside the rate limit, which only covers /api. Two
-                    // stars, not one: the health endpoint selector matches all remaining path
-                    // segments, so a single star would leave /actuator/health/<group>/<component>
-                    // on anyRequest().permitAll().
+                    // Every other health group needs a token: computing it may call the embedding
+                    // model or vector store, outside the /api rate limit. Two stars so
+                    // /actuator/health/<group>/<component> is covered.
                     .requestMatchers("/actuator/health/**")
                     .authenticated()
                     // Everything else of the actuator - its link list and any endpoint an operator
@@ -164,14 +156,11 @@ public class OidcSecurityConfig {
                     .authenticated()
                     .requestMatchers("/api/v1/auth/config")
                     .permitAll()
-                    // ADR-0033: the local sign-in, the two cookie-bearing session endpoints and
-                    // the self-service (link redemption, e-mail confirmation) have no
-                    // bearer token yet (or no longer); change-password stays bearer-only.
-                    // ADR-0033, Entscheidung 12: the two handover endpoints must stay
-                    // bearer-free - a provider token in the header would be provisioned into a new
-                    // account by UserProvisioningFilter before the controller runs, which is the
-                    // one thing the redemption has to find absent. They verify the provider token
-                    // from the body themselves (LocalHandoverService).
+                    // ADR-0033: local sign-in, the cookie-bearing session endpoints and
+                    // self-service carry no bearer token; change-password stays bearer-only.
+                    // Entscheidung 12: the handover endpoints must stay bearer-free, else
+                    // UserProvisioningFilter would create the account; LocalHandoverService
+                    // verifies.
                     .requestMatchers(
                         HttpMethod.POST,
                         LOCAL_LOGIN,
@@ -192,14 +181,9 @@ public class OidcSecurityConfig {
                             LOCAL_REGISTER,
                             LocalSelfServiceAvailability::isSelfRegistrationAvailable))
                     .permitAll()
-                    // Branding is readable without authentication. The sign-in page is the first
-                    // thing a user sees and has to carry the operator's own product name, claim,
-                    // logo and background - it renders before there is a session, so an
-                    // authenticated-only endpoint could not brand it at all. What this exposes is
-                    // deliberate and bounded: the name, claim, accent colour and images of the
-                    // deployment - that is, which Behörde runs it, which anyone reaching its
-                    // sign-in page in the first place can already tell. No user, space, library or
-                    // configuration data is reachable through these paths.
+                    // Branding is public: the sign-in page renders before there is a session.
+                    // Exposes only name, claim, accent colour and images of the deployment, no
+                    // user, space, library or configuration data.
                     .requestMatchers(
                         "/api/v1/branding",
                         "/api/v1/branding/logo",

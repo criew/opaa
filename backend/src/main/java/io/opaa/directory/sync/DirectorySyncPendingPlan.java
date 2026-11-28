@@ -8,18 +8,10 @@ import java.time.Instant;
 import java.util.UUID;
 
 /**
- * A synchronisation plan above the plausibility threshold, waiting for a system administrator to
- * confirm or discard it (ADR-0036 Entscheidung 3), so a legitimate large run - a reorganisation -
- * stays applicable.
- *
- * <p><b>At most one per provider</b> ({@code uk_directory_sync_pending_plans_provider}): a new run
- * replaces the pending plan rather than queueing behind it, otherwise one would pile up every six
- * hours and eventually the oldest would be confirmed.
- *
- * <p>{@link #getFingerprint()} is the print of the plan as it was shown. Confirming recomputes the
- * diff against a fresh snapshot and compares prints; a differing result is presented anew instead
- * of applied, so nobody confirms a diff they never saw. {@link #getReport()} is the shown report as
- * JSON, so the management can display exactly that without reading the directory again.
+ * A synchronisation plan above the plausibility threshold, awaiting confirmation or discard by a
+ * system administrator (ADR-0036 Entscheidung 3); at most one per provider, a new run replaces it.
+ * Confirming recomputes against a fresh snapshot and compares {@link #getFingerprint()}; {@link
+ * #getReport()} is the shown report as JSON.
  */
 @Entity
 @Table(name = "directory_sync_pending_plans")

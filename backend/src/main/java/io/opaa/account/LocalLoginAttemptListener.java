@@ -5,12 +5,10 @@ import io.opaa.auth.User;
 import java.time.Instant;
 
 /**
- * The extension point of {@link LocalLoginService} for what happens around a sign-in beyond the
- * counter it keeps itself: the lockout after five failed attempts and its audit event, the
- * bootstrap account's sign-in event and mail. Every bean of this type is called, in registration
- * order, with the credentials {@link LocalLoginService} read under the account's row lock - for a
- * rejected password re-read after its counter update, so a listener may read the current count -
- * but must not {@code save()} the row it was handed after issuing bulk updates of its own.
+ * Extension point of {@link LocalLoginService} around a sign-in (lockout, bootstrap sign-in event).
+ * Every bean is called in registration order with the credentials read under the account's row lock
+ * (re-read after a rejected password's counter update); a listener must not {@code save()} that row
+ * after its own bulk updates.
  */
 public interface LocalLoginAttemptListener {
 

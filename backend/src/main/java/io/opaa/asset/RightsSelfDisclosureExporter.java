@@ -24,12 +24,10 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.PlatformTransactionManager;
 
 /**
- * The category {@code rights} of the self-disclosure: the assets the person owns or created, with
- * type and name only (prompt libraries included, their texts never), the grants she holds or gave
- * and the capabilities she holds or gave. A grant to a group or to "Alle Konten" appears only when
- * she gave it; another person is "andere Person", a grant without granting person "System". An
- * asset she may no longer read - one she created and handed on, one she shared and lost - and a
- * group she may no longer see appear without their name ({@link ReadableAssetNames}).
+ * The self-disclosure category {@code rights}: owned or created assets (type and name only), grants
+ * and capabilities held or given. Group and "Alle Konten" grants only if she gave them; others appear
+ * as "andere Person", grants without granter as "System". No longer readable objects appear unnamed
+ * ({@link ReadableAssetNames}).
  */
 @Component
 public class RightsSelfDisclosureExporter implements SelfDisclosureExporter {

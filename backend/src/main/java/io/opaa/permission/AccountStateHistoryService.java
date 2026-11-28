@@ -9,15 +9,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * The state of an account as half-open intervals (ADR-0036 Entscheidung 8): "was this account able
- * to exercise its rights on 3 March" stays answerable after the audit log's own retention period
- * has taken the event away.
- *
- * <p>The database writes the history, not this service: {@code account_state_reconcile} applies the
- * rule of {@code io.opaa.auth.AccountUsability} after every change of {@code users}, {@code
- * local_credentials} and {@code oidc_providers} that can change it, in the transaction of that
- * change, from the boundary clock of ADR-0032 - whichever version or code path writes. What no
- * write announces, an expiry date reached by time, {@link #recordReachedExpiries} records.
+ * The state of an account as half-open intervals (ADR-0036 Entscheidung 8). The database writes the
+ * history ({@code account_state_reconcile}, applying {@code io.opaa.auth.AccountUsability} in the
+ * transaction of every relevant change, from the boundary clock of ADR-0032); only an expiry date
+ * reached by time is recorded here, by {@link #recordReachedExpiries}.
  */
 @Service
 public class AccountStateHistoryService {

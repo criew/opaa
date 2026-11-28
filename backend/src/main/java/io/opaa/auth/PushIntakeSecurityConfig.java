@@ -13,13 +13,9 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 
 /**
- * The security chain of the push intake (ADR-0027, Entscheidung 6; ADR-0038), in every profile:
- * ordered before the {@code oidc} and {@code dev} chains and matching only {@code POST
- * /api/v1/libraries/*}/push}. It carries no resource server, no session and no CSRF - an object
- * store authenticates with the library's push secret as {@code Authorization: Bearer}, and the
- * resource server's bearer filter of the {@code oidc} chain would reject that secret as a malformed
- * JWT before the endpoint ever ran. Checking the secret is the connector's own job; nothing is
- * readable through this path.
+ * The push intake's security chain (ADR-0027, Entscheidung 6; ADR-0038) in every profile, ordered
+ * first and matching only {@code POST /api/v1/libraries/*}/push}. No resource server, session or CSRF:
+ * the push secret arrives as Bearer and is checked by the connector; nothing is readable here.
  */
 @Configuration
 public class PushIntakeSecurityConfig {

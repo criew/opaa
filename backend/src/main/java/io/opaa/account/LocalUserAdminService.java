@@ -15,23 +15,11 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 
 /**
- * The administration of local accounts as the API sees it (ADR-0033, Entscheidung 11): the list
- * with its review filters, the counts, and every act - each a transaction in {@link
- * LocalUserService}, followed by the mail {@link LocalAccountMailer} sends <em>after</em> that
- * commit, and for a link by the audit of its delivery path in a second, short transaction.
- *
- * <p>Failure directions of the two-phase acts: if the mail step fails after the account was
- * committed, the account exists and the administrator repeats the delivery through the reset
- * endpoint; if the audit of the delivery path fails after a sent mail, the person holds a valid
- * link whose delivery event is missing - the request answers 500, and the administrator's repeat
- * supersedes the link and writes the event. Deliberately not {@code @Transactional}: a send of up
- * to the SMTP timeouts must never hold a database connection.
- *
- * <p>The list is filtered, sorted and paged in memory over every local account of the organization:
- * the state is derived ({@code LocalCredentials#state}) and the activity a class, both one rule
- * that a second SQL formulation would only duplicate, and the population is small by design
- * (ADR-0033: local accounts are the exception, a page holds at most 50). A repository query with
- * {@code Pageable} is the step to take once an installation carries thousands of them.
+ * The administration of local accounts (ADR-0033, Entscheidung 11): list, counts and acts - each a
+ * transaction in {@link LocalUserService}, then the mail via {@link LocalAccountMailer} after commit
+ * and, for a link, the delivery audit in a second transaction (on failure the admin repeats the
+ * delivery). Not {@code @Transactional}: SMTP must hold no connection. The list is filtered, sorted
+ * and paged in memory over the organization's local accounts.
  */
 @Service
 public class LocalUserAdminService {

@@ -14,13 +14,9 @@ import java.util.UUID;
 import org.springframework.stereotype.Component;
 
 /**
- * Answers {@link GroupStewardshipDirectory} from this package's repository - the one place the
- * transfer operation learns who is responsible for which internal group, without {@code
- * io.opaa.permission} knowing {@code io.opaa.group} (ADR-0036, Entscheidung 12).
- *
- * <p>Handing responsibility over produces two audit events per group, an appointment and a
- * dismissal, each naming the transfer - and no history rows: responsibility carries no read access
- * (ADR-0036, Entscheidung 8).
+ * Answers {@link GroupStewardshipDirectory} from this package's repository (ADR-0036, Entscheidung
+ * 12). A hand-over writes an appointment and a dismissal audit event per group, naming the transfer,
+ * and no history rows (Entscheidung 8).
  */
 @Component
 class GroupStewardshipDirectoryAdapter implements GroupStewardshipDirectory {

@@ -27,27 +27,12 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Mirrors a provider's groups claim into {@link GroupKind#IDENTITY_PROVIDER} groups (ADR-0025,
- * Entscheidung 4): on every sign-in of a provider with a {@code groups_claim}, the user is a member
- * of exactly the groups the token names - created on first sight, membership added or removed as
- * the token changes. The group carries its provider in {@code groups.provider_id} (ADR-0036,
- * Entscheidung 2), so same-named groups of two providers are two groups and no provider can reach
- * into another's; {@code external_id} is the plain name the claim carried. A name longer than
- * {@link #MAX_NAME_LENGTH} is skipped and logged.
- *
- * <p>One read per request decides whether anything changed; only then are writes made, serialized
- * per provider through an advisory lock so two first sign-ins cannot create the same group twice
- * ({@code uk_groups_organization_provider_kind_external_id} backs that). Every change is historised
- * ({@link GroupMembershipHistoryCause#IDENTITY_PROVIDER_ADDED}/{@code _REMOVED}) and audited under
- * the {@value #IDENTITY_PROVIDER_ACTOR} system actor; the user's cached group set is evicted after
- * the commit. ORG_UNIT and AD_HOC groups are never touched.
- *
- * <p>Only a claim the token actually carried is authoritative: an empty claim is the provider
- * ending every membership of its namespace, but a token whose claim is absent, of another shape or
- * replaced by an overage reference leaves the last known memberships as they are and is logged per
- * provider and cause at most once per {@link #INCIDENT_WINDOW_SECONDS} seconds. Without that
- * distinction a removed group mapper at the provider would silently revoke every account's access
- * on its next sign-in. One call writes at most one such entry.
+ * Mirrors a provider's groups claim into {@link GroupKind#IDENTITY_PROVIDER} groups on every sign-in
+ * (ADR-0025, Entscheidung 4; scoped by {@code groups.provider_id}); names over {@link
+ * #MAX_NAME_LENGTH} are skipped. Writes only on change, serialized per provider by an advisory lock,
+ * historised, audited as {@value #IDENTITY_PROVIDER_ACTOR}, cache evicted after commit. An absent,
+ * malformed or overage claim keeps the memberships and is logged at most once per {@link
+ * #INCIDENT_WINDOW_SECONDS} per provider/cause; only an actually carried claim is authoritative.
  */
 @Component
 public class TokenGroupSynchronizer {

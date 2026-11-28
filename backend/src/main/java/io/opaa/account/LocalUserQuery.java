@@ -6,9 +6,8 @@ import io.opaa.auth.LocalCredentials;
 import io.opaa.common.ValidationException;
 
 /**
- * The filters, sort and page of the local account list (ADR-0033, Entscheidung 11). The sort fields
- * are an allow-list without the activity, and a page holds at most {@link #MAX_PAGE_SIZE} rows -
- * the list is a review instrument, not an export.
+ * The filters, sort and page of the local account list (ADR-0033, Entscheidung 11): sort fields are
+ * an allow-list without the activity, a page holds at most {@link #MAX_PAGE_SIZE} rows.
  *
  * @param query case-insensitive substring of address or display name, or {@code null}
  * @param withoutExpiry only accounts counting as without an expiry date ({@link

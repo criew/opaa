@@ -26,13 +26,10 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Component;
 
 /**
- * The asset shell's answer to {@link AssetOwnershipDirectory}, for every asset type at once: the
- * owner foreign keys of {@code assets} are RESTRICT, so a group that still owns an asset must be
- * refused before the delete reaches the database - and a transfer is what makes it deletable. A
- * transfer is the one way an asset changes its owner, so the owner change lives here: the owner
- * columns, the grant that goes with ownership, the ownership interval and the audit entry. It
- * depends on nothing that asks the succession guard - the succession sources reach this directory.
- * An owner-only asset is never handed on, so the transfer neither lists nor counts it.
+ * The asset shell's {@link AssetOwnershipDirectory} for every asset type. The owner foreign keys of
+ * {@code assets} are RESTRICT, so a group still owning an asset is refused before the delete. Every
+ * owner change lives here: owner columns, ownership grant, ownership interval and audit entry. Must
+ * not depend on the succession guard; owner-only assets are never handed on, listed or counted.
  */
 @Component
 class AssetShellOwnershipDirectory implements AssetOwnershipDirectory {
@@ -209,10 +206,9 @@ class AssetShellOwnershipDirectory implements AssetOwnershipDirectory {
   }
 
   /**
-   * Hands one asset to {@code newOwner} outside a {@link io.opaa.permission.PermissionTransfer}:
-   * the same four moves as {@link #transferOwnership}, but without a transfer to belong to - the
-   * history intervals carry the ordinary causes of a grant given and revoked, so no interval points
-   * at a transfer row that does not exist. Handing the asset to its current owner is a no-op.
+   * Hands one asset to {@code newOwner} outside a {@link io.opaa.permission.PermissionTransfer}: the
+   * moves of {@link #transferOwnership} with the ordinary grant causes. Handing it to its current owner
+   * is a no-op.
    *
    * @return whether the owner actually changed.
    */

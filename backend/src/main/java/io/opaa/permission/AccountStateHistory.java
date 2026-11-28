@@ -10,15 +10,11 @@ import java.time.Instant;
 import java.util.UUID;
 
 /**
- * A half-open interval {@code [validFrom, validTo)} recording one period an account was {@link
- * AccountState#ACTIVE} or {@link AccountState#LOCKED} (ADR-0036 Entscheidung 8). {@code validTo ==
- * null} means the account is in that state right now. A failed-login lockout leaves no interval: it
- * is short, ends by itself and is caused by whoever types the address.
- *
- * <p>Written and closed only by the database ({@code account_state_reconcile}, triggered by every
- * change of {@code users}, {@code local_credentials} and {@code oidc_providers} that can change
- * whether an account is usable); this entity is read-only. An account whose state never changed has
- * no row at all - see {@link AccountStateHistoryCause#ACCOUNT_CREATED}.
+ * A half-open interval {@code [validFrom, validTo)} of one period an account was {@link
+ * AccountState#ACTIVE} or {@link AccountState#LOCKED} (ADR-0036 Entscheidung 8); {@code validTo ==
+ * null} means right now. A failed-login lockout leaves no interval. Read-only: written only by the
+ * database trigger {@code account_state_reconcile}; an account whose state never changed has no row
+ * (see {@link AccountStateHistoryCause#ACCOUNT_CREATED}).
  */
 @Entity
 @Table(name = "account_state_history")

@@ -31,39 +31,13 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * The refresh-token families of local sessions (ADR-0033, Entscheidung 7). A raw token is 256 bits
- * of randomness in base64url; only its HMAC lookup hash is stored. A sign-in opens a family with
- * the idle limit and the absolute end of the account's role; a rotation revokes the presented token
- * as {@code ROTATED} and issues a successor of the same family whose idle limit never passes the
- * family's end.
- *
- * <p>An already <em>rotated</em> token presented again is renewed once more within {@code
- * refresh-grace-period} after its rotation if its successor is still active - never used, never
- * revoked - and the account may still sign in: the unused successor is rotated away atomically and
- * a new one issued, the reload that discarded the rotation's answer. Every other presentation of a
- * rotated token is a replay: every family of the account is revoked as {@code REUSE_DETECTED},
- * every access token of the account is invalidated, the act is audited as {@code
- * LOCAL_SESSION_REVOKED} and logged at WARN with the account id, never the address.
- *
- * <p>Concurrency: losing the atomic rotation to a concurrent refresh with the same cookie is judged
- * like a presentation of the then rotated token, once; losing the renewal within the grace period
- * to a concurrent one is a replay, so two renewals of the same token never both win. A rotation and
- * {@link #issueForSession} write under a share lock on the account's session generation, so no
- * token they write outlives a concurrent act that ends every session. Every act that revokes
- * refresh tokens and ends sessions, the replay handling included, writes or locks the account's
- * credentials row before it touches a token row; that one order rules out a deadlock with a
- * rotation and lets the act see the successor of a rotation it waited for.
- *
- * <p>Transactions: successor insert and the conditional updates form one transaction that is rolled
- * back when the rotation was lost, so the loser leaves no active successor behind; the replay
- * handling then runs in a transaction of its own. Failure directions: if the rotation transaction
- * fails, nothing changed and the presented token stays as it was for a retry; if the replay
- * transaction fails, the presented token is already revoked and the next presentation detects the
- * replay again.
- *
- * <p>A rotation is refused like an unknown token when the account is no longer login-capable or the
- * management switch excludes it: a session that could only mint tokens the validator refuses ends
- * here instead of looping.
+ * Refresh-token families of local sessions (ADR-0033, Entscheidung 7); only the HMAC of a 256-bit
+ * token is stored. Rotation revokes the token as {@code ROTATED} and issues a successor bounded by
+ * the family end. Re-presenting a rotated token within {@code refresh-grace-period} with an untouched
+ * successor renews once; anything else is a replay: all families {@code REUSE_DETECTED}, all access
+ * tokens invalid, audited, WARN with account id only. Writers lock the credentials row before any
+ * token row (no deadlock); rotation runs under a share lock on the session generation. A lost
+ * rotation rolls back; the replay handling has its own transaction. Non-login-capable: unknown token.
  */
 @Service
 public class LocalRefreshTokenService {
@@ -345,13 +319,10 @@ public class LocalRefreshTokenService {
   }
 
   /**
-   * The replay response, in one transaction of its own: revoke the family, end every session of the
-   * account and what a session could have created ({@link LocalAccountSessionsEndedEvent}), audit
-   * and warn - but only when the family still had an active member; a second replay of an already
-   * dead family changes no state and writes no event, so a stale token cannot end the sessions of
-   * the account again and again. The account's credentials row is locked first, like every other
-   * act that ends sessions: a rotation of the family in flight commits before, and its successor is
-   * then counted and revoked here.
+   * The replay response in its own transaction: revoke the family, end every session ({@link
+   * LocalAccountSessionsEndedEvent}), audit and warn - only if the family still had an active member,
+   * so a stale token cannot end sessions repeatedly. Locks the credentials row first, so an in-flight
+   * rotation's successor is counted and revoked.
    */
   private void handleReuse(LocalRefreshToken presented, Instant now) {
     UUID userId = presented.getUserId();

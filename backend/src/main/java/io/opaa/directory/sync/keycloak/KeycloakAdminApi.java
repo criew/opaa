@@ -26,21 +26,11 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * The raw calls of the Keycloak Admin REST API one directory run needs: a service-account sign-in
- * and the three paginated reads {@code /groups}, {@code /groups/{id}/children} and {@code
- * /groups/{id}/members}. No redirect is ever followed - the address passed the policy, a redirect
- * target would not have.
- *
- * <p><b>Every failure is a {@link DirectoryUnavailableException}</b>, including a rejected sign-in
- * and a {@code 401}/{@code 403} from a service account that lacks {@code view-users}/{@code
- * query-groups} or the default client scope {@code kc-admin-api}, whose audience the Admin API
- * requires from Keycloak 26.8.2 on. Anything else would let a rights problem at the source look
- * like "this directory has no groups", and that is the one reading a synchronisation must never act
- * on.
- *
- * <p>The access token lives about five minutes; a large realm outlasts it. The token is therefore
- * re-fetched once whenever the current one is within {@link #TOKEN_REFRESH_MARGIN} of expiry, so a
- * long traversal does not fail halfway through.
+ * The raw Keycloak Admin REST calls of one run: service-account sign-in and paginated {@code
+ * /groups}, {@code /groups/{id}/children}, {@code /groups/{id}/members}; redirects are never
+ * followed. Every failure, including 401/403 (missing roles or the {@code kc-admin-api} scope), is a
+ * {@link DirectoryUnavailableException}, never "no groups". The token is re-fetched within {@link
+ * #TOKEN_REFRESH_MARGIN} of expiry.
  */
 @DataFlow("directory-sync")
 class KeycloakAdminApi {

@@ -10,20 +10,11 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * The one place that checks "never without a login-capable system administrator" (ADR-0033,
- * Entscheidung 4). Login capable is a {@code SYSTEM_ADMIN} whose account {@link AccountUsability}
- * reports usable - inactivity is not asked here. An administrator of a disabled provider, a locked,
- * expired or still invited local account, and one the directory synchronisation locked does not
- * count.
- *
- * <p>Every path that could remove the last such administrator runs through here under the advisory
- * lock {@link UserRepository#lockRoleChanges} of the organization, so two concurrent changes never
- * both count the other one's account as remaining: the token-driven and the manual role withdrawal,
- * disabling or deleting the last enabled OIDC provider, and locking, expiring or deleting a local
- * administrator. The count happens under the held lock and the write is a conditional {@code
- * UPDATE}; the lock lasts for the rest of the caller's transaction - which is why the {@code
- * require…} checks demand an existing transaction ({@code MANDATORY}): the caller's own write must
- * commit under the same lock, or the check protects nothing. Refusals carry {@value #ERROR_CODE}.
+ * The one check for "never without a login-capable system administrator" (ADR-0033, Entscheidung 4):
+ * a {@code SYSTEM_ADMIN} whose account {@link AccountUsability} reports usable. Every path that could
+ * remove the last one runs here under the advisory lock {@link UserRepository#lockRoleChanges}, with
+ * a conditional {@code UPDATE}; the lock lasts for the caller's transaction, so {@code require…}
+ * demands one ({@code MANDATORY}). Refusals carry {@value #ERROR_CODE}.
  */
 @Component
 public class LocalAdminAvailabilityGuard {
@@ -82,13 +73,9 @@ public class LocalAdminAvailabilityGuard {
   }
 
   /**
-   * The same rule as an answer instead of an exception - what a caller needs that <b>continues</b>
-   * after a refusal, inside the transaction it shares with this guard. A {@code RuntimeException}
-   * out of a participating {@code @Transactional} proxy marks the surrounding transaction
-   * rollback-only ({@code globalRollbackOnParticipationFailure}), so catching it there would end
-   * the whole caller at its commit; same reasoning as {@link #withdrawSystemAdminIfAnotherRemains},
-   * which returns {@code 0} rather than throwing. Takes the advisory lock for the rest of the
-   * caller's transaction, exactly like the throwing variants.
+   * The same rule as a boolean, for a caller that continues after a refusal: an exception out of a
+   * participating {@code @Transactional} proxy would mark its transaction rollback-only. Takes the
+   * advisory lock for the rest of the caller's transaction, like the throwing variants.
    */
   @Transactional(propagation = Propagation.MANDATORY)
   public boolean hasLoginCapableAdminBesides(UUID organizationId, Set<UUID> excludedUserIds) {

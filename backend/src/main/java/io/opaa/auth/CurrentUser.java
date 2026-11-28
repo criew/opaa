@@ -6,31 +6,11 @@ import java.util.Objects;
 import java.util.UUID;
 
 /**
- * Snapshot of the calling user's identity for the current request. Populated once by {@link
- * UserProvisioningFilter} from the {@link User} row it already loads for every authenticated
- * request, and handed to controllers/services from there — no further {@code
- * findBySubjectAndIssuer} lookup for the caller's own identity.
- *
- * <p>Deliberately a value snapshot, not a reference to the {@link User} entity: it stays valid past
- * the request's persistence context without a lazy-load or detached-entity risk. Code that needs
- * the live entity (e.g. to mutate it) loads it explicitly through {@link UserService} and says so
- * at the call site — this type never substitutes for that.
- *
- * <p>Deliberately not a record and deliberately no public constructor: only an {@code @Caller}-
- * annotated parameter is ever routed to {@link CurrentUserArgumentResolver}, but Spring MVC's
- * catch-all {@code ModelAttributeMethodProcessor} would still bind any type with a resolvable
- * constructor as a command object from request/query parameters if the resolver chain were ever
- * misconfigured (e.g. a test slice missing {@link CurrentUserWebConfig}) - {@code
- * ?systemRole=SYSTEM_ADMIN} would then construct an attacker-chosen identity past every
- * {@code @PreAuthorize} check downstream. Records cannot narrow their canonical constructor below
- * the record's own accessibility (JLS 8.10.4.2), so a plain class is used instead - but a private
- * constructor alone is not enough: {@code BeanUtils.getResolvableConstructor}, which Spring's
- * constructor-based data binding uses, reflectively invokes a class's single declared constructor
- * regardless of its visibility. The private no-arg constructor below exists solely to defeat that:
- * Spring resolves and invokes it first (a no-arg constructor always wins constructor resolution),
- * and it unconditionally throws, so a resolver-chain misconfiguration fails the request instead of
- * silently falling through to attacker-controlled binding. {@link #of} is the construction path for
- * test code outside this package, which never goes through Spring's data binder.
+ * Snapshot of the caller's identity, populated once by {@link UserProvisioningFilter}; not the
+ * {@link User} entity (load that via {@link UserService} when needed). Not a record and without
+ * usable constructor: if the resolver chain were misconfigured, Spring's data binding could otherwise
+ * construct an attacker-chosen identity from request parameters. The private no-arg constructor
+ * always throws, defeating {@code BeanUtils.getResolvableConstructor}; tests use {@link #of}.
  */
 public final class CurrentUser {
 
@@ -112,13 +92,9 @@ public final class CurrentUser {
   }
 
   /**
-   * The caller of an external-access token call (ADR-0035): the person's identity, but never their
-   * system role. A token reaches the paths of {@code ExternalAccessPathAllowlist} and nothing else,
-   * whatever the person may do in the web interface - and an endpoint that authorises out of this
-   * snapshot rather than out of {@code @PreAuthorize} must not be able to undo that.
-   *
-   * <p>The token id is mandatory: a token caller without one cannot exist, so no reader can mistake
-   * a token call for a signed-in person and serve it the person's full view.
+   * The caller of an external-access token call (ADR-0035): the person's identity, never their system
+   * role, so authorisation out of this snapshot cannot widen {@code ExternalAccessPathAllowlist}. The
+   * token id is mandatory, so a token call is never mistaken for a signed-in person.
    */
   static CurrentUser forExternalAccess(User user, UUID accessTokenId) {
     Objects.requireNonNull(accessTokenId, "An access-token caller needs the id of its token");

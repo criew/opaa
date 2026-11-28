@@ -13,12 +13,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * The governance setting "Aufbewahrungshöchstdauer der Rechtehistorie" (ADR-0036, Entscheidung 8),
- * next to the retention of the protocol and of the diagnostic context protocol.
- *
- * <p>Deliberately no {@code @PreAuthorize}: the system-admin check lives in the service, so one
- * place decides it for every caller and a second call site cannot bypass it by not being a
- * controller method.
+ * The governance setting "Aufbewahrungshöchstdauer der Rechtehistorie" (ADR-0036, Entscheidung 8).
+ * No {@code @PreAuthorize}: the system-admin check lives in the service, for every caller.
  */
 @RestController
 @RequestMapping("/api/v1/admin/permission-history")

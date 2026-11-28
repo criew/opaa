@@ -20,15 +20,10 @@ import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 /**
- * The lock after the inactivity period (ADR-0033, Entscheidung 9): an {@code ACTIVE} local account
- * whose last activity - the throttled {@code users.last_login_at}, or the creation for an account
- * that never signed in - lies more than {@code local_auth_settings.inactive_days} back is locked
- * with reason {@code INACTIVITY}, audited under the {@code local-auth} system actor and told by
- * mail. The bootstrap account is exempt (its purpose is to stay unused); the last login-capable
- * system administrator is skipped with a WARN line naming the account id, never the address. Two
- * queries for the whole population, one transaction per lock, at most {@link #MAX_LOCKS_PER_RUN}
- * locks (and mails) per run - the rest waits for the next day: unlike the reminders, this step
- * catches up, because an account inactive today is inactive tomorrow too.
+ * Locks every {@code ACTIVE} local account inactive beyond {@code local_auth_settings.inactive_days}
+ * (ADR-0033, Entscheidung 9) with reason {@code INACTIVITY}, audited under {@code local-auth} and
+ * mailed. Exempt: the bootstrap account; the last login-capable admin is skipped with a WARN (id
+ * only). One transaction per lock, at most {@link #MAX_LOCKS_PER_RUN} per run; the rest catches up.
  */
 @Component
 @Order(10)

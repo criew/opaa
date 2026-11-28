@@ -31,14 +31,11 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * {@code OPAA_LOCAL_ADMIN_RESET=force} (ADR-0033, Entscheidung 5): restores the emergency account
- * of the installation once at start-up in the {@code oidc} mode - unlocked, expiry cleared, {@code
- * SYSTEM_ADMIN} restored, a generated password printed once with the change forced at the next
- * sign-in, every session ended. An installation without one (ADR-0060, Entscheidung 8) gets it
- * created under {@code OPAA_LOCAL_ADMIN_RESET_EMAIL}, the same way. Takes effect once per setting
- * of the variable: the reset is kept in {@link LocalAdminResetRecord}, and a start without the
- * variable clears it. Instances run it one after another under the start-up lock, and a password
- * reaches the log only once its transaction committed.
+ * {@code OPAA_LOCAL_ADMIN_RESET=force} (ADR-0033, Entscheidung 5): once at start-up in {@code oidc}
+ * mode restores the emergency account (unlocked, no expiry, {@code SYSTEM_ADMIN}, printed one-time
+ * password with forced change, sessions ended) or creates it under {@code OPAA_LOCAL_ADMIN_RESET_EMAIL}
+ * (ADR-0060, Entscheidung 8). Once per setting ({@link LocalAdminResetRecord}); instances run in turn
+ * under the start-up lock; the password is logged only after commit.
  */
 @Component
 public class LocalAdminReset {

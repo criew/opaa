@@ -26,17 +26,11 @@ import org.springframework.transaction.support.TransactionOperations;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * The one review reminder to the system administrators per run (ADR-0033, Entscheidung 11): {@code
- * ADMIN_REVIEW_REMINDER} with the number of accounts waiting for their look and the link to the
- * list - no names. The number merges what the day brings: the accounts expiring in fourteen days
- * (the window of {@link ExpiryReminderStep}) and, on the first day of a quarter, every account
- * without an expiry date (the bootstrap account left out - having no expiry is its purpose). One
- * mail per administrator per organization, never two with different numbers on the same morning:
- * the day is claimed per organization in {@code admin_review_reminders} in the transaction that
- * queues the mails, so a second run - on another instance - finds it claimed. A first of the
- * quarter on which the run did not happen is a reminder not sent. Bounded by {@link #TIME_BUDGET}
- * of sending like {@link ExpiryReminderStep}, with an ERROR line on abort; the inactivity lock is
- * the one step that catches up on the next day, the reminders are not.
+ * One review reminder per run to the system administrators (ADR-0033, Entscheidung 11), {@code
+ * ADMIN_REVIEW_REMINDER} with a count and no names: accounts expiring in fourteen days and, on the
+ * first day of a quarter, accounts without expiry (bootstrap account excluded). The day is claimed
+ * per organization in {@code admin_review_reminders} with the mails, so another instance never sends
+ * twice; missed days are not caught up. Bounded by {@link #TIME_BUDGET}, ERROR on abort.
  */
 @Component
 @Order(30)

@@ -4,13 +4,9 @@ import io.opaa.api.types.SuccessionObjectType;
 import java.util.UUID;
 
 /**
- * The one rule an object without a capable responsible party imposes (ADR-0036 Entscheidung 6):
- * <b>its reach is frozen</b> - no new grant, no higher release level, no new provisioning, for a
- * space no new members. Everything else keeps working, and <b>nothing is deleted</b>.
- *
- * <p>Declared here because every business package asks it and implemented by {@code
- * io.opaa.succession}, which composes the findings; the dependency stays {@code succession} &rarr;
- * {@code permission}, like every other port of this package.
+ * The rule for an object without a capable responsible party (ADR-0036 Entscheidung 6): its reach is
+ * frozen - no new grant, release level, provisioning or space member; nothing is deleted.
+ * Implemented by {@code io.opaa.succession}.
  */
 public interface SuccessionReachGuard {
 

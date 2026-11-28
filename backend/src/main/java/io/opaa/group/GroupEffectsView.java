@@ -5,9 +5,7 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * How far one group still reaches (ADR-0036, Entscheidung 2) - "wo wirkt diese Gruppe". Counts
- * only: the figures say how much work an ablösung is, while every single effect is removed at the
- * object it belongs to.
+ * How far one group still reaches (ADR-0036, Entscheidung 2), as counts only.
  *
  * @param scopedAuthorizations still-conferring diagnostic authorisations (ADR-0016) scoped to this
  *     group - they would cascade away with it, without the revocation event ADR-0016 requires

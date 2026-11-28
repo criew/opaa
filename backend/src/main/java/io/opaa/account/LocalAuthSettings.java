@@ -12,14 +12,10 @@ import java.util.Objects;
 import java.util.UUID;
 
 /**
- * The single settings row of the local account management (ADR-0033, Entscheidung 3; pattern {@link
- * io.opaa.branding.BrandingSettings}). The main switch is not here but the {@code enabled} flag of
- * the {@code LOCAL} provider row. Unlike branding, every value is a policy with the ADR's default
- * already stored, and the bounds the ADR names are enforced twice: by {@link Values} and by the
- * table's CHECKs. Self-registration works only with a non-empty domain list - an empty list means
- * "nobody can register", never "everybody". The lockout after failed sign-ins is the exception
- * (ADR-0060, Entscheidung 17): empty while its factory default applies, and bounded in force by the
- * limits of the operation ({@link LocalLockoutProperties}).
+ * The single settings row of local account management (ADR-0033, Entscheidung 3); the main switch is
+ * the {@code LOCAL} provider row's {@code enabled}. Values are bounded by {@link Values} and table
+ * CHECKs. An empty registration domain list means nobody can register. The lockout is empty while
+ * its factory default applies (ADR-0060, Entscheidung 17; {@link LocalLockoutProperties}).
  */
 @Entity
 @Table(name = "local_auth_settings")
