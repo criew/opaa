@@ -1288,36 +1288,9 @@ class PrivateLibraryInvisibilityIntegrationTest {
     UUID document = UUID.randomUUID();
     String fileName = "gehaltsabrechnung-" + suffix + ".pdf";
     String path = "lohn/" + suffix + "/" + fileName;
-    jdbc.update(
-        "INSERT INTO documents (id, file_name, file_path, content_type, file_size, chunk_count,"
-            + " indexed_at, checksum, status, source_type, library_id, organization_id, created_at)"
-            + " VALUES (?, ?, ?, 'application/pdf', 1024, 1, now(), ?, 'INDEXED', 'PERSON_PROBE',"
-            + " ?, ?, now())",
-        document,
-        fileName,
-        path,
-        "checksum-" + document,
-        library,
-        Organization.DEFAULT_ID);
+    PrivateLibraryContent.document(jdbc, document, fileName, path, library);
     String content = "Bruttogehalt " + suffix;
-    Map<String, Object> metadata = new LinkedHashMap<>();
-    metadata.put(VectorChunkStore.DOCUMENT_ID_METADATA_KEY, document.toString());
-    metadata.put(VectorChunkStore.LIBRARY_ID_METADATA_KEY, library.toString());
-    metadata.put("organization_id", Organization.DEFAULT_ID.toString());
-    metadata.put("file_name", fileName);
-    metadata.put("chunk_index", 0);
-    metadata.put(
-        ChunkFormatMetadata.PIPELINE_ID_METADATA_KEY, ChunkFormatMetadata.LEGACY_PIPELINE_ID);
-    metadata.put(ChunkFormatMetadata.PIPELINE_VERSION_METADATA_KEY, 0);
-    metadata.put(
-        ChunkFormatMetadata.ROUTING_EXTENSION_METADATA_KEY,
-        ChunkFormatMetadata.NO_ROUTING_EXTENSION);
-    chunks.addChunks(List.of(new org.springframework.ai.document.Document(content, metadata)));
-    UUID chunk =
-        jdbc.queryForObject(
-            "SELECT id FROM vector_store WHERE metadata->>'document_id' = ?",
-            UUID.class,
-            document.toString());
+    UUID chunk = PrivateLibraryContent.chunk(jdbc, chunks, document, library, fileName, content);
     assertThat(
             jdbc.queryForObject(
                 "SELECT count(*) FROM chunk_full_text WHERE chunk_id = ?", Integer.class, chunk))
@@ -1325,29 +1298,10 @@ class PrivateLibraryInvisibilityIntegrationTest {
     UUID field = UUID.randomUUID();
     String fieldLabel = "Aktenzeichen " + suffix;
     String value = "AZ-" + suffix;
-    jdbc.update(
-        "INSERT INTO library_metadata_fields (id, library_id, field_key, label, field_type,"
-            + " value_pattern, filter_enabled, sort_order, created_at, updated_at)"
-            + " VALUES (?, ?, 'aktenzeichen', ?, 'PATTERN', '.*', true, 10, now(), now())",
-        field,
-        library,
-        fieldLabel);
-    jdbc.update(
-        "INSERT INTO document_metadata_values (id, document_id, field_key, text_value, origin,"
-            + " library_field_id, created_at, updated_at)"
-            + " VALUES (?, ?, 'lib:aktenzeichen', ?, 'MANUAL', ?, now(), now())",
-        UUID.randomUUID(),
-        document,
-        value,
-        field);
+    PrivateLibraryContent.metadataValue(jdbc, library, document, field, fieldLabel, value);
     UUID folder = UUID.randomUUID();
     String folderName = "Ordner " + suffix;
-    jdbc.update(
-        "INSERT INTO library_folders (id, library_id, name, organization_id) VALUES (?, ?, ?, ?)",
-        folder,
-        library,
-        folderName,
-        Organization.DEFAULT_ID);
+    PrivateLibraryContent.folder(jdbc, folder, library, folderName);
     UUID job = UUID.randomUUID();
     jdbc.update(
         "INSERT INTO indexing_jobs (id, status, last_progress_at, organization_id, library_id,"
@@ -1357,13 +1311,7 @@ class PrivateLibraryInvisibilityIntegrationTest {
         Organization.DEFAULT_ID,
         library,
         "Verbindung getrennt " + fileName);
-    jdbc.update(
-        "INSERT INTO indexing_run_events (id, job_id, category, message, reference)"
-            + " VALUES (?, ?, 'ERROR', ?, ?)",
-        UUID.randomUUID(),
-        job,
-        "Nicht lesbar: " + fileName,
-        path);
+    PrivateLibraryContent.errorEvent(jdbc, job, fileName, path);
     jdbc.update(
         "INSERT INTO indexing_jobs (id, status, last_progress_at, organization_id, library_id)"
             + " VALUES (?, 'RUNNING', now(), ?, ?)",
