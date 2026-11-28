@@ -1,8 +1,8 @@
 package io.opaa.security;
 
+import io.opaa.common.Sha256;
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
-import java.security.MessageDigest;
 import java.util.EnumMap;
 import java.util.HexFormat;
 import java.util.Map;
@@ -96,12 +96,7 @@ public final class LocalAuthKeyService {
    */
   public static String jtiHash(String jti) {
     Objects.requireNonNull(jti, "jti");
-    try {
-      return HEX.formatHex(
-          MessageDigest.getInstance("SHA-256").digest(jti.getBytes(StandardCharsets.UTF_8)));
-    } catch (GeneralSecurityException e) {
-      throw new IllegalStateException("SHA-256 is required but unavailable", e);
-    }
+    return Sha256.hex(jti);
   }
 
   private static Map<Purpose, SecretKey> deriveAll(String secret) {

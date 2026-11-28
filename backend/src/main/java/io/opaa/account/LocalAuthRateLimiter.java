@@ -1,16 +1,13 @@
 package io.opaa.account;
 
+import io.opaa.common.Sha256;
 import io.opaa.common.TooManyRequestsException;
 import io.opaa.observability.RateLimitMetrics;
 import io.opaa.ratelimit.RateLimitProperties;
 import io.opaa.ratelimit.RateLimitProperties.LocalAuthLimit;
 import io.opaa.ratelimit.RateLimitService;
 import io.opaa.ratelimit.RateLimitService.Decision;
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.util.EnumMap;
-import java.util.HexFormat;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
@@ -99,11 +96,6 @@ public class LocalAuthRateLimiter {
 
   private static String addressKey(String email) {
     String normalized = email.trim().toLowerCase(Locale.ROOT);
-    try {
-      MessageDigest digest = MessageDigest.getInstance("SHA-256");
-      return HexFormat.of().formatHex(digest.digest(normalized.getBytes(StandardCharsets.UTF_8)));
-    } catch (NoSuchAlgorithmException e) {
-      throw new IllegalStateException("SHA-256 is mandatory in every JVM", e);
-    }
+    return Sha256.hex(normalized);
   }
 }

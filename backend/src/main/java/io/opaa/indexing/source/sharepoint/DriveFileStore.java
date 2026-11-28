@@ -1,5 +1,6 @@
 package io.opaa.indexing.source.sharepoint;
 
+import io.opaa.common.Sha256;
 import io.opaa.compliance.DataFlow;
 import io.opaa.indexing.filesync.AbsenceProof;
 import io.opaa.indexing.filesync.Change;
@@ -19,15 +20,11 @@ import io.opaa.msgraph.GraphException;
 import io.opaa.msgraph.GraphPage;
 import io.opaa.sourceaccess.SourceRequestMeter;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
-import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -537,13 +534,7 @@ final class DriveFileStore implements FileStore, ChangeFeed {
   }
 
   private static String digest(String text) {
-    try {
-      return HexFormat.of()
-          .formatHex(
-              MessageDigest.getInstance("SHA-256").digest(text.getBytes(StandardCharsets.UTF_8)));
-    } catch (NoSuchAlgorithmException e) {
-      throw new IllegalStateException("SHA-256 is always available", e);
-    }
+    return Sha256.hex(text);
   }
 
   // --- helpers ---------------------------------------------------------------------------------

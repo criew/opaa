@@ -14,6 +14,7 @@ import io.opaa.common.AccessDeniedException;
 import io.opaa.common.DatabaseClock;
 import io.opaa.common.NotFoundException;
 import io.opaa.common.ServiceUnavailableException;
+import io.opaa.common.Sha256;
 import io.opaa.common.TooManyRequestsException;
 import io.opaa.compliance.DataFlow;
 import io.opaa.compliance.InstanceDisclosureAssembler;
@@ -29,8 +30,6 @@ import io.opaa.selfdisclosure.SelfDisclosureStatus.Blocked;
 import io.opaa.selfdisclosure.SelfDisclosureUsageRepository.Usage;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.time.Clock;
 import java.time.Duration;
@@ -488,11 +487,7 @@ public class SelfDisclosureService {
   }
 
   static byte[] hash(String ticket) {
-    try {
-      return MessageDigest.getInstance("SHA-256").digest(ticket.getBytes(StandardCharsets.UTF_8));
-    } catch (NoSuchAlgorithmException e) {
-      throw new IllegalStateException("SHA-256 is part of every JRE", e);
-    }
+    return Sha256.bytes(ticket);
   }
 
   /** How {@link #stream} ended. */

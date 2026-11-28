@@ -1,10 +1,9 @@
 package io.opaa.installation;
 
+import io.opaa.common.Sha256;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
-import java.util.HexFormat;
 
 /**
  * Generation, hashing and comparison of the installation token (ADR-0060, Entscheidung 5). Only the
@@ -30,13 +29,7 @@ final class InstallationTokens {
   }
 
   static String hash(String token) {
-    try {
-      byte[] digest =
-          MessageDigest.getInstance("SHA-256").digest(token.getBytes(StandardCharsets.UTF_8));
-      return HexFormat.of().formatHex(digest);
-    } catch (NoSuchAlgorithmException e) {
-      throw new IllegalStateException("SHA-256 is not available", e);
-    }
+    return Sha256.hex(token);
   }
 
   /** Whether {@code presented} hashes to {@code storedHash}; false for a missing side. */
