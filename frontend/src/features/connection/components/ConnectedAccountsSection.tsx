@@ -32,6 +32,7 @@ import { fontSize } from '@/shared/theme/tokens'
 import { formatDate } from '@/shared/utils/formatDate'
 import LoadError from '@/shared/ui/states/LoadError'
 import LoadingState from '@/shared/ui/states/LoadingState'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 /** How far ahead of its end a consent is flagged, as the notification warns. */
 const EXPIRY_WARNING_MS = 14 * 24 * 60 * 60 * 1000
@@ -367,10 +368,7 @@ export default function ConnectedAccountsSection() {
       if (apiErrorStatus(err) === 404) {
         notify(`Die Verbindung zu „${account.profileName}“ ist getrennt.`, 'success')
       } else {
-        notify(
-          err instanceof Error ? err.message : 'Die Verbindung konnte nicht getrennt werden.',
-          'error',
-        )
+        notify(errorMessage(err, 'Die Verbindung konnte nicht getrennt werden.'), 'error')
       }
     }
     await load()

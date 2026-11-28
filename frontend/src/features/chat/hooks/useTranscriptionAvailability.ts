@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react'
 import { getTranscriptionAvailability } from '../api/transcriptionApi'
 import { isRecordingSupported } from '../utils/audioRecording'
 import { useFeatureEnabled } from '@/shared/session/useFeatureEnabled'
+import { useLoad } from '@/shared/hooks/useLoad'
 
 /** What dictation the installation offers this browser. */
 export interface TranscriptionOffer {
@@ -23,36 +23,26 @@ function isLiveSupported(): boolean {
 }
 
 /**
- * Whether the microphone is offered: the feature speech-input is on, the installation's
- * transcription role is usable and this browser can record. Asked once per mount; until the answer
- * is in - and after a failed load - the microphone stays hidden, because an installation without
- * transcription has no function to explain. Live is offered on top only where the server has a
- * free live session at the time of asking and the browser can feed it.
+ * Whether the microphone is offered: speech-input on, transcription role usable, browser can
+ * record; hidden until answered and after a failed load. Live on top only where the server has a
+ * free live session and the browser can feed it.
  */
 export function useTranscriptionAvailability(): TranscriptionOffer {
   const featureEnabled = useFeatureEnabled('speechInput')
   const supported = isRecordingSupported()
-  const [offer, setOffer] = useState<TranscriptionOffer>(NONE)
+  const offer = useLoad(
+    featureEnabled && supported
+      ? () =>
+          getTranscriptionAvailability()
+            .then((answer): TranscriptionOffer => ({
+              available: answer.available,
+              realtimeAvailable: answer.available && answer.realtimeAvailable && isLiveSupported(),
+            }))
+            .catch(() => NONE)
+      : null,
+    [featureEnabled, supported],
+    { keepPrevious: true },
+  ).data
 
-  useEffect(() => {
-    if (!featureEnabled || !supported) return
-    let active = true
-    void getTranscriptionAvailability()
-      .then((answer) => {
-        if (active) {
-          setOffer({
-            available: answer.available,
-            realtimeAvailable: answer.available && answer.realtimeAvailable && isLiveSupported(),
-          })
-        }
-      })
-      .catch(() => {
-        if (active) setOffer(NONE)
-      })
-    return () => {
-      active = false
-    }
-  }, [featureEnabled, supported])
-
-  return featureEnabled && supported ? offer : NONE
+  return featureEnabled && supported ? (offer ?? NONE) : NONE
 }

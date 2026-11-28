@@ -2,12 +2,8 @@ import { AxiosError } from 'axios'
 import type { FieldError } from '../session/types'
 
 /**
- * The machine-readable halves of an `ErrorResponse` that `normalizeError` cannot carry in the
- * message: `code` (the stable conflict code a caller acts on) and `fieldErrors`.
- *
- * `normalizeError` keeps the original `AxiosError` in the thrown error's `cause`, so both stay
- * reachable behind the German message every caller already shows - the same route
- * `documentStore` uses to tell a real 404 apart.
+ * The machine-readable parts of an `ErrorResponse` (`code`, `fieldErrors`), read from the
+ * `AxiosError` that `normalizeError` keeps in `cause`.
  */
 function responseData(err: unknown): Record<string, unknown> | null {
   const axiosError =

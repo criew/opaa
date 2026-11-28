@@ -3,6 +3,7 @@ import type { AssetType, CatalogEntryResponse } from '@/shared/api/types'
 import { getCatalog } from '../api/catalogApi'
 import { markAssetFavorite, unmarkAssetFavorite } from '../api/assetApi'
 import { notify } from '@/shared/stores/notificationStore'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 export interface AssetCatalogEntry {
   /** `undefined` while loading, `null` when the catalog does not hold the asset for the caller. */
@@ -20,10 +21,8 @@ interface Loaded {
 }
 
 /**
- * One asset's own catalog entry - the same source for favorite mark and spread as the catalog's
- * tile. The catalog holds only what the caller may read, so an administrator without a right of
- * the formula gets `null`, and with it no star. After a change of asset the entry is `undefined`
- * until the new one has arrived; the previous asset's mark is never shown for the next.
+ * One asset's catalog entry, the source of favorite mark and spread. `null` when the caller may
+ * not read it (no star); `undefined` after a change of asset until the new entry has arrived.
  */
 export function useAssetCatalogEntry(assetType: AssetType, assetId: string): AssetCatalogEntry {
   const [loaded, setLoaded] = useState<Loaded | undefined>(undefined)
@@ -58,10 +57,7 @@ export function useAssetCatalogEntry(assetType: AssetType, assetId: string): Ass
             : current,
         )
       } catch (err) {
-        notify(
-          err instanceof Error ? err.message : 'Der Favorit konnte nicht gespeichert werden',
-          'error',
-        )
+        notify(errorMessage(err, 'Der Favorit konnte nicht gespeichert werden'), 'error')
       }
     },
     [assetType, assetId],

@@ -35,9 +35,8 @@ export const INPUT_LABEL = 'Nachricht eingeben'
 const INPUT_PROMPT = `${INPUT_LABEL} …`
 
 /**
- * The neutral prefix hint: the input triggers more than a question - prompts, later agents and
- * skills - so it names the prefixes instead of counting libraries. '/' is named only while some
- * action source is active. What the next question searches is stated by the chip bar.
+ * The neutral prefix hint: names the prefixes instead of counting libraries; '/' only while an
+ * action source is active.
  */
 const INPUT_HINT = '@ für Quellen'
 const ACTIONS_HINT = '/ für Aktionen'

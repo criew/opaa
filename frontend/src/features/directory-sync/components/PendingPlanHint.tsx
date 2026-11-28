@@ -12,10 +12,8 @@ import { fontSize } from '@/shared/theme/tokens'
 import { formatDateTime } from '@/shared/utils/formatDate'
 
 /**
- * A pending directory plan is a loud state (ADR-0036, Entscheidung 3): its age
- * is shown on the administration overview, not only on the provider's sub-page. Here as a
- * warning link in the row of „Gruppe anlegen", with the age already in the link text and the
- * details per provider in the popover.
+ * A pending directory plan is a loud state (ADR-0036, Entscheidung 3): a warning link with its
+ * age next to „Gruppe anlegen", details per provider in the popover.
  */
 export default function PendingPlanHint() {
   const [statuses, setStatuses] = useState<DirectorySyncStatusResponse[]>([])

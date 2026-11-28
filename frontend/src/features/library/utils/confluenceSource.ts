@@ -39,10 +39,9 @@ export function detectedConfluenceEdition(
 }
 
 /**
- * Everything the Confluence source configuration consists of (ADR-0023): the address, the edition
- * the connection test detected (fixed after creation), the credentials in the edition's shape, the
- * verification state and the space selection. Owned by the wizard or the rows of the Reiter
- * „Quelle“, which change it through onChange.
+ * The Confluence form values (ADR-0023): address, detected edition (fixed after creation),
+ * credentials in the edition's shape, verification state and space selection; owned by the wizard
+ * or the rows of the Reiter „Quelle“.
  */
 export interface ConfluenceSourceValues {
   sourceUrl: string

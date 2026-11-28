@@ -6,11 +6,8 @@ interface EmbeddingInfoTableProps {
 }
 
 /**
- * The installed embedding model in the same list form as the chat models, without a row menu:
- * a change goes through the guided change below the table, never through an edit in place.
- *
- * A table for a single row is typographically the weaker choice; here recognition weighs more.
- * Whoever switches between the tabs sees the same kind of thing — a model with its details.
+ * The installed embedding model in the chat models' list form, without a row menu: a change
+ * goes through the guided change below.
  */
 export default function EmbeddingInfoTable({ info }: EmbeddingInfoTableProps) {
   return (

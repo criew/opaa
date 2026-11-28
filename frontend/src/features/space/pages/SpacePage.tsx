@@ -25,11 +25,8 @@ import SpaceKnowledgeNotice from '../components/SpaceKnowledgeNotice'
 import { spaceKnowledgeGap } from '../components/spaceKnowledge'
 import LoadingState from '@/shared/ui/states/LoadingState'
 
-// The owner is not always ADMIN - transferOwnership only reassigns Space.ownerId and
-// never touches the new owner's own SpaceMembership role (see SpaceService#requireMemberListViewer,
-// which checks the same two conditions on the backend). A non-ADMIN owner and a system admin
-// without their own membership (userRole null) must still see the full member list and the
-// management entry point.
+// The owner is not always ADMIN, and a system admin may have no membership (userRole null);
+// both still manage the space, as in SpaceService#requireMemberListViewer.
 function canManage(role: string | undefined, isOwner: boolean): boolean {
   return role === 'ADMIN' || isOwner
 }
@@ -63,14 +60,10 @@ export default function SpacePage({ renderChats }: SpacePageProps) {
   const [membersExpanded, setMembersExpanded] = useState(true)
   const [chatsExpanded, setChatsExpanded] = useState(true)
   const [librariesExpanded, setLibrariesExpanded] = useState(true)
-  // Collapsed: the derivation is a follow-up question, not permanent information - and it costs a
-  // request of its own that only whoever expands it makes.
+  // Collapsed: the derivation costs its own request, made only on expanding.
   const [derivationExpanded, setDerivationExpanded] = useState(false)
-  // "Die UI erklärt einmal, sichtbar, warum die Liste je Mitglied unterschiedlich sein kann" -
-  // a dismissible hint, shown once per browser rather than every
-  // visit, since a permanent warning banner on something that is by design (not an error) would
-  // itself become the "warning sign attached to nearly every space" ADR-0039 rejects for the
-  // mixed-audience case.
+  // Why the list may differ per member: a dismissible hint once per browser, not a permanent
+  // banner (ADR-0039).
   const [libraryHintDismissed, setLibraryHintDismissed] = useState(
     () => window.localStorage.getItem('opaa.space-library-hint-dismissed') === 'true',
   )
@@ -95,9 +88,7 @@ export default function SpacePage({ renderChats }: SpacePageProps) {
     }
   }, [navigate, selectSpace, spaceId, spaces])
 
-  // The full member list is only fetched for ADMIN and the owner - anyone else would just
-  // get a 403 from listSpaceMembers, so the accordion below shows the aggregated roleCounts to
-  // them instead of an empty-looking list.
+  // Only managers fetch the full member list; everyone else sees the aggregated roleCounts.
   useEffect(() => {
     if (space && canManage(space.userRole, isOwner)) {
       void loadMembers(space.id)
@@ -141,8 +132,6 @@ export default function SpacePage({ renderChats }: SpacePageProps) {
         </Alert>
       )}
       <Stack spacing={2.5}>
-        {/* The space's header carries the same hairline as every section of the page, no
-           box. */}
         <Box component="header" sx={{ borderBottom: 1, borderColor: 'divider', pb: 2 }}>
           <Stack
             direction={{ xs: 'column', md: 'row' }}
@@ -157,13 +146,11 @@ export default function SpacePage({ renderChats }: SpacePageProps) {
               <Typography sx={{ color: 'text.secondary' }}>
                 {space.description || 'Keine Beschreibung hinterlegt.'}
               </Typography>
-              {/* ADR-0036, Entscheidung 6: state and addressee for everyone with read access -
-                 without date, previous owner or reason. */}
+              {/* ADR-0036, Entscheidung 6: state and addressee for everyone with read access. */}
               <SuccessionStateNote succession={space.succession} />
             </Box>
             <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-              {/* A curator does not manage members, but does manage the associated knowledge -
-                 for them, too, the way there leads through the settings. */}
+              {/* A curator manages the associated knowledge through the settings, too. */}
               {(canManage(space.userRole, isOwner) || space.userRole === 'CURATOR') && (
                 <Button
                   variant="outlined"
@@ -216,8 +203,7 @@ export default function SpacePage({ renderChats }: SpacePageProps) {
                 <Stack spacing={1}>
                   {members.map((member) => (
                     <Box key={member.id} sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                      {/* A protected group appears nameless - the service delivers
-                         no name (ADR-0036, Entscheidung 9). */}
+                      {/* A protected group appears nameless (ADR-0036, Entscheidung 9). */}
                       <Typography
                         sx={
                           member.protectedGroup
@@ -240,8 +226,7 @@ export default function SpacePage({ renderChats }: SpacePageProps) {
                 </Stack>
               )
             ) : (
-              // non-admins do not receive the full member list - only the aggregated
-              // count per role, which does not name anyone.
+              // Non-managers see only the aggregated count per role.
               <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap' }}>
                 {Object.entries(space.roleCounts ?? {})
                   .filter(([, count]) => count > 0)
@@ -301,9 +286,7 @@ export default function SpacePage({ renderChats }: SpacePageProps) {
                 Diesem Space ist noch nichts zugeordnet.
               </Typography>
             ) : assetAssociations.length === 0 ? (
-              // hasAssetAssociations is true here, but the (rechtegefilterte) items list is empty -
-              // the space IS curated, just with assets the viewer cannot read: a valid state, not
-              // an error, and deliberately without a count of the unreadable ones.
+              // Associations exist but none is readable: a valid state, shown without a count.
               <Typography sx={{ color: 'text.secondary' }}>
                 Diesem Space ist nichts zugeordnet, das Sie lesen dürfen.
               </Typography>

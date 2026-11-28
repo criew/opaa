@@ -7,6 +7,7 @@ import { confirmAction } from '@/shared/stores/confirmStore'
 import { useGroupStore } from '../stores/groupStore'
 import { notify } from '@/shared/stores/notificationStore'
 import { GROUP_DELETE_CONSEQUENCE, PROVIDER_GROUP_DELETE_REASON } from './groupListLabels'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 interface GroupRowMenuProps {
   group: GroupListResponse
@@ -20,11 +21,9 @@ interface GroupRowMenuProps {
 }
 
 /**
- * A group's row menu, built like an account's: Bearbeiten, Mitglieder and
- * „Rechte übertragen" open their dialog; „Deaktivieren" or „Reaktivieren" (internal
- * groups only) and „Löschen" (last, below a divider) present their quantified consequence
- * beforehand in the confirmation overlay. An entry that does not apply to this group is dimmed
- * and names the reason.
+ * A group's row menu: Bearbeiten, Mitglieder and „Rechte übertragen" open their dialog;
+ * „Deaktivieren"/„Reaktivieren" (internal groups only) and „Löschen" confirm with their quantified
+ * consequence. An entry that does not apply is dimmed and names the reason.
  */
 export default function GroupRowMenu({
   group,
@@ -67,10 +66,7 @@ export default function GroupRowMenu({
       notify(`„${group.name}“ wurde gelöscht.`, 'success')
       onDeleted()
     } catch (err) {
-      notify(
-        err instanceof Error ? err.message : 'Die Gruppe konnte nicht gelöscht werden.',
-        'error',
-      )
+      notify(errorMessage(err, 'Die Gruppe konnte nicht gelöscht werden.'), 'error')
     } finally {
       setBusy(false)
     }

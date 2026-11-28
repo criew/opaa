@@ -16,11 +16,8 @@ interface FormFieldLabelProps {
 }
 
 /**
- * The label of a form field: standalone above the control (12px, fg-2, 5px gap), never floating
- * inside it (guidelines 5.2). `FormField` renders it for text, select and autocomplete fields;
- * use it directly only for a control `FormField` cannot wrap (a radio group, a picker). Renders a
- * real <label> only when it targets a control via htmlFor; with just an id it stays a <span> for
- * aria-labelledby wiring.
+ * A form field label above its control, never floating (guidelines 5.2). Use directly only where
+ * `FormField` cannot wrap. A <label> with htmlFor, otherwise a <span> for aria-labelledby.
  */
 export default function FormFieldLabel({ htmlFor, id, optional, children }: FormFieldLabelProps) {
   return (

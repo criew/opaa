@@ -20,6 +20,7 @@ import MailTemplatePreviewPane from './MailTemplatePreviewPane'
 import { mailSendResultMessage, mailSendResultSeverity } from './mailStatus'
 import { MAIL_CONFIRM_PURPOSE } from './mailRecentLogin'
 import { useRecentLoginGate } from '@/shared/session/useRecentLoginGate'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 /** What a placeholder inserts into the finished message — wording as in the backend's sample. */
 const placeholderDescriptions: Record<string, string> = {
@@ -37,11 +38,9 @@ interface MailTemplateEditorProps {
 }
 
 /**
- * The editor of a template: subject and text version with placeholder chips, debounced
- * preview, comparison with the default, reset and test sending.
- *
- * The HTML version is not edited in phase 1 — it is created from the text in the backend's
- * branded frame and can be seen in the preview.
+ * The editor of a template: subject and text with placeholder chips, debounced preview,
+ * comparison with the default, reset and test sending. The backend builds the HTML version from
+ * the text.
  */
 export default function MailTemplateEditor({ template }: MailTemplateEditorProps) {
   const isSaving = useMailStore((s) => s.isSavingTemplate)
@@ -64,17 +63,11 @@ export default function MailTemplateEditor({ template }: MailTemplateEditorProps
 
   const preview = useMailTemplatePreview(template.key, subject, bodyPlain)
   const isDirty = subject !== template.subject || bodyPlain !== template.bodyPlain
-  // Mirrors the minLength of MailTemplateUpdateRequest: an empty field would come back as the
-  // framework's own English validation message, and the preview would silently fall back to the
-  // stored version instead of showing the emptiness.
+  // Matches the minLength of MailTemplateUpdateRequest, so an empty field is caught here.
   const isSubjectEmpty = subject.trim() === ''
   const isBodyEmpty = bodyPlain.trim() === ''
 
-  /**
-   * Inserts the placeholder at the caret of the field that had it last and hands the focus back
-   * with the caret behind the inserted token - typing on after a chip click is the normal case,
-   * and a chip that drops the caret makes the whole affordance slower than typing the braces.
-   */
+  /** Inserts the placeholder at the last caret and returns the focus with the caret behind it. */
   function insertPlaceholder(name: string) {
     const token = `{{${name}}}`
     const intoSubject = lastFocused.current === 'subject'
@@ -105,8 +98,7 @@ export default function MailTemplateEditor({ template }: MailTemplateEditorProps
     }
     setRefusal(null)
     try {
-      // bodyHtml unchanged: the PUT is a full replacement, so leaving the field out would quietly
-      // drop an HTML override somebody stored through the API.
+      // The PUT replaces everything, so bodyHtml is sent back to keep an HTML override.
       await saveTemplate(template.key, { subject, bodyPlain, bodyHtml: template.bodyHtml })
       gate.settled()
       notify(`„${template.label}“ wurde gespeichert.`, 'success')
@@ -133,7 +125,7 @@ export default function MailTemplateEditor({ template }: MailTemplateEditorProps
       await restoreTemplateDefault(template.key)
       notify(`„${template.label}“ steht wieder auf dem Standard.`, 'success')
     } catch {
-      // ditto
+      // The store holds the message; the alert renders it.
     }
   }
 
@@ -143,10 +135,7 @@ export default function MailTemplateEditor({ template }: MailTemplateEditorProps
     try {
       setTestResult(await sendTemplateTestMail(template.key))
     } catch (err) {
-      notify(
-        err instanceof Error ? err.message : 'Der Testversand konnte nicht angestoßen werden.',
-        'error',
-      )
+      notify(errorMessage(err, 'Der Testversand konnte nicht angestoßen werden.'), 'error')
     } finally {
       setIsTesting(false)
     }

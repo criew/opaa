@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { ServiceAccountResponse } from '@/shared/api/types'
 import { listServiceAccounts } from '../../api/serviceAccountApi'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 /** The service accounts of the installation; null while loading. */
 export function useServiceAccounts() {
@@ -16,9 +17,7 @@ export function useServiceAccounts() {
         })
         .catch((err: unknown) => {
           setAccounts([])
-          setError(
-            err instanceof Error ? err.message : 'Die Dienstkonten konnten nicht geladen werden.',
-          )
+          setError(errorMessage(err, 'Die Dienstkonten konnten nicht geladen werden.'))
         }),
     [],
   )

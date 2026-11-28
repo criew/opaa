@@ -20,12 +20,12 @@ import { contentWidth, fontSize } from '@/shared/theme/tokens'
 import EmptyState from '@/shared/ui/states/EmptyState'
 import LoadError from '@/shared/ui/states/LoadError'
 import LoadingState from '@/shared/ui/states/LoadingState'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 /**
- * The worklist per provider (ADR-0036 Entscheidung 2): the `409` when deleting a
- * provider points here. Per group it shows what it is used for, and the way out — transfer its
- * rights or remove it where it is granted. Groups not in use go with the
- * provider.
+ * The worklist per provider (ADR-0036 Entscheidung 2), target of the `409` when deleting a
+ * provider: per group its usage and the way out (transfer its rights or remove the grant). Unused
+ * groups go with the provider.
  */
 export default function ProviderGroupWorklistPage() {
   const { providerId = '' } = useParams()
@@ -37,8 +37,7 @@ export default function ProviderGroupWorklistPage() {
   const [isLoading, setIsLoading] = useState(isSystemAdmin)
   const [transferSource, setTransferSource] = useState<GroupEffectsResponse | null>(null)
 
-  // No synchronous setState in the body: the effect below calls the same function, and a
-  // synchronous setState from there causes a render cascade (react-hooks/set-state-in-effect).
+  // No synchronous setState here: the effect calls this too (react-hooks/set-state-in-effect).
   const reload = useCallback(
     () =>
       getGroupEffects({ providerId })
@@ -47,9 +46,7 @@ export default function ProviderGroupWorklistPage() {
           setError(null)
         })
         .catch((err: unknown) =>
-          setError(
-            err instanceof Error ? err.message : 'Die Arbeitsliste konnte nicht geladen werden.',
-          ),
+          setError(errorMessage(err, 'Die Arbeitsliste konnte nicht geladen werden.')),
         )
         .finally(() => setIsLoading(false)),
     [providerId],

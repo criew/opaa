@@ -1,10 +1,8 @@
 import { OPAA_BRANDING } from '@/shared/branding/brandingStore'
 
 /**
- * The branding fields as the branding administration and the installation assistant present them:
- * the same labels, hints, limits and rules in both places. The limits and the colour rule mirror
- * `BrandingSettingsRules` in the backend, which decides in the end. Every field left empty means
- * the OPAA standard.
+ * The branding fields shared by the branding administration and the installation assistant.
+ * Limits and colour rule follow the backend's `BrandingSettingsRules`; empty means OPAA standard.
  */
 
 export const BRANDING_LIMITS = {

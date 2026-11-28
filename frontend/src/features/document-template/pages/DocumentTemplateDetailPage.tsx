@@ -51,6 +51,7 @@ import EmptyState from '@/shared/ui/states/EmptyState'
 import LoadError from '@/shared/ui/states/LoadError'
 import LoadingState from '@/shared/ui/states/LoadingState'
 import { contentWidth, fontSize, readingWidth } from '@/shared/theme/tokens'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 const ROLE_ORDER: AssetRole[] = ['VIEWER', 'EDITOR', 'MANAGER', 'OWNER']
 
@@ -103,7 +104,7 @@ function FileArea({
     try {
       saveAs(await downloadDocumentTemplateFile(template.id), template.fileName)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Herunterladen fehlgeschlagen')
+      setError(errorMessage(err, 'Herunterladen fehlgeschlagen'))
     } finally {
       setBusy(null)
     }
@@ -212,9 +213,7 @@ export default function DocumentTemplateDetailPage() {
         })
         .catch((err: unknown) => {
           setDenied(apiErrorStatus(err) === 403)
-          setLoadError(
-            err instanceof Error ? err.message : 'Die Vorlage konnte nicht geladen werden.',
-          )
+          setLoadError(errorMessage(err, 'Die Vorlage konnte nicht geladen werden.'))
         }),
     [],
   )
@@ -289,7 +288,7 @@ export default function DocumentTemplateDetailPage() {
       await deleteDocumentTemplate(templateId)
       navigate(CATALOG_ROUTE)
     } catch (err) {
-      setDeleteError(err instanceof Error ? err.message : 'Löschen fehlgeschlagen')
+      setDeleteError(errorMessage(err, 'Löschen fehlgeschlagen'))
     }
   }
 

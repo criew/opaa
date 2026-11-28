@@ -34,6 +34,7 @@ import SourceTypeSelect from './SourceTypeSelect'
 import { reachesLibraries as changeReachesLibraries } from './profileChange'
 import FormDialog from '@/shared/ui/dialog/FormDialog'
 import LoadingState from '@/shared/ui/states/LoadingState'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 const WITH_REGISTRATION: ConnectionAuthMethod[] = [
   'OAUTH',
@@ -171,14 +172,9 @@ interface ConnectionProfileFormDialogProps {
 }
 
 /**
- * Creates and edits a connection profile. Creating first asks for the source type in a select;
- * types without profiles stay listed with their reason, a single possible type is preselected. Sign-ins, ownerships, the address field and one
- * field per declared default follow the type's description; a fixed address asks for nothing. An
- * edit sends every field back, so it waits for that description - without it the defaults would be
- * lost. A new profile is created without a preview. An edit that may reach the libraries on the
- * profile shows its preview first - how many, which ones their connector refuses, what saving
- * discards - and saves only on a second click; a change that discards anything asks once more with
- * the server's own question.
+ * Creates and edits a connection profile; fields follow the source type's description, which an
+ * edit waits for since it sends every field back. An edit reaching the profile's libraries shows
+ * a preview first; a change that discards anything asks once more with the server's question.
  */
 export default function ConnectionProfileFormDialog({
   open,
@@ -392,11 +388,11 @@ export default function ConnectionProfileFormDialog({
     } catch (err) {
       if (changeRejected(err)) {
         setError(
-          `Nichts wurde gespeichert: ${err instanceof Error ? err.message : 'Der Konnektor lehnt die Änderung ab.'} Die Gründe je Bibliothek stehen in der Vorschau.`,
+          `Nichts wurde gespeichert: ${errorMessage(err, 'Der Konnektor lehnt die Änderung ab.')} Die Gründe je Bibliothek stehen in der Vorschau.`,
         )
         await loadPreview().catch(() => null)
       } else {
-        setError(err instanceof Error ? err.message : 'Der Zugang konnte nicht gespeichert werden.')
+        setError(errorMessage(err, 'Der Zugang konnte nicht gespeichert werden.'))
       }
     } finally {
       setSubmitting(false)

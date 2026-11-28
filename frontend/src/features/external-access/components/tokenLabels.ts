@@ -71,10 +71,7 @@ export function daysUntil(expiresAt: string, now: Date = new Date()): number {
   return Math.ceil((expiry.getTime() - now.getTime()) / 86_400_000)
 }
 
-/**
- * The hint about the upcoming expiry in the own list - it does not replace the reminder email
- * but stands where the person can act.
- */
+/** The hint about the upcoming expiry in the own list, next to the reminder email. */
 export function expiryWarning(
   status: ExternalAccessTokenStatus,
   expiresAt: string,
@@ -99,36 +96,24 @@ export function toDateInputValue(date: Date): string {
   return `${year}-${month}-${day}`
 }
 
-/**
- * The earliest selectable expiry day: tomorrow. Today is valid until the end of the day, but an
- * access that ends on the day of issuance is no access - and the field only offers what the
- * validation next to it accepts as well.
- */
+/** The earliest selectable expiry day: tomorrow, matching the validation next to the field. */
 export function earliestExpiryDate(now: Date = new Date()): Date {
   return new Date(now.getTime() + 86_400_000)
 }
 
 /**
- * Default and upper bound of the expiry date: the installation's maximum lifetime, from now on.
- *
- * The calculation is in hours, not in calendar days - exactly like the interface's validation. A
- * period across a daylight saving day would otherwise be one hour too long and run into
- * its rejection.
+ * Default and upper bound of the expiry date: the installation's maximum lifetime from now,
+ * calculated in hours like the interface's validation, so a daylight saving day cannot push it
+ * past the bound.
  */
 export function maxExpiryDate(tokenMaxLifetimeDays: number, now: Date = new Date()): Date {
   return new Date(now.getTime() + tokenMaxLifetimeDays * 86_400_000)
 }
 
 /**
- * The expiry date as a point in time for the interface: the end of the chosen day in the device's
- * zone. A token that dies at noon on the entered day would be a surprise.
- *
- * On the last selectable day it is cut to the maximum lifetime: the interface calculates in
- * hours from now, and that day's end would exceed it by the time of day already passed.
- *
- * It is cut to the upper bound **minus one hour**. The interface checks against its
- * own clock; if the device's clock runs ahead, the exactly hit upper bound would already be
- * exceeded there - of all days on the one the dialog itself proposes.
+ * The expiry date as a point in time: the end of the chosen day in the device's zone, cut to
+ * the upper bound minus {@link CLOCK_SKEW_MARGIN_MS} so a device clock running ahead of the
+ * interface's clock cannot exceed the maximum lifetime.
  */
 export function expiryInstantOf(dateInputValue: string, latestAllowed: Date): string {
   const [year, month, day] = dateInputValue.split('-').map(Number)
@@ -138,11 +123,8 @@ export function expiryInstantOf(dateInputValue: string, latestAllowed: Date): st
 }
 
 /**
- * The chosen libraries whose release ends before the token expires - by name.
- *
- * The two periods run independently: a release that ends earlier removes the library from
- * the token, and it does not revive there even with a renewed release. That has to be visible
- * before creating, not only afterwards on the suspended row.
+ * The chosen libraries whose release ends before the token expires, by name. An ended release
+ * removes the library from the token for good, even if the release is renewed.
  */
 export function releaseEndsBeforeExpiry(
   libraries: ReadonlyArray<{ id: string; name: string; releaseExpiresAt: string }>,
@@ -158,15 +140,9 @@ export function releaseEndsBeforeExpiry(
 }
 
 /**
- * The setup snippets for the common clients. They appear only in the one-time dialog: the
- * value is already there, and a snippet without it would be useless anywhere else. The
- * detailed instructions are the manual's business.
- *
- * Only the Claude Code command carries the value in plain text. `--scope user` stores the entry
- * across projects in the user configuration instead of per project; the shared storage
- * that would carry the value into version control would be `--scope project`. The two JSON
- * snippets belong in a file that can be shared or checked in anyway, and therefore refer
- * to an input (VS Code) or an environment variable (Cursor).
+ * Setup snippets for the one-time dialog. Only the Claude Code command carries the value, with
+ * `--scope user` so it stays out of version control; the JSON snippets refer to an input
+ * (VS Code) or an environment variable (Cursor).
  */
 export function clientSetupSnippets(baseUrl: string, token: string) {
   const url = `${baseUrl.replace(/\/+$/, '')}/mcp`

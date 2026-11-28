@@ -23,10 +23,8 @@ interface CollapsibleSectionHeadProps {
 }
 
 /**
- * A group head of the space column that folds its group (disclosure pattern, guidelines 5.13):
- * the heading contains one button with `aria-expanded`, the chevron turns with the state, and the
- * actions in the same row stay reachable while the group is folded. The count is part of the
- * button's text, so its accessible name is exactly what is shown ("Angeheftet 8").
+ * A folding group head of the space column (disclosure, guidelines 5.13): one `aria-expanded`
+ * button in the heading whose text includes the count; row actions stay reachable when folded.
  */
 export default function CollapsibleSectionHead({
   sectionKey,

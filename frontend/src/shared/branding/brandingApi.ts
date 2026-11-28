@@ -1,25 +1,14 @@
 import type { BrandingResponse, BrandingUpdateRequest } from '../api/types'
-import { apiClient as client, normalizeError } from '../api/api'
+import { apiClient as client, apiRequest, normalizeError } from '../api/api'
 
-// branding is readable by anyone, including the not-yet-signed-in visitor of the sign-in
-// page - the backend permits both read paths without authentication (see
-// BrandingController). Writing goes through the /v1/system paths below and stays SYSTEM_ADMIN-only.
+// Branding reads need no authentication (the sign-in page shows it, BrandingController); writes
+// go through the SYSTEM_ADMIN-only /v1/system paths below.
 export async function getBranding(): Promise<BrandingResponse> {
-  try {
-    const { data } = await client.get<BrandingResponse>('/v1/branding')
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() => client.get<BrandingResponse>('/v1/branding'))
 }
 
 export async function updateBranding(request: BrandingUpdateRequest): Promise<BrandingResponse> {
-  try {
-    const { data } = await client.put<BrandingResponse>('/v1/system/branding', request)
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() => client.put<BrandingResponse>('/v1/system/branding', request))
 }
 
 /** The three image slots of the branding settings, by their path segment. */
@@ -44,10 +33,5 @@ export async function uploadBrandingImage(
 }
 
 export async function deleteBrandingImage(slot: BrandingImageSlot): Promise<BrandingResponse> {
-  try {
-    const { data } = await client.delete<BrandingResponse>(`/v1/system/branding/${slot}`)
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() => client.delete<BrandingResponse>(`/v1/system/branding/${slot}`))
 }

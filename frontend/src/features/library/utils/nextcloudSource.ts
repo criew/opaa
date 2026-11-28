@@ -10,9 +10,8 @@ export type NextcloudSettings = {
 }
 
 /**
- * Everything the Nextcloud source configuration consists of: the instance address, the technical
- * user with its app password and the folders - one per line.
- * Owned by the wizard or the rows of the Reiter „Quelle“, which change it through onChange.
+ * The Nextcloud form values: instance address, technical user with app password and folders, one
+ * per line; owned by the wizard or the rows of the Reiter „Quelle“.
  */
 export interface NextcloudSourceValues {
   sourceUrl: string

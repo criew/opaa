@@ -1,12 +1,6 @@
 /**
- * WCAG 2.1 contrast arithmetic for the branding form. An operator picking their house's
- * accent colour has no way of knowing whether white button text stays legible on it, or whether a
- * focus ring is still visible against the dark scheme - this computes the answer and lets the form
- * say so.
- *
- * Deliberately a warning, never a block ("blockiert aber nicht"): a Behörde's corporate
- * colour is not something this application gets to veto. What it can do is make the consequence
- * visible before the choice is saved.
+ * WCAG 2.1 contrast arithmetic for the branding form. A warning, never a block: the application
+ * does not veto a corporate colour, it makes the consequence visible before saving.
  */
 
 import { darkRoles, lightRoles } from '../theme/tokens'
@@ -74,12 +68,9 @@ export function lightenHex(color: string, coefficient: number): string | null {
 }
 
 /**
- * The colour a translucent layer actually produces over a ground - `alpha` of `overlay` composited
- * onto `background`, in hex, so the result feeds back into {@link contrastRatio}.
- *
- * Exists for the sign-in page's background image: text there sits on a scrim over an image
- * nobody can check in advance, so the only checkable statement is about the worst case - pure white
- * and pure black under that scrim. Null for anything unparseable.
+ * The colour of `overlay` at `alpha` composited onto `background`, as hex for
+ * {@link contrastRatio} - for worst-case checks of text on the sign-in background scrim. Null for
+ * unparseable input.
  */
 export function compositeOver(overlay: string, background: string, alpha: number): string | null {
   const top = parseHexColor(overlay)
@@ -102,11 +93,9 @@ const ACCENT_SURFACE_DARKEN_STEP = 0.08
 const ACCENT_SURFACE_MAX_STEPS = 6
 
 /**
- * The filled-action surface for a configured accent colour: the colour itself when white
- * text already reaches 4.5:1 on it, otherwise darkened in -8% steps until it does - at most
- * {@link ACCENT_SURFACE_MAX_STEPS} steps, after which the last attempt is returned even when it
- * still fails (see {@link checkAccentContrast}, which then warns). Unparseable input is returned
- * unchanged - there is nothing to derive from.
+ * The filled-action surface for an accent: itself if white text reaches 4.5:1, otherwise darkened
+ * in -8% steps, at most {@link ACCENT_SURFACE_MAX_STEPS} ({@link checkAccentContrast} warns if
+ * still failing). Unparseable input is returned unchanged.
  */
 export function deriveAccentSurface(accent: string): string {
   let candidate = accent
@@ -137,26 +126,15 @@ const ACCENT_TEXT_STEP = 0.08
 const ACCENT_TEXT_MAX_STEPS = 9
 
 /**
- * The accent colour **as text** for one scheme: the colour itself when it already reaches
- * 4.5:1 against every ground of that scheme, otherwise moved away from them in 8% steps until it
- * does — lightened on a dark ground, darkened on a light one.
- *
- * This is the counterpart to {@link deriveAccentSurface}, which solves the same problem for the
- * filled surface. Without it a house colour that is legible in one scheme is not in the other:
- * the demo's `#1153EE` reaches 6,0:1 on white but only 3,3:1 on the dark ground, and every link,
- * „Passwort vergessen?" and active tab rendered in it would fall below the threshold.
- *
- * The **surface** stays untouched: filled buttons keep carrying `accentSurface`, so the brand
- * remains itself wherever it appears as an area. Only where the colour has to be read as text does
- * it move, and only as far as the threshold demands.
+ * The accent as text for one scheme: itself if it reaches 4.5:1 against every ground, otherwise
+ * moved away in 8% steps (lighter on dark, darker on light). The counterpart of
+ * {@link deriveAccentSurface}; the surface itself stays untouched.
  */
 export function deriveAccentText(accent: string, backgrounds: readonly string[]): string {
   const grounds = backgrounds.map(parseHexColor)
   if (grounds.some((ground) => ground === null) || grounds.length === 0) return accent
-  // The check is against **every** ground surface of the scheme, not only against the page's: a
-  // link appears in a dialog (bg-2) or in a table head (bg-3) just the same, and the role model
-  // promises the threshold for bg-1..3. The first surface sets the direction - within a
-  // scheme all three lie on the same side of the brightness midpoint.
+  // Checked against every ground of the scheme (bg-1..3); all lie on the same side of the
+  // brightness midpoint, so the first sets the direction.
   const groundIsDark = relativeLuminance(grounds[0] as [number, number, number]) < 0.5
   const schritt = groundIsDark ? lightenHex : darkenHex
 

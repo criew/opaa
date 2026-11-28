@@ -33,6 +33,7 @@ import ChatAutoCleanupField from '../components/ChatAutoCleanupField'
 import WizardLayout from '@/shared/ui/wizard/WizardLayout'
 import WizardReview, { type WizardReviewEntry } from '@/shared/ui/wizard/WizardReview'
 import { useFieldError } from '@/shared/ui/wizard/useFieldError'
+import { useWizardSteps } from '@/shared/ui/wizard/useWizardSteps'
 import { STEP_MASTER_DATA, STEP_REVIEW } from '@/shared/ui/wizard/wizardSteps'
 import { notify } from '@/shared/stores/notificationStore'
 import { confirmAction } from '@/shared/stores/confirmStore'
@@ -42,6 +43,7 @@ import { useMyCapabilities } from '@/shared/session/useMyCapabilities'
 import { getChatAutoCleanupPeriods } from '../api/spaceApi'
 import { capabilityMissingMessage, spaceRoleLabel } from '@/shared/utils/labels'
 import type { ChatAutoCleanupPeriods, PermissionSubjectType, SpaceRole } from '@/shared/api/types'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 const STEPS = [STEP_MASTER_DATA, 'Mitglieder', 'Inhalte', STEP_REVIEW] as const
 const STEP_MEMBERS = 1
@@ -91,9 +93,8 @@ export default function SpaceCreatePage() {
   const createNewSpace = useSpaceStore((s) => s.createNewSpace)
   const currentUserId = useAuthStore((s) => s.user?.id)
 
-  const [activeStep, setActiveStep] = useState(0)
-  // set by „Ändern“ on the review step: „Weiter“ then leads straight back to it
-  const [returnToReview, setReturnToReview] = useState(false)
+  const wizard = useWizardSteps(STEPS.length)
+  const { activeStep } = wizard
   const [name, setName] = useState('')
   const nameCheck = useFieldError('Name fehlt')
   const [description, setDescription] = useState('')
@@ -187,15 +188,13 @@ export default function SpaceCreatePage() {
 
   const handleNext = () => {
     if (activeStep === 0 && !nameCheck.check(name.trim() !== '')) return
-    setActiveStep((s) => (returnToReview ? STEPS.length - 1 : s + 1))
-    setReturnToReview(false)
+    wizard.next()
   }
 
   /** „Ändern“ on the review step: to the step of the answer, and back after „Weiter“. */
   const changeAt = (step: number) => {
-    setReturnToReview(true)
     setError(null)
-    setActiveStep(step)
+    wizard.changeAt(step)
   }
 
   const handleCreate = async () => {
@@ -224,7 +223,7 @@ export default function SpaceCreatePage() {
       navigate(`/spaces/${spaceId}`)
     } catch (err) {
       // Space, members and assets are created together or not at all - nothing to clean up here.
-      const reason = err instanceof Error ? err.message : null
+      const reason = errorMessage(err, null)
       setError(
         `Der Space wurde nicht angelegt${reason ? `: ${reason}` : '.'} Prüfen Sie Mitglieder und Inhalte und versuchen Sie es erneut.`,
       )
@@ -324,14 +323,11 @@ export default function SpaceCreatePage() {
             : `${pendingMembers.length} Mitglieder vorgemerkt`
           : null
       }
-      footerSeparated={activeStep !== STEPS.length - 1}
+      footerSeparated={!wizard.isReview}
       submitting={submitting || createWhenReady}
       createAnnouncement="Space wird angelegt"
       onCancel={() => void handleCancel()}
-      onBack={() => {
-        setReturnToReview(false)
-        setActiveStep((s) => s - 1)
-      }}
+      onBack={wizard.back}
       onNext={handleNext}
       onCreate={() => void handleCreate()}
     >
@@ -465,7 +461,7 @@ export default function SpaceCreatePage() {
         </>
       )}
 
-      {activeStep === STEPS.length - 1 && (
+      {wizard.isReview && (
         <>
           <WizardReview entries={reviewEntries} />
           {!selectedAssets.some((pick) => pick.assetType === 'KNOWLEDGE_LIBRARY') && (

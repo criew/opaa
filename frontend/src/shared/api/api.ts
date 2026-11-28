@@ -23,32 +23,22 @@ setupAuthInterceptors(
   (reason) => useAuthStore.getState().requirePasswordChange(reason),
 )
 
-// A bare 413 alone doesn't tell us the oversized body was a file - normalizeError is
-// shared by every endpoint module, most of which only ever send small JSON payloads. Scoping
-// the translated message to callers that actually upload a file (currently just uploadDocument)
-// keeps it honest instead of guessing "Datei" for a hypothetical 413 on, say, updateSpaceDetails.
-//
-// Exported (only) so api.test.ts can exercise the context-scoping directly with a constructed
-// AxiosError: a real multipart POST with a File/Blob body hangs indefinitely against msw/node in
-// this project's jsdom test environment (plain JSON and urlencoded FormData bodies work fine, only
-// a binary Blob/File part inside FormData hangs), so the
-// upload-specific branch below cannot be exercised end-to-end through uploadDocument() in tests.
+/**
+ * Rethrows a failed request as an Error with the backend's German message; `cause` keeps the
+ * AxiosError for callers that tell statuses apart. The upload context translates the proxy's bare
+ * 413 page into a file-size message.
+ */
 export function normalizeError(err: unknown, context?: 'upload'): never {
   if (err instanceof AxiosError) {
     const data = err.response?.data
 
-    // `cause` keeps the original AxiosError (and thus its response.status) reachable
-    // for a caller that needs to distinguish e.g. 404 from any other failure - documentStore's
-    // folder-not-found fallback is the first to rely on this; every other caller keeps using the
-    // plain German message and can ignore cause entirely.
+    // `cause` keeps the original AxiosError reachable for callers that must tell e.g. a 404 apart.
     if (isErrorResponse(data)) {
       throw new Error(data.error, { cause: err })
     }
 
-    // the compose reverse proxy (frontend/nginx.conf) answers uploads above its own
-    // client_max_body_size with a bare HTML 413 page, not the backend's JSON ErrorResponse -
-    // isErrorResponse above is false for that body, so this would otherwise fall through to the
-    // generic "HTTP 413: ..." message below, which is neither German nor understandable to users.
+    // The reverse proxy (frontend/nginx.conf) answers oversized uploads with a bare HTML 413, not
+    // an ErrorResponse; map it to a German message.
     if (err.response?.status === 413 && context === 'upload') {
       throw new Error('Die Datei ist zu groß für den Upload. Bitte eine kleinere Datei wählen.', {
         cause: err,
@@ -64,11 +54,18 @@ export function normalizeError(err: unknown, context?: 'upload'): never {
   throw err
 }
 
-export async function getHealth(): Promise<HealthResponse> {
+/** Sends a request and resolves with its body; a failure rejects as {@link normalizeError} shapes it. */
+export async function apiRequest<T>(
+  send: () => Promise<{ data: T }>,
+  context?: 'upload',
+): Promise<T> {
   try {
-    const { data } = await client.get<HealthResponse>('/health')
-    return data
+    return (await send()).data
   } catch (err) {
-    normalizeError(err)
+    normalizeError(err, context)
   }
+}
+
+export async function getHealth(): Promise<HealthResponse> {
+  return apiRequest(() => client.get<HealthResponse>('/health'))
 }

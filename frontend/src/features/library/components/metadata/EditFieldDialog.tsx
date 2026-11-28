@@ -1,19 +1,17 @@
 import { useState } from 'react'
-import Alert from '@mui/material/Alert'
 import Button from '@mui/material/Button'
-import Checkbox from '@mui/material/Checkbox'
-import FormControlLabel from '@mui/material/FormControlLabel'
 import Stack from '@mui/material/Stack'
 import FormField from '@/shared/ui/form/FormField'
 import { updateLibraryMetadataField } from '../../api/libraryMetadataApi'
 import type { LibraryMetadataFieldResponse } from '@/shared/api/types'
 import ChangeImpactNotice from './ChangeImpactNotice'
+import FieldEffectFields from './FieldEffectFields'
 import FormDialog from '@/shared/ui/dialog/FormDialog'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 /**
- * Label and Wirkstellen of an existing field. Type, key and value list stay -
- * the type is what every stored value was checked against, and the value list has its own
- * operations with the confirmed mapping.
+ * Label and Wirkstellen of an existing field. Type, key and value list stay: stored values were
+ * checked against the type, and the value list has its own operations.
  */
 export default function EditFieldDialog({
   libraryId,
@@ -31,8 +29,7 @@ export default function EditFieldDialog({
   /** Removing the field starts here, so the row keeps only „Ändern“ at its edge. */
   onDelete?: () => void
 }) {
-  // Seeded from the field once; the caller remounts this dialog per field (key), so there is no
-  // effect that copies props into state.
+  // Seeded once; the caller remounts this dialog per field (key).
   const [label, setLabel] = useState(field.label)
   const [filter, setFilter] = useState(field.filter)
   const [contextPrefix, setContextPrefix] = useState(field.contextPrefix)
@@ -40,7 +37,7 @@ export default function EditFieldDialog({
   const noEffect = !filter && !contextPrefix
 
   async function submit() {
-    // the warning in the form says why nothing is saved
+    // The warning in the form says why nothing is saved.
     if (noEffect) return
     try {
       await updateLibraryMetadataField(libraryId, field.fieldKey, {
@@ -50,7 +47,7 @@ export default function EditFieldDialog({
       })
       onSaved()
     } catch (err) {
-      onError(err instanceof Error ? err.message : 'Das Feld konnte nicht geändert werden')
+      onError(errorMessage(err, 'Das Feld konnte nicht geändert werden'))
     }
   }
 
@@ -75,24 +72,12 @@ export default function EditFieldDialog({
           value={label}
           onChange={(e) => setLabel(e.target.value)}
         />
-        <FormControlLabel
-          control={<Checkbox checked={filter} onChange={(e) => setFilter(e.target.checked)} />}
-          label="Wirkt im Filter"
+        <FieldEffectFields
+          filter={filter}
+          onFilterChange={setFilter}
+          contextPrefix={contextPrefix}
+          onContextPrefixChange={setContextPrefix}
         />
-        <FormControlLabel
-          control={
-            <Checkbox
-              checked={contextPrefix}
-              onChange={(e) => setContextPrefix(e.target.checked)}
-            />
-          }
-          label="Wirkt im Kontextpräfix"
-        />
-        {noEffect && (
-          <Alert severity="warning">
-            Jedes Feld muss mindestens im Filter oder im Kontextpräfix wirken.
-          </Alert>
-        )}
         {contextPrefix !== field.contextPrefix && (
           <ChangeImpactNotice
             libraryId={libraryId}

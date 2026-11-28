@@ -30,6 +30,7 @@ import ReleasedLibrariesSection from './ReleasedLibrariesSection'
 import { channelStateOf } from './externalToolsState'
 import LoadError from '@/shared/ui/states/LoadError'
 import LoadingState from '@/shared/ui/states/LoadingState'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 /** The query parameter that opens the settings dialog, e.g. from a bookmark of the former page. */
 export const PANEL_PARAM = 'panel'
@@ -98,10 +99,9 @@ function Steps({ steps }: { steps: Step[] }) {
 }
 
 /**
- * The „Externe KI-Werkzeuge“ tab of the connections area: the state of the access path with
- * emergency stop, the three keys that must match (switch, library release, access token),
- * the released libraries and the inventory list of access tokens. The settings are in the
- * dialog; `?panel=settings` opens it, `#libraries` and `#tokens` lead to the list.
+ * The „Externe KI-Werkzeuge“ tab: access path state with emergency stop, released libraries and
+ * the token inventory. `?panel=settings` opens the settings dialog, `#libraries` and `#tokens`
+ * lead to the lists.
  */
 export default function ExternalToolsTab() {
   const location = useLocation()
@@ -114,8 +114,7 @@ export default function ExternalToolsTab() {
   const [switchingOff, setSwitchingOff] = useState(false)
   const panelOpen = searchParams.get(PANEL_PARAM) === SETTINGS_PANEL
 
-  // No synchronous setState in the body: the effects below call these functions, and a
-  // synchronous setState from there causes a render cascade (react-hooks/set-state-in-effect).
+  // No synchronous setState here: effects call these (react-hooks/set-state-in-effect).
   const loadSettings = useCallback(
     () =>
       getExternalAccessSettings()
@@ -124,9 +123,7 @@ export default function ExternalToolsTab() {
           setSettingsError(null)
         })
         .catch((err: unknown) =>
-          setSettingsError(
-            err instanceof Error ? err.message : 'Die Einstellungen konnten nicht geladen werden.',
-          ),
+          setSettingsError(errorMessage(err, 'Die Einstellungen konnten nicht geladen werden.')),
         ),
     [],
   )
@@ -139,9 +136,7 @@ export default function ExternalToolsTab() {
           setLibrariesError(null)
         })
         .catch((err: unknown) =>
-          setLibrariesError(
-            err instanceof Error ? err.message : 'Die Liste konnte nicht geladen werden.',
-          ),
+          setLibrariesError(errorMessage(err, 'Die Liste konnte nicht geladen werden.')),
         ),
     [],
   )
@@ -208,7 +203,7 @@ export default function ExternalToolsTab() {
         'success',
       )
     } catch (err: unknown) {
-      notify(err instanceof Error ? err.message : 'Das Ausschalten ist fehlgeschlagen.', 'error')
+      notify(errorMessage(err, 'Das Ausschalten ist fehlgeschlagen.'), 'error')
     } finally {
       setSwitchingOff(false)
     }

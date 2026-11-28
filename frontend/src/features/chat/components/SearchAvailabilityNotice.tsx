@@ -1,10 +1,9 @@
-import { useEffect, useState } from 'react'
 import { Link as RouterLink } from 'react-router'
 import Alert from '@mui/material/Alert'
 import Link from '@mui/material/Link'
 import Stack from '@mui/material/Stack'
-import type { SearchAvailabilityResponse } from '@/shared/api/types'
 import { useAuthStore } from '@/shared/session/authStore'
+import { useLoad } from '@/shared/hooks/useLoad'
 import { getSearchAvailability } from '../api/searchApi'
 
 /** Where a system administrator sets up the missing model. */
@@ -12,29 +11,13 @@ const CHAT_MODELS_ROUTE = '/admin/models/chat'
 const EMBEDDING_MODEL_ROUTE = '/admin/models/embedding'
 
 /**
- * Hints in the chat about what limits the answers right now: no chat model yet - no question is
- * answered -, no embedding model yet - nothing is indexed or found -, or a vector search suspended
- * while the index moves to a new embedding model. System administrators get the way into the model
- * administration. An error while querying shows nothing - the hints are additional information,
- * not a prerequisite for the chat; a field the server leaves out counts as set up.
+ * Hints about what limits answers now: no chat model, no embedding model, or vector search
+ * suspended during a reindex; system administrators get a way to the models. A query error or a
+ * missing field shows nothing.
  */
 export default function SearchAvailabilityNotice() {
   const isSystemAdmin = useAuthStore((s) => s.user?.systemRole === 'SYSTEM_ADMIN')
-  const [availability, setAvailability] = useState<SearchAvailabilityResponse | null>(null)
-
-  useEffect(() => {
-    let active = true
-    getSearchAvailability()
-      .then((answer) => {
-        if (active) setAvailability(answer)
-      })
-      .catch(() => {
-        if (active) setAvailability(null)
-      })
-    return () => {
-      active = false
-    }
-  }, [])
+  const availability = useLoad(getSearchAvailability, []).data
 
   if (!availability) return null
   const chatMissing = availability.chatModelConfigured === false

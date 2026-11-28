@@ -6,6 +6,7 @@ import { notify } from '@/shared/stores/notificationStore'
 import { CATALOG_ROUTE } from '@/shared/routes'
 import { useLibraryStore } from '../stores/libraryStore'
 import { PRIVATE_LIBRARY_ERASURE_CONSEQUENCE } from './privateLibrary'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 interface LibraryDeletionOptions {
   libraryId: string | undefined
@@ -56,12 +57,12 @@ export function useLibraryDeletion({
     if (!confirmed) return
     setLocalError(null)
     setEraseBusy(true)
-    // armed before the request: the store reloads the marked library before it answers
+    // Armed before the request: the store reloads the marked library before it answers.
     focusErasureNoticeRef.current = true
     try {
       const outcome = await deleteExistingLibrary(libraryId)
       if (outcome === 'ERASURE_PENDING') {
-        // also when reloading the marked library failed and the page cannot show its state
+        // Also when reloading the marked library failed and the page cannot show its state.
         notify(
           `„${library.name}“ ist zur Löschung vorgemerkt. Die Löschung schließt ab, sobald die laufende Indexierung beendet ist.`,
           'info',
@@ -73,7 +74,7 @@ export function useLibraryDeletion({
       navigate(CATALOG_ROUTE)
     } catch (err) {
       focusErasureNoticeRef.current = false
-      setLocalError(err instanceof Error ? err.message : 'Löschen fehlgeschlagen')
+      setLocalError(errorMessage(err, 'Löschen fehlgeschlagen'))
     } finally {
       setEraseBusy(false)
     }
@@ -81,9 +82,8 @@ export function useLibraryDeletion({
 
   async function handleDelete() {
     if (!libraryId || !library) return
-    // ADR-0018, Entscheidung 5: deleting a connector library also removes its
-    // entire indexed content - a stronger effect than for an UPLOAD library, whose
-    // deletion stays blocked as long as it still contains documents.
+    // ADR-0018, Entscheidung 5: deleting a connector library removes all its indexed content; an
+    // UPLOAD library stays undeletable while it holds documents.
     const sourceType = details?.sourceType ?? library.sourceType
     const isConnectorLibrary = sourceType != null && sourceType !== 'UPLOAD'
     const confirmed = await confirmAction({
@@ -100,7 +100,7 @@ export function useLibraryDeletion({
       await deleteExistingLibrary(libraryId)
       navigate(CATALOG_ROUTE)
     } catch (err) {
-      setLocalError(err instanceof Error ? err.message : 'Löschen fehlgeschlagen')
+      setLocalError(errorMessage(err, 'Löschen fehlgeschlagen'))
     }
   }
 

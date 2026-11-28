@@ -1,5 +1,5 @@
 import type { AssetType, CatalogPageResponse } from '@/shared/api/types'
-import { apiClient, normalizeError } from '@/shared/api/api'
+import { apiClient, apiRequest } from '@/shared/api/api'
 
 export interface CatalogQuery {
   /** Only this asset type; every type when absent. */
@@ -19,8 +19,8 @@ export interface CatalogQuery {
  * caller may read, favorites first, then by name. Search, filter and paging run on the server.
  */
 export async function getCatalog(query: CatalogQuery): Promise<CatalogPageResponse> {
-  try {
-    const { data } = await apiClient.get<CatalogPageResponse>('/v1/catalog', {
+  return apiRequest(() =>
+    apiClient.get<CatalogPageResponse>('/v1/catalog', {
       params: {
         type: query.type,
         q: query.q?.trim() ? query.q.trim() : undefined,
@@ -31,9 +31,6 @@ export async function getCatalog(query: CatalogQuery): Promise<CatalogPageRespon
       },
       // `ids=a&ids=b`, as the specification declares the repeated parameter.
       paramsSerializer: { indexes: null },
-    })
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+    }),
+  )
 }

@@ -7,6 +7,7 @@ import { useGroupStore } from '../stores/groupStore'
 import GroupFormFields, { type GroupFormValues } from './GroupFormFields'
 import InitialStewardsSection from './InitialStewardsSection'
 import FormDialog from '@/shared/ui/dialog/FormDialog'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 interface CreateGroupDialogProps {
   open: boolean
@@ -24,9 +25,8 @@ const EMPTY_VALUES: GroupFormValues = {
 const NAME_MISSING = 'Bitte einen Namen angeben.'
 
 /**
- * „Gruppe anlegen“, built like the „Bearbeiten“ dialog: the same fields for name,
- * description, sharing and protection, below them the stewards - here as a draft that
- * „Anlegen“ adopts in one step.
+ * „Gruppe anlegen“: the fields of „Bearbeiten“ plus the stewards, as a draft that „Anlegen“
+ * adopts in one step.
  */
 export default function CreateGroupDialog({ open, onClose, onCreated }: CreateGroupDialogProps) {
   // Mounted only while open: every opening starts from an empty draft.
@@ -67,7 +67,7 @@ function CreateGroupDialogContent({ onClose, onCreated }: Omit<CreateGroupDialog
       })
       onCreated()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Gruppe konnte nicht angelegt werden')
+      setError(errorMessage(err, 'Gruppe konnte nicht angelegt werden'))
     } finally {
       setSubmitting(false)
     }

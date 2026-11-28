@@ -17,6 +17,7 @@ import { fontSize } from '@/shared/theme/tokens'
 import EmptyState, { type Sentence } from '@/shared/ui/states/EmptyState'
 import LoadError from '@/shared/ui/states/LoadError'
 import LoadingState from '@/shared/ui/states/LoadingState'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 /** The loaded tiles for one filter; a different key means the shown result is outdated. */
 interface Loaded {
@@ -75,10 +76,9 @@ interface AssetTilePickerProps {
 }
 
 /**
- * The tile choice of assets for a space (ADR-0039, Entscheidung 4): the catalog's own list and
- * order - only what the person may read - with the catalog's filter row, several tiles at once.
- * A choice survives a changed filter. Narrowed to the chosen ones, a tile unchosen meanwhile stays
- * in place until the narrowing is switched on anew.
+ * The tile choice of assets for a space (ADR-0039, Entscheidung 4) in the catalog's readable
+ * list, order and filters. A choice survives a changed filter; narrowed to the chosen ones, a
+ * tile unchosen meanwhile stays until the narrowing is switched on anew.
  */
 export default function AssetTilePicker({
   types,
@@ -170,7 +170,7 @@ export default function AssetTilePicker({
         page,
         totalPages: 0,
         totalElements: 0,
-        error: err instanceof Error ? err.message : LOAD_ERROR,
+        error: errorMessage(err, LOAD_ERROR),
       }
     }
   }
@@ -206,7 +206,7 @@ export default function AssetTilePicker({
         }
         return { entries, error: null }
       } catch (err) {
-        return { entries, error: err instanceof Error ? err.message : LOAD_ERROR }
+        return { entries, error: errorMessage(err, LOAD_ERROR) }
       }
     }
     const ids = detailsKey ? detailsKey.split(',') : []
@@ -347,9 +347,7 @@ export default function AssetTilePicker({
       reorderedSinceLoad.current = true
       setFavorites((current) => new Map(current).set(assetPickKey(tile), favorite))
     } catch (err) {
-      setFavoriteError(
-        err instanceof Error ? err.message : 'Der Favorit konnte nicht gespeichert werden',
-      )
+      setFavoriteError(errorMessage(err, 'Der Favorit konnte nicht gespeichert werden'))
     }
   }
 

@@ -11,11 +11,9 @@ export interface OutwardPolicy {
 }
 
 /**
- * An answer's Markdown as it may leave the application - every copy and export format starts
- * from it. It applies the chat's rules: an image becomes text with its address, a link stays a
- * link only for the own origin and the allowed link targets (otherwise text with its address),
- * raw HTML is text. Addresses shown as text sit in code spans, so a Markdown tool that gets the
- * text neither loads nor links them. Markdown without links, images or HTML comes back unchanged.
+ * An answer's Markdown as it may leave the app, base of every copy and export: images become
+ * text, links stay only for allowed targets, raw HTML is text; shown addresses sit in code spans.
+ * Markdown without links, images or HTML comes back unchanged.
  */
 export function answerForOutside(markdown: string, policy: OutwardPolicy = {}): string {
   if (!CAN_LINK_OR_LOAD.test(markdown)) return markdown

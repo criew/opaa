@@ -32,6 +32,7 @@ import { confirmLock } from './connectorLock'
 import { stockLabel } from './connectorTypeState'
 import { fontSize } from '@/shared/theme/tokens'
 import SidePanel from '@/shared/ui/dialog/SidePanel'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 function PanelSection({ title, children }: { title: string; children: ReactNode }) {
   const id = useId()
@@ -58,7 +59,7 @@ interface ConnectorTypePanelProps {
 
 /**
  * One source type: its lock, its profiles, whether libraries may still use an own address and who
- * may create those. Each change asks first, as on the page before.
+ * may create those. Each change asks first.
  */
 export default function ConnectorTypePanel(props: ConnectorTypePanelProps) {
   const { state, onClose } = props
@@ -101,7 +102,7 @@ function PanelContent({
       )
       onChanged()
     } catch (err) {
-      notify(err instanceof Error ? err.message : 'Die Sperre ließ sich nicht ändern.', 'error')
+      notify(errorMessage(err, 'Die Sperre ließ sich nicht ändern.'), 'error')
     }
   }
 
@@ -122,10 +123,7 @@ function PanelContent({
       )
       onChanged()
     } catch (err) {
-      notify(
-        err instanceof Error ? err.message : 'Die Einstellung ließ sich nicht ändern.',
-        'error',
-      )
+      notify(errorMessage(err, 'Die Einstellung ließ sich nicht ändern.'), 'error')
     }
   }
 

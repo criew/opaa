@@ -1,21 +1,11 @@
 import type { NotificationResponse } from '@/shared/api/types'
-import { apiClient as client, normalizeError } from '@/shared/api/api'
+import { apiClient as client, apiRequest } from '@/shared/api/api'
 
-// minimal in-app notification, deliberately narrow (see io.opaa.notification.Notification's
-// Javadoc) - currently only used for "your library was associated into a mixed-audience space".
+// Minimal in-app notifications (see io.opaa.notification.Notification).
 export async function getNotifications(): Promise<NotificationResponse[]> {
-  try {
-    const { data } = await client.get<NotificationResponse[]>('/v1/notifications')
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() => client.get<NotificationResponse[]>('/v1/notifications'))
 }
 
 export async function markNotificationRead(notificationId: string): Promise<void> {
-  try {
-    await client.post(`/v1/notifications/${notificationId}/read`)
-  } catch (err) {
-    normalizeError(err)
-  }
+  await apiRequest(() => client.post(`/v1/notifications/${notificationId}/read`))
 }

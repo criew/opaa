@@ -1,52 +1,46 @@
 import { useState } from 'react'
-import Typography from '@mui/material/Typography'
 import { useNavigate } from 'react-router'
 import WizardLayout from '@/shared/ui/wizard/WizardLayout'
 import WizardReview from '@/shared/ui/wizard/WizardReview'
 import { useFieldError } from '@/shared/ui/wizard/useFieldError'
+import { useWizardSteps } from '@/shared/ui/wizard/useWizardSteps'
 import { STEP_MASTER_DATA, STEP_REVIEW } from '@/shared/ui/wizard/wizardSteps'
 import {
   AssetNameFields,
-  AssetOwnerFields,
-  AssetRightsFields,
+  AssetSharingStep,
   applyPendingGrantsAfterCreation,
   assetCreationReview,
-  type PendingGrant,
+  useAssetSharing,
 } from '@/features/asset'
 import { confirmAction } from '@/shared/stores/confirmStore'
 import { notify } from '@/shared/stores/notificationStore'
 import { usePromptLibraryStore } from '../stores/promptLibraryStore'
 import { useMyCapabilities } from '@/shared/session/useMyCapabilities'
-import { useMyGroups } from '@/features/principal'
 import { capabilityMissingMessage } from '@/shared/utils/labels'
 import { CATALOG_ROUTE, promptLibraryRoute } from '@/shared/routes'
-import type { AssetOwnerType, GroupListResponse } from '@/shared/api/types'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 const STEPS = [STEP_MASTER_DATA, 'Freigaben', STEP_REVIEW] as const
 const STEP_SHARING = 1
 
 /**
- * The creation wizard of a prompt library: Stammdaten, Freigaben (owner and rights), Prüfen. The
- * steps are the knowledge library wizard's own components; only the source steps are left out,
- * since a prompt library has no source.
+ * The creation wizard of a prompt library: Stammdaten, Freigaben (owner and rights), Prüfen, built
+ * from the knowledge library wizard's step components without the source steps.
  */
 export default function PromptLibraryCreatePage() {
   const navigate = useNavigate()
   const createLibrary = usePromptLibraryStore((s) => s.createLibrary)
   const { isMissing } = useMyCapabilities()
-  const myGroups = useMyGroups()
 
-  const [activeStep, setActiveStep] = useState(0)
-  const [returnToReview, setReturnToReview] = useState(false)
+  const wizard = useWizardSteps(STEPS.length)
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [name, setName] = useState('')
   const nameCheck = useFieldError('Name fehlt')
   const [description, setDescription] = useState('')
-  const [ownerType, setOwnerType] = useState<AssetOwnerType>('USER')
-  const [selectedGroup, setSelectedGroup] = useState<GroupListResponse | null>(null)
-  const groupCheck = useFieldError('Gruppe fehlt')
-  const [pendingGrants, setPendingGrants] = useState<PendingGrant[]>([])
+  const sharing = useAssetSharing()
+  const { activeStep } = wizard
+  const { pendingGrants } = sharing
 
   const missingCapability = isMissing('CREATE_PROMPT_LIBRARY')
     ? capabilityMissingMessage('CREATE_PROMPT_LIBRARY')
@@ -68,20 +62,13 @@ export default function PromptLibraryCreatePage() {
 
   const handleNext = () => {
     if (activeStep === 0 && !nameCheck.check(name.trim() !== '')) return
-    if (
-      activeStep === STEP_SHARING &&
-      !groupCheck.check(ownerType !== 'GROUP' || selectedGroup !== null)
-    ) {
-      return
-    }
-    setActiveStep((step) => (returnToReview ? STEPS.length - 1 : step + 1))
-    setReturnToReview(false)
+    if (activeStep === STEP_SHARING && !sharing.check(false)) return
+    wizard.next()
   }
 
   const changeAt = (step: number) => {
-    setReturnToReview(true)
     setError(null)
-    setActiveStep(step)
+    wizard.changeAt(step)
   }
 
   const handleCreate = async () => {
@@ -92,16 +79,14 @@ export default function PromptLibraryCreatePage() {
       const id = await createLibrary({
         name: name.trim(),
         description: description.trim() || null,
-        ownerType,
-        ownerId: ownerType === 'GROUP' ? (selectedGroup?.id ?? null) : null,
+        ownerType: sharing.ownerType,
+        ownerId: sharing.ownerId,
       })
       await applyPendingGrantsAfterCreation('PROMPT_LIBRARY', id, pendingGrants)
       notify(`„${name.trim()}“ wurde angelegt.`, 'success')
       navigate(promptLibraryRoute(id))
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : 'Die Prompt-Bibliothek konnte nicht angelegt werden',
-      )
+      setError(errorMessage(err, 'Die Prompt-Bibliothek konnte nicht angelegt werden'))
       setSubmitting(false)
     }
   }
@@ -111,24 +96,15 @@ export default function PromptLibraryCreatePage() {
       object="Neue Prompt-Bibliothek"
       steps={STEPS}
       activeStep={activeStep}
-      failed={nameCheck.error !== null || groupCheck.error !== null}
+      failed={nameCheck.error !== null || sharing.failed}
       createBlockedBy={missingCapability}
       error={error}
-      footerNote={
-        activeStep === STEP_SHARING && pendingGrants.length > 0
-          ? pendingGrants.length === 1
-            ? '1 Freigabe vorgemerkt'
-            : `${pendingGrants.length} Freigaben vorgemerkt`
-          : null
-      }
-      footerSeparated={activeStep !== STEPS.length - 1}
+      footerNote={activeStep === STEP_SHARING ? sharing.pendingNote : null}
+      footerSeparated={!wizard.isReview}
       submitting={submitting}
       createAnnouncement="Prompt-Bibliothek wird angelegt"
       onCancel={() => void handleCancel()}
-      onBack={() => {
-        setReturnToReview(false)
-        setActiveStep((step) => step - 1)
-      }}
+      onBack={wizard.back}
       onNext={handleNext}
       onCreate={() => void handleCreate()}
     >
@@ -148,41 +124,20 @@ export default function PromptLibraryCreatePage() {
         />
       )}
       {activeStep === STEP_SHARING && (
-        <>
-          <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-            Eine Gruppe als Eigentümerin übersteht jeden Personalwechsel — für Prompts, die ein
-            Referat gemeinsam pflegt, ist sie die haltbarere Wahl.
-          </Typography>
-          <AssetOwnerFields
-            idPrefix="prompt-library-create"
-            assetType="PROMPT_LIBRARY"
-            ownerType={ownerType}
-            onOwnerTypeChange={(next) => {
-              groupCheck.clear()
-              setOwnerType(next)
-            }}
-            myGroups={myGroups}
-            selectedGroup={selectedGroup}
-            onSelectedGroupChange={(group) => {
-              groupCheck.clear()
-              setSelectedGroup(group)
-            }}
-            groupError={groupCheck.error}
-            groupInputRef={groupCheck.ref}
-          />
-          <AssetRightsFields
-            pendingGrants={pendingGrants}
-            onPendingGrantsChange={setPendingGrants}
-          />
-        </>
+        <AssetSharingStep
+          idPrefix="prompt-library-create"
+          assetType="PROMPT_LIBRARY"
+          sharing={sharing}
+          intro="Eine Gruppe als Eigentümerin übersteht jeden Personalwechsel — für Prompts, die ein Referat gemeinsam pflegt, ist sie die haltbarere Wahl."
+        />
       )}
-      {activeStep === STEPS.length - 1 && (
+      {wizard.isReview && (
         <WizardReview
           entries={assetCreationReview({
             name,
             description,
-            ownerType,
-            selectedGroup,
+            ownerType: sharing.ownerType,
+            selectedGroup: sharing.selectedGroup,
             pendingGrants,
             onChangeMasterData: () => changeAt(0),
             onChangeSharing: () => changeAt(STEP_SHARING),

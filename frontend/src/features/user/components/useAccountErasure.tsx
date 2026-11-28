@@ -29,9 +29,8 @@ const ERASE_CONFIRM_PURPOSE =
   'bestätigen Sie Ihre Anmeldung.'
 
 /**
- * The erasure of an account from a row menu, local or of a provider: the consequence in the
- * confirmation overlay first, then the act behind the recent-login gate. `dialog` must be
- * rendered.
+ * The erasure of an account from a row menu: the consequence in the confirmation overlay first,
+ * then the act behind the recent-login gate. `dialog` must be rendered.
  */
 export function useAccountErasure() {
   const eraseUser = useUserAdminStore((s) => s.eraseUser)

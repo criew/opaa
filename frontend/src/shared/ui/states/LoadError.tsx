@@ -8,10 +8,8 @@ export type LoadErrorMessage =
   `${string} konnten nicht geladen werden.` | `${string} konnte nicht geladen werden.`
 
 /**
- * The one load error of the application (guidelines 5.7): a notice with „Erneut laden" in place of
- * the content that failed to load - never red running text and never next to an empty text, so
- * „failed" and „empty" cannot be mistaken for each other. `detail` adds the cause the server
- * named, where it tells the reader more than the sentence.
+ * The one load error (guidelines 5.7): a notice with „Erneut laden“ in place of the content, so
+ * failed and empty cannot be confused. `detail` adds the server's cause.
  */
 export default function LoadError({
   message,

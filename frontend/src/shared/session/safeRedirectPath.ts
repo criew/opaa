@@ -1,10 +1,9 @@
 import { AFTER_SIGN_IN_ROUTE } from '../routes'
 
 /**
- * Normalises a post-sign-in redirect target to a same-origin relative path; anything else
- * collapses to `fallback`. Canonicalising against the app origin is what makes this robust: it
- * resolves backslashes, protocol-relative forms (`//host`, `/\host`) and percent-encoded variants
- * (`/%2F%2Fevil.example`) that a literal `//` check would miss.
+ * Normalises a post-sign-in redirect target to a same-origin relative path, else `fallback`.
+ * Canonicalising against the origin also catches backslashes, `//host`, `/\host` and
+ * percent-encoded variants.
  */
 export function safeRedirectPath(
   target: string | null | undefined,

@@ -1,5 +1,5 @@
 import type { ChatAttachment, ChatAttachmentRef, LibraryDocumentResponse } from '@/shared/api/types'
-import { apiClient as client, normalizeError } from '@/shared/api/api'
+import { apiClient as client, apiRequest, normalizeError } from '@/shared/api/api'
 
 /** The most attachments one question carries; the backend refuses more with 400. */
 export const CHAT_ATTACHMENTS_PER_MESSAGE = 10
@@ -24,44 +24,28 @@ export async function uploadChatAttachment(spaceId: string, file: File): Promise
 }
 
 export async function getChatAttachment(attachmentId: string): Promise<ChatAttachment> {
-  try {
-    const { data } = await client.get<ChatAttachment>(`/v1/chat-attachments/${attachmentId}`)
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() => client.get<ChatAttachment>(`/v1/chat-attachments/${attachmentId}`))
 }
 
 export async function listMyChatAttachments(): Promise<ChatAttachment[]> {
-  try {
-    const { data } = await client.get<ChatAttachment[]>('/v1/chat-attachments')
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() => client.get<ChatAttachment[]>('/v1/chat-attachments'))
 }
 
 export async function deleteChatAttachment(attachmentId: string): Promise<void> {
-  try {
-    await client.delete(`/v1/chat-attachments/${attachmentId}`)
-  } catch (err) {
-    normalizeError(err)
-  }
+  await apiRequest(() => client.delete(`/v1/chat-attachments/${attachmentId}`))
 }
 
 export async function copyChatAttachmentToLibrary(
   attachmentId: string,
   libraryId: string,
 ): Promise<LibraryDocumentResponse> {
-  try {
-    const { data } = await client.post<LibraryDocumentResponse>(
-      `/v1/chat-attachments/${attachmentId}/library-copy`,
-      { libraryId },
-    )
-    return data
-  } catch (err) {
-    normalizeError(err, 'upload')
-  }
+  return apiRequest(
+    () =>
+      client.post<LibraryDocumentResponse>(`/v1/chat-attachments/${attachmentId}/library-copy`, {
+        libraryId,
+      }),
+    'upload',
+  )
 }
 
 /**

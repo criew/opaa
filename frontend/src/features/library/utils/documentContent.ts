@@ -11,15 +11,12 @@ export interface TextVersionPreview {
   anchor?: ChunkAnchor | null
 }
 
-// Shared between the library document list's "Original öffnen" action, the
-// citation deep link and the Belegfenster's "Dokument öffnen" action - all three need to
-// turn a documentId into a rendered/downloaded/previewed file, and neither can use a plain
-// <a href> since the endpoint is Bearer-authenticated (ADR-0005).
+// Turns a documentId into a rendered, downloaded or previewed file for the document list, the
+// citation deep link and the Belegfenster; the endpoint is Bearer-authenticated (ADR-0005).
 
 // The only content types opened inline as a blob: URL in a new tab. That tab runs in this app's
-// origin, where the endpoint's own CSP and X-Content-Type-Options (DocumentController) do not
-// apply, so the list is exact: no prefix match, nothing that can carry script (SVG, XHTML or any
-// other +xml type, text/xml, application/xml, HTML). Everything else is downloaded instead.
+// origin without the endpoint's CSP, so the list is exact: nothing that can carry script (SVG,
+// XHTML, any +xml, HTML). Everything else is downloaded.
 const PREVIEWABLE_CONTENT_TYPES = new Set([
   'application/pdf',
   'image/png',
@@ -28,23 +25,15 @@ const PREVIEWABLE_CONTENT_TYPES = new Set([
   'image/webp',
 ])
 
-// Markdown and plain text are rendered client-side in DocumentTextPreviewDialog instead of being
-// opened as a blob: URL. MarkdownRenderer never passes raw HTML through (no rehype-raw) and keeps
-// every URL as written (urlTransform keepUrl); script protection comes solely from its own `a` and
-// `img` components: only http(s) links to allowed origins become clickable (isAllowedLinkTarget),
-// images are never loaded. See DocumentTextPreviewDialog.test.tsx.
+// Markdown and plain text render client-side in DocumentTextPreviewDialog: MarkdownRenderer passes
+// no raw HTML, makes only allowed http(s) links clickable and never loads images.
 const TEXT_PREVIEWABLE_CONTENT_TYPES = ['text/markdown', 'text/plain']
 
-// `blob.text()` below reads the entire file into a JS string - the upload
-// limit is 50 MB (LibraryDocumentService), so an unbounded read of a large plain-text/Markdown
-// original could freeze the tab. 2 MiB comfortably covers the indexed documents this feature was
-// built for (the Klick-Test's `001_personalausweis.md` and the like are a few KB) while staying
-// well short of anything that would visibly stall parsing/rendering; a file above it falls back
-// to the download branch instead; see {@link isTooLargeForTextPreview}.
+// `blob.text()` reads the whole file; uploads may reach 50 MB, which could freeze the tab. Larger
+// text originals fall back to the download (see {@link isTooLargeForTextPreview}).
 export const TEXT_PREVIEW_MAX_BYTES = 2 * 1024 * 1024
 
-// `blob.type` carries the full Content-Type line, parameters included (e.g.
-// `image/png; charset=binary`); every check compares only the lower-cased type/subtype.
+// `blob.type` may carry parameters (`image/png; charset=binary`); checks compare type/subtype only.
 function contentTypeEssence(contentType: string): string {
   return contentType.split(';')[0].trim().toLowerCase()
 }
@@ -65,14 +54,11 @@ function isTooLargeForTextPreview(sizeBytes: number): boolean {
   return sizeBytes > TEXT_PREVIEW_MAX_BYTES
 }
 
-// Exported so tests can advance fake timers by exactly this amount instead of a magic number, and
-// so a future caller with different lifetime needs (e.g. a longer-lived preview) can reason about
-// it explicitly rather than guessing at the delay from behaviour alone.
+// Exported so tests can advance fake timers by exactly this delay.
 export const OBJECT_URL_REVOKE_DELAY_MS = 60_000
 
-// Office formats, spreadsheets and mail have no viewer in the browser; „Dokument öffnen“ shows
-// their indexed text instead (DocumentTextVersionDialog) and keeps the original one click away.
-// Decided by the file name, so the original is not fetched just to learn it gets no preview.
+// Office formats, spreadsheets and mail open as their indexed text (DocumentTextVersionDialog),
+// decided by file name, so the original is not fetched just to learn it has no preview.
 const TEXT_VERSION_EXTENSIONS = new Set([
   'doc',
   'docx',
@@ -108,10 +94,8 @@ function triggerDownload(objectUrl: string, fileName: string) {
 }
 
 /**
- * What {@link openDocumentContent} actually did with the file, so a caller can react with the
- * matching UI: render {@link TextPreviewResult#content} in a dialog, or show visible
- * feedback that a download just started - the ticket's minimum requirement for every format that
- * does not get a preview, so a click never appears to do nothing.
+ * What {@link openDocumentContent} did with the file, so the caller renders the preview or shows
+ * visible feedback for a started download.
  */
 export type OpenDocumentContentResult =
   BlobPreviewResult | PdfPreviewResult | TextPreviewResult | DownloadResult
@@ -137,47 +121,27 @@ export interface PdfPreviewResult {
 export interface TextPreviewResult {
   kind: 'text-preview'
   fileName: string
-  /** The essence (no `; charset=...` parameters) of the response's Content-Type, e.g.
-   *  `text/markdown` or `text/plain` - decides whether the dialog renders Markdown or plain text. */
+  /** The Content-Type essence (`text/markdown` or `text/plain`): Markdown or plain rendering. */
   contentType: string
   content: string
   /** The original as fetched, so the dialog's download hands out its exact bytes. */
   blob: Blob
-  /** Where the cited passage sits - the preview scrolls there and marks it. `null` is a citation
-   *  without a stored anchor and makes the preview say so; `undefined` means no citation at all. */
+  /** Where the cited passage sits; `null` is a citation without a stored anchor (the preview says
+   *  so), `undefined` no citation at all. */
   anchor?: ChunkAnchor | null
 }
 
 export interface DownloadResult {
   kind: 'download'
   fileName: string
-  /** Set when a Markdown/plain text original fell back to a download purely
-   *  because it exceeded {@link TEXT_PREVIEW_MAX_BYTES} - the caller uses this to show "zu groß
-   *  für die Vorschau" instead of the generic download message (see useDocumentPreview). */
+  /** Set when a text original was downloaded only for exceeding {@link TEXT_PREVIEW_MAX_BYTES}. */
   reason?: 'too-large-for-preview'
 }
 
 /**
- * Loads a document's original file as a Blob and either hands a PDF to the app's own viewer,
- * previews it in a new tab (PNG, JPEG, GIF and WebP only - see {@link PREVIEWABLE_CONTENT_TYPES}),
- * returns its text content for a
- * client-side preview dialog (Markdown/plain text), or downloads it under its original file
- * name (everything else - DOCX among them; there is no server-side conversion, but the download
- * itself must still be visible to the caller). `fallbackFileName` is used when the response
- * carries no Content-Disposition file name (should not normally happen, but the caller already
- * knows the name from its own document list).
- *
- * Which branch runs is decided purely by content type, never by `window.open`'s return value: with
- * `noopener` in its `windowFeatures`, `window.open` always returns `null` per spec regardless of
- * whether a tab actually opened - it cannot double as a popup-blocked signal here.
- *
- * The blob-preview/download branches' object URL is revoked after {@link OBJECT_URL_REVOKE_DELAY_MS}
- * rather than immediately - revoking it synchronously would race the new tab/download actually
- * reading the blob's bytes, especially for `window.open`, which only schedules navigation
- * asynchronously. A failure between creating the URL and scheduling that revoke (e.g.
- * `triggerDownload` throwing) must still revoke it - otherwise the blob leaks until the page
- * unloads. The text-preview branch never creates an object URL at all - `blob.text()` reads the
- * bytes directly, so there is nothing to revoke.
+ * Loads a document's original: a PDF for the app's viewer, PNG/JPEG/GIF/WebP in a new tab, text
+ * for the preview dialog, anything else downloaded; decided by content type only. The object URL
+ * is revoked after {@link OBJECT_URL_REVOKE_DELAY_MS}, also on failure.
  */
 export async function openDocumentContent(
   documentId: string,
@@ -186,9 +150,7 @@ export async function openDocumentContent(
   const { blob, fileName } = await getDocumentContent(documentId)
   const resolvedFileName = fileName ?? fallbackFileName
 
-  // A Markdown/plain text file above TEXT_PREVIEW_MAX_BYTES falls back to the
-  // ordinary download branch below (with `reason: 'too-large-for-preview'`) rather than reading it
-  // in full via `blob.text()`, which could freeze the tab on a large original.
+  // A text original above TEXT_PREVIEW_MAX_BYTES is downloaded instead of read in full.
   if (isTextPreviewable(blob.type) && !isTooLargeForTextPreview(blob.size)) {
     return {
       kind: 'text-preview',

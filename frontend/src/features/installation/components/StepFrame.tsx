@@ -47,11 +47,9 @@ interface StepFrameProps extends StepNavigationProps {
 const HANDBOOK_PAGE = 'betrieb/installation.html#einrichtungs-assistent-im-browser'
 
 /**
- * The frame of every step: the step's heading (an h2 under the page's h1, focused when the step
- * opens so a screen reader announces it), at most two sentences about the step with the handbook
- * behind „?“, its fields, and the actions on the right: „Zurück“, on optional steps
- * „Überspringen“, and the primary action. The primary action is always active; it refuses only
- * while a request of the step runs. Enter in any field submits, like the action.
+ * The frame of every step: an h2 focused when the step opens, a short intro, the fields and the
+ * actions „Zurück“, „Überspringen“ (optional steps) and the primary action, which refuses only
+ * while a request runs. Enter in any field submits.
  */
 export default function StepFrame({
   title,
@@ -155,8 +153,6 @@ export default function StepFrame({
         </Alert>
       )}
 
-      {/* Fields take the full width of the step, so they end on the right edge of the primary
-          action below; the layout's column sets that width. */}
       <Stack spacing={STEP_RHYTHM.betweenGroups}>{children}</Stack>
 
       <Box

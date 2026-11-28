@@ -4,6 +4,7 @@ import { getMetadataFilterOptions } from '../api/searchApi'
 import { isFeatureEnabled } from '@/shared/session/authStore'
 import { currentSessionEpoch, isStaleSessionEpoch } from '@/shared/session/sessionEpoch'
 import { registerSessionStore } from '@/shared/session/resettableStores'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 export interface MetadataFilterScope {
   chatId: string | null
@@ -37,10 +38,8 @@ export function metadataFilterScopeKey(scope: MetadataFilterScope): string {
 let loadSequence = 0
 
 /**
- * The Füllstand per field and the values occurring in the caller's search scope - loaded
- * from the backend in the caller's own rights context, never computed here. Reloaded whenever the
- * scope changes or the filter popover opens, so the numbers describe the bestand the next
- * question would search.
+ * Fill level per field and the values in the caller's search scope, loaded from the backend in
+ * the caller's rights context. Reloaded on scope change and when the filter popover opens.
  */
 export const useMetadataFilterOptionsStore = create<MetadataFilterOptionsState>((set) => ({
   options: null,
@@ -60,8 +59,7 @@ export const useMetadataFilterOptionsStore = create<MetadataFilterOptionsState>(
       set({ options, optionsScopeKey: metadataFilterScopeKey(scope), isLoading: false })
     } catch (err) {
       if (isStaleSessionEpoch(sessionEpoch) || requestId !== loadSequence) return
-      const message =
-        err instanceof Error ? err.message : 'Filteroptionen konnten nicht geladen werden'
+      const message = errorMessage(err, 'Filteroptionen konnten nicht geladen werden')
       set({ error: message, isLoading: false })
     }
   },

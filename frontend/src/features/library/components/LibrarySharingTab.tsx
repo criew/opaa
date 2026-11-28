@@ -39,13 +39,12 @@ export default function LibrarySharingTab({
   onToggleDiagnosticsLock,
   onDismissDiagnosticsLockError,
 }: LibrarySharingTabProps) {
-  // permissions and external access stand between the rows; without them the rows join
+  // Permissions and external access stand between the rows; without them the rows join.
   const sections = canEdit && !privateLibrary
   return (
     <>
-      {/* The order of the target design: owner · permissions · external
-           access · diagnostics lock · derivation. Every section saves on its own;
-           there is no shared „Speichern" button across sections. */}
+      {/* Owner · permissions · external access · diagnostics lock · derivation; every section
+           saves on its own. */}
       <Stack>
         <Box sx={{ mb: sections ? 4 : 0 }}>
           <AssetOwnerSection
@@ -53,8 +52,7 @@ export default function LibrarySharingTab({
             assetId={libraryId}
             ownerType={library.ownerType}
             ownerName={library.ownerName}
-            // Only whoever holds the ownership may hand over - myRole carries OWNER for a system
-            // administration anyway, and the endpoint lets exactly that do so.
+            // Only the ownership holder may hand over; myRole is OWNER for a system administration.
             canTransfer={library.myRole === 'OWNER' && !privateLibrary}
             onTransferred={onTransferred}
           />
@@ -62,24 +60,22 @@ export default function LibrarySharingTab({
 
         {sections && <AssetGrantsSection assetType="KNOWLEDGE_LIBRARY" assetId={library.id} />}
 
-        {/* the single values close the tab as rows of the Reiter „Quelle“ under one line:
-           external access, service accounts, diagnostics lock and derivation */}
+        {/* The single values close the tab as rows under one line: external access, service
+           accounts, diagnostics lock and derivation. */}
         <Box sx={{ borderTop: sections ? 1 : 0, borderColor: 'divider' }}>
           {sections && externalAccessEnabled && (
             <LibraryExternalAccessSection libraryId={libraryId} />
           )}
-          {/* service accounts need a consent of their own; the release above does not count */}
+          {/* Service accounts need their own consent; the release above does not count. */}
           {sections && externalAccessEnabled && (
             <LibraryServiceAccountsSection libraryId={libraryId} />
           )}
-          {/* every reader sees the lock; only the responsible body gets the text action */}
+          {/* Every reader sees the lock; only the responsible body gets the text action. */}
           {details && (
             <DiagnosticsLockControl
               locked={details.diagnosticsLocked ?? true}
-              // myRole bypasses to OWNER for a system admin unconditionally
-              // (LibraryResponse#myRole) - this dedicated field mirrors the backend's stricter
-              // holdsIndependentOwnerRole instead, so an admin without an independent OWNER
-              // grant never sees a button that is guaranteed to fail with 403.
+              // Not myRole, which is OWNER for every system admin: this field follows the backend's
+              // stricter holdsIndependentOwnerRole, so no button is offered that fails with 403.
               canToggle={details.diagnosticsLockToggleable ?? false}
               saving={diagnosticsLockSaving}
               error={diagnosticsLockError}

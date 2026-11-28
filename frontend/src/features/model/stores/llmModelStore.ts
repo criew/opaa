@@ -16,6 +16,7 @@ import {
 } from '../api/modelApi'
 import { currentSessionEpoch, isStaleSessionEpoch } from '@/shared/session/sessionEpoch'
 import { registerSessionStore } from '@/shared/session/resettableStores'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 interface LlmModelState {
   models: LlmModelResponse[]
@@ -37,15 +38,8 @@ function sortModels(list: LlmModelResponse[]): LlmModelResponse[] {
 }
 
 /**
- * Managed chat models (admin API) - list, create, edit, delete, activate.
- *
- * **Mutations patch `models` locally from the server's own response, they never call {@link
- * loadModels} again.** `loadModels` sets `isLoading: true` while it runs, and
- * `LlmModelManagementPage` swaps the whole list for its loading state whenever that flag is
- * set - a full reload after every save, activate or delete would therefore blank the list for a
- * moment, right after the action that caused it. Each mutation below already gets back everything
- * it needs from its own response (or, for delete, needs nothing back at all) to keep `models`
- * correct without paying that price.
+ * Managed chat models (admin API). Mutations patch `models` from the server's response and never
+ * call {@link loadModels}, whose loading state would blank the list.
  */
 export const useLlmModelStore = create<LlmModelState>((set, get) => ({
   models: [],
@@ -64,7 +58,7 @@ export const useLlmModelStore = create<LlmModelState>((set, get) => ({
       set({ models, isLoading: false })
     } catch (err) {
       if (isStaleSessionEpoch(sessionEpoch)) return
-      const message = err instanceof Error ? err.message : 'Modelle konnten nicht geladen werden'
+      const message = errorMessage(err, 'Modelle konnten nicht geladen werden')
       set({ error: message, isLoading: false })
     }
   },
@@ -77,8 +71,7 @@ export const useLlmModelStore = create<LlmModelState>((set, get) => ({
       set({ embeddingInfo })
     } catch (err) {
       if (isStaleSessionEpoch(sessionEpoch)) return
-      const message =
-        err instanceof Error ? err.message : 'Einbettungskonfiguration konnte nicht geladen werden'
+      const message = errorMessage(err, 'Einbettungskonfiguration konnte nicht geladen werden')
       set({ error: message })
     }
   },
@@ -89,8 +82,7 @@ export const useLlmModelStore = create<LlmModelState>((set, get) => ({
   },
 
   updateExistingModel: async (modelId, request) => {
-    // Returned directly to the caller, which re-seeds its draft from it - the panel
-    // stays open and any visible test result or save confirmation survives the round trip.
+    // Returned to the caller, which re-seeds its draft from it.
     const updated = await updateLlmModel(modelId, request)
     set({
       models: sortModels(get().models.map((m) => (m.id === modelId ? updated : m))),
@@ -104,9 +96,7 @@ export const useLlmModelStore = create<LlmModelState>((set, get) => ({
   },
 
   activateExistingModel: async (modelId) => {
-    // The response only carries the newly activated model; every other model is deactivated in
-    // the same backend transaction (see LlmModelService#activateModel's Javadoc), so the local
-    // update mirrors that by turning every other entry's `active` off in the same step.
+    // The backend deactivates every other model in the same transaction; so does this update.
     const activated = await activateLlmModel(modelId)
     set({
       models: get().models.map((m) => (m.id === modelId ? activated : { ...m, active: false })),

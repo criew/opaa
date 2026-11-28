@@ -10,9 +10,8 @@ export type SmbSettings = {
 }
 
 /**
- * Everything the SMB source configuration consists of: the share address, the service account
- * with its password and the folders - one per line in the form. Owned by the wizard or the edit
- * dialog; the form only proposes changes through onChange.
+ * The SMB form values: share address, service account with password and the folders, one per
+ * line; owned by the wizard or the edit dialog, changed through onChange.
  */
 export interface SmbSourceValues {
   sourceUrl: string

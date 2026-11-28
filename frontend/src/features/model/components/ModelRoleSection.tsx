@@ -46,6 +46,7 @@ import ConnectionTestButton from '@/shared/ui/settings/ConnectionTestButton'
 import SettingsForm from '@/shared/ui/settings/SettingsForm'
 import LoadError from '@/shared/ui/states/LoadError'
 import LoadingState from '@/shared/ui/states/LoadingState'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 export type { ModelRoleKind }
 
@@ -109,10 +110,9 @@ function load(kind: ModelRoleKind): Promise<RoleSettings> {
 }
 
 /**
- * The rerank or the transcription model role in one form: switch, the endpoint and model fields
- * of the assistant's step (`ModelEndpointFields`) and — for dictation — language, the
- * installation's vocabulary list and the live service, with a connection test and the role's last
- * known state. The key is write-only: it reads „Gesetzt“ until it is replaced or removed.
+ * The rerank or transcription model role in one form, with connection test and last known
+ * state; dictation adds language, vocabulary and live service. The key is write-only and reads
+ * „Gesetzt“ until replaced or removed.
  */
 export default function ModelRoleSection({ kind }: { kind: ModelRoleKind }) {
   const texts = TEXTS[kind]
@@ -197,7 +197,7 @@ export default function ModelRoleSection({ kind }: { kind: ModelRoleKind }) {
     load(kind)
       .then((stored) => current && apply(stored))
       .catch((err: unknown) => {
-        if (current) setLoadError(err instanceof Error ? err.message : 'Laden fehlgeschlagen')
+        if (current) setLoadError(errorMessage(err, 'Laden fehlgeschlagen'))
       })
     return () => {
       current = false
@@ -261,7 +261,7 @@ export default function ModelRoleSection({ kind }: { kind: ModelRoleKind }) {
       notify('Das Modell wurde gespeichert.', 'success')
     } catch (err) {
       setErrors(fieldErrorsOf(err))
-      setError(err instanceof Error ? err.message : 'Speichern fehlgeschlagen')
+      setError(errorMessage(err, 'Speichern fehlgeschlagen'))
     } finally {
       setSaving(false)
     }
@@ -290,7 +290,7 @@ export default function ModelRoleSection({ kind }: { kind: ModelRoleKind }) {
     } catch (err) {
       setTestResult({
         success: false,
-        message: err instanceof Error ? err.message : 'Verbindungstest fehlgeschlagen',
+        message: errorMessage(err, 'Verbindungstest fehlgeschlagen'),
       })
     } finally {
       setTesting(false)
@@ -325,7 +325,7 @@ export default function ModelRoleSection({ kind }: { kind: ModelRoleKind }) {
     } catch (err) {
       setLiveTestResult({
         success: false,
-        message: err instanceof Error ? err.message : 'Verbindungstest fehlgeschlagen',
+        message: errorMessage(err, 'Verbindungstest fehlgeschlagen'),
       })
     } finally {
       setLiveTesting(false)

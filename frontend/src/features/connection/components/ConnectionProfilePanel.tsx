@@ -27,6 +27,7 @@ import { fontSize } from '@/shared/theme/tokens'
 import SidePanel from '@/shared/ui/dialog/SidePanel'
 import LoadError from '@/shared/ui/states/LoadError'
 import LoadingState from '@/shared/ui/states/LoadingState'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 function PanelSection({ title, children }: { title: string; children: ReactNode }) {
   const id = useId()
@@ -181,7 +182,7 @@ function PanelContent({
       notify(`Gespeichert: ${resultSentence(target, phrase)}`, 'success')
       setEditingAccess(false)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Die Änderung konnte nicht gespeichert werden.')
+      setError(errorMessage(err, 'Die Änderung konnte nicht gespeichert werden.'))
     } finally {
       await onAccessChanged()
       setBusy(false)

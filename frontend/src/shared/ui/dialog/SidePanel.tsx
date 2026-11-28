@@ -36,10 +36,8 @@ export interface SidePanelProps {
 }
 
 /**
- * A panel at the right edge for the one case a dialog does not fit: the list behind it is needed
- * while working (comparing, changing several entries in a row; guidelines 5.6). It follows the
- * rules of the dialogs: the title names the object, a view closes through the ✕ without a button
- * „Schließen“, a form through „Abbrechen“ without a ✕, and no divider stands at the title.
+ * A right-edge panel for when the list behind must stay usable (guidelines 5.6). Dialog rules
+ * apply: a view closes via ✕, a form via „Abbrechen“.
  */
 export default function SidePanel({
   open,

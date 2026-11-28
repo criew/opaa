@@ -24,6 +24,7 @@ import SetupField from '@/shared/ui/setup/SetupField'
 import { isBlank, urlError, type SetupErrors } from '@/shared/ui/setup/setupNames'
 import { fontSize } from '@/shared/theme/tokens'
 import FormDialog from '@/shared/ui/dialog/FormDialog'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 interface LlmModelFormDialogProps {
   open: boolean
@@ -55,16 +56,9 @@ function draftFrom(model: LlmModelResponse | null) {
 const DISPLAY_NAME_ID = 'llm-model-form-display-name'
 
 /**
- * The form of a chat model — the same for creating and editing, with the endpoint and model
- * fields of the assistant's step „Chat-Modell“ (`ModelEndpointFields`, `ChatModelFields`) and,
- * here only, the display name of the list.
- *
- * A choice from the endpoint's list prefills display name and answer length as long as they were
- * not set by hand, and tests the connection at once. „Speichern“ is always active: a missing or
- * unreadable entry stands at its field, and the focus goes there.
- *
- * The caller gives the dialog a `key`, so that a change of model resets the draft —
- * MUI only unmounts the children on close, not the component.
+ * The form of a chat model for creating and editing. A choice from the endpoint's list prefills
+ * what was not set by hand and tests the connection at once; errors stand at their field. The
+ * caller passes a `key` per model so the draft resets.
  */
 export default function LlmModelFormDialog({
   open,
@@ -77,8 +71,7 @@ export default function LlmModelFormDialog({
 
   const [draft, setDraft] = useState(() => draftFrom(model))
   const [apiKey, setApiKey] = useState('')
-  // An explicit request instead of „empty field means delete": the key is never read back, so
-  // untouched and „please remove" could not be told apart otherwise.
+  // Removal is explicit: the key is never read back, so an empty field means unchanged.
   const [removeKey, setRemoveKey] = useState(false)
   const [errors, setErrors] = useState<SetupErrors>({})
   const [error, setError] = useState<string | null>(null)
@@ -98,10 +91,8 @@ export default function LlmModelFormDialog({
   const titel = isEdit ? `„${model.displayName}“ bearbeiten` : 'Neues Modell'
 
   /**
-   * What to send for `apiKey` — the three-way convention of `LlmModelRequest`: omitted means
-   * unchanged, empty text means remove, anything else means set. Connection test and model
-   * discovery get the same value: they never save anything, and an omitted key lets them use this
-   * model's **stored** key — only for its own address.
+   * `apiKey` per `LlmModelRequest`: omitted means unchanged, empty means remove, else set.
+   * Connection test and discovery get the same value; an omitted key uses the stored one.
    */
   const keyForRequest = secretPart(apiKey.trim(), removeKey)
   /** The stored key of the edited model serves only while its removal is not requested. */
@@ -187,7 +178,7 @@ export default function LlmModelFormDialog({
     } catch (err) {
       result = {
         success: false,
-        message: err instanceof Error ? err.message : 'Verbindungstest fehlgeschlagen',
+        message: errorMessage(err, 'Verbindungstest fehlgeschlagen'),
       }
     }
     if (ticket !== latestTest.current) return

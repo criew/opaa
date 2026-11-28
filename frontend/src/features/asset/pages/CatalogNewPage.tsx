@@ -15,8 +15,8 @@ import { contentWidth, fontSize, iconSize } from '@/shared/theme/tokens'
 const QUESTION = 'Was möchten Sie anlegen?'
 
 /**
- * "Neuer Katalogeintrag" in the catalog (ADR-0039, Entscheidung 1): the type choice as tiles, offering only the
- * types the person may create; "Weiter" hands over to the type's own wizard.
+ * "Neuer Katalogeintrag" (ADR-0039, Entscheidung 1): tiles for the types the person may create;
+ * "Weiter" hands over to the type's own wizard.
  */
 export default function CatalogNewPage() {
   const navigate = useNavigate()

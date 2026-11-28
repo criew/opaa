@@ -19,12 +19,11 @@ import {
 import type { GroupCreationOptions } from '../api/groupApi'
 import { currentSessionEpoch, isStaleSessionEpoch } from '@/shared/session/sessionEpoch'
 import { registerSessionStore } from '@/shared/session/resettableStores'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 /**
- * Where the list comes from: all groups of the organization, the own responsibilities
- * or none - the latter as long as no page shows this list, e.g. the group administration with
- * its own paged list. The source is set when loading, so that every reload after
- * a change fetches the same list as the page showing it, and with „keine“ nothing at all.
+ * Where the list comes from: all groups, the own responsibilities, or none while no page shows
+ * this list. Set when loading, so every reload after a change fetches the same list.
  */
 export type GroupListSource = 'ADMIN' | 'STEWARDED' | 'NONE'
 
@@ -32,9 +31,8 @@ interface GroupState {
   groups: GroupListResponse[]
   groupDetails: Record<string, GroupResponse>
   /**
-   * Member lists that were explicitly retrieved via {@link loadGroupMembers}. No
-   * other path fills or renews them: for the system administration every retrieval is an
-   * audit event.
+   * Member lists retrieved explicitly via {@link loadGroupMembers}; nothing else fills or renews
+   * them, as every retrieval by the system administration is an audit event.
    */
   memberLists: Record<string, GroupMemberResponse[]>
   source: GroupListSource
@@ -84,9 +82,7 @@ export const useGroupStore = create<GroupState>((set, get) => ({
 
   loadGroups: async (source) => {
     const nextSource = source ?? get().source
-    // Captured before the await below - checked again once it resolves, so a response
-    // arriving after a logout (resetAllStores) skips its write-back instead of resurrecting the
-    // previous user's groups into the now-emptied store.
+    // Captured before the await: a response arriving after a logout (resetAllStores) is dropped.
     const sessionEpoch = currentSessionEpoch()
     if (nextSource === 'NONE') {
       set({ source: nextSource })
@@ -99,7 +95,7 @@ export const useGroupStore = create<GroupState>((set, get) => ({
       set({ groups: sortGroups(loaded), isLoading: false })
     } catch (err) {
       if (isStaleSessionEpoch(sessionEpoch)) return
-      const message = err instanceof Error ? err.message : 'Gruppen konnten nicht geladen werden'
+      const message = errorMessage(err, 'Gruppen konnten nicht geladen werden')
       set({ error: message, isLoading: false })
     }
   },
@@ -112,8 +108,7 @@ export const useGroupStore = create<GroupState>((set, get) => ({
       set({ groupDetails: { ...get().groupDetails, [groupId]: group } })
     } catch (err) {
       if (isStaleSessionEpoch(sessionEpoch)) return
-      const message =
-        err instanceof Error ? err.message : 'Gruppendetails konnten nicht geladen werden'
+      const message = errorMessage(err, 'Gruppendetails konnten nicht geladen werden')
       set({ error: message })
     }
   },
@@ -125,8 +120,7 @@ export const useGroupStore = create<GroupState>((set, get) => ({
       if (isStaleSessionEpoch(sessionEpoch)) return
       set({ memberLists: { ...get().memberLists, [groupId]: members } })
     } catch (err) {
-      // The caller shows the reason where the list was asked for; a page-wide error would sit on
-      // a page that no longer renders it.
+      // The caller shows the reason where the list was asked for.
       if (isStaleSessionEpoch(sessionEpoch)) return
       throw err
     }
@@ -145,9 +139,7 @@ export const useGroupStore = create<GroupState>((set, get) => ({
   deleteExistingGroup: async (groupId) => {
     const sessionEpoch = currentSessionEpoch()
     await deleteGroup(groupId)
-    // loadGroups() below already guards its own write-back - this direct set() needs the
-    // same guard, otherwise a logout in between still resurrects a stale groupDetails map into the
-    // store reset() just cleared.
+    // This direct set() needs the same epoch guard as loadGroups().
     if (isStaleSessionEpoch(sessionEpoch)) return
     const rest = { ...get().groupDetails }
     delete rest[groupId]
@@ -157,8 +149,7 @@ export const useGroupStore = create<GroupState>((set, get) => ({
     await get().loadGroups()
   },
 
-  // A loaded member list is carried forward from the answer rather than fetched again - a new
-  // retrieval would be a new audit event nobody asked for.
+  // A loaded member list is updated from the answer: refetching would be a new audit event.
   addMember: async (groupId, userId) => {
     const sessionEpoch = currentSessionEpoch()
     const member = await addGroupMember(groupId, userId)
@@ -190,9 +181,8 @@ export const useGroupStore = create<GroupState>((set, get) => ({
   },
 
   /**
-   * Discards the detail state instead of reloading it: whoever has dismissed themselves may no
-   * longer read the group, and the reload would then report an error after a successful action.
-   * The card reloads the details by itself as long as it may still see them.
+   * Discards the detail state instead of reloading it: whoever dismissed themselves may no longer
+   * read the group. The card reloads the details itself while it may still see them.
    */
   dismissSteward: async (groupId, userId) => {
     const sessionEpoch = currentSessionEpoch()

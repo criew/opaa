@@ -17,13 +17,8 @@ const formReveal = keyframes`
 `
 
 /**
- * Opacity of the scrim over an uploaded background image.
- *
- * An installation brings the image itself; this application does not know how bright it is. The
- * scrim is therefore fixed and not derived from the image: at this opacity the text of the
- * brand area still reaches the 4.5:1 from docs/design/accessibility.md even over a pure white
- * image — recalculated in AuthLayout.contrast.test.ts, the only place
- * where this value can be checked at all.
+ * Fixed opacity of the scrim over an uploaded background image, whose brightness is unknown: at
+ * this value the brand text reaches 4.5:1 even over pure white (AuthLayout.contrast.test.ts).
  */
 export const LOGIN_BACKDROP_SCRIM_OPACITY = 0.82
 
@@ -41,19 +36,15 @@ const DEFAULT_LOGIN_BACKDROP_URL = bundledBackdropUrl
  */
 export const LOGIN_BACKDROP_DEFAULT_SCRIM_OPACITY = 0.62
 
-/**
- * Opacity of the claim on the brand area — the weaker of the two texts there and thus the
- * decisive value for the contrast proof over a background image.
- */
+/** Opacity of the claim, the weaker text on the brand area and decisive for the contrast proof. */
 export const LOGIN_CLAIM_OPACITY = 0.78
 
-/** The installation's brand, large — the content of the area that used to be empty. */
+/** The installation's brand, large. */
 function BrandPanel() {
   const claim = useBrandingStore((s) => s.branding.claim)
   return (
     <Box sx={{ maxWidth: 460 }}>
-      {/* The login page's logo carries this area, so it is shown clearly
-         larger here than the brand in the sidebar. */}
+      {/* Larger than the brand in the sidebar: the login logo carries this area. */}
       <BrandMark logoHeight={96} variant="h4" preferLoginLogo />
       {claim && (
         <Typography
@@ -73,28 +64,18 @@ function BrandPanel() {
 }
 
 /**
- * The frame of every screen before the session: from `md` on, the installation's brand on the
- * left on navy, the input on the right; below that a column with a small brand above the input.
- *
- * The input column keeps a 440 px reading width even where there would be room: beyond roughly
- * 500 px, label and field stand so far apart that the association suffers. The width of a
- * screen therefore goes into the area next to it, never into the form.
- *
- * The brand belongs at every width, not only as decoration: setting a password and
- * confirming an email are reached cold from an email, and there it must be recognizable whose
- * installation is asking.
+ * The frame of every screen before the session: from `md` on the brand on navy left and the input
+ * right (fixed 440 px reading width), below that one column with a small brand above the input.
+ * The brand shows at every width: pages reached from an email must show whose installation asks.
  */
 export default function AuthLayout({ children }: { children: ReactNode }) {
   const theme = useTheme()
-  // Only one of the two brands is built, not one of them hidden: the same name twice in the
-  // tree is a duplicate even when one half is invisible.
+  // Only one of the two brands is rendered: a hidden duplicate would still be in the tree.
   const wide = useMediaQuery(theme.breakpoints.up('md'))
   const uploadedBackgroundUrl = useBrandingStore((s) => s.branding.loginBackgroundUrl)
 
-  // The scrim lies above the image as its own layer, in the same background-image property — a
-  // gradient of two equal stops is the only form in which CSS lays a translucent colour over an
-  // image without needing a second element for it. An uploaded image gets the worst-case scrim;
-  // the bundled backdrop the lighter one its own contrast proof allows.
+  // The scrim is a two-stop gradient layered in the same background-image property, so no second
+  // element is needed. Uploads get the worst-case scrim, the bundled backdrop its proven lighter one.
   const scrim = alpha(
     navyRoles.bg1,
     uploadedBackgroundUrl ? LOGIN_BACKDROP_SCRIM_OPACITY : LOGIN_BACKDROP_DEFAULT_SCRIM_OPACITY,
@@ -119,8 +100,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
             justifyContent: 'center',
             px: { md: 6, lg: 10 },
             py: 6,
-            // The navy stays underneath: it is what shows until the image has loaded and what
-            // the scrim is composited onto in the contrast proof.
+            // Shown until the image loads; the contrast proof composites the scrim onto it.
             bgcolor: navyRoles.bg1,
             color: navyRoles.fg1,
             backgroundImage: panelBackgroundImage,
@@ -132,8 +112,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
         </Box>
       )}
 
-      {/* The input column is the page's main landmark, as the content area is inside the
-          application. */}
+      {/* The input column is the page's main landmark. */}
       <Box
         component="main"
         sx={{
@@ -168,8 +147,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
         </Box>
       </Box>
 
-      {/* The popup notifications of these screens would otherwise go nowhere: the app-wide host
-          hangs in AppShell, and nothing before a session renders inside it (guidelines 5.9). */}
+      {/* The app-wide host lives in AppShell, which these screens never render (guidelines 5.9). */}
       <NotificationHost />
     </Box>
   )

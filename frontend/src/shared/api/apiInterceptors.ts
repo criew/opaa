@@ -6,12 +6,9 @@ type TokenGetter = () => string | null | Promise<string | null>
 // A single silent-renew attempt (refresh-token based, see authStore's UserManager
 // config); resolves whether the retry below should go ahead with a freshly renewed token.
 type RenewFn = () => Promise<boolean>
-// The session is unrecoverable without a full sign-in - reset local state, but never
-// signoutRedirect() from here (that would also tear down the IdP session for what might be a
-// single expired access token). A deliberate logout click keeps using its own full logout().
-// ADR-0025/ADR-0033: some 401s name a cause a renew can never fix - the provider of this session
-// is no longer enabled, the account is locked, the session was revoked - so the cause is passed
-// on for a matching explanation.
+// An unrecoverable session resets local state, never signoutRedirect() (that would end the IdP
+// session for a maybe single expired token). Some 401s name a cause no renew fixes (ADR-0025,
+// ADR-0033); it is passed on for the explanation.
 type SessionExpiredFn = (reason?: SessionExpiredReason) => void
 /** The forced password change (ADR-0033, Entscheidung 8) with the reason the backend names. */
 type PasswordChangeRequiredFn = (reason: PasswordChangeReason | null) => void
@@ -130,11 +127,8 @@ export function setupAuthInterceptors(
     async (error) => {
       const original = error.config as RetryableRequestConfig | undefined
 
-      // A 401 does not end the session immediately - background polls
-      // (indexingStore/documentStore) fire without any user action, and the logout would feel
-      // random. Instead: one signinSilent() attempt, then retry the
-      // original request once with the renewed token (_retry guards against retrying forever if
-      // the retried request itself still comes back 401).
+      // A 401 does not end the session at once (background polls would log out at random): one
+      // signinSilent(), then one retry with the renewed token (_retry prevents loops).
       const endingReason = error.response?.status === 401 ? sessionEndingReason(error) : null
       if (endingReason) {
         // a renewed token would be refused for exactly the same reason

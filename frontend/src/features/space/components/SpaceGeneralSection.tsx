@@ -14,6 +14,7 @@ import ChatAutoCleanupField from './ChatAutoCleanupField'
 import ModelInstructionField from './ModelInstructionField'
 import SectionHead from '@/shared/ui/SectionHead'
 import SettingsForm from '@/shared/ui/settings/SettingsForm'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 interface SpaceGeneralSectionProps {
   spaceId: string
@@ -52,9 +53,7 @@ export default function SpaceGeneralSection({
   const [saveError, setSaveError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const [nameError, setNameError] = useState<string | null>(null)
-  // deleteSpace's 409 - "Der Space enthält noch Chats ... Archivieren Sie den Space
-  // stattdessen." - is the one failure this page offers a direct way out of, instead of just
-  // showing the message.
+  // deleteSpace's 409 for a space with chats offers archiving as the way out.
   const [deleteBlockedByChats, setDeleteBlockedByChats] = useState(false)
 
   const name = draft.spaceId === spaceId ? draft.name : (space.name ?? '')
@@ -100,7 +99,7 @@ export default function SpaceGeneralSection({
       setDraft({ ...current, spaceId: null })
       notify('Die Stammdaten des Space wurden gespeichert.', 'success')
     } catch (err) {
-      setSaveError(err instanceof Error ? err.message : 'Aktualisierung fehlgeschlagen')
+      setSaveError(errorMessage(err, 'Aktualisierung fehlgeschlagen'))
     } finally {
       setSaving(false)
     }
@@ -113,7 +112,7 @@ export default function SpaceGeneralSection({
       await archiveSelectedSpace(spaceId)
       notify('Space archiviert', 'success')
     } catch (err) {
-      setLocalError(err instanceof Error ? err.message : 'Archivieren fehlgeschlagen')
+      setLocalError(errorMessage(err, 'Archivieren fehlgeschlagen'))
     }
   }
 
@@ -207,9 +206,7 @@ export default function SpaceGeneralSection({
         )}
       </Box>
 
-      {/* Danger zone after GitLab's pattern: the two consequential actions
-         are set off at the end of the master data, not between the fields. Whoever may not
-         perform them does not see the area at all. */}
+      {/* Danger zone at the end, shown only to whoever may archive and delete. */}
       {isOwner && !space.isDefault && (
         <Box
           sx={{
@@ -279,10 +276,9 @@ export default function SpaceGeneralSection({
                     await deleteSelectedSpace(spaceId)
                     navigate('/spaces')
                   } catch (err) {
-                    const message = err instanceof Error ? err.message : 'Löschen fehlgeschlagen'
+                    const message = errorMessage(err, 'Löschen fehlgeschlagen')
                     setLocalError(message)
-                    // deleteSpace's own 409 message names archiving as the way out - offer
-                    // it directly instead of leaving the user to figure out the next step.
+                    // deleteSpace's 409 names archiving as the way out; offer it directly.
                     setDeleteBlockedByChats(message.includes('Archivieren'))
                   }
                 }}

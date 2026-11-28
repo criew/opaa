@@ -26,12 +26,8 @@ interface ProviderListProps {
 }
 
 /**
- * What the provider takes from the token.
- *
- * The role values are part of the overview, although the cell would be shorter without them:
- * they answer **who becomes system administrator via this provider** — that should be visible
- * without opening the dialog. The claims for email and display name, by contrast, are routine
- * and are shown where they are changed.
+ * What the provider takes from the token. The role values stay in the overview: they show who
+ * becomes system administrator via this provider.
  */
 function ClaimCell({ provider }: { provider: OidcProviderResponse }) {
   const { rolesClaim, groupsClaim, systemAdminRole, auditorRole } = provider.claimMapping
@@ -70,11 +66,7 @@ function NameCell({ provider }: { provider: OidcProviderResponse }) {
   )
 }
 
-/**
- * State in one line, „Standard" beside it. Why a provider is unreachable - its answer, verbatim -
- * stands below: „Nicht erreichbar" alone does not say whether the address is wrong or the
- * service is down.
- */
+/** State with „Standard" beside it; for an unreachable provider its answer verbatim below. */
 function StateCell({ provider }: { provider: OidcProviderResponse }) {
   const state = providerState(provider)
   return (
@@ -136,21 +128,9 @@ function OrderButtons({ provider, isFirst, isLast, onMove }: ProviderRowProps) {
 }
 
 /**
- * The identity providers as a list — in the order of the login page. From the
- * `md` breakpoint on as a table, below as cards: a narrow window cannot carry six columns,
- * and the page must not scroll horizontally for it.
- *
- * **Not sortable, on purpose.** The order of this list *is* the order in which
- * the providers appear on the login page; sorting by name or state would destroy exactly
- * the statement the list carries. The position is therefore visible in the first
- * column, not only in a hidden text.
- *
- * **The arrows stay in the row**, unlike every other action. Reordering is a
- * repeated action — a menu that closes after every step turns three clicks into
- * nine.
- *
- * The monogram is the same as on the login page: what the system administration configures here,
- * the person logging in recognizes there.
+ * The identity providers in the order of the login page: a table from `md`, cards below. Not
+ * sortable, since the order is what the list states; the order arrows stay in the row because
+ * reordering is repeated. The monogram matches the login page.
  */
 export default function ProviderList({ providers, onEdit }: ProviderListProps) {
   const moveProvider = useOidcProviderStore((s) => s.moveProvider)

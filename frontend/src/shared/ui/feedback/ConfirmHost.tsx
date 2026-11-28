@@ -25,20 +25,9 @@ const TONE_ICON: Record<ConfirmTone, typeof ErrorOutlineOutlinedIcon | null> = {
 }
 
 /**
- * The application's confirmation overlay — rendered exactly once, fed from
- * {@link ../../stores/confirmStore}. It replaces `window.confirm`, which asked its question in the
- * system font, hid the consequence in the same lump of text and had it confirmed with „OK".
- *
- * Three decisions carry the form:
- *
- * - **The consequence is the main content.** The question is the title above, the consequence
- *   below it at reading width — not both as one wall.
- * - **The button carries the verb.** „Löschen", „Ausschalten", „Verwerfen": whoever reads only it
- *   still knows what they agree to.
- * - **For an irreversible action focus is on „Abbrechen".** An Enter out of
- *   reflex then cancels instead of deleting.
- *
- * The signal colour is in the edge and the icon, never in the text (design guidelines 2.3).
+ * The confirmation overlay replacing `window.confirm`, fed from {@link ../../stores/confirmStore}:
+ * question as title, consequence as content, verb on the button, „Abbrechen“ focused for an
+ * irreversible action; signal colour only in edge and icon (guidelines 2.3).
  */
 export default function ConfirmHost() {
   const request = useConfirmStore((s) => s.request)
@@ -110,9 +99,8 @@ export default function ConfirmHost() {
         <Button
           id="confirm-cancel"
           onClick={() => settle(false)}
-          // The initial focus of a modal dialog is desired, unlike an autoFocus on
-          // a page: for an irreversible action it is deliberately on the cancel button here,
-          // so that an Enter out of reflex destroys nothing.
+          // For an irreversible action the initial focus is on cancel, so a reflexive Enter
+          // destroys nothing.
           autoFocus={tone === 'danger'}
         >
           {request?.cancelLabel ?? 'Abbrechen'}

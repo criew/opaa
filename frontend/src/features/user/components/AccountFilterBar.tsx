@@ -1,9 +1,6 @@
-import { useEffect, useState } from 'react'
-import Box from '@mui/material/Box'
+import { useEffect } from 'react'
 import MenuItem from '@mui/material/MenuItem'
-import Stack from '@mui/material/Stack'
-import TextField from '@mui/material/TextField'
-import FormField from '@/shared/ui/form/FormField'
+import { FilterBar, FilterSearch, FilterSelect } from '@/shared/ui/list/FilterBar'
 import type { LocalAccountState, SystemRole } from '@/shared/api/types'
 import { useOidcProviderStore } from '@/features/identity-provider'
 import {
@@ -18,9 +15,6 @@ import {
   SYSTEM_ROLE_LABEL,
 } from './localUserLabels'
 
-/** How long a keystroke waits before it becomes a request (300 ms entprellt). */
-export const SEARCH_DEBOUNCE_MS = 300
-
 const REVIEW_OPTIONS: Array<{ value: LocalUserReviewFilter; label: string }> = [
   { value: 'ALL', label: 'Alle Auflagen' },
   { value: 'WITHOUT_EXPIRY', label: 'Ohne Ablaufdatum' },
@@ -28,8 +22,6 @@ const REVIEW_OPTIONS: Array<{ value: LocalUserReviewFilter; label: string }> = [
 ]
 
 const PROVIDER_OPTION_PREFIX = 'provider:'
-
-const selectSx = { minWidth: 150, flex: '0 1 180px' } as const
 
 /** The one select value of the origin filter, folded from the two store fields. */
 function originValue(filters: AccountFilters): string {
@@ -46,43 +38,19 @@ function originPatch(value: string): Partial<AccountFilters> {
 }
 
 /**
- * Search and filters of the account list; the primary action is in the head of the
- * area above, so that this row only carries filters. The origin chooses
- * between all, local and provider accounts or a single provider; the three review filters
- * of the requirement from ADR-0033 - „Zustand: Eingeladen", „ohne Ablaufdatum", „länger als 90
- * Tage nicht genutzt" - describe local accounts and narrow the list to them. There is no
- * sorting by activity, it is only a class.
+ * Search and filters of the account list. Origin picks all, local or provider accounts or one
+ * provider; the review filters of ADR-0033 („Zustand: Eingeladen", „ohne Ablaufdatum", „länger als
+ * 90 Tage nicht genutzt") narrow the list to local accounts. Activity is a class, never a sort.
  */
 export default function AccountFilterBar() {
   const filters = useUserAdminStore((s) => s.filters)
   const setFilters = useUserAdminStore((s) => s.setFilters)
   const providers = useOidcProviderStore((s) => s.providers)
   const loadProviders = useOidcProviderStore((s) => s.loadProviders)
-  /**
-   * The search field is local while typing and follows the store as soon as its `query` is set
-   * from elsewhere (the filter jump of the requirements hint). Derived while
-   * rendering instead of synchronized in an effect: `basedOn` records against which store value
-   * was typed – a value set from outside thus wins at once.
-   */
-  const [typed, setTyped] = useState<{ value: string; basedOn: string } | null>(null)
-  const search = typed && typed.basedOn === filters.query ? typed.value : filters.query
 
   useEffect(() => {
     void loadProviders()
   }, [loadProviders])
-
-  // Debounced: a request per keystroke would make the table flicker and would hit the rate limit
-  // of the admin API for nothing. The timer is cleared on every change, so only the last one fires.
-  useEffect(() => {
-    if (search === filters.query) return
-    // Once committed the store holds the query; dropping the typed copy keeps a later reset of the
-    // filters from bringing the old text back.
-    const timer = setTimeout(() => {
-      setTyped(null)
-      void setFilters({ query: search })
-    }, SEARCH_DEBOUNCE_MS)
-    return () => clearTimeout(timer)
-  }, [search, filters.query, setFilters])
 
   function update(patch: Partial<AccountFilters>) {
     void setFilters(patch)
@@ -92,30 +60,18 @@ export default function AccountFilterBar() {
   const providerOptions = providers.filter((provider) => provider.providerType !== 'LOCAL')
 
   return (
-    <Stack
-      direction="row"
-      spacing={1.5}
-      sx={{ flexWrap: 'wrap', rowGap: 1.5, alignItems: 'flex-end', mb: 2 }}
-    >
-      <Box sx={{ flex: '1 1 220px', minWidth: 180 }}>
-        <TextField
-          size="small"
-          fullWidth
-          value={search}
-          onChange={(e) => setTyped({ value: e.target.value, basedOn: filters.query })}
-          placeholder="Name oder E-Mail-Adresse suchen …"
-          type="search"
-          slotProps={{ htmlInput: { 'aria-label': 'Konten suchen', 'data-list-search': '' } }}
-        />
-      </Box>
-      <FormField
-        size="small"
-        select
-        sx={selectSx}
+    <FilterBar>
+      {/* The store's query is also set from elsewhere: the filter jump of the requirements hint. */}
+      <FilterSearch
+        query={filters.query}
+        onCommit={(query) => update({ query })}
+        placeholder="Name oder E-Mail-Adresse suchen …"
+        label="Konten suchen"
+      />
+      <FilterSelect
         label="Herkunft"
-        hideLabel
         value={originValue(filters)}
-        onChange={(e) => update(originPatch(e.target.value))}
+        onChange={(value) => update(originPatch(value))}
       >
         <MenuItem value="ALL">Alle Konten</MenuItem>
         <MenuItem value="LOCAL">Lokal</MenuItem>
@@ -126,18 +82,12 @@ export default function AccountFilterBar() {
             {provider.enabled ? '' : ' (deaktiviert)'}
           </MenuItem>
         ))}
-      </FormField>
-      <FormField
-        size="small"
-        select
-        sx={selectSx}
+      </FilterSelect>
+      <FilterSelect
         label="Zustand"
-        hideLabel
         value={filters.status ?? 'ALL'}
-        onChange={(e) =>
-          update({
-            status: e.target.value === 'ALL' ? null : (e.target.value as LocalAccountState),
-          })
+        onChange={(value) =>
+          update({ status: value === 'ALL' ? null : (value as LocalAccountState) })
         }
       >
         <MenuItem value="ALL">Alle Zustände</MenuItem>
@@ -146,17 +96,11 @@ export default function AccountFilterBar() {
             {LOCAL_ACCOUNT_STATE_LABEL[state]}
           </MenuItem>
         ))}
-      </FormField>
-      <FormField
-        size="small"
-        select
-        sx={selectSx}
+      </FilterSelect>
+      <FilterSelect
         label="Rolle"
-        hideLabel
         value={filters.role ?? 'ALL'}
-        onChange={(e) =>
-          update({ role: e.target.value === 'ALL' ? null : (e.target.value as SystemRole) })
-        }
+        onChange={(value) => update({ role: value === 'ALL' ? null : (value as SystemRole) })}
       >
         <MenuItem value="ALL">Alle Rollen</MenuItem>
         {SYSTEM_ROLES.map((role) => (
@@ -164,22 +108,19 @@ export default function AccountFilterBar() {
             {SYSTEM_ROLE_LABEL[role]}
           </MenuItem>
         ))}
-      </FormField>
-      <FormField
-        size="small"
-        select
-        sx={{ minWidth: 180, flex: '0 1 220px' }}
+      </FilterSelect>
+      <FilterSelect
         label="Auflage"
-        hideLabel
+        sx={{ minWidth: 180, flex: '0 1 220px' }}
         value={filters.review}
-        onChange={(e) => update({ review: e.target.value as LocalUserReviewFilter })}
+        onChange={(value) => update({ review: value as LocalUserReviewFilter })}
       >
         {REVIEW_OPTIONS.map((option) => (
           <MenuItem key={option.value} value={option.value}>
             {option.label}
           </MenuItem>
         ))}
-      </FormField>
-    </Stack>
+      </FilterSelect>
+    </FilterBar>
   )
 }

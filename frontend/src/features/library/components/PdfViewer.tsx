@@ -93,18 +93,9 @@ interface Pin extends Reading {
 }
 
 /**
- * The PDF view behind „Dokument öffnen“: pdf.js's own viewer, scrolling continuously from page to
- * page, with the outline as a collapsible table of contents beside it. It opens on the anchor's
- * first page and marks the passage between its quotes in the text layer of every page it spans;
- * without pages in the anchor it searches the first pages for the start quote. A quote it cannot
- * find leaves the page unmarked and says so, as does an original whose checksum differs from the
- * indexed one. Annotations and forms stay off and no scripting manager is wired in, so an original
- * runs no JavaScript.
- *
- * A scan read by text recognition has no text layer to search: its anchor's frames are drawn over
- * the unchanged original on every page they touch, and the view scrolls to the first one. Without
- * frames (a vision model) it opens the page and says the passage is not framed. Beside the scan,
- * „Erkannter Text“ shows what was read.
+ * The PDF view behind „Dokument öffnen“: pdf.js's viewer with the outline, opened at the anchor
+ * with the quoted passage marked; a missing quote or changed checksum is stated. No annotations,
+ * forms or scripting. A scan gets the anchor's frames drawn, plus „Erkannter Text“ beside it.
  */
 export default function PdfViewer({
   data,
@@ -177,7 +168,7 @@ export default function PdfViewer({
 
         const eventBus = new pdfjsViewer.EventBus()
         const linkService = new pdfjsViewer.PDFLinkService({ eventBus })
-        // abortSignal is honoured by PDFViewer but missing from its typings
+        // abortSignal is honoured by PDFViewer but missing from its typings.
         const viewer = new pdfjsViewer.PDFViewer({
           container,
           eventBus,
@@ -188,8 +179,8 @@ export default function PdfViewer({
         } as ConstructorParameters<typeof pdfjsViewer.PDFViewer>[0])
         linkService.setViewer(viewer)
         viewerRef.current = viewer
-        // Detaching the document cancels every text layer, which pdf.js otherwise keeps in a static
-        // registry together with its page - each closed viewer would stay in memory.
+        // Detaching cancels the text layers pdf.js keeps in a static registry; otherwise each closed
+        // viewer would stay in memory.
         teardown = () => {
           viewer.setDocument(null)
           linkService.setDocument(null)
@@ -197,7 +188,7 @@ export default function PdfViewer({
 
         const scan = isRecognizedText(anchor)
         let frames = scan ? framedPages(anchor) : null
-        // frames beyond the original's last page belong to another file: open the page only
+        // Frames beyond the last page belong to another file: open the page only.
         if (frames && frames.from > document.numPages) {
           frames = null
           setMarkState('page-only')
@@ -318,8 +309,7 @@ export default function PdfViewer({
   useEffect(() => {
     if (!contentSha256 || !anchor) return
     let cancelled = false
-    // without a secure context (plain-HTTP intranet) there is no crypto.subtle: the check is
-    // skipped then, which reads as "unchanged", not as "changed"
+    // No crypto.subtle without a secure context (plain-HTTP intranet): skip, reading "unchanged".
     if (!globalThis.crypto?.subtle) return
     sha256Hex(data).then(
       (actual) => {

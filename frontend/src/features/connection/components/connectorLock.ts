@@ -1,10 +1,8 @@
 import { confirmAction } from '@/shared/stores/confirmStore'
 
 /**
- * The confirmation before locking or unlocking a source type or a connection profile, asked by its
- * name alone (guidelines 5.10); the row it is opened from says which of the two it is.
- * When unlocking, `remainingLock` names a lock that stays in place - then the
- * confirmation promises no resumption.
+ * The confirmation before locking or unlocking a source type or profile, by name (guidelines
+ * 5.10). When unlocking, `remainingLock` names a lock that stays, so no resumption is promised.
  */
 export function confirmLock(name: string, lock: boolean, remainingLock?: string): Promise<boolean> {
   return lock

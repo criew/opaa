@@ -31,10 +31,8 @@ interface AssetRightsFieldsProps {
 }
 
 /**
- * The rights step of a creation wizard: grants noted for after the creation - chosen with the same subject picker and the same confirmation for an external
- * provider's group as the rights dialog of an existing asset. "Alle Konten" is deliberately not
- * offered here: an asset that does not exist yet has no reach to widen, and the ceiling
- * that governs such a grant is a property of the created asset.
+ * The rights step of a creation wizard: grants noted for after the creation, chosen like in the
+ * rights dialog. "Alle Konten" is not offered, since its ceiling belongs to the created asset.
  */
 export default function AssetRightsFields({
   pendingGrants,

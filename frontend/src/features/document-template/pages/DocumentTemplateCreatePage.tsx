@@ -1,34 +1,28 @@
 import { useState } from 'react'
-import Typography from '@mui/material/Typography'
 import { useNavigate } from 'react-router'
 import WizardLayout from '@/shared/ui/wizard/WizardLayout'
 import WizardReview from '@/shared/ui/wizard/WizardReview'
 import { useFieldError } from '@/shared/ui/wizard/useFieldError'
+import { useWizardSteps } from '@/shared/ui/wizard/useWizardSteps'
 import { STEP_MASTER_DATA, STEP_REVIEW } from '@/shared/ui/wizard/wizardSteps'
 import {
   AssetNameFields,
-  AssetOwnerFields,
-  AssetRightsFields,
-  RESPONSIBLE_REQUIRED,
-  ResponsibleUnitField,
+  AssetSharingStep,
   applyPendingGrantsAfterCreation,
-  responsibleDraftOfGroup,
   responsibleRequest,
   masterDataReview,
   sharingReview,
-  type PendingGrant,
-  type ResponsibleDraft,
+  useAssetSharing,
 } from '@/features/asset'
 import { confirmAction } from '@/shared/stores/confirmStore'
 import { notify } from '@/shared/stores/notificationStore'
 import { useMyCapabilities } from '@/shared/session/useMyCapabilities'
-import { useMyGroups } from '@/features/principal'
 import { capabilityMissingMessage } from '@/shared/utils/labels'
 import { CATALOG_ROUTE, documentTemplateRoute } from '@/shared/routes'
 import { apiFieldErrors } from '@/shared/api/apiErrorDetails'
-import type { AssetOwnerType, GroupListResponse } from '@/shared/api/types'
 import { createDocumentTemplate } from '../api/documentTemplateApi'
 import TemplateFilePicker from '../components/TemplateFilePicker'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 const STEPS = [STEP_MASTER_DATA, 'Freigaben', STEP_REVIEW] as const
 const STEP_SHARING = 1
@@ -41,10 +35,9 @@ const STEP_SHARING = 1
 export default function DocumentTemplateCreatePage() {
   const navigate = useNavigate()
   const { isMissing } = useMyCapabilities()
-  const myGroups = useMyGroups()
 
-  const [activeStep, setActiveStep] = useState(0)
-  const [returnToReview, setReturnToReview] = useState(false)
+  const wizard = useWizardSteps(STEPS.length)
+  const { activeStep } = wizard
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [name, setName] = useState('')
@@ -52,15 +45,8 @@ export default function DocumentTemplateCreatePage() {
   const [description, setDescription] = useState('')
   const [file, setFile] = useState<File | null>(null)
   const fileCheck = useFieldError<HTMLButtonElement>('Word-Datei fehlt')
-  const [ownerType, setOwnerType] = useState<AssetOwnerType>('USER')
-  const [selectedGroup, setSelectedGroup] = useState<GroupListResponse | null>(null)
-  const groupCheck = useFieldError('Gruppe fehlt')
-  const [pendingGrants, setPendingGrants] = useState<PendingGrant[]>([])
-  const [responsible, setResponsible] = useState<ResponsibleDraft | null>(null)
-  const responsibleCheck = useFieldError(RESPONSIBLE_REQUIRED)
-  // Follows the chosen owner group, else the person's first group, until the person edits it.
-  const prefill = selectedGroup ?? myGroups.groups.find((group) => !group.deactivated)
-  const responsibleDraft = responsible ?? responsibleDraftOfGroup(prefill ?? undefined)
+  const sharing = useAssetSharing()
+  const { pendingGrants, responsibleDraft } = sharing
 
   const missingCapability = isMissing('CREATE_TEMPLATE')
     ? capabilityMissingMessage('CREATE_TEMPLATE')
@@ -83,25 +69,18 @@ export default function DocumentTemplateCreatePage() {
 
   const handleNext = () => {
     if (activeStep === 0) {
-      // both fields report at once; the focus goes to the first one missing
+      // Both fields report at once; the focus goes to the first one missing.
       const fileThere = fileCheck.check(file !== null)
       const nameThere = nameCheck.check(name.trim() !== '')
       if (!nameThere || !fileThere) return
     }
-    if (activeStep === STEP_SHARING) {
-      // both fields report at once; the focus goes to the first one missing
-      const unitThere = responsibleCheck.check(responsibleRequest(responsibleDraft) !== null)
-      const groupThere = groupCheck.check(ownerType !== 'GROUP' || selectedGroup !== null)
-      if (!groupThere || !unitThere) return
-    }
-    setActiveStep((step) => (returnToReview ? STEPS.length - 1 : step + 1))
-    setReturnToReview(false)
+    if (activeStep === STEP_SHARING && !sharing.check(true)) return
+    wizard.next()
   }
 
   const changeAt = (step: number) => {
-    setReturnToReview(true)
     setError(null)
-    setActiveStep(step)
+    wizard.changeAt(step)
   }
 
   const handleCreate = async () => {
@@ -113,8 +92,8 @@ export default function DocumentTemplateCreatePage() {
         file,
         name: name.trim(),
         description: description.trim() || null,
-        ownerType,
-        ownerId: ownerType === 'GROUP' ? (selectedGroup?.id ?? null) : null,
+        ownerType: sharing.ownerType,
+        ownerId: sharing.ownerId,
         responsible: responsibleRequest(responsibleDraft),
       })
       await applyPendingGrantsAfterCreation('DOCUMENT_TEMPLATE', created.id, pendingGrants)
@@ -124,21 +103,14 @@ export default function DocumentTemplateCreatePage() {
       // A refused unit takes the server's word to its step and field; anything else stays here.
       const refusedUnit = apiFieldErrors(err).find((field) => field.field === 'responsible')
       if (refusedUnit) {
-        setActiveStep(STEP_SHARING)
-        setReturnToReview(true)
-        responsibleCheck.fail(refusedUnit.message)
+        wizard.setActiveStep(STEP_SHARING)
+        wizard.returnToReviewNext()
+        sharing.responsibleCheck.fail(refusedUnit.message)
       } else {
-        setError(err instanceof Error ? err.message : 'Die Vorlage konnte nicht angelegt werden')
+        setError(errorMessage(err, 'Die Vorlage konnte nicht angelegt werden'))
       }
       setSubmitting(false)
     }
-  }
-
-  const sharing = {
-    ownerType,
-    selectedGroup,
-    pendingGrants,
-    onChangeSharing: () => changeAt(STEP_SHARING),
   }
 
   return (
@@ -146,29 +118,15 @@ export default function DocumentTemplateCreatePage() {
       object="Neue Vorlage"
       steps={STEPS}
       activeStep={activeStep}
-      failed={
-        nameCheck.error !== null ||
-        fileCheck.error !== null ||
-        groupCheck.error !== null ||
-        responsibleCheck.error !== null
-      }
+      failed={nameCheck.error !== null || fileCheck.error !== null || sharing.failed}
       createBlockedBy={missingCapability}
       error={error}
-      footerNote={
-        activeStep === STEP_SHARING && pendingGrants.length > 0
-          ? pendingGrants.length === 1
-            ? '1 Freigabe vorgemerkt'
-            : `${pendingGrants.length} Freigaben vorgemerkt`
-          : null
-      }
-      footerSeparated={activeStep !== STEPS.length - 1}
+      footerNote={activeStep === STEP_SHARING ? sharing.pendingNote : null}
+      footerSeparated={!wizard.isReview}
       submitting={submitting}
       createAnnouncement="Vorlage wird angelegt"
       onCancel={() => void handleCancel()}
-      onBack={() => {
-        setReturnToReview(false)
-        setActiveStep((step) => step - 1)
-      }}
+      onBack={wizard.back}
       onNext={handleNext}
       onCreate={() => void handleCreate()}
     >
@@ -199,51 +157,25 @@ export default function DocumentTemplateCreatePage() {
         </>
       )}
       {activeStep === STEP_SHARING && (
-        <>
-          <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-            Eine Gruppe als Eigentümerin übersteht jeden Personalwechsel — für Vorlagen, die ein
-            Referat gemeinsam pflegt, ist sie die haltbarere Wahl.
-          </Typography>
-          <AssetOwnerFields
-            idPrefix="document-template-create"
-            assetType="DOCUMENT_TEMPLATE"
-            ownerType={ownerType}
-            onOwnerTypeChange={(next) => {
-              groupCheck.clear()
-              setOwnerType(next)
-            }}
-            myGroups={myGroups}
-            selectedGroup={selectedGroup}
-            onSelectedGroupChange={(group) => {
-              groupCheck.clear()
-              setSelectedGroup(group)
-            }}
-            groupError={groupCheck.error}
-            groupInputRef={groupCheck.ref}
-          />
-          <ResponsibleUnitField
-            id={'document-template-create-responsible'}
-            groups={myGroups.groups}
-            value={responsibleDraft}
-            onChange={(next) => {
-              responsibleCheck.clear()
-              setResponsible(next)
-            }}
-            error={responsibleCheck.error}
-            inputRef={responsibleCheck.ref}
-          />
-          <AssetRightsFields
-            pendingGrants={pendingGrants}
-            onPendingGrantsChange={setPendingGrants}
-          />
-        </>
+        <AssetSharingStep
+          idPrefix="document-template-create"
+          assetType="DOCUMENT_TEMPLATE"
+          sharing={sharing}
+          withResponsible
+          intro="Eine Gruppe als Eigentümerin übersteht jeden Personalwechsel — für Vorlagen, die ein Referat gemeinsam pflegt, ist sie die haltbarere Wahl."
+        />
       )}
-      {activeStep === STEPS.length - 1 && (
+      {wizard.isReview && (
         <WizardReview
           entries={[
             ...masterDataReview({ name, description, onChangeMasterData: () => changeAt(0) }),
             { label: 'Word-Datei', value: file?.name ?? '', onChange: () => changeAt(0) },
-            ...sharingReview(sharing),
+            ...sharingReview({
+              ownerType: sharing.ownerType,
+              selectedGroup: sharing.selectedGroup,
+              pendingGrants,
+              onChangeSharing: () => changeAt(STEP_SHARING),
+            }),
             {
               label: 'Verantwortliche Stelle',
               value: responsibleDraft.text.trim(),

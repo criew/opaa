@@ -27,6 +27,7 @@ import SpaceMemberList from './SpaceMemberList'
 import { memberLabelOf, memberNoticeLabelOf } from './memberLabel'
 import { fontSize } from '@/shared/theme/tokens'
 import LoadingState from '@/shared/ui/states/LoadingState'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 const editableRoles: SpaceRole[] = ['MEMBER', 'CURATOR', 'ADMIN']
 
@@ -99,8 +100,7 @@ export default function SpaceMembersSection({
     useSpaceStore.setState({ error: null })
   }
 
-  // The service answers the list only for ADMIN, the owner and the system administration;
-  // for everybody else it stays empty and the tab shows the counts instead.
+  // The list is answered only for managers; everyone else sees the counts.
   useEffect(() => {
     if (!space.isDefault) void loadMembers(spaceId)
   }, [loadMembers, spaceId, space.isDefault])
@@ -135,8 +135,7 @@ export default function SpaceMembersSection({
       {isLoadingMembers ? (
         <LoadingState />
       ) : members.length === 0 && !canManage && !isOwner ? (
-        // A MEMBER or CURATOR gets no names (the service answers the list with an empty one),
-        // only how large the space is per role.
+        // A MEMBER or CURATOR sees only the counts per role.
         <Stack spacing={0.5}>
           <Typography sx={{ fontSize: fontSize.text }}>{subjectCountsLabel(space)}</Typography>
           <Typography sx={{ fontSize: fontSize.text, color: 'text.secondary' }}>
@@ -157,7 +156,7 @@ export default function SpaceMembersSection({
                 await updateMemberRole(spaceId, member.id, role)
                 notify(`Rolle von ${memberLabelOf(member)}: ${spaceRoleLabel(role)}`, 'success')
               } catch (err) {
-                setLocalError(err instanceof Error ? err.message : 'Rollenänderung fehlgeschlagen')
+                setLocalError(errorMessage(err, 'Rollenänderung fehlgeschlagen'))
               }
             }}
             onRemove={async (member) => {
@@ -175,9 +174,7 @@ export default function SpaceMembersSection({
                 }
                 notify(`${memberNoticeLabelOf(member)} entfernt`, 'success')
               } catch (err) {
-                setLocalError(
-                  err instanceof Error ? err.message : 'Entfernen des Mitglieds fehlgeschlagen',
-                )
+                setLocalError(errorMessage(err, 'Entfernen des Mitglieds fehlgeschlagen'))
               }
             }}
             onMakeOwner={async (member) => {

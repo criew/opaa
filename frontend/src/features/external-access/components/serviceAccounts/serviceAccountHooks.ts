@@ -4,6 +4,7 @@ import { confirmAction } from '@/shared/stores/confirmStore'
 import { notify } from '@/shared/stores/notificationStore'
 import { deactivateServiceAccount, getServiceAccount } from '../../api/serviceAccountApi'
 import { DEACTIVATE_CONSEQUENCE } from './serviceAccountLabels'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 const ERROR_PREFIX = 'Fehler: '
 
@@ -49,8 +50,7 @@ export function useServiceAccountDetail(id: string | null) {
         setLoaded({
           id,
           detail: null,
-          error:
-            err instanceof Error ? err.message : 'Das Dienstkonto konnte nicht geladen werden.',
+          error: errorMessage(err, 'Das Dienstkonto konnte nicht geladen werden.'),
         }),
       )
   }, [id])
@@ -79,6 +79,6 @@ export async function confirmDeactivate(
     notify(`„${account.name}“ ist deaktiviert; alle Tokens sind widerrufen.`, 'success')
     onDone()
   } catch (err) {
-    notify(err instanceof Error ? err.message : 'Das Deaktivieren ist fehlgeschlagen.', 'error')
+    notify(errorMessage(err, 'Das Deaktivieren ist fehlgeschlagen.'), 'error')
   }
 }

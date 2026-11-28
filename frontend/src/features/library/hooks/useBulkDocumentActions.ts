@@ -4,7 +4,7 @@ import type { BulkMetadataValueResponse } from '@/shared/api/types'
 import { confirmAction } from '@/shared/stores/confirmStore'
 import { useDocumentStore } from '../stores/documentStore'
 
-/** The most documents one bulk delete may name - mirrors BulkDocumentDeleteRequest's own ceiling. */
+/** The most documents one bulk delete may name, the ceiling of BulkDocumentDeleteRequest. */
 export const MAX_BULK_DELETE = 200
 
 interface BulkDocumentActionsOptions {
@@ -30,8 +30,7 @@ export function useBulkDocumentActions({
   const removeDocuments = useDocumentStore((s) => s.removeDocuments)
 
   const [bulkDialogOpen, setBulkDialogOpen] = useState(false)
-  // The outcome of the last Sammelaktion. Carries its own severity: a delete that left documents
-  // standing is a warning, not the green success a metadata assignment produces.
+  // The outcome of the last Sammelaktion, with its own severity: a partial delete is a warning.
   const [bulkResult, setBulkResult] = useState<{
     severity: 'success' | 'warning'
     text: string
@@ -54,15 +53,12 @@ export function useBulkDocumentActions({
   }
 
   /**
-   * The Sammellöschen of an upload library. The confirmation names the number, and the
-   * answer is reported as it comes back - a partial success says how many stayed and why, instead
-   * of leaving the person to compare the list against their own selection. Identical reasons are
-   * counted rather than repeated, so fifty stale ids read as one sentence.
+   * The Sammellöschen of an upload library: confirmed with the number, reported as answered. A
+   * partial success says how many stayed and why; identical reasons are counted, not repeated.
    */
   async function handleBulkDelete() {
     const ids = selectedDocumentIds
-    // The ceiling is announced in the toolbar and disables the button there; this is the guard
-    // that keeps a racing click from sending an over-long request the backend would reject.
+    // Guards a racing click; the toolbar already disables the button over the ceiling.
     if (ids.length === 0 || ids.length > MAX_BULK_DELETE) return
     const confirmed = await confirmAction({
       question:

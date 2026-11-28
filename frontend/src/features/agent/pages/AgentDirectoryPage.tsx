@@ -21,6 +21,7 @@ import {
   FORBIDDEN_NOTICE,
   UNAVAILABLE_NOTICE,
 } from '../components/agentDirectoryTexts'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 /** Saves the CSV the server built; the object URL is given back right after the click. */
 function saveFile(blob: Blob, fileName: string) {
@@ -60,7 +61,7 @@ export default function AgentDirectoryPage() {
     try {
       saveFile(await exportAgentDirectory(), csvFileName())
     } catch (err) {
-      notify(err instanceof Error ? err.message : 'Der Export ist fehlgeschlagen.', 'error')
+      notify(errorMessage(err, 'Der Export ist fehlgeschlagen.'), 'error')
     } finally {
       setExporting(false)
     }

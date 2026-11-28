@@ -22,10 +22,8 @@ interface CreateButtonProps extends Omit<
 }
 
 /**
- * The button that creates a new object, the only one with a plus icon outside the sidebar
- * (guidelines 5.1). Written in the page or in the content of a tab, it appears in the page's
- * header, so it changes with the tab and never stands beside a filter row or an explanation.
- * Rendered on its own, without a header, it stays in place.
+ * The create button, the only plus icon outside the sidebar (guidelines 5.1). Rendered in a page
+ * or tab, it appears in the page header; without a header it stays in place.
  */
 export default function CreateButton({
   children,

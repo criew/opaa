@@ -27,8 +27,9 @@ import BusyButton from '@/shared/ui/a11y/BusyButton'
 import SettingsForm from '@/shared/ui/settings/SettingsForm'
 import LoadError from '@/shared/ui/states/LoadError'
 import LoadingState from '@/shared/ui/states/LoadingState'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
-/** Mirrors `MailSettingsService.PASSWORD_MASK`: sending it back means „unverändert". */
+/** Must match `MailSettingsService.PASSWORD_MASK`; sending it back means „unverändert". */
 const PASSWORD_MASK = '***'
 
 function storedOf(settings: MailSettingsResponse): StoredSmtp {
@@ -44,13 +45,8 @@ function storedOf(settings: MailSettingsResponse): StoredSmtp {
 }
 
 /**
- * The installation's SMTP form (ADR-0033 Entscheidung 10), with the fields of the assistant's
- * step „E-Mail“ (`SmtpFields`).
- *
- * The password is write-protected in both directions: the response carries only the mask, the
- * field reads „Gesetzt“, and whoever enters nothing sends the mask back — the secret never passes
- * through the browser just because a form was rendered. Deleting is therefore an action of its
- * own with a name and not the side effect of an empty field.
+ * The SMTP form (ADR-0033 Entscheidung 10). The password never reaches the browser: the response
+ * carries only the mask, an empty field sends it back, and deleting is an action of its own.
  */
 export default function MailServerSection() {
   const settings = useMailStore((s) => s.settings)
@@ -180,10 +176,7 @@ export default function MailServerSection() {
       const result = await sendTestMail()
       setTestResult(result)
     } catch (err) {
-      notify(
-        err instanceof Error ? err.message : 'Der Testversand konnte nicht angestoßen werden.',
-        'error',
-      )
+      notify(errorMessage(err, 'Der Testversand konnte nicht angestoßen werden.'), 'error')
     } finally {
       setIsTesting(false)
     }

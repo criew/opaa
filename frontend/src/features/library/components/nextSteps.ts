@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import { useLoad } from '@/shared/hooks/useLoad'
 import type { SourceTypeKey } from '@/shared/api/types'
 import { listLibraryMetadataFields } from '../api/libraryMetadataApi'
 import type { LibraryDetailTab } from './libraryDetailAccess'
@@ -81,30 +82,24 @@ export function useNextSteps(input: NextStepsInput): {
     libraryId,
     stored: initialState(libraryId, justCreated),
   }))
-  // another library, or the handover arriving later: start from its own stored state
+  // Another library, or the handover arriving later: start from its own stored state.
   let stored = state.stored
   if (state.libraryId !== libraryId || (justCreated && stored === null)) {
     stored = initialState(libraryId, justCreated)
     setState({ libraryId, stored })
   }
-  const [fieldCount, setFieldCount] = useState<number | null>(null)
-
   const active = input.mayChange && stored !== 'dismissed' && (justCreated || stored === 'open')
 
-  useEffect(() => {
-    if (!active || !input.metadataEnabled) return
-    let cancelled = false
-    listLibraryMetadataFields(libraryId)
-      .then((response) => {
-        if (!cancelled) setFieldCount(response.items.length)
-      })
-      .catch(() => {
-        if (!cancelled) setFieldCount(0)
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [active, input.metadataEnabled, libraryId, fieldsVersion])
+  const fieldCount = useLoad(
+    active && input.metadataEnabled
+      ? () =>
+          listLibraryMetadataFields(libraryId)
+            .then((response) => response.items.length)
+            .catch(() => 0)
+      : null,
+    [active, input.metadataEnabled, libraryId, fieldsVersion],
+    { keepPrevious: true },
+  ).data
 
   if (!active || input.sourceType == null) return { steps: [], dismiss: () => {} }
 
@@ -116,7 +111,7 @@ export function useNextSteps(input: NextStepsInput): {
       tab: 'zuordnungen',
     },
   ]
-  // the wizard's own step, ticked: the list starts from what is already done
+  // The wizard's own step is ticked: the list starts from what is already done.
   if (input.sourceType !== 'UPLOAD') {
     steps.unshift(
       input.sourceConnected

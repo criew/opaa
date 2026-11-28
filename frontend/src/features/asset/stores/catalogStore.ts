@@ -6,6 +6,7 @@ import { markAssetFavorite, unmarkAssetFavorite } from '../api/assetApi'
 import { currentSessionEpoch, isStaleSessionEpoch } from '@/shared/session/sessionEpoch'
 import { registerSessionStore } from '@/shared/session/resettableStores'
 import { notify } from '@/shared/stores/notificationStore'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 export const CATALOG_PAGE_SIZE = 50
 /** The bound the server sets on the search text. */
@@ -80,7 +81,7 @@ export const useCatalogStore = create<CatalogState>((set, get) => {
     } catch (err) {
       if (request !== latestRequest || isStaleSessionEpoch(sessionEpoch)) return
       set({
-        error: err instanceof Error ? err.message : 'Der Katalog konnte nicht geladen werden',
+        error: errorMessage(err, 'Der Katalog konnte nicht geladen werden'),
         isLoading: false,
       })
     }
@@ -142,10 +143,7 @@ export const useCatalogStore = create<CatalogState>((set, get) => {
         })
       } catch (err) {
         if (isStaleSessionEpoch(sessionEpoch)) return
-        notify(
-          err instanceof Error ? err.message : 'Der Favorit konnte nicht gespeichert werden.',
-          'error',
-        )
+        notify(errorMessage(err, 'Der Favorit konnte nicht gespeichert werden.'), 'error')
       }
     },
   }

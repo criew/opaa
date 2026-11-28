@@ -48,10 +48,9 @@ function parse(data: unknown): ServerMessage | null {
 }
 
 /**
- * Starts live transcription over OPAA's WebSocket: waits for `ready`, then feeds the microphone
- * through an audio worklet as PCM16 at the server's rate and passes every `delta` on. Audio and text
- * stay in memory; nothing is stored. Any failure only marks live as broken - the recording beside
- * it is the fallback, so no error is shown for live itself.
+ * Live transcription over OPAA's WebSocket: waits for `ready`, feeds PCM16 at the server's rate
+ * and passes every `delta` on. Nothing is stored; a failure only marks live as broken, since the
+ * parallel recording is the fallback.
  */
 export const startLiveTranscription: StartLiveTranscription = ({ stream, onText, onBroken }) => {
   let socket: WebSocket | null = null

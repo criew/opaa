@@ -13,13 +13,9 @@ export function exportTimestamp(date: Date): string {
 }
 
 /**
- * The chat as one Markdown document: the title as heading, then every question and answer with
- * its timestamp. An answer keeps its Markdown and carries its sources as footnotes, the numbers
- * the chat shows; labels are prefixed per answer (`[^2-1]`), because footnote labels are global
- * in a document. Cited sources without a marker follow as a list. The Gesprächsnotiz, when it has
- * points, stands between the title and the first question. An agent answer carries its draft
- * notice with agent and revision under its text. The note closes the document. The whole
- * document, title and questions included, goes through {@link answerForOutside}.
+ * The chat as one Markdown document: title, the note if it has points, then each question and
+ * answer with timestamp. Footnote labels are prefixed per answer (`[^2-1]`) as they are global;
+ * an agent answer carries its draft notice. All of it goes through {@link answerForOutside}.
  */
 export function chatAsMarkdown(
   chat: ChatDetail,

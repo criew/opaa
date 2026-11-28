@@ -34,11 +34,9 @@ export interface SettingsFormProps {
 }
 
 /**
- * The form of a settings page or tab with several fields (guidelines 5.16): one column of fields
- * and a fixed footer at the lower left - „Speichern“ (primary, always active, labelled by the
- * verb alone), at most one secondary action, and a quiet „Verwerfen“ only while something is
- * changed. Leaving with changes asks first. What takes effect only with „Speichern“ is a checkbox
- * here, never a switch; a save is acknowledged by the caller through `notify`.
+ * A settings form (guidelines 5.16): one column, fixed footer with „Speichern“ (always active), at
+ * most one secondary action and „Verwerfen“ while dirty. Leaving with changes asks first; deferred
+ * settings are checkboxes, not switches. The caller acknowledges a save via `notify`.
  */
 export default function SettingsForm({
   onSave,

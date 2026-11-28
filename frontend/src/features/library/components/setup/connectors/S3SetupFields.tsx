@@ -26,6 +26,7 @@ import { ALL_SCOPE_HINT, credentialsKept } from '../../sourceCore/common'
 import { browseSource } from '../../../api/libraryApi'
 import { s3Item, s3ScopeOfItem, s3SelectionSource } from '../../sourceKit/selectionSources'
 import { fieldWidth, fontSize } from '@/shared/theme/tokens'
+import { useLoad } from '@/shared/hooks/useLoad'
 
 export function S3ConnectionFields({
   values,
@@ -150,23 +151,11 @@ function useBucketListing(
   loadKey: string,
   list: () => Promise<{ complete: boolean; entries: unknown[] }>,
 ): boolean | null {
-  const [answer, setAnswer] = useState<{ key: string; listable: boolean } | null>(null)
-  useEffect(() => {
-    let alive = true
-    list()
-      .then((result) => {
-        if (alive) {
-          setAnswer({ key: loadKey, listable: result.complete || result.entries.length > 0 })
-        }
-      })
-      .catch(() => alive && setAnswer(null))
-    return () => {
-      alive = false
-    }
-    // the key names everything the listing depends on
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loadKey])
-  return answer?.key === loadKey ? answer.listable : null
+  const listable = useLoad(
+    () => list().then((result) => result.complete || result.entries.length > 0),
+    [loadKey],
+  ).data
+  return listable ?? null
 }
 
 export function S3ScopeFields({
@@ -190,7 +179,7 @@ export function S3ScopeFields({
   )
   const unlistable = listable === false
   useEffect(() => {
-    // „Alle Buckets“ is the preselection only where the key may list the buckets
+    // „Alle Buckets“ is preselected only where the key may list the buckets.
     if (unlistable && values.allBuckets) onChange({ allBuckets: false })
   }, [unlistable, values.allBuckets, onChange])
   return (

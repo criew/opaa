@@ -17,10 +17,9 @@ interface RecognizedTextPanelProps {
 }
 
 /**
- * The text recognition read for the cited passage, beside the scan, so the reader compares it
- * with the original. It shows the passage's stored text when it still belongs to the citation -
- * a re-index may have renumbered the passages - and otherwise the anchor's own quotes, which the
- * citation keeps as a snapshot.
+ * The recognised text of the cited passage beside the scan, for comparison: the stored passage
+ * text while it still belongs to the citation (a re-index may renumber passages), otherwise the
+ * anchor's own quotes kept with the citation.
  */
 export default function RecognizedTextPanel({
   id,

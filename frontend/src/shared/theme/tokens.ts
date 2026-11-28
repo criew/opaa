@@ -1,9 +1,6 @@
 /**
- * Design tokens of the OPAA interface - the single source of truth for every color, type,
- * spacing, radius, shadow and motion value. Values mirror docs/design/guidelines.md. Components
- * never reference scale values (blue, navy, gray) directly - they go through the semantic
- * roles below, so a branding override can replace the accent without touching
- * component code.
+ * Design tokens of the OPAA interface (docs/design/guidelines.md). Components use the semantic
+ * roles, never scale values, so a branding override can replace the accent.
  */
 
 /**
@@ -184,9 +181,7 @@ export const lightRoles: SchemeRoles = {
   bg3: smoke,
   fg1: navy[800],
   fg2: gray[600],
-  // gray[500], not gray[400]: gray[400] only reaches 3.73:1 against white, below the 4.5:1
-  // WCAG AA floor for the fg-3 role (tertiary text, table heads, metadata - see
-  // frontend/src/shared/theme/theme.test.ts). gray[500] reaches 6.73:1.
+  // gray[500], not gray[400] (3.73:1): fg-3 needs 4.5:1 against white (theme.test.ts).
   fg3: gray[500],
   // blue[700], not blue[500]: accent is also a text colour (links, footnote digits,
   // ghost buttons) and blue[500] reaches only 3.07:1 on white - blue[700] reaches 7.41:1.
@@ -256,11 +251,9 @@ export const navyRoles: SchemeRoles = {
 }
 
 /**
- * The global rail left of the space column: one shade darker than the navy
- * block so the two navigation levels read apart at a glance. bg2 is the hover fill, bg3 the
- * active tile (navy-800 hover, navy-700 active with a navy-600 border). In the dark
- * scheme the rail follows {@link darkRoles} like the sidebar, so the separation comes from the
- * border instead.
+ * The global rail left of the space column, one shade darker than the navy block (bg2 hover:
+ * navy-800, bg3 active: navy-700 with navy-600 border). In the dark scheme it follows
+ * {@link darkRoles}; the border separates instead.
  */
 export const railRoles: SchemeRoles = {
   bg1: navy[900],
@@ -284,11 +277,9 @@ export const railRoles: SchemeRoles = {
 }
 
 /**
- * Font stacks (guidelines 3.1). Quicksand is the free relative of the Sklow brand face the
- * design uses (round-geometric, single-story g, SIL OFL); Inter stays in the stack as
- * fallback. Both and JetBrains Mono ship with the repo (SIL OFL); the
- * stacks deliberately end in system fonts so an operator-provided brand font can be loaded
- * in front of them later via the branding configuration.
+ * Font stacks (guidelines 3.1): Quicksand (relative of the Sklow brand face) with Inter as
+ * fallback, JetBrains Mono; all ship with the repo (SIL OFL). The stacks end in system fonts so
+ * a brand font can be prepended later.
  */
 export const fontFamily = {
   sans: "'Quicksand', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, system-ui, sans-serif",
@@ -364,10 +355,8 @@ export const letterSpacing = {
 export const spacingGridPx = 4
 
 /**
- * The three content widths in px (guidelines 4.6). A page takes the width of its kind, so the
- * right edge stays put between two pages of the same kind: `form` for forms, wizards and pages
- * that carry only running text (a refusal, a hint), `detail` for detail pages, `list` for area
- * pages with a table. No theme writes a width as a number.
+ * The three content widths in px (guidelines 4.6): `form` (forms, wizards, running text),
+ * `detail` (detail pages), `list` (area pages with a table). No theme writes a width as a number.
  */
 export const contentWidth = {
   form: 720,

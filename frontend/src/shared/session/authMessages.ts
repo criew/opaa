@@ -59,10 +59,8 @@ export function tooManyRequestsMessage(retryAfterSeconds: number | null): string
 }
 
 /**
- * One sentence per marker and per reason of the `WWW-Authenticate` challenge (ADR-0033,
- * Entscheidung 8). A marker whose reason is unknown falls back to the marker's own sentence, an
- * unknown marker to the plain "session over" sentence - a session always ends with a named cause,
- * never with a silent redirect to the sign-in page.
+ * One sentence per marker and reason of the `WWW-Authenticate` challenge (ADR-0033, Entscheidung
+ * 8); unknown reasons fall back to the marker's, unknown markers to "session over".
  */
 const SESSION_END_MESSAGES: Record<string, string> = {
   unknown_issuer: UNKNOWN_ISSUER_MESSAGE,
@@ -208,18 +206,13 @@ function fieldErrorSentence(entry: FieldError, minLength: number): string {
 export interface FieldErrorMessages {
   /** One sentence per field the form renders, ready for that field's helper text. */
   byField: Record<string, string>
-  /**
-   * The sentences of fields this form does not render. They belong in the form-level alert - a
-   * refusal that named a field nobody can see would otherwise vanish without a trace, and the form
-   * would look as if nothing had happened.
-   */
+  /** Sentences of fields this form does not render; they belong in the form-level alert. */
   unassigned: string[]
 }
 
 /**
- * The `fieldErrors` of a refused request, split by whether the form has a field to show them at. A
- * field may carry several codes at once - the policy reports every violated rule of one field, so
- * the form can name all of them instead of one at a time.
+ * The `fieldErrors` of a refused request, split by whether the form shows the field. One field
+ * may carry several codes at once.
  */
 export function fieldErrorMessages(
   fieldErrors: FieldError[],

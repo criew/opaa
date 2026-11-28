@@ -26,6 +26,8 @@ import {
 } from './metadataValues'
 import FormDialog from '@/shared/ui/dialog/FormDialog'
 import ViewDialog from '@/shared/ui/dialog/ViewDialog'
+import { errorMessage } from '@/shared/utils/errorMessage'
+import { useLoad } from '@/shared/hooks/useLoad'
 
 interface BulkMetadataDialogProps {
   open: boolean
@@ -37,13 +39,14 @@ interface BulkMetadataDialogProps {
 
 type Step = 'form' | 'confirm' | 'result'
 
+const NO_LIBRARY_FIELDS: LibraryMetadataFieldResponse[] = []
+
 function documentCountLabel(count: number): string {
   return `${count} ${count === 1 ? 'Dokument' : 'Dokumente'}`
 }
 
-// Sammelzuweisung - one field, one value, the person's own selection of documents. The
-// decision is taken once and confirmed with the count; every document still gets its own
-// "manuell" value and its own audit event.
+// Sammelzuweisung: one field, one value, the person's own selection, confirmed once with the
+// count; every document still gets its own "manuell" value and audit event.
 export default function BulkMetadataDialog({
   open,
   onClose,
@@ -55,13 +58,12 @@ export default function BulkMetadataDialog({
   const [fieldKey, setFieldKey] = useState('document_type')
   const [value, setValue] = useState<MetadataValueRequest>({})
   const [vocabulary, setVocabulary] = useState<DocumentTypeVocabularyEntryResponse[]>([])
-  const [libraryFields, setLibraryFields] = useState<LibraryMetadataFieldResponse[]>([])
   const [error, setError] = useState<string | null>(null)
   const [valueMissing, setValueMissing] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [result, setResult] = useState<BulkMetadataValueResponse | null>(null)
-  // Captured when the assignment is sent: the parent may clear its selection on onDone while the
-  // result step is still open, and the title must keep naming the count that was assigned.
+  // Captured on sending, so the result title keeps the assigned count when the parent clears its
+  // selection.
   const [submittedCount, setSubmittedCount] = useState<number | null>(null)
 
   useEffect(() => {
@@ -73,22 +75,26 @@ export default function BulkMetadataDialog({
       })
       .catch((err: unknown) => {
         if (!cancelled) {
-          setError(
-            err instanceof Error ? err.message : 'Dokumentarten konnten nicht geladen werden',
-          )
+          setError(errorMessage(err, 'Dokumentarten konnten nicht geladen werden'))
         }
       })
-    // The library's own fields are offered after the core fields; one being deleted takes no
-    // new values. Without them the dialog still serves the core fields.
-    listLibraryMetadataFields(libraryId)
-      .then((response) => {
-        if (!cancelled) setLibraryFields(response.items.filter((item) => !item.deletionPending))
-      })
-      .catch(() => {})
     return () => {
       cancelled = true
     }
   }, [open, libraryId])
+
+  // Library fields follow the core fields; a field being deleted takes no new values.
+  const libraryFields =
+    useLoad(
+      open
+        ? () =>
+            listLibraryMetadataFields(libraryId).then((response) =>
+              response.items.filter((item) => !item.deletionPending),
+            )
+        : null,
+      [open, libraryId],
+      { keepPrevious: true },
+    ).data ?? NO_LIBRARY_FIELDS
 
   const libraryField = libraryFields.find((item) => item.documentFieldKey === fieldKey) ?? null
   const fieldLabel = libraryField?.label ?? coreMetadataFieldLabel(fieldKey)
@@ -112,7 +118,7 @@ export default function BulkMetadataDialog({
       setStep('result')
       onDone(response)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Sammelzuweisung fehlgeschlagen')
+      setError(errorMessage(err, 'Sammelzuweisung fehlgeschlagen'))
       setStep('form')
     } finally {
       setSubmitting(false)

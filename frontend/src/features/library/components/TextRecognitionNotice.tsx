@@ -1,12 +1,14 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import { TextAction } from '@/shared/ui/DetailSection'
 import StateDot from '@/shared/ui/StateDot'
-import type { TextRecognitionBlockListResponse, TextRecognitionBlock } from '@/shared/api/types'
+import type { TextRecognitionBlock } from '@/shared/api/types'
 import { getTextRecognitionBlocks, releaseTextRecognitionBlock } from '../api/indexingApi'
 import { fontSize } from '@/shared/theme/tokens'
 import { formatDateTime } from '@/shared/utils/formatDate'
+import { errorMessage } from '@/shared/utils/errorMessage'
+import { useLoad } from '@/shared/hooks/useLoad'
 
 interface TextRecognitionNoticeProps {
   libraryId: string
@@ -18,30 +20,21 @@ interface TextRecognitionNoticeProps {
 
 /**
  * The text recognition of the library's scans (ADR-0069): how many wait for the service, and the
- * scans whose recognition is locked, with the reason and a release for a new attempt. Nothing is
- * shown while nothing waits and nothing is locked.
+ * locked ones with reason and a release for a new attempt. Hidden while nothing waits or is locked.
  */
 export default function TextRecognitionNotice({
   libraryId,
   canRelease,
   refreshToken,
 }: TextRecognitionNoticeProps) {
-  const [state, setState] = useState<TextRecognitionBlockListResponse | null>(null)
   const [expanded, setExpanded] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [reload, setReload] = useState(0)
 
-  useEffect(() => {
-    let cancelled = false
-    getTextRecognitionBlocks(libraryId)
-      .then((response) => {
-        if (!cancelled) setState(response)
-      })
-      .catch(() => {})
-    return () => {
-      cancelled = true
-    }
-  }, [libraryId, refreshToken, reload])
+  const { data: state, reload } = useLoad(
+    () => getTextRecognitionBlocks(libraryId),
+    [libraryId, refreshToken],
+    { keepPrevious: true },
+  )
 
   const pending = state?.pending ?? 0
   const blocks = state?.items ?? []
@@ -51,9 +44,9 @@ export default function TextRecognitionNotice({
     setError(null)
     try {
       await releaseTextRecognitionBlock(libraryId, block.documentId)
-      setReload((value) => value + 1)
+      reload()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Die Sperre konnte nicht aufgehoben werden')
+      setError(errorMessage(err, 'Die Sperre konnte nicht aufgehoben werden'))
     }
   }
 

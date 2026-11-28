@@ -43,10 +43,8 @@ const tabs: Array<{ value: UserManagementTab; label: string }> = [
 const FALLBACK_EXPIRY_DAYS = 365
 
 /**
- * The „Konten" area: the hint about the requirement, search and filters, the list
- * of all accounts - local ones as well as those of the identity providers, with their origin on
- * every row - and the dialogs of the actions. No evaluation path: no activity in the list, no
- * export, page size at most 50.
+ * The „Konten" area: requirement hint, search and filters, the list of all accounts with their
+ * origin, and the action dialogs. No evaluation path: no activity, no export, at most 50 per page.
  */
 function AccountsSection({ currentUserId }: { currentUserId: string | null }) {
   const summary = useUserAdminStore((s) => s.summary)
@@ -73,16 +71,14 @@ function AccountsSection({ currentUserId }: { currentUserId: string | null }) {
     url: string
   } | null>(null)
 
-  // Back from a sign-in forced at the provider: the dialog that asked for it is gone with the page,
-  // so the person makes the change again. Taken here, so no other page reads the return as its own;
-  // the gate holds it until that next attempt (useRecentLoginGate).
+  // Back from a provider sign-in the asking dialog is gone, so the change is made again; taken here
+  // so no other page claims the return (useRecentLoginGate).
   useProviderReturn(ROLE_CHANGE_RETURNED_HINT)
 
   useEffect(() => {
     void loadAccounts()
     void loadSummary()
-    // The create dialog prefills the expiry from the settings, which the settings area loads on
-    // its own - here they are needed before the first „Konto anlegen".
+    // The create dialog prefills the expiry from the settings, needed before the first opening.
     void loadSettings()
   }, [loadAccounts, loadSummary, loadSettings])
 
@@ -95,9 +91,7 @@ function AccountsSection({ currentUserId }: { currentUserId: string | null }) {
       <Box sx={{ minWidth: 0, mb: 1.5, '&:empty': { display: 'none' } }}>
         <LocalUserReviewHint
           summary={summary}
-          // The jump resets every other filter: the hint
-          // names a number across all local accounts, and a standing origin, role or
-          // state selection would then show fewer rows than the number promises.
+          // The jump resets every other filter, as the hint counts across all local accounts.
           onShowWithoutExpiry={() =>
             void setFilters({
               review: 'WITHOUT_EXPIRY',
@@ -188,9 +182,8 @@ function AccountsSection({ currentUserId }: { currentUserId: string | null }) {
       />
       <HandoverLinkDialog handover={handoverLink} onClose={() => setHandoverLink(null)} />
       <GeneratedPasswordDialog generated={generated} onClose={() => setGenerated(null)} />
-      {/* `key` as for the UserFormDialog above: MUI only unmounts the dialog's children on close,
-         not the component. Without the key the last chosen role would carry over into the
-         next opened account — and „Speichern" would be active there at once. */}
+      {/* `key` as above: MUI keeps the component mounted on close, so the last chosen role would
+         carry over into the next account. */}
       <RoleChangeDialog
         key={roleChange?.id ?? 'none'}
         account={roleChange}
@@ -201,13 +194,9 @@ function AccountsSection({ currentUserId }: { currentUserId: string | null }) {
 }
 
 /**
- * The system administration's user management (ADR-0033 Entscheidungen 4 and 11)
- * in two areas: „Konten" lists all accounts of the installation, local ones as well as those of
- * the identity providers, with their origin and the actions possible per type; „Einstellungen"
- * the switches and rules of the local login.
- *
- * The areas are routes of their own (`/admin/users/accounts`, `/admin/users/settings`) as on the
- * mail page: a link should land in the right area, and a reload should keep it.
+ * The user management (ADR-0033 E. 4 and 11) in two routed areas: „Konten" lists every local and
+ * provider account with origin and actions; „Einstellungen" holds the switches and rules of the
+ * local login.
  */
 export default function UserManagementPage() {
   const isSystemAdmin = useAuthStore((s) => s.user?.systemRole === 'SYSTEM_ADMIN')

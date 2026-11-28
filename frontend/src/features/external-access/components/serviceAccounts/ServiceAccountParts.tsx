@@ -24,6 +24,7 @@ import {
 import { fontSize } from '@/shared/theme/tokens'
 import LoadError from '@/shared/ui/states/LoadError'
 import LoadingState from '@/shared/ui/states/LoadingState'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 /** The responsible person, or „fehlt“ with a warning dot once it was locked or deleted. */
 export function ResponsiblePerson({ account }: { account: ServiceAccountResponse }) {
@@ -103,7 +104,7 @@ export function TokenRows({
       notify(`Das Token „${token.name}“ ist widerrufen.`, 'success')
       onChanged()
     } catch (err) {
-      notify(err instanceof Error ? err.message : 'Das Widerrufen ist fehlgeschlagen.', 'error')
+      notify(errorMessage(err, 'Das Widerrufen ist fehlgeschlagen.'), 'error')
     }
   }
 

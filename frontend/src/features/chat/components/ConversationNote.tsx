@@ -18,19 +18,13 @@ interface ConversationNoteProps {
   /** False in an archived space: the points stay visible, the remove buttons do not. */
   canRemove: boolean
   onRemove: (itemId: string) => void
-  /**
-   * Where focus goes once the last point was removed: the button it sat on is gone by then, since
-   * an empty note has no surface. Without it, removing the last point would drop focus to the
-   * document body.
-   */
+  /** Where focus goes once the last point was removed and its button is gone with the note. */
   emptyFocusRef?: RefObject<HTMLElement | null>
 }
 
 /**
- * How long after focus has moved on a removal is announced. Moving focus and changing a live region
- * in the same task leaves the order of the two announcements unspecified, and the focus
- * announcement can swallow the message; a polite message raised once focus has settled is queued
- * behind it instead.
+ * Delay before a removal is announced: a live region changed in the same task as a focus move
+ * may be swallowed by the focus announcement.
  */
 export const REMOVAL_ANNOUNCEMENT_DELAY_MS = 500
 
@@ -43,12 +37,9 @@ function removalAnnouncement(remaining: number): string {
 }
 
 /**
- * The Gesprächsnotiz in the chat's header: a button carrying the number of points and a
- * collapsible panel listing them, each removable on the spot. The kind of a point (RAHMEN /
- * ANTWORTFORM) is an internal distinction and deliberately not shown; there is no editing, no
- * adding and no "remove all" (ADR-0031).
- *
- * Expanding is session state only - a reload starts collapsed again.
+ * The Gesprächsnotiz in the chat header: a count button and a collapsible panel whose points are
+ * removable on the spot. No kinds shown, no editing, adding or "remove all" (ADR-0031). Expanding
+ * is session state only.
  */
 export default function ConversationNote({
   items,
@@ -57,13 +48,10 @@ export default function ConversationNote({
   onRemove,
   emptyFocusRef,
 }: ConversationNoteProps) {
-  // Survives a removal: removal is optimistic, and a failed one puts the point - and with it the
-  // panel the person had open - back exactly as it was. A note that comes back with a *new* point
-  // is a different case and starts collapsed again, see below.
+  // Survives a removal: a failed (optimistic) removal restores the point and the open panel.
   const [open, setOpen] = useState(false)
-  // The point removed last and the number that remained - the count is captured at the click, not
-  // derived from the current list, so a point condensed later does not re-trigger the announcement.
-  // `due` turns true only once focus has moved on, see REMOVAL_ANNOUNCEMENT_DELAY_MS.
+  // The count is captured at the click, so a later condensed point does not re-announce. `due`
+  // turns true once focus has moved on.
   const [lastRemoval, setLastRemoval] = useState<{
     id: string
     remaining: number
@@ -86,9 +74,7 @@ export default function ConversationNote({
       ? ''
       : removalAnnouncement(lastRemoval.remaining)
 
-  // A note returning after it was empty starts collapsed - "zugeklappt als Standard; die Zahl ist
-  // das Signal, dass sich etwas geändert hat". A rollback is not a return: it restores what a
-  // failed removal took away, so the panel stays as the person left it.
+  // A note returning after it was empty starts collapsed; a rollback is not a return.
   const [previousVisible, setPreviousVisible] = useState(visible)
   if (previousVisible !== visible) {
     setPreviousVisible(visible)

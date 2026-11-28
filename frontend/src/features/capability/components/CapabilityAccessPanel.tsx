@@ -26,6 +26,7 @@ import {
 import { presentationOf } from './capabilityPresentation'
 import { fontSize, iconSize } from '@/shared/theme/tokens'
 import SidePanel from '@/shared/ui/dialog/SidePanel'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 function ScopeList({
   title,
@@ -157,7 +158,7 @@ export default function CapabilityAccessPanel({
       if (scoped) setScope(null)
       else onClose()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Die Änderung konnte nicht gespeichert werden.')
+      setError(errorMessage(err, 'Die Änderung konnte nicht gespeichert werden.'))
       await onSaved()
     } finally {
       setBusy(false)

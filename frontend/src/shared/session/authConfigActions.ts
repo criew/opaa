@@ -22,9 +22,8 @@ export function createAuthConfigActions(
       try {
         config = await getAuthConfig()
       } catch {
-        // Deliberately no fallback to an authenticated-looking state: after a failing
-        // /api/v1/auth/config the backend rejects every request, so a signed-in-looking UI would
-        // be entirely non-functional. Surfacing the failure is the honest outcome.
+        // No fallback to a signed-in-looking state: without the config the backend rejects every
+        // request.
         set({
           mode: null,
           user: null,
@@ -77,12 +76,9 @@ export function createAuthConfigActions(
         const suggested = get().suggestedProvider()
         if (suggested) oidc.activate(suggested.id, false)
       }
-      // A handover comes back through this callback, and on that trip the local session
-      // must stay untouched - it is about to be revoked, and ADR-0033 Entscheidung 12 allows no
-      // authenticated call between the callback and the redemption, the local refresh and
-      // /auth/me of the restore included. The note lives only for that trip: any other route
-      // clears it - read before the branches below, so no early return walks past the cleanup -
-      // and an abandoned flow therefore cannot suppress the restore of the next session.
+      // A handover returns through this callback; the local session must stay untouched until the
+      // redemption (ADR-0033, Entscheidung 12). The note is cleared on any other route - read
+      // before the branches, so no early return skips the cleanup.
       const handoverCallback =
         isHandoverInFlight() && window.location.pathname === AUTH_CALLBACK_ROUTE
       if (!handoverCallback) clearHandoverInFlight()
@@ -140,13 +136,9 @@ export function createAuthConfigActions(
     },
 
     /**
-     * The public login configuration is outdated after every end of session: during
-     * a session the system administration may have toggled the local login, „Passwort vergessen",
-     * the self-registration or an identity provider. Without this reload
-     * the login page would show the state as of application start until someone reloaded the page.
-     *
-     * Deliberately **not** `initialize()`: that signs in again at once in the `dev` operating mode
-     * and would undo the session that just ended.
+     * Reloads the public login configuration after every end of session, since the system
+     * administration may have changed it meanwhile. Not `initialize()`, which would sign in again
+     * at once in `dev` mode.
      */
     refreshPublicAuthConfig: async () => {
       try {

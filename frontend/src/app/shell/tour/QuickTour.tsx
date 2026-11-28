@@ -21,10 +21,8 @@ const TITLE_ID = 'quick-tour-title'
 const TEXT_ID = 'quick-tour-text'
 
 /**
- * The quick tour over the real interface: the scrim of a floating layer with a cutout around the
- * element a station explains, ringed in the accent, and a card beside it. The card is a modal
- * dialog - focus stays in it, ← and → page, Escape and ✕ end it. Every way out ends in the chat
- * input. Nothing about the tour leaves this tab.
+ * The quick tour over the real interface: a scrim with an accent-ringed cutout and a modal card
+ * beside it (← → page, Escape and ✕ end). Every way out ends in the chat input.
  */
 export default function QuickTour() {
   const open = useQuickTourStore((s) => s.open)
@@ -83,10 +81,8 @@ export default function QuickTour() {
     }
   }, [open, index, measure])
 
-  // The modal's own trap re-subscribes on every render of the modal and misses a focus the page
-  // sets in that commit (the chat arriving after a route change). This guard lives as long as the
-  // tour is open; the trap's sentinels belong to the modal root and keep their Tab cycling. A
-  // modal opened above the tour hides the tour's root (aria-hidden) and keeps its own focus.
+  // Keeps focus in the tour while it is open: the modal's own trap misses focus the page sets in
+  // the same commit. A modal opened above the tour hides it and keeps its own focus.
   useEffect(() => {
     if (!open) return
     const guard = (event: FocusEvent) => {

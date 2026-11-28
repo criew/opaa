@@ -1,8 +1,6 @@
 /**
- * Microphone recording for dictation, independent of how the recording is transcribed.
- * The clip lives only in memory - an array of chunks, then one Blob - and never touches IndexedDB,
- * the Cache API or any other storage. Every way out (stop, cancel, failure) ends the microphone
- * stream at once, so the browser's recording indicator goes out with it.
+ * Microphone recording for dictation. The clip lives only in memory, never in IndexedDB or other
+ * storage; every way out ends the microphone stream and with it the recording indicator.
  */
 
 /** One running recording. */

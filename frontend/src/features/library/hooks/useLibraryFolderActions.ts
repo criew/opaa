@@ -5,9 +5,9 @@ import { confirmAction } from '@/shared/stores/confirmStore'
 import { useDocumentStore } from '../stores/documentStore'
 
 /**
- * Folder management of an UPLOAD library: which folder dialog is open, and creating,
- * renaming and deleting a folder. A failed create or rename rejects, so the open dialog can show
- * the conflict; a failed delete surfaces via documentStore.folderError.
+ * Folder management of an UPLOAD library: the open folder dialog, and creating, renaming and
+ * deleting. A failed create or rename rejects so the dialog shows the conflict; a failed delete
+ * surfaces via documentStore.folderError.
  */
 export function useLibraryFolderActions(
   libraryId: string,
@@ -22,8 +22,8 @@ export function useLibraryFolderActions(
   const [renameFolderTarget, setRenameFolderTarget] = useState<LibraryFolderListItem | null>(null)
 
   async function handleCreateFolder(name: string) {
-    // Derives the parent explicitly from the URL's own folder param, so a
-    // click before the deep-linked folder's first load has resolved cannot create it at the root.
+    // The parent comes from the URL's folder param, so a click before the deep-linked folder has
+    // loaded cannot create at the root.
     await createFolder(libraryId, name, folderIdParam)
   }
 
@@ -32,8 +32,7 @@ export function useLibraryFolderActions(
   }
 
   async function handleDeleteFolder(folder: LibraryFolderListItem) {
-    // re-fetches the folder right before confirming, so the confirmation
-    // names the current recursive document count rather than a possibly stale one from the list.
+    // Re-fetched before confirming, so the confirmation names the current recursive count.
     let documentCount = folder.documentCount
     try {
       const current = await getLibraryFolder(libraryId, folder.id)

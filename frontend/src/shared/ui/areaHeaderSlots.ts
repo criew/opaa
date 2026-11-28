@@ -32,10 +32,8 @@ export const attachCountSlot = attach('count')
 export const attachActionSlot = attach('action')
 
 /**
- * The mounted header's element for the slot, `null` where no header offers it, and `undefined`
- * during the first render: a header in the same tree attaches its slots only on commit, so until
- * then nobody knows whether there is one. A caller renders nothing for `undefined` - the answer
- * arrives before the first paint.
+ * The mounted header's element for the slot, `null` without such a header, `undefined` during
+ * the first render before slots attach. Render nothing for `undefined`.
  */
 export function useAreaHeaderSlot(slot: AreaHeaderSlot): HTMLElement | null | undefined {
   const element = useSyncExternalStore(

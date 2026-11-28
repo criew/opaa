@@ -1,10 +1,9 @@
 import type { MetadataFilterOptionsResponse, SearchAvailabilityResponse } from '@/shared/api/types'
-import { apiClient as client, normalizeError } from '@/shared/api/api'
+import { apiClient as client, apiRequest, normalizeError } from '@/shared/api/api'
 
 /**
- * the Füllstand and the offered values of the filterable core fields in the caller's
- * search scope, resolved with the same rules the query itself applies: chatId first, otherwise
- * the space of the chat not yet created with useKnowledge/libraryIds, otherwise nothing.
+ * Fill level and offered values of the filterable core fields in the caller's search scope,
+ * resolved like the query: chatId, else the new chat's space with useKnowledge/libraryIds.
  */
 export async function getMetadataFilterOptions(params: {
   chatId?: string | null
@@ -31,10 +30,5 @@ export async function getMetadataFilterOptions(params: {
 
 /** whether the vector search answers right now; the chat shows a hint while it does not. */
 export async function getSearchAvailability(): Promise<SearchAvailabilityResponse> {
-  try {
-    const { data } = await client.get<SearchAvailabilityResponse>('/v1/search/availability')
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() => client.get<SearchAvailabilityResponse>('/v1/search/availability'))
 }

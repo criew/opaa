@@ -14,6 +14,7 @@ import {
   responsibleLabel,
   sourceConnectionEndLabel,
 } from '@/features/connection'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 interface LibrarySourceConsentProps {
   libraryId: string
@@ -50,10 +51,7 @@ export default function LibrarySourceConsent({
       notify('Die Verbindung der Quelle ist getrennt.', 'success')
       await loadLibraryDetails(libraryId)
     } catch (err) {
-      notify(
-        err instanceof Error ? err.message : 'Die Verbindung der Quelle ließ sich nicht trennen.',
-        'error',
-      )
+      notify(errorMessage(err, 'Die Verbindung der Quelle ließ sich nicht trennen.'), 'error')
     } finally {
       setDisconnecting(false)
     }

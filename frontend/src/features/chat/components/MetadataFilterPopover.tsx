@@ -73,11 +73,9 @@ function isEmptyCondition(condition: MetadataFilterLibraryFieldCondition): boole
 }
 
 /**
- * the filter popover next to the chip bar. Per filterable core field it shows the
- * Füllstand in the person's own search scope and offers the field only above the committed
- * threshold (ADR-0024); the Dokumentart
- * choices are the values that actually occur in that scope, never the whole vocabulary. Nothing is
- * derived from the question - the person sets the filter, and it sticks to the chat.
+ * The filter popover next to the chip bar: per core field the fill level in the person's search
+ * scope, offered only above the threshold (ADR-0024); Dokumentart offers the values occurring
+ * there. Nothing is derived from the question; the filter sticks to the chat.
  */
 export default function MetadataFilterPopover({
   scope,
@@ -135,8 +133,7 @@ export default function MetadataFilterPopover({
     libraryFields.some((field) => field.offered) ||
     formatFields.some((field) => field.offered)
 
-  // A field below the threshold is not offered, but a condition already set on it stays in force
-  // (Koordinator-Festlegung an): its existing value is carried through untouched, and only
+  // A field below the threshold is not offered, but a condition already set on it stays until
   // its chip removes it.
   const draftFilter = useMemo((): MetadataFilter | null => {
     const next: MetadataFilter = {}

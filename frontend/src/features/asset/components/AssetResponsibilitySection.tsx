@@ -24,6 +24,7 @@ import {
   responsibleRequest,
   type ResponsibleDraft,
 } from './responsibility'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 function draftOf(responsibility: AssetResponsibilityResponse): ResponsibleDraft {
   if (responsibility.groupId) {
@@ -93,7 +94,7 @@ export default function AssetResponsibilitySection({
     } catch (err) {
       const fromServer = apiFieldErrors(err).find((f) => f.field === 'responsible')
       if (fromServer) setFieldError(fromServer.message)
-      else setError(err instanceof Error ? err.message : 'Speichern fehlgeschlagen')
+      else setError(errorMessage(err, 'Speichern fehlgeschlagen'))
     } finally {
       setSaving(false)
     }
@@ -109,7 +110,7 @@ export default function AssetResponsibilitySection({
       await onLock(reason.trim())
       setLockOpen(false)
     } catch (err) {
-      setReasonError(err instanceof Error ? err.message : 'Sperren fehlgeschlagen')
+      setReasonError(errorMessage(err, 'Sperren fehlgeschlagen'))
     } finally {
       setSaving(false)
     }
@@ -129,7 +130,7 @@ export default function AssetResponsibilitySection({
     try {
       await onUnlock()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Entsperren fehlgeschlagen')
+      setError(errorMessage(err, 'Entsperren fehlgeschlagen'))
     }
   }
 

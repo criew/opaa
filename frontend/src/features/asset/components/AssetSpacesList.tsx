@@ -18,9 +18,11 @@ import { assetTheNominative, assetThisAccusative } from '../../../shared/assetTy
 import { useSpaceListLoader } from './spaceListContext'
 import { fontSize } from '@/shared/theme/tokens'
 import { formatDate } from '@/shared/utils/formatDate'
+import { useLoad } from '@/shared/hooks/useLoad'
 import EmptyState from '@/shared/ui/states/EmptyState'
 import LoadError from '@/shared/ui/states/LoadError'
 import LoadingState from '@/shared/ui/states/LoadingState'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 /** From this many spaces the list gets a search. */
 const SEARCH_FROM = 8
@@ -38,6 +40,8 @@ interface AssetSpacesListProps {
   onChanged?: () => void
 }
 
+const NO_SPACE_IDS: ReadonlySet<string> = new Set()
+
 /** Who associated and when - both only ever sent to a caller who manages the asset. */
 function provenance(association: AssetSpaceAssociationResponse): string | null {
   const parts = [
@@ -50,10 +54,9 @@ function provenance(association: AssetSpaceAssociationResponse): string | null {
 }
 
 /**
- * The spaces an asset is associated with (ADR-0039). A manager of the asset sees every
- * association with who made it and when, and may detach each one unilaterally; whoever curates a
- * space may detach the asset from that space. A plain reader sees the names of the spaces they
- * may know of and, as a number alone, how many further ones there are.
+ * The spaces an asset is associated with (ADR-0039). A manager sees and may detach every
+ * association, a space curator that space's; a reader sees the known spaces and a count of the
+ * others.
  */
 export default function AssetSpacesList({
   assetType,
@@ -62,7 +65,6 @@ export default function AssetSpacesList({
   onChanged,
 }: AssetSpacesListProps) {
   const [links, setLinks] = useState<AssetSpaceAssociationListResponse | null>(null)
-  const [curatedSpaceIds, setCuratedSpaceIds] = useState<ReadonlySet<string>>(new Set())
   const [error, setError] = useState<string | null>(null)
   const [query, setQuery] = useState('')
   const [attempt, setAttempt] = useState(0)
@@ -78,32 +80,28 @@ export default function AssetSpacesList({
         setError(null)
       })
       .catch((err) => {
-        if (!cancelled) setError(err instanceof Error ? err.message : 'Laden fehlgeschlagen')
+        if (!cancelled) setError(errorMessage(err, 'Laden fehlgeschlagen'))
       })
     return () => {
       cancelled = true
     }
   }, [assetType, assetId, attempt])
 
-  useEffect(() => {
-    let cancelled = false
-    loadSpaces()
-      .then((spaces) => {
-        if (cancelled) return
-        setCuratedSpaceIds(
-          new Set(
-            spaces
-              .filter((space) => space.userRole === 'CURATOR' || space.userRole === 'ADMIN')
-              .map((space) => space.id),
-          ),
-        )
-      })
-      // Without the own space roles a row simply offers no detaching beyond the asset's own right.
-      .catch(() => {})
-    return () => {
-      cancelled = true
-    }
-  }, [loadSpaces])
+  // Without the own space roles a row simply offers no detaching beyond the asset's own right.
+  const curatedSpaceIds =
+    useLoad(
+      () =>
+        loadSpaces().then(
+          (spaces): ReadonlySet<string> =>
+            new Set(
+              spaces
+                .filter((space) => space.userRole === 'CURATOR' || space.userRole === 'ADMIN')
+                .map((space) => space.id),
+            ),
+        ),
+      [loadSpaces],
+      { keepPrevious: true },
+    ).data ?? NO_SPACE_IDS
 
   function mayDetach(spaceId: string): boolean {
     return canManage || isSystemAdmin || curatedSpaceIds.has(spaceId)
@@ -125,7 +123,7 @@ export default function AssetSpacesList({
       )
       onChanged?.()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Entfernen fehlgeschlagen')
+      setError(errorMessage(err, 'Entfernen fehlgeschlagen'))
     }
   }
 
@@ -230,8 +228,7 @@ export default function AssetSpacesList({
                 </Box>
               )
             })}
-            {/* The number is there on purpose: it says that the list is incomplete without naming
-               a single private space. */}
+            {/* The count says the list is incomplete without naming a private space. */}
             {hiddenCount > 0 && (
               <Typography component="li" variant="body2" sx={{ color: 'text.secondary', pt: 0.5 }}>
                 {hiddenNote}

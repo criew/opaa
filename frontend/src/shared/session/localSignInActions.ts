@@ -46,9 +46,8 @@ export function createLocalSignInActions(
         await local.adoptLocalSession(tokens)
         return true
       } catch (err) {
-        // The credentials were right - the identity call was not. Saying "check e-mail address and
-        // password" here would send the person after a mistake they did not make, and a backend
-        // that was briefly unreachable must not cost another tab its session note either.
+        // The credentials were right, the identity call was not; a transient failure must not drop
+        // the session note.
         if (endsSession(err)) local.endLocalSession()
         else local.dropLocalTokens()
         set({

@@ -31,9 +31,7 @@ function isLlmModelTab(value: string | undefined): value is LlmModelTab {
   return tabs.some((tab) => tab.value === value)
 }
 
-// The tabs carry the names of the assistant's steps (guidelines 5.17). „Chat-Modell" instead of
-// „Chat": the application's main area has that name too, and what is meant here is not the
-// conversation but the model that answers it.
+// The tabs carry the names of the assistant's steps (guidelines 5.17).
 const tabs: Array<{ value: LlmModelTab; label: string }> = [
   { value: 'chat', label: SETUP_NAMES.chatModel },
   { value: 'embedding', label: SETUP_NAMES.embeddingModel },
@@ -43,12 +41,8 @@ const tabs: Array<{ value: LlmModelTab; label: string }> = [
 ]
 
 /**
- * The chat models as a list: one table row per model, the actions in the row menu,
- * creating and editing in the same dialog — the same pattern as the account list under „Benutzer".
- *
- * Count and „Neues Modell" are here and not in the page header: they apply only to this
- * area, and in the embedding tab both would be a statement about something not visible
- * there.
+ * The chat models as a table with row menus; creating and editing share one dialog. Count and
+ * „Neues Modell" belong to this area, not to the page header.
  */
 function ChatModelsSection() {
   const models = useLlmModelStore((s) => s.models)
@@ -106,9 +100,7 @@ function ChatModelsSection() {
         <ModelList models={models} onEdit={(model) => setForm({ open: true, model })} />
       )}
 
-      {/* `key` per edited model: MUI only unmounts the dialog's children on close,
-         not the component - without the key the draft of the last opened
-         model would carry over into the next one. */}
+      {/* `key` per edited model, so a draft never carries over to the next model. */}
       <LlmModelFormDialog
         key={form.model?.id ?? 'new'}
         open={form.open}
@@ -146,9 +138,7 @@ function EmbeddingInfoSection() {
 
   return (
     <>
-      {/* No heading of its own: the tab is already called „Einbettung", and „Einbettungsmodell"
-         below it would be the same statement a second time. The area is named via the tab
-         its panel points to. */}
+      {/* No heading of its own: the area is named via its tab. */}
       {embeddingInfo?.model !== null && (
         <Typography
           sx={{ fontSize: fontSize.meta, color: 'text.secondary', mb: 2.5, maxWidth: readingWidth }}
@@ -190,14 +180,9 @@ function EmbeddingInfoSection() {
 }
 
 /**
- * The system administration's model management in five areas: „Chat-Modelle" lists the
- * models that answer questions; „Einbettung" names the model that carries the index - and that
- * deliberately cannot be changed; „Reranking", „Spracheingabe" and „Texterkennung" hold the
- * optional roles.
- *
- * The areas are routes of their own (`/admin/models/chat`, `/admin/models/embedding`) as on the
- * other area pages: a link should land in the right area, and a reload should keep
- * it. Every area loads only what it shows.
+ * The model management in five areas, each its own route (`/admin/models/<tab>`) and loading only
+ * what it shows: chat models, the embedding model, and the optional roles reranking, speech
+ * input and text recognition.
  */
 export default function LlmModelManagementPage() {
   const isSystemAdmin = useAuthStore((s) => s.user?.systemRole === 'SYSTEM_ADMIN')

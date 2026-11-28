@@ -23,10 +23,8 @@ function formatCreatedAt(value: string): string {
 }
 
 /**
- * Minimal in-app notification display - a bell with an unread badge and a dropdown list.
- * Deliberately narrow: no push, no polling beyond mount/open, no grouping - just enough that a
- * library owner learns their library was associated into a mixed-audience space without having to
- * check a list themselves.
+ * Minimal in-app notifications: a bell with an unread badge and a dropdown list, loaded on mount
+ * and open only; no push, no grouping.
  */
 export default function NotificationBell() {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
@@ -50,8 +48,7 @@ export default function NotificationBell() {
     try {
       setNotifications(await getNotifications())
     } catch {
-      // The last loaded state stays visible; an error here is not critical enough for
-      // an error message of its own.
+      // The last loaded state stays visible; no error message of its own.
     }
   }
 

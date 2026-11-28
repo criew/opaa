@@ -8,14 +8,8 @@ import visuallyHidden from '@mui/utils/visuallyHidden'
 export const LOADING_DELAY_MS = 300
 
 /**
- * The form of the content that is still loading:
- *
- * - `rows`: rows of a list or table
- * - `lines`: text lines, for value rows and settings sections
- * - `cards`: tiles of an overview grid
- * - `detail`: a title line above text lines, for a detail page or a panel
- * - `inline`: one short line inside running text, a field or a chip
- * - `block`: one area of fixed height, for a preview or a viewer
+ * The form of loading content: `rows` (list/table), `lines` (text), `cards` (grid), `detail`
+ * (title plus lines), `inline` (short line in text, field or chip), `block` (fixed height).
  */
 export type LoadingShape = 'rows' | 'lines' | 'cards' | 'detail' | 'inline' | 'block'
 
@@ -70,10 +64,8 @@ function Shapes({ shape, count }: { shape: LoadingShape; count: number }) {
 }
 
 /**
- * The one loading state of the application (guidelines 5.7): a skeleton in the form of the
- * content, visible only after {@link LOADING_DELAY_MS}. Before that the skeleton already takes its
- * place invisibly, so neither its appearance nor the content that replaces it shifts the layout.
- * „Wird geladen" is never visible text; screen readers hear it from the status region.
+ * The one loading state (guidelines 5.7): a skeleton visible after {@link LOADING_DELAY_MS},
+ * reserving its place invisibly before, so nothing shifts. „Wird geladen“ only for screen readers.
  */
 export default function LoadingState({
   shape = 'rows',

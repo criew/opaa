@@ -1,26 +1,9 @@
 import { useSyncExternalStore } from 'react'
 
 /**
- * Which spaces were used most recently — the storage behind the entry point after login
- * and behind the list in the space selection menu. One storage for both: two separate
- * lists could drift apart, and „zuletzt genutzt" means the same in both places.
- *
- * Deliberately only in the browser (`localStorage`, no server field). Three things follow from
- * that, and this file carries all three:
- *
- * - **Not tied to an account.** The list contains only space identifiers. Every reading side
- *   matches them against the spaces the service delivers to the signed-in account — an identifier
- *   from another session on the same machine thus drops out instead of revealing anything.
- * - **Every access may fail.** A browser with blocked storage or a foreign
- *   entry under the same key leads to the empty list, never to an error: entering the
- *   application must not fail on a convenience.
- * - **The storage is observable.** `localStorage` alone triggers no re-render; a menu that
- *   reads the order only when mounting shows a just opened space only after a
- *   reload. Hence {@link useRecentSpaceIds} via `useSyncExternalStore`.
- *
- * Logging out deliberately clears nothing here — unlike the session stores in
- * `resettableStores`. Exactly what was remembered should outlast the logout and still be there
- * on the next entry.
+ * Recently used space ids in `localStorage` for the entry point after login and the space menu;
+ * readers match them against the spaces delivered to the account. Blocked or foreign storage
+ * yields the empty list. Survives logout on purpose, unlike `resettableStores`.
  */
 
 const STORAGE_KEY = 'opaa.spaces.recent'
@@ -37,11 +20,9 @@ export const MAX_RECENT_SPACES_IN_MENU = 5
 const listeners = new Set<() => void>()
 
 /**
- * Cached are the **raw** value and what was parsed from it. `useSyncExternalStore` requires
- * the same reference for unchanged storage — an array freshly built on every call would lead
- * to an endless loop. The comparison is still against the actual storage content and not
- * only against what was last written here: so whatever another tab (or a test) writes
- * directly takes effect as well.
+ * Raw value and parsed result are cached: `useSyncExternalStore` needs a stable reference for
+ * unchanged storage. The cache is compared against the actual storage content, so writes from
+ * another tab take effect too.
  */
 let cachedRaw: string | null = null
 let cachedIds: string[] = []
@@ -80,11 +61,7 @@ export function recentSpaceIds(): string[] {
   return readSnapshot()
 }
 
-/**
- * The remembered identifiers as state: whoever reads them this way re-renders as soon as a space
- * is used — without this path the menu would show a space just opened via „Alle Spaces" only
- * after a reload.
- */
+/** The remembered identifiers as state; re-renders as soon as a space is used. */
 export function useRecentSpaceIds(): string[] {
   return useSyncExternalStore(subscribe, readSnapshot, readSnapshot)
 }
@@ -98,21 +75,15 @@ export function rememberSpaceUse(spaceId: string): void {
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
   } catch {
-    // Remembering is a convenience; blocked storage must not disturb the use.
-    // The observers are notified anyway: they then read the same old state, which
-    // is correct - nothing was remembered.
+    // Blocked storage must not disturb the use; observers then read the unchanged state.
   }
   listeners.forEach((listener) => listener())
 }
 
 /**
  * The most recently used space from `spaces`, or `null` when none of the remembered ones is
- * (still) among them — the fallback to the personal space lies with the caller, who knows it
- * anyway.
- *
- * The match against the delivered list is the whole access check needed here:
- * whatever the service does not deliver — archived, membership revoked, another account —
- * cannot be hit here.
+ * among them. Matching against the delivered list is the whole access check; the fallback to
+ * the personal space lies with the caller.
  */
 export function lastUsedSpace<T extends { id: string }>(
   spaces: readonly T[],
@@ -126,11 +97,8 @@ export function lastUsedSpace<T extends { id: string }>(
 }
 
 /**
- * The spaces for the selection menu: first the most recently used in order of use,
- * then — until `limit` is reached — the others in the order in which they come in.
- *
- * Filling up is no by-product: whoever signs in for the first time has no order of use,
- * and an empty menu would be the worst answer to „show the most recently used".
+ * The spaces for the selection menu: the most recently used in order of use, then the others
+ * in delivered order until `limit` is reached, so a first sign-in still sees a full menu.
  */
 export function spacesByRecentUse<T extends { id: string }>(
   spaces: readonly T[],

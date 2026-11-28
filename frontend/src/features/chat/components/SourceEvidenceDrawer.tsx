@@ -35,6 +35,7 @@ import { notify } from '@/shared/stores/notificationStore'
 import { downloadChatAttachment } from '../api/chatAttachmentApi'
 import { focusRingWidthPx, fontFamily, fontSize, iconSize } from '@/shared/theme/tokens'
 import { formatDate, formatDateTime } from '@/shared/utils/formatDate'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 interface SourceEvidenceDrawerProps {
   open: boolean
@@ -47,9 +48,8 @@ interface SourceEvidenceDrawerProps {
   focusedDocIndexes?: number[]
   /** When the answer arrived - the footer line. */
   answeredAt: Date
-  /** MessageBubble's `useDocumentPreview()` instance - the preview dialog/download snackbar it
-   *  drives are rendered by MessageBubble as siblings of this Drawer, not inside it, so they
-   *  survive the Drawer unmounting its children on close. */
+  /** MessageBubble's `useDocumentPreview()`; its dialogs render outside this Drawer so they
+   *  survive it closing. */
   openDocument: (document: OpenableDocument) => Promise<void>
   /** Sub-queries of the search no confirmed Beleg covers - the foot only counts them, so their
    *  wording is listed here. */
@@ -78,9 +78,8 @@ interface EvidenceDoc {
   /** The source came from one of the caller's private libraries. */
   privateSource: boolean
   sourceEntryUrl?: string | null
-  /** The original's document id - openable via GET /documents/{id}/content for every
-   *  sourceType (that endpoint proxies HTTP_DIRECTORY/RSS_FEED server-side). Undefined
-   *  for a synthetic entry. */
+  /** Openable via GET /documents/{id}/content for every sourceType; undefined for a synthetic
+   *  entry. */
   documentId?: string | null
   /** The source is a file sent with a question of this chat, not a library document. */
   attachment?: boolean
@@ -115,9 +114,8 @@ const FREEZE_REASONS: Record<SourceBlockReason, string> = {
 }
 
 /**
- * „Stand vom …“ for a source whose library was not updated when the answer was given (spec
- * „Konnektor-Freigabe und Sperre“): the library's last successful run, what happens to the content
- * and who is in charge - all three from the backend.
+ * „Stand vom …“ for a source whose library was frozen when the answer was given: last successful
+ * run, what happens to the content and who is in charge, all from the backend.
  */
 function freezeNotice(freeze: SourceFreeze): string {
   const date = freeze.asOf ? formatDate(freeze.asOf) : 'unbekannt'
@@ -125,10 +123,8 @@ function freezeNotice(freeze: SourceFreeze): string {
 }
 
 /**
- * The Belegfenster: the side panel with the sources of one answer. It opens with the cited
- * documents in citation-number order; the disclosure "Nicht zitierte anzeigen" below them appends
- * the checked but uncited ones in pipeline order, and a search always covers both groups. A row
- * names the document and its Fundort only (guidelines 5.8).
+ * The Belegfenster: cited documents in citation order, then via "Nicht zitierte anzeigen" the
+ * uncited ones in pipeline order; search covers both. A row names document and Fundort only.
  */
 export default function SourceEvidenceDrawer({
   open,
@@ -146,9 +142,8 @@ export default function SourceEvidenceDrawer({
   // reading position, so their arrival is announced instead.
   const [announcement, setAnnouncement] = useState('')
 
-  // Every opening starts with an empty search and the uncited sources folded away, so a
-  // footnote's Beleg - always a cited one - is never hidden behind a search left over from the
-  // last visit. State adjustment during render, not an effect.
+  // Every opening starts with an empty search and uncited folded away, so a footnote's Beleg is
+  // never hidden. State adjustment during render.
   const [wasOpen, setWasOpen] = useState(open)
   if (open !== wasOpen) {
     setWasOpen(open)
@@ -172,10 +167,8 @@ export default function SourceEvidenceDrawer({
     return () => cancelAnimationFrame(frame)
   }, [open, firstFocusedDocIndex, messageId])
 
-  // A document with a documentId opens through the Bearer-authenticated content
-  // endpoint (a plain <a href> cannot carry the token, ADR-0005), which proxies
-  // HTTP_DIRECTORY/RSS_FEED server-side; a CONFLUENCE document opens at its own source URL
-  // instead (useDocumentPreview, ADR-0023 - the endpoint deliberately has no original there).
+  // Opens via the Bearer-authenticated content endpoint (ADR-0005); a CONFLUENCE document at its
+  // own source URL instead (ADR-0023).
   async function handleOpenLocalOriginal(doc: EvidenceDoc) {
     if (!doc.documentId) return
     await openDocument({
@@ -201,10 +194,7 @@ export default function SourceEvidenceDrawer({
       }
       await downloadDocumentContent(doc.documentId, doc.fileName)
     } catch (err) {
-      notify(
-        err instanceof Error ? err.message : 'Das Original konnte nicht geladen werden.',
-        'error',
-      )
+      notify(errorMessage(err, 'Das Original konnte nicht geladen werden.'), 'error')
     } finally {
       setDownloading(null)
     }
@@ -255,9 +245,7 @@ export default function SourceEvidenceDrawer({
       filterMatchLabel: metadataFilterMatchLabel(shown(source)),
       recognizedText: readByTextRecognition(source),
     }))
-    // Cited rows keep `citations.docs` order, ascending by citation number; uncited ones keep
-    // `citations.uncited` order, the pipeline's. Never reordered by relevanceScore - a persisted
-    // message may still carry a legacy path-dependent raw score.
+    // Never reordered by relevanceScore: a persisted message may carry a legacy raw score.
     return [...cited, ...uncited]
   }, [citations, shown])
 

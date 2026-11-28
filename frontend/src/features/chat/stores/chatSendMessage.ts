@@ -33,6 +33,7 @@ import {
 } from './chatTurnTracking'
 import type { InFlightSend } from './chatTurnTracking'
 import type { ChatGet, ChatSet, RefusedQuestion } from './chatState'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 export const ANSWER_CANCELLED_NOTE = 'Antwort abgebrochen. Die Frage steht wieder im Eingabefeld.'
 
@@ -49,25 +50,17 @@ export async function sendChatMessage(
   attachments: ChatAttachmentRef[] = [],
   agent?: { id: string; name: string },
 ): Promise<RefusedQuestion | void> {
-  // This call's token in the session epoch, captured before any await below. Checked
-  // again before every set() that follows an await - a logout (resetAllStores) in the meantime
-  // bumps the epoch, so a response arriving afterwards is recognized as stale and its write-back
-  // is skipped instead of resurrecting the previous user's chatId/messages into the now-emptied
-  // store (this applies to both the implicit-chat-creation write-back and the final
-  // answer write-back below).
+  // Checked before every set() after an await: a logout (resetAllStores) in the meantime bumps
+  // the epoch and the stale write-back is skipped.
   const sessionEpoch = currentSessionEpoch()
 
-  // Whether this is the chat's first-ever turn - captured before the optimistic user
-  // message below is pushed, since that would make messages.length always >= 1. Only a first
-  // turn triggers the backend's asynchronous LLM title generation, so only a first turn
-  // schedules the delayed reload that picks it up.
+  // Captured before the optimistic user message is pushed. Only a first turn triggers the
+  // backend's async title generation and thus the delayed reload.
   const isFirstTurn = get().messages.length === 0
 
-  // The chat this question is answered in, compared again after every await like
-  // removeNoteItem's rollback compares its chatId: the chat active when it was sent, or - for a
-  // not-yet-created chat - the one its implicit creation produced. Until that id exists, the
-  // not-yet-created chat view is identified by chatLoadSequence, which every loadChat/startNewChat
-  // bumps.
+  // The chat this question is answered in, compared again after every await: the active chat, or
+  // the one its implicit creation produced. Until that id exists, the view is identified by
+  // chatLoadSequence.
   const sendingChatId = get().chatId
   const sendingSpaceId = get().spaceId
   const archivedWhenSent = sendingChatId !== null && get().archivedAt !== null
@@ -114,8 +107,7 @@ export async function sendChatMessage(
     const status = responseStatus(failure)
     if (status === null || ((status < 400 || status >= 500) && !isShutdownNotice(failure)))
       return null
-    const message =
-      failure instanceof Error ? failure.message : 'Ein unerwarteter Fehler ist aufgetreten'
+    const message = errorMessage(failure, 'Ein unerwarteter Fehler ist aufgetreten')
     const promptNotUsable = usedPrompt !== undefined && isPromptNotUsable(failure)
     const agentRefused = agent !== undefined && isAgentNotAvailable(failure)
     return {
@@ -182,14 +174,9 @@ export async function sendChatMessage(
     }
     const chatId = send.chatId
 
-    // A PATCH from setScopeAll/addReferencedLibrary/removeReferencedLibrary may still be in
-    // flight for *this* chat - awaiting it first avoids racing it against this query, which the
-    // backend answers using the chat's persisted settings. Reading
-    // settingsUpdateChains by chatId here, not the global pendingSettingsUpdate slot: the slot
-    // only ever reflects the most recently *started* settings change across all chats - a fast
-    // PATCH on another chat can already have cleared it back to null while this chat's own chain
-    // is still running (e.g. slow change on chat A, switch to chat B, fast change on B, switch
-    // back to A - pendingSettingsUpdate would be null even though A's chain has not settled yet).
+    // A settings PATCH may still be in flight for this chat; the backend answers using the
+    // persisted settings, so await it first. Read per chat: the global pendingSettingsUpdate slot
+    // may already be null while this chat's own chain is still running.
     const pendingChainForChat = settingsUpdateChains.get(chatId)
     if (pendingChainForChat) {
       await pendingChainForChat
@@ -254,9 +241,8 @@ export async function sendChatMessage(
     }
     if (isSendingViewShown()) set({ streamingAnswer: null, streamingRun: null })
     if (!isSendingViewShown() || send.persisted) {
-      // Another chat shown now keeps its own state. The own chat, reloaded in the meantime, may
-      // lack this turn in its snapshot - or already show it - and is read again instead of
-      // appended to.
+      // Another chat shown now keeps its own state. The own chat, reloaded in the meantime, is
+      // read again instead of appended to.
       set({ isLoading: isViewAwaitingAnswer(get().chatId) })
       if (isTargetChatShown()) reloadChatTurns(get, set, chatId)
       return
@@ -283,13 +269,10 @@ export async function sendChatMessage(
       messages: [...state.messages, assistantMessage],
       isLoading: isViewAwaitingAnswer(state.chatId),
       chatId: response.chatId,
-      // The chat's current title right after this turn - still the mechanical prefix
-      // fallback on a first turn, see scheduleTitleReload above for how the LLM-derived title
-      // eventually replaces it.
+      // Still the mechanical prefix fallback on a first turn until the delayed title reload.
       title: response.chatTitle ?? state.title,
-      // The note state that went into *this* answer, minus the points removed since it
-      // was sent (see removedNoteItemIdsByChatId). Null only for an ephemeral query without a
-      // persisted chat - the note then stays as it is rather than being emptied.
+      // The note state of this answer minus points removed since (removedNoteItemIdsByChatId).
+      // Null only for an ephemeral query; the note then stays as it is.
       noteItems: response.noteItems
         ? visibleNoteItems(response.chatId, response.noteItems)
         : state.noteItems,
@@ -321,7 +304,7 @@ export async function sendChatMessage(
       return
     }
     // TODO: Add retry UX (e.g. "Retry" button on failed messages)
-    const message = err instanceof Error ? err.message : 'Ein unerwarteter Fehler ist aufgetreten'
+    const message = errorMessage(err, 'Ein unerwarteter Fehler ist aufgetreten')
     // A question the server rejected (4xx) was not persisted: it leaves the history and goes
     // back to the input. The error only promises that once the input confirms it.
     const refusal = classifyRefusal(err)

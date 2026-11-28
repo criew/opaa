@@ -25,6 +25,7 @@ import SourceEvidenceDrawer from './SourceEvidenceDrawer'
 import { DocumentPreviewDialogs } from '@/features/library'
 import { NO_KNOWLEDGE_ASSIGNED, NO_KNOWLEDGE_READABLE } from '@/features/space'
 import { useDocumentPreview } from '@/features/library'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 const ANSWER_TRUNCATED =
   'Die Antwort ist unvollständig: Das Modell hat seine maximale Antwortlänge erreicht. Die ' +
@@ -72,10 +73,7 @@ export default function MessageBubble({ message }: MessageBubbleProps) {
   )
   const openAttachment = (attachment: ChatAttachmentRef) =>
     void downloadChatAttachment(attachment).catch((err: unknown) =>
-      notify(
-        err instanceof Error ? err.message : 'Der Anhang konnte nicht geladen werden.',
-        'error',
-      ),
+      notify(errorMessage(err, 'Der Anhang konnte nicht geladen werden.'), 'error'),
     )
   const openAllEvidence = () => {
     setFocusedDocIndexes([])

@@ -15,7 +15,7 @@ export const nextcloudSource: SourceRegistration = {
   configuration: {
     empty: EMPTY_NEXTCLOUD_VALUES,
     draftFields: ['sourceUrl', 'username', 'folders'],
-    // the stored credentials stand until new ones are typed; they are never returned
+    // The stored credentials stand until new ones are typed; they are never returned.
     fromLibrary: (library): NextcloudSourceValues => ({
       ...EMPTY_NEXTCLOUD_VALUES,
       sourceUrl: library.sourceUrl ?? '',

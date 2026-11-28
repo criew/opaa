@@ -15,6 +15,7 @@ import {
 import { dropChatSettingsCache, markChatManuallyRenamed, useChatStore } from './chatStore'
 import { currentSessionEpoch, isStaleSessionEpoch } from '@/shared/session/sessionEpoch'
 import { registerSessionStore } from '@/shared/session/resettableStores'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 /** How many recent chats the list shows at once, and how many each "… weitere" adds. */
 export const RECENT_PAGE_SIZE = 15
@@ -76,20 +77,17 @@ interface ChatListState {
   /** Refreshes the active list and the archive after the person's own message brought a chat back
    * from the archive. */
   chatReturnedFromArchive: (spaceId: string) => Promise<void>
-  /** Inserts a chat into its space's list (or replaces an existing entry with the same id) and
-   * re-sorts by last use - used by chatStore to make an implicitly created chat show up in the
-   * list without a full reload. */
+  /** Inserts a chat into its space's list (or replaces the entry with the same id) and re-sorts
+   * by last use. */
   upsertChat: (spaceId: string, chat: ChatSummary) => void
   /** Bumps an existing entry's updatedAt and re-sorts, so a chat moves to the top of its list
    * after every turn - a no-op if the chat isn't in the (possibly not yet loaded) list. */
   touchChat: (spaceId: string, chatId: string, updatedAt: string) => void
-  /** Applies a title change - either the immediate fallback QueryResponse#chatTitle carries, or
-   * the LLM-derived title chatStore's delayed reload picks up - to a chat already in the
-   * list. A no-op if the chat isn't in the (possibly not yet loaded) list. */
+  /** Applies a title change (immediate fallback or the delayed LLM title) to a chat in the list;
+   * a no-op if the chat isn't in the (possibly not yet loaded) list. */
   updateChatTitle: (spaceId: string, chatId: string, title: string | null) => void
-  /** How many "Zuletzt verwendet" rows the sidebar reveals, and for which space. Kept here rather
-   *  than in ChatList: the sidebar remounts whenever the layout switches between desktop and the
-   *  mobile drawer, and the revealed pages must survive that. Another space starts at one page. */
+  /** How many "Zuletzt verwendet" rows the sidebar reveals, and for which space. Kept here so it
+   *  survives the sidebar remount on a desktop/drawer switch; another space starts at one page. */
   revealedRecent: { spaceId: string | null; count: number }
   setRevealedRecent: (spaceId: string, count: number) => void
   reset: () => void
@@ -173,9 +171,7 @@ export const useChatListStore = create<ChatListState>((set, get) => ({
     }),
 
   loadChats: async (spaceId: string) => {
-    // Captured before the await below - checked again once it resolves, so a response
-    // arriving after a logout (resetAllStores) skips its write-back instead of resurrecting the
-    // previous user's chat list into the now-emptied store.
+    // A response arriving after a logout (resetAllStores) skips its write-back.
     const sessionEpoch = currentSessionEpoch()
     set({ isLoading: true, loadError: null })
     try {
@@ -187,7 +183,7 @@ export const useChatListStore = create<ChatListState>((set, get) => ({
       }))
     } catch (err) {
       if (isStaleSessionEpoch(sessionEpoch)) return
-      const message = err instanceof Error ? err.message : 'Chats konnten nicht geladen werden'
+      const message = errorMessage(err, 'Chats konnten nicht geladen werden')
       set({ loadError: message, isLoading: false })
     }
   },
@@ -207,7 +203,7 @@ export const useChatListStore = create<ChatListState>((set, get) => ({
       return summary
     } catch (err) {
       if (isStaleSessionEpoch(sessionEpoch)) return null
-      const message = err instanceof Error ? err.message : 'Chat konnte nicht erstellt werden'
+      const message = errorMessage(err, 'Chat konnte nicht erstellt werden')
       set({ error: message })
       return null
     }
@@ -215,9 +211,8 @@ export const useChatListStore = create<ChatListState>((set, get) => ({
 
   renameChat: async (spaceId: string, chatId: string, title: string) => {
     const sessionEpoch = currentSessionEpoch()
-    // Marked before the request, not after it: the delayed title reload must already skip
-    // this chat while the PATCH is still on the wire, otherwise it reads the server's still
-    // generated title and puts it back on screen.
+    // Marked before the request: the delayed title reload must skip this chat while the PATCH is
+    // still on the wire, or it puts the generated title back on screen.
     markChatManuallyRenamed(chatId)
     try {
       await updateChat(chatId, { title })
@@ -235,7 +230,7 @@ export const useChatListStore = create<ChatListState>((set, get) => ({
       return true
     } catch (err) {
       if (isStaleSessionEpoch(sessionEpoch)) return false
-      const message = err instanceof Error ? err.message : 'Chat konnte nicht umbenannt werden'
+      const message = errorMessage(err, 'Chat konnte nicht umbenannt werden')
       set({ error: message })
       return false
     }
@@ -245,10 +240,7 @@ export const useChatListStore = create<ChatListState>((set, get) => ({
     const sessionEpoch = currentSessionEpoch()
     try {
       await deleteChat(chatId)
-      // A deleted chat can never again be the target of a queued settings PATCH or a
-      // rollback base - dropping its entries from chatStore's module-level maps here keeps them
-      // from growing unbounded for the rest of the session. Done regardless of the session epoch
-      // below: the chat really was deleted server-side, so its cache entries must go either way.
+      // A deleted chat's cache entries go regardless of the session epoch: it really was deleted.
       dropChatSettingsCache(chatId)
       if (isStaleSessionEpoch(sessionEpoch)) return true
       set((state) => {
@@ -264,7 +256,7 @@ export const useChatListStore = create<ChatListState>((set, get) => ({
       return true
     } catch (err) {
       if (isStaleSessionEpoch(sessionEpoch)) return false
-      const message = err instanceof Error ? err.message : 'Chat konnte nicht gelöscht werden'
+      const message = errorMessage(err, 'Chat konnte nicht gelöscht werden')
       set({ error: message })
       return false
     }
@@ -315,7 +307,7 @@ export const useChatListStore = create<ChatListState>((set, get) => ({
         ? 'Chat konnte nicht angeheftet werden'
         : 'Chat konnte nicht gelöst werden'
       set((state) => ({
-        error: err instanceof Error ? err.message : fallback,
+        error: errorMessage(err, fallback),
         chatsBySpaceId: {
           ...state.chatsBySpaceId,
           [spaceId]: withPinnedAt(
@@ -355,8 +347,7 @@ export const useChatListStore = create<ChatListState>((set, get) => ({
       }))
     } catch (err) {
       if (isStaleSessionEpoch(sessionEpoch)) return
-      const message =
-        err instanceof Error ? err.message : 'Das Chat-Archiv konnte nicht geladen werden'
+      const message = errorMessage(err, 'Das Chat-Archiv konnte nicht geladen werden')
       set({ loadError: message, isLoadingArchive: false })
     }
   },
@@ -387,7 +378,7 @@ export const useChatListStore = create<ChatListState>((set, get) => ({
       const fallback = archived
         ? 'Chat konnte nicht archiviert werden'
         : 'Chat konnte nicht aus dem Archiv zurückgeholt werden'
-      set({ error: err instanceof Error ? err.message : fallback })
+      set({ error: errorMessage(err, fallback) })
       return false
     }
   },
@@ -408,7 +399,7 @@ export const useChatListStore = create<ChatListState>((set, get) => ({
     } catch (err) {
       if (isStaleSessionEpoch(sessionEpoch)) return null
       const fallback = 'Die Aktion konnte nicht ausgeführt werden'
-      set({ error: err instanceof Error ? err.message : fallback })
+      set({ error: errorMessage(err, fallback) })
       return null
     }
   },

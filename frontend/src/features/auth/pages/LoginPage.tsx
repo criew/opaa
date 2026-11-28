@@ -52,12 +52,9 @@ interface ProviderChoiceProps {
 }
 
 /**
- * One sign-in tile, one line high: monogram, the provider's name, its host as the line a
- * person recognises it by. Five of them stand under each other without scrolling, instead of a
- * dropdown. The accessible name is the visible text with the action in front, hidden on screen
- * ("Anmelden bei Verzeichnisdienst sso.example.org"): it contains every visible word, so a voice
- * command can say what it sees (WCAG 2.5.3), and the section above already says that this is how
- * one signs in here.
+ * One sign-in tile, one line high: monogram, provider name and host. The accessible name is the
+ * visible text with the action in front ("Anmelden bei Verzeichnisdienst sso.example.org"), so it
+ * contains every visible word (WCAG 2.5.3).
  */
 function ProviderChoice({
   provider,
@@ -163,18 +160,15 @@ export default function LoginPage() {
   const suggestedProvider = useAuthStore((s) => s.suggestedProvider)
   const attemptSilentSignIn = useAuthStore((s) => s.attemptSilentSignIn)
   const isSilentSignInPending = useAuthStore((s) => s.isSilentSignInPending)
-  // ADR-0025: the provider used last is proposed, else the default, else the first - it gets the
-  // one primary button of this surface (guidelines 5.1); the others are secondary
+  // ADR-0025: last used provider, else the default, else the first gets the one primary button
+  // (guidelines 5.1).
   const suggested = suggestedProvider()
   const lastUsedId = lastUsedProviderId()
   // The provider sign-in leaves this page, so the route travels with the flow itself.
   const returnTo = redirectTargetOf(location.state, location.search)
 
-  // Entering this page is where the automatic sign-in of a running provider session starts.
-  // Only once the configuration is loaded - before that the store knows neither the providers nor
-  // whether a session was restored, and the attempt would judge on an empty state. The route the
-  // sign-in was started for travels with it just as it does with a clicked one. The action
-  // itself decides whether this is a moment for it at all; see attemptSilentSignIn.
+  // Starts the automatic sign-in of a running provider session, only once the configuration is
+  // loaded, carrying the requested route. attemptSilentSignIn decides whether it applies.
   useEffect(() => {
     if (isLoading) return
     void attemptSilentSignIn(returnTo)
@@ -188,20 +182,13 @@ export default function LoginPage() {
   // ADR-0033, Entscheidung 4: the mask appears only while the management is switched on. Local
   // system administrators keep their own page, which is reachable at all times.
   const hasLocalForm = mode === 'oidc' && localAccounts.enabled
-  // A tile the automatic redirect is about to take away is not one to click - the choice
-  // becomes real once that attempt has had its turn.
+  // Tiles are disabled while an automatic redirect is still pending.
   const isBusy = isLoading || isSigningIn || isSilentSignInPending()
 
   return (
     <AuthLayout>
-      {/*
-        The sign-in page is the one screen that renders before there is a session, which is why
-        the branding read endpoint is reachable without authentication - otherwise the first
-        thing a user sees would be the only thing that could not carry their house's mark.
-      */}
-      {/* The heading names the page, not the product - the brand stands next to it anyway.
-         „Anmelden" appears only here; the sections below name their path, not the action
-         once more. */}
+      {/* The branding read endpoint is public so this pre-session page can carry the brand. */}
+      {/* The heading names the page, not the product. */}
       <PageHeading title="Anmelden" variant="h5" sx={{ mb: 3 }} />
 
       {error && (
@@ -228,7 +215,6 @@ export default function LoginPage() {
                 key={provider.id}
                 provider={provider}
                 isSuggested={provider.id === suggested?.id}
-                // A page has one primary button (guidelines 5.1): the suggested provider's.
                 emphasised={provider.id === suggested?.id}
                 showsLastUsed={providers.length > 1 && provider.id === lastUsedId}
                 isSigningIn={isSigningIn}
@@ -242,8 +228,7 @@ export default function LoginPage() {
 
       {hasChoice && hasLocalForm && <Divider sx={{ my: 3 }} />}
 
-      {/* The installation's own accounts follow the providers; below them the form's
-         „Anmelden" stays secondary, as the page has only one primary button. */}
+      {/* Local accounts follow the providers; their „Anmelden" stays secondary. */}
       {hasLocalForm && (
         <LocalSignInForm
           title="Konto dieser Installation"

@@ -140,10 +140,8 @@ export default function ChatInput({
   // The running answer keeps the scope it was asked with.
   const scopeLocked = sendLocked
 
-  // The chip bar is the only search-scope control: "Durchsucht wird, was in der Leiste
-  // steht." scope 'all' -> the special @Space-Wissen chip, 'libraries' -> concrete chips,
-  // 'none' -> an emptied bar with a hint and a one-click way back to @Space-Wissen. Every chip
-  // stays within the space's associated knowledge - the server enforces the same boundary.
+  // The chip bar is the only search-scope control: 'all' is @Space-Wissen, 'libraries' concrete
+  // chips, 'none' an emptied bar with a way back. The server enforces the space's boundary too.
   const scope = useChatStore((s) => s.scope)
   const setScopeAll = useChatStore((s) => s.setScopeAll)
   const referencedLibraryIds = useChatStore((s) => s.referencedLibraryIds)
@@ -443,9 +441,7 @@ export default function ChatInput({
 
   // Drives the Popper itself - it opens for both the suggestion list and the "no match" message.
   const mentionOpen = mention !== null
-  // aria-controls must only claim an open *listbox* while that listbox is actually
-  // rendered - suggestions.length === 0 renders a plain "no match" message instead, with no
-  // element carrying mentionListboxId.
+  // aria-controls names the listbox only while it is rendered; no match renders a plain message.
   const mentionListOpen = mentionOpen && suggestions.length > 0
   const highlightedOptionId =
     highlightedIndex >= 0 ? `${mentionListboxId}-option-${highlightedIndex}` : undefined

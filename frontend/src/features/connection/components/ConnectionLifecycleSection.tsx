@@ -19,6 +19,7 @@ import PageSection from '@/shared/ui/PageSection'
 import RetentionPauseNotice from '@/shared/ui/feedback/RetentionPauseNotice'
 import LoadError from '@/shared/ui/states/LoadError'
 import LoadingState from '@/shared/ui/states/LoadingState'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 interface SettingText {
   name: string
@@ -85,8 +86,7 @@ function SettingRow({ entry, minimumGroupSize, onSaved }: SettingRowProps) {
       notify(`${text.name}: jetzt ${saved.value}${text.unit}.`, 'success')
       return true
     } catch (err: unknown) {
-      const message =
-        err instanceof Error ? err.message : 'Der Wert konnte nicht gespeichert werden.'
+      const message = errorMessage(err, 'Der Wert konnte nicht gespeichert werden.')
       setSaveError(message)
       notify(`${text.name} nicht gespeichert: ${message}`, 'error')
       return false

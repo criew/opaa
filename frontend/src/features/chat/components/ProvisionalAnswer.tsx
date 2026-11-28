@@ -20,10 +20,8 @@ interface ProvisionalAnswerProps {
 }
 
 /**
- * The answer while the model writes it. Marked as provisional and without any action: it is not
- * validated yet and cannot be copied or exported; the final answer replaces it. The growing text is
- * no live region, so a screen reader is not read every word; {@link PROVISIONAL_ANSWER_LABEL} is
- * shown once, by the chat's status line (`ChatStatusLine`) above it.
+ * The answer while the model writes it: marked provisional, not copyable or exportable. No live
+ * region; the status line announces {@link PROVISIONAL_ANSWER_LABEL} once.
  */
 export default function ProvisionalAnswer({ text, run }: ProvisionalAnswerProps) {
   return (

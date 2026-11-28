@@ -31,6 +31,7 @@ import {
 import EmptyState from '@/shared/ui/states/EmptyState'
 import LoadError from '@/shared/ui/states/LoadError'
 import LoadingState from '@/shared/ui/states/LoadingState'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 const STATUS_TONE: Record<ExternalAccessTokenStatus, StatusTone> = {
   ACTIVE: 'success',
@@ -90,15 +91,8 @@ function TokenMenu({
 }
 
 /**
- * The inventory list of all access tokens of the installation.
- *
- * It carries **no** usage date and offers **no** filter by person: a table filterable by
- * person with a usage date would be the person-related evaluation path whose
- * non-existence ADR-0068 promises. A revocation decision does not need it -
- * revocation happens because of an incident or an account life cycle.
- *
- * The revocation per person is therefore an action on a row and not an evaluation: it writes
- * instead of grouping the list by person.
+ * The inventory of all access tokens. No usage date and no filter by person (ADR-0068); the
+ * revocation per person is a row action, not an evaluation.
  */
 export default function ExternalAccessTokenAdminSection({
   onChanged,
@@ -111,8 +105,7 @@ export default function ExternalAccessTokenAdminSection({
   const [expiringSoon, setExpiringSoon] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  // The state updates live in the promise's continuations, not in the effect body: a
-  // synchronous setState there causes a cascade of renders (react-hooks).
+  // State updates only in the promise's continuations (react-hooks/set-state-in-effect).
   const load = useCallback(
     () =>
       listAllExternalAccessTokens({
@@ -124,9 +117,7 @@ export default function ExternalAccessTokenAdminSection({
           setError(null)
         })
         .catch((err: unknown) => {
-          setError(
-            err instanceof Error ? err.message : 'Die Tokenliste konnte nicht geladen werden.',
-          )
+          setError(errorMessage(err, 'Die Tokenliste konnte nicht geladen werden.'))
         }),
     [status, expiringSoon],
   )
@@ -149,10 +140,7 @@ export default function ExternalAccessTokenAdminSection({
       await load()
       onChanged?.()
     } catch (err: unknown) {
-      notify(
-        err instanceof Error ? err.message : 'Das Token konnte nicht gesperrt werden.',
-        'error',
-      )
+      notify(errorMessage(err, 'Das Token konnte nicht gesperrt werden.'), 'error')
     }
   }
 
@@ -175,10 +163,7 @@ export default function ExternalAccessTokenAdminSection({
       await load()
       onChanged?.()
     } catch (err: unknown) {
-      notify(
-        err instanceof Error ? err.message : 'Die Tokens konnten nicht gesperrt werden.',
-        'error',
-      )
+      notify(errorMessage(err, 'Die Tokens konnten nicht gesperrt werden.'), 'error')
     }
   }
 

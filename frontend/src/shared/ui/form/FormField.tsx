@@ -43,12 +43,9 @@ function slotObject(slot: unknown): SlotObject {
 }
 
 /**
- * The one form field of the application (guidelines 5.2): text, select (`select`), date
- * (`type="date"`) and, as `renderInput` of an Autocomplete, search-and-pick. The label stands
- * above the field and is tied to the control (`htmlFor`, for a select `aria-labelledby`); helper
- * text and error start at the field's left edge and describe the control (`aria-describedby`);
- * `required` never draws an asterisk; a multiline field starts with three rows. Fills its
- * container unless it is a filter field.
+ * The one form field (guidelines 5.2): text, select, date or Autocomplete input. Label above and
+ * tied to the control, helper and error via `aria-describedby`, no asterisk, multiline starts at
+ * three rows. Fills its container unless a filter field.
  */
 export default function FormField({
   label,

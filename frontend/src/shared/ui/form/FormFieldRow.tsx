@@ -3,10 +3,8 @@ import { LABELLED_FIELD_CLASS } from './FormField'
 import { FORM_FIELD_LABEL_BLOCK_PX } from './FormFieldLabel'
 
 /**
- * Fields that belong together in one line (server and port), or a field with the button that
- * submits it. Tops align; what carries no label of its own (a button, a switch) moves down by
- * the height of a label, so that it stands beside the field's box and not beside its label.
- * Below `sm` the row becomes a column.
+ * Fields in one line, or a field with its button. Tops align; unlabeled controls move down by a
+ * label's height. A column below `sm`.
  */
 export default function FormFieldRow({ sx, ...rest }: StackProps) {
   return (

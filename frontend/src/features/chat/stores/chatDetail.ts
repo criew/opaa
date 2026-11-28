@@ -18,9 +18,8 @@ export function toChatMessage(message: ChatMessageResponse): ChatMessage {
     role: message.role === 'USER' ? 'user' : 'assistant',
     content: message.content,
     generatedByAi: message.generatedByAi,
-    // Mirrors the QueryResponse#sources normalization in shared/api/types.ts: the generated schema
-    // leaves indexedAt optional, the frontend's own SourceReference always carries it (null when
-    // unknown) - persisted messages go through the same shape as a fresh query response.
+    // The generated schema leaves indexedAt optional; SourceReference always carries it (null
+    // when unknown), as for a fresh query response.
     sources: message.sources?.map((source): SourceReference => ({
       ...source,
       indexedAt: source.indexedAt ?? null,
@@ -83,12 +82,8 @@ function scopeFromChatDetail(useKnowledge: boolean, referencedLibraryIds: string
   return referencedLibraryIds.length > 0 ? 'libraries' : 'none'
 }
 
-// loadChat's settings-race guard below needs every field applyChatDetail returns
-// *except* scope/referencedLibraryIds - omitKeys(), not a hand-maintained field list, is what keeps
-// that guarded write-back in sync with this function's return type. Adding a field here (e.g. a
-// future ChatDetail property) is automatically picked up by that write-back without touching
-// loadChat at all; only add a field to omitKeys' call site if the *new* field also needs the same
-// settings-race protection as scope/referencedLibraryIds.
+// loadChat's settings-race guard writes back every returned field except
+// scope/referencedLibraryIds via omitKeys(), so a new field here is picked up automatically.
 export function applyChatDetail(detail: ChatDetail) {
   const referencedLibraryIds = detail.referencedLibraryIds ?? []
   const scope = scopeFromChatDetail(detail.useKnowledge, referencedLibraryIds)
@@ -112,10 +107,7 @@ export function applyChatDetail(detail: ChatDetail) {
   }
 }
 
-/** Shallow-omits `keys` from `obj`, typed so the result is exactly `Omit<T, K>`. Used
- * instead of a hand-picked field list so a write-back that means "everything but a few guarded
- * fields" stays correct as the source object's shape evolves, rather than silently dropping new
- * fields until someone remembers to update a parallel list. */
+/** Shallow-omits `keys` from `obj`, typed so the result is exactly `Omit<T, K>`. */
 export function omitKeys<T extends object, K extends keyof T>(
   obj: T,
   keys: readonly K[],

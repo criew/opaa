@@ -34,6 +34,7 @@ import { countLabel } from '../components/agentTexts'
 import LoadError from '@/shared/ui/states/LoadError'
 import LoadingState from '@/shared/ui/states/LoadingState'
 import { contentWidth } from '@/shared/theme/tokens'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 const tabs: Array<{ value: AgentTab; label: string }> = [
   { value: 'auftrag', label: 'Auftrag' },
@@ -48,10 +49,9 @@ function isAgentTab(value: string | undefined): value is AgentTab {
 }
 
 /**
- * One agent, built like the other asset pages: the shared head, then the areas „Auftrag“,
- * „Wissen und Werkzeuge“, „Ablauf“, „Freigaben“ and „Zuordnungen“, each a route of its own. The
- * setup areas read as a raster - title, content, „Ändern“ - and each row saves on its own; a
- * reader finds them without the action.
+ * One agent: the shared head, then the areas „Auftrag“, „Wissen und Werkzeuge“, „Ablauf“,
+ * „Freigaben“ and „Zuordnungen“, each a route of its own. Setup areas read as a raster (title,
+ * content, „Ändern“), each row saving on its own.
  */
 export default function AgentDetailPage() {
   const { agentId, tab } = useParams()
@@ -137,7 +137,7 @@ export default function AgentDetailPage() {
       await remove(id)
       navigate(CATALOG_ROUTE)
     } catch (err) {
-      setDeleteError(err instanceof Error ? err.message : 'Löschen fehlgeschlagen')
+      setDeleteError(errorMessage(err, 'Löschen fehlgeschlagen'))
     }
   }
 

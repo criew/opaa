@@ -42,8 +42,7 @@ export default function LibraryDocumentBulkActions({
           >
             Löschen
           </Button>
-          {/* The ceiling is named rather than applied silently: cutting the selection down
-              to 200 would delete a different set than the one the person chose. */}
+          {/* The ceiling is named, not applied: cutting to 200 would delete a different set. */}
           {tooManySelectedToDelete && (
             <Typography variant="caption" sx={{ color: 'text.secondary' }}>
               Höchstens {MAX_BULK_DELETE} Dokumente auf einmal löschen — bitte die Auswahl

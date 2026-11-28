@@ -73,11 +73,8 @@ function LocalStateCell({ user }: { user: LocalUserResponse }) {
 
 /**
  * The lifecycle of a provider account lies with its provider: the cell says where it is kept and,
- * when that provider issues no tokens any more, that this way in is closed - with the reason in
- * its tooltip.
- *
- * Der Hinweis trägt ein Symbol in der Signalfarbe, der Text bleibt `text.secondary` - die
- * Signalfarbe steht in Symbol und Kante, nicht im Fließtext (Gestaltungsleitlinien 2.3).
+ * when the provider issues no tokens any more, that this way in is closed (reason in the tooltip).
+ * The signal colour stays in icon and edge, the text `text.secondary` (Gestaltungsleitlinien 2.3).
  */
 function ProviderStateCell({ account }: { account: AccountResponse }) {
   const hint = providerStateHint(account)
@@ -120,8 +117,7 @@ function StateCell({ account }: { account: AccountResponse }) {
   )
 }
 
-/** What the screen reader announces after a click - the field, and for the three ranked ones
- *  the order itself, because „aufsteigend" says nothing about a category. */
+/** The screen reader announcement after a click; ranked fields name the order itself. */
 const SORT_DESCRIPTION: Record<AccountSortField, string> = {
   displayName: 'Name',
   email: 'E-Mail-Adresse',
@@ -183,10 +179,7 @@ function RowMenu({ account, isSelf, onChangeRole, ...local }: RowProps) {
   return <ProviderAccountRowMenu account={account} onChangeRole={onChangeRole} />
 }
 
-/**
- * Name and address in one cell: the name carries the row, the address identifies it. Two columns
- * for two strings of one identity cost the width that the origin and the reason need.
- */
+/** Name and address in one cell, leaving width for origin and reason. */
 function AccountCell({ account }: { account: AccountResponse }) {
   return (
     <Box sx={{ minWidth: 0 }}>
@@ -251,11 +244,9 @@ interface AccountListProps extends RowHandlers {
 }
 
 /**
- * The list of all accounts (ADR-0033 Entscheidung 11): local accounts with state and
- * expiry, provider accounts with their provider - on desktop a table, below tablet width a
- * card list (guidelines 5.3). Name and address share a cell. The creation reason is in the
- * edit dialog, not in the list. The list does not show an account's activity;
- * it acts only as the filter „länger nicht genutzt".
+ * The list of all accounts (ADR-0033 Entscheidung 11): local accounts with state and expiry,
+ * provider accounts with their provider; a table on desktop, a card list below tablet width
+ * (guidelines 5.3). Activity is never shown, only offered as the filter „länger nicht genutzt".
  */
 export default function AccountList({
   currentUserId,

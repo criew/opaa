@@ -1,12 +1,7 @@
 /**
- * The automatic sign-in of a person whose provider session is still running: the sign-in
- * page starts one authorization redirect with `prompt=none`, which the provider answers either with
- * a session or with a refusal - and never with a screen of its own.
- *
- * Deliberately a full-page redirect, not `signinSilent()`: an iframe against the provider is
- * unreachable here, because `frontend/nginx.conf` sets `frame-ancestors 'none'` and has no
- * `frame-src` at all (ADR-0005). Both notes therefore have to survive the trip to the provider and
- * live in `sessionStorage`, per tab like everything else of the flow; neither is a secret.
+ * Automatic sign-in with a running provider session: one `prompt=none` redirect from the sign-in
+ * page. A full-page redirect, as an iframe is blocked by `frame-ancestors 'none'` (ADR-0005), so
+ * both notes live per tab in `sessionStorage`; neither is a secret.
  */
 
 /** One automatic attempt per tab; a second one would repeat a refusal the person already has. */
@@ -16,12 +11,8 @@ const SPENT_KEY = 'opaa.oidc.silentSignInSpent'
 const FLOW_KEY = 'opaa.oidc.silentSignInFlow'
 
 /**
- * The stand-in for a note that could not be written. A storage that answers reads and refuses
- * writes is a state of its own - a full quota, a browser set to block site data - and it is not
- * the same as one that throws on every call: reading it back would say "not spent" forever. The
- * sign-in page would then wait on a redirect that already failed, every tile disabled and no way
- * on. Set only where the write really did not stick, so the written note stays the single source
- * of truth everywhere else.
+ * Stand-in for a note whose write did not stick (full quota, blocked site data): reading storage
+ * would say "not spent" forever and leave the sign-in page waiting. Set only on a failed write.
  */
 let spentWithoutStorage = false
 
@@ -45,10 +36,8 @@ function write(key: string, set: boolean): boolean {
 }
 
 /**
- * Spends this tab's one automatic attempt. Every sign-in of this tab does so, whether it started
- * automatically or by a click: once a person has begun a sign-in, coming back to the sign-in page
- * must show them that page - with its error, its other providers, its local mask - instead of
- * sending them off again.
+ * Spends this tab's one automatic attempt; every sign-in does, so returning to the sign-in page
+ * shows it instead of redirecting again.
  */
 export function spendSilentSignIn(): void {
   if (!write(SPENT_KEY, true)) spentWithoutStorage = true
@@ -71,13 +60,9 @@ export function clearSilentSignInFlow(): void {
 }
 
 /**
- * Whether the provider turned the authorization request down, as opposed to something going wrong
- * on the way there: oidc-client-ts reports a refusal as an `ErrorResponse` carrying the OAuth error
- * code. A `prompt=none` request without a session to reuse is answered with `login_required`,
- * `interaction_required`, `consent_required` or `account_selection_required` (OIDC Core 3.1.2.6);
- * any other code a provider may return - a client it does not know, a redirect URI it does not
- * accept - is the same kind of answer and reads the same way to the person: an attempt they never
- * asked for, and a sign-in page that simply stands there.
+ * Whether the provider refused the authorization request (an `ErrorResponse` with OAuth error
+ * code, e.g. `login_required`, OIDC Core 3.1.2.6) rather than something failing on the way. Any
+ * code reads the same to the person.
  */
 export function isAuthorizationRefusal(err: unknown): boolean {
   return authorizationErrorCode(err) !== null

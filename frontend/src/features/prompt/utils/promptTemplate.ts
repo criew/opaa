@@ -1,10 +1,9 @@
 import type { PromptVariable, PromptVariableType } from '@/shared/api/types'
 
 /**
- * The variable syntax of a prompt text, mirroring the backend's `PromptTemplate`: a placeholder
- * is `{{name}}` - a letter first, then letters, digits and underscores; blanks inside the braces are tolerated and a system
- * variable is recognised in any case, both normalised by the server on saving. Any other `{{…}}`
- * is invalid rather than text. The client checks are a courtesy before saving; the server decides.
+ * The variable syntax, the same as the backend's `PromptTemplate`: `{{name}}` with a letter first,
+ * then letters, digits and underscores; the server normalises blanks and system variable case. Any
+ * other `{{…}}` is invalid. The server decides; the client checks are a courtesy.
  */
 export const SYSTEM_VARIABLES = ['CURRENT_DATE', 'USER_NAME'] as const
 
@@ -72,9 +71,8 @@ export function defaultVariable(name: string): PromptVariable {
 }
 
 /**
- * The definitions the text needs, in order of use: an existing definition where one is known,
- * otherwise `defaultVariable`. Definitions the text no longer uses drop out - the server refuses
- * them, and keeping them in `known` lets a re-typed placeholder get its settings back.
+ * The definitions the text needs, in order of use: a known definition, else `defaultVariable`.
+ * Unused definitions drop out; keeping them in `known` lets a re-typed placeholder get them back.
  */
 export function variablesForText(
   text: string,
@@ -236,9 +234,9 @@ export interface PromptResolution {
 }
 
 /**
- * The text with every placeholder replaced - the one resolution behind both the editor's preview
- * and the chat's insertion: own variables by their values, a date as `TT.MM.JJJJ`, `{{CURRENT_DATE}}`
- * by the day and `{{USER_NAME}}` by the person's name. An invalid placeholder stays as written.
+ * The text with every placeholder replaced, for preview and insertion alike: own variables by
+ * their values (dates as `TT.MM.JJJJ`), `{{CURRENT_DATE}}` by the day, `{{USER_NAME}}` by the
+ * name. An invalid placeholder stays as written.
  */
 export function resolvePromptText(
   text: string,

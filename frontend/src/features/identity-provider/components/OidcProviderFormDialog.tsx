@@ -13,6 +13,7 @@ import { useRecentLoginGate } from '@/shared/session/useRecentLoginGate'
 import { fontSize } from '@/shared/theme/tokens'
 import FormDialog from '@/shared/ui/dialog/FormDialog'
 import ConnectionTestButton from '@/shared/ui/settings/ConnectionTestButton'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 export const ISSUER_HELP_TEXT =
   'Die Issuer-URI, wie der Anbieter sie in seinen Tokens prägt (bei Keycloak die Realm-Adresse). ' +
@@ -115,11 +116,9 @@ interface OidcProviderFormDialogProps {
 }
 
 /**
- * Creation and editing of an identity provider (ADR-0025) in two sections: the
- * connection (what the provider is) and the claim mapping (what OPAA reads from its tokens). No
- * secret field on purpose - the SPA is a public client with PKCE. Setting a roles claim needs an
- * explicit confirmation, because it hands the system roles to the provider (ADR-0025,
- * Entscheidung 4).
+ * Creation and editing of an identity provider (ADR-0025): connection and claim mapping. No
+ * secret field, the SPA is a public client with PKCE. A roles claim needs explicit confirmation
+ * (ADR-0025, Entscheidung 4).
  */
 export default function OidcProviderFormDialog({
   open,
@@ -130,8 +129,7 @@ export default function OidcProviderFormDialog({
   const createNewProvider = useOidcProviderStore((s) => s.createNewProvider)
   const updateExistingProvider = useOidcProviderStore((s) => s.updateExistingProvider)
 
-  // Seeded once per mount: the page remounts the dialog (a fresh `key`) for every opening, so a
-  // reopened dialog never carries the previous draft, error or test result along.
+  // Seeded once per mount; the page remounts the dialog for every opening.
   const [draft, setDraft] = useState<OidcProviderDraft>(() =>
     provider ? draftFromProvider(provider) : emptyDraft(),
   )
@@ -169,7 +167,7 @@ export default function OidcProviderFormDialog({
     } catch (err) {
       setTestResult({
         success: false,
-        message: err instanceof Error ? err.message : 'Verbindungstest fehlgeschlagen',
+        message: errorMessage(err, 'Verbindungstest fehlgeschlagen'),
       })
     } finally {
       setTesting(false)
@@ -189,7 +187,7 @@ export default function OidcProviderFormDialog({
     } catch (err) {
       const refused = gate.refusal(err, () => void save(true), afterConfirmation)
       if (refused === null) {
-        setError(err instanceof Error ? err.message : 'Anbieter konnte nicht gespeichert werden')
+        setError(errorMessage(err, 'Anbieter konnte nicht gespeichert werden'))
       } else if (refused) {
         setError(refused)
       }

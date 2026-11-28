@@ -46,12 +46,9 @@ function refusalOf(frame: HTMLIFrameElement): DownloadRefusal {
 }
 
 /**
- * Hands the ticket to the browser as a native form submission into a hidden frame, so the ZIP
- * streams straight to the download manager and a refusal does not replace the application. The
- * frame stays in the document: removing it could end a running download. A ZIP never loads into
- * the frame; a `load` therefore means a refusal, reported to `onRefused`. Whether a started
- * download completed or broke off the page learns only from the status. Returns a function that
- * stops listening.
+ * Submits the ticket natively into a hidden frame so the ZIP streams to the download manager. The
+ * frame stays (removing it could end a download); a ZIP never loads into it, so a `load` is a
+ * refusal reported to `onRefused`. Returns a function that stops listening.
  */
 export function submitSelfDisclosureDownload(
   ticket: string,

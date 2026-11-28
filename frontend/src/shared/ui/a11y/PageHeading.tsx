@@ -21,10 +21,8 @@ interface PageHeadingProps {
 }
 
 /**
- * The one <h1> of a page. Sets the document title and takes focus when it mounts after a route
- * change: AppShell moves focus to <main> on navigation, and a heading that renders later (async
- * data) pulls it from there so screen readers announce the new page by its title - or hands it to
- * the page's arrival focus target, if it marks one.
+ * The page's one <h1>: sets the document title and, mounting after a route change, takes focus
+ * from <main> (or hands it to the page's arrival target) so the new page is announced.
  */
 export default function PageHeading({
   title,

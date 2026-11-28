@@ -4,11 +4,9 @@ import { authClient, retryAfterSecondsOf } from '@/shared/session/authApi'
 import { LinkInvalidError, RateLimitedError } from './selfServiceApi'
 
 /**
- * The two public endpoints of a handover (ADR-0033, Entscheidung 12). They run on {@link
- * authClient}, which carries no interceptor and therefore **no** `Authorization` header: a provider
- * token in the header would be provisioned into a new account by the backend's filter chain before
- * the endpoint runs - the one thing the redemption has to find absent. The provider's token travels
- * in the body of {@link redeemHandover} and nowhere else.
+ * The public handover endpoints (ADR-0033, Entscheidung 12), on {@link authClient} without an
+ * `Authorization` header: the backend would provision a header token into a new account before
+ * the endpoint runs. The provider token travels only in the body of {@link redeemHandover}.
  */
 const HANDOVER_BASE = '/v1/auth/local/handover'
 

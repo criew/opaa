@@ -1,15 +1,9 @@
-import { useState } from 'react'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import SectionHead from '@/shared/ui/SectionHead'
-import {
-  SubjectFormRow,
-  USER_CHOICE_MISSING,
-  UserPicker,
-  useRequiredChoice,
-} from '@/features/principal'
+import StewardAppointRow from './StewardAppointRow'
 import type { UserSummary } from '@/shared/api/types'
 import { fontSize } from '@/shared/theme/tokens'
 
@@ -29,8 +23,7 @@ function nameOf(user: UserSummary): string {
 }
 
 /**
- * The stewards of a new group - like the „Verantwortlich“ section when
- * editing, only as a draft: appointing and removing take effect only with „Anlegen“.
+ * The stewards of a new group as a draft: appointing and removing take effect only with „Anlegen“.
  */
 export default function InitialStewardsSection({
   stewards,
@@ -38,15 +31,6 @@ export default function InitialStewardsSection({
   currentUserId,
   canRemoveSelf,
 }: InitialStewardsSectionProps) {
-  const [selected, setSelected] = useState<UserSummary | null>(null)
-  const choice = useRequiredChoice(USER_CHOICE_MISSING)
-
-  function add() {
-    if (!choice.check(Boolean(selected)) || !selected) return
-    onChange([...stewards, selected])
-    setSelected(null)
-  }
-
   return (
     <Box>
       <SectionHead>Verantwortlich</SectionHead>
@@ -86,30 +70,13 @@ export default function InitialStewardsSection({
             </Box>
           )
         })}
-        <Box sx={{ pt: 1 }}>
-          <SubjectFormRow
-            picker={
-              <UserPicker
-                ariaLabel="Verantwortliche Person"
-                placeholder="Person suchen …"
-                value={selected}
-                onChange={(next) => {
-                  choice.clear()
-                  setSelected(next)
-                }}
-                errorText={choice.errorText}
-                inputRef={choice.inputRef}
-                grow
-                excludedUserIds={stewards.map((steward) => steward.id)}
-              />
-            }
-            action={
-              <Button variant="outlined" onClick={add}>
-                Als verantwortlich benennen
-              </Button>
-            }
-          />
-        </Box>
+        <StewardAppointRow
+          excludedUserIds={stewards.map((steward) => steward.id)}
+          onAppoint={(selected) => {
+            onChange([...stewards, selected])
+            return true
+          }}
+        />
       </Stack>
     </Box>
   )

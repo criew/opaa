@@ -1,11 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 
 /**
- * The error of one required wizard field: „Weiter“ stays active, and a missing answer shows its
- * message at the field and moves the focus into it (guidelines 5.15). `check` returns whether the
- * answer is there; `fail` sets an error from elsewhere (the server's message, say), also when the
- * field only mounts with the next render after a step change - the focus follows once it is there.
- * The error clears as soon as a check passes or `clear` is called.
+ * The error of one required wizard field (guidelines 5.15): `check` reports and focuses a missing
+ * answer, `fail` sets an external error (focus follows once the field mounts). Clears on a passing
+ * check or `clear`.
  */
 export function useFieldError<T extends HTMLElement = HTMLInputElement>(message: string) {
   const ref = useRef<T>(null)

@@ -25,10 +25,8 @@ export interface SecretDialogProps {
 }
 
 /**
- * The one exception among the views (guidelines 5.6): a dialog that shows a secret exactly once
- * (a token, a generated password, a setup link). It has no ✕ and ignores Escape and a click
- * beside it, so the secret is not lost by accident; its footer carries „Kopieren“ (secondary)
- * and „Schließen“ (primary).
+ * Shows a secret exactly once (guidelines 5.6): no ✕, ignores Escape and backdrop clicks;
+ * footer „Kopieren“ and „Schließen“.
  */
 export default function SecretDialog({
   open = true,

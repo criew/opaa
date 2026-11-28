@@ -28,7 +28,7 @@ export const sharePointSource: SourceRegistration = {
     },
     isDirty: (values: SharePointSourceValues) =>
       values.libraries.length > 0 || values.sites.length > 0,
-    // ADR-0047: only a profile signs in; the library holds no secret
+    // ADR-0047: only a profile signs in; the library holds no secret.
     toPayload: sharePointPayloadOf,
     scopeNoteId: 'sharepoint-sharing-consequence',
     fullSyncRhythm: true,

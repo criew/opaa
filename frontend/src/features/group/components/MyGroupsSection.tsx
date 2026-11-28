@@ -36,6 +36,7 @@ import EmptyState from '@/shared/ui/states/EmptyState'
 import LoadError from '@/shared/ui/states/LoadError'
 import LoadingState from '@/shared/ui/states/LoadingState'
 import { fontSize, readingWidth } from '@/shared/theme/tokens'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 function StewardedGroupCard({ group }: { group: GroupListResponse }) {
   const currentUserId = useAuthStore((s) => s.user?.id)
@@ -76,7 +77,7 @@ function StewardedGroupCard({ group }: { group: GroupListResponse }) {
     try {
       await action()
     } catch (err) {
-      setError(err instanceof Error ? err.message : fallback)
+      setError(errorMessage(err, fallback))
     }
   }
 
@@ -316,10 +317,9 @@ function StewardedGroupCard({ group }: { group: GroupListResponse }) {
 }
 
 /**
- * „Meine Gruppen" (ADR-0036 Entscheidung 4): the internal groups the own account is
- * responsible for — with the visible way out „Verantwortung abgeben". Creating requires the
- * creation right „Interne Gruppen anlegen"; if it is missing, the page explains that instead of
- * hiding the button.
+ * „Meine Gruppen" (ADR-0036 Entscheidung 4): the internal groups the own account is responsible
+ * for, with the way out „Verantwortung abgeben". Without the right „Interne Gruppen anlegen" the
+ * page explains that instead of hiding the button.
  */
 export default function MyGroupsSection() {
   const groups = useGroupStore((s) => s.groups)
@@ -349,8 +349,7 @@ export default function MyGroupsSection() {
           Gruppen, für die Sie verantwortlich sind. Sie pflegen deren Mitglieder, geben sie zur
           Verwendung frei und geben die Verantwortung ab, wenn Sie die Aufgabe wechseln.
         </Typography>
-        {/* Handing over responsibility is a step of its own (ADR-0036, Entscheidung 4/10): no
-           automatism, but a visible way out on a change of duties. */}
+        {/* Handing over responsibility is an explicit step (ADR-0036, Entscheidung 4/10). */}
         <Button variant="outlined" disabled={!currentUser} onClick={() => setHandoverOpen(true)}>
           Verantwortung und Eigentum abgeben
         </Button>

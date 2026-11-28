@@ -20,9 +20,8 @@ interface LibraryScheduleFormProps {
 }
 
 /**
- * The one Zeitplan-Formular of a connector library - fixed interval steps, stored by
- * the backend as a cron expression (LibraryScheduleCodec); free cron entry is deliberately not part
- * of this surface. Shared by the Bearbeiten-Weg of the Reiter „Quelle" and the Anlage-Assistent.
+ * The Zeitplan form of a connector library: fixed interval steps, stored as a cron expression
+ * (LibraryScheduleCodec), no free cron entry. Shared by the Reiter „Quelle" and the wizard.
  */
 export default function LibraryScheduleForm({
   idPrefix,

@@ -96,9 +96,8 @@ import {
 const ADMIN_SECTIONS = [
   { label: 'Allgemein & Branding', to: '/admin/branding' },
   { label: 'Einstellungen übertragen', to: '/admin/settings-transfer' },
-  // „Benutzer & Gruppen" as two entries instead of tabs on one page: the
-  // secondary column *is* the area navigation, and a pair of tabs above it would be a second
-  // navigation for the same decision. Every target thus stays directly linkable.
+  // Two entries instead of tabs: the secondary column is the area navigation, and each target
+  // stays directly linkable.
   { label: 'Benutzer', to: '/admin/users' },
   { label: 'Gruppen', to: '/admin/groups' },
   { label: 'Anlegerechte', to: '/admin/capabilities' },

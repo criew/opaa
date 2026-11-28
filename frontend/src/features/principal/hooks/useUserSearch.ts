@@ -1,12 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { getUserSummaries } from '../api/userApi'
 import type { UserSummary } from '@/shared/api/types'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 const SEARCH_DEBOUNCE_MS = 300
-// Mirrors UserService#searchInOrganization's own minimum (backend/src/main/java/io/opaa/auth/
-// UserService.java) - kept in sync manually since the two run in different languages/processes;
-// a query shorter than this never leaves the browser, sparing a request the backend would answer
-// with an empty list anyway.
+// Must match the minimum of UserService#searchInOrganization; shorter queries are not sent.
 const MIN_QUERY_LENGTH = 2
 
 interface UseUserSearchResult {
@@ -18,26 +16,9 @@ interface UseUserSearchResult {
 }
 
 /**
- * Debounced, server-side user search backing the member/grant pickers - `UserPicker` and
- * `SubjectPicker`.
- *
- * `GET /v1/users` requires a query (min. `MIN_QUERY_LENGTH`
- * characters) and caps its result server-side - it does not answer an unqualified "list
- * everyone" call on a picker mount, so this hook only issues a request once the caller has
- * typed enough, debounced so each keystroke does not fire its own request.
- *
- * `isLoading` and `error` are tracked separately - opening the picker and
- * acting immediately (before the in-flight request settles) is "still loading", not "failed to
- * load"; only a request that actually rejects sets `error`. A caller that only checked "the list
- * is empty" could not tell the two apart and showed a misleading permanent-looking failure message
- * for what was really just the network round trip.
- *
- * `setQuery` is invoked from the caller's `onInputChange` handler (an event, not an effect) and
- * kicks off the debounce/fetch itself - the same pattern `LibraryDetailPage#handleSearchChange`
- * already uses, and deliberately not a `useEffect` keyed on `query`: `react-hooks/set-state-in-
- * effect` flags exactly that shape (a `setState` called synchronously in an effect body ahead of
- * the actual async work), and there is nothing here for a `useEffect` to synchronize with an
- * external system on mount - every state change already originates from a discrete input event.
+ * Debounced, server-side user search for `UserPicker` and `SubjectPicker`; requests start only
+ * from `MIN_QUERY_LENGTH` characters. `isLoading` and `error` are separate: only a rejected
+ * request sets `error`. `setQuery` is called from the input event and starts the debounce itself.
  */
 export function useUserSearch(): UseUserSearchResult {
   const [query, setQueryState] = useState('')
@@ -45,9 +26,7 @@ export function useUserSearch(): UseUserSearchResult {
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const debounceRef = useRef<ReturnType<typeof setTimeout>>(undefined)
-  // Distinguishes the most recently issued request from an earlier, still in-flight one - without
-  // this, a slow response for an earlier keystroke could overwrite the result of a faster response
-  // for a later one, flashing stale options in as the caller keeps typing.
+  // Only the latest request may write its result; a slower earlier answer is dropped.
   const requestIdRef = useRef(0)
 
   useEffect(() => {
@@ -81,7 +60,7 @@ export function useUserSearch(): UseUserSearchResult {
           if (requestIdRef.current !== requestId) return
           setUsers([])
           setIsLoading(false)
-          setError(err instanceof Error ? err.message : 'Die Nutzersuche ist fehlgeschlagen.')
+          setError(errorMessage(err, 'Die Nutzersuche ist fehlgeschlagen.'))
         })
     }, SEARCH_DEBOUNCE_MS)
   }

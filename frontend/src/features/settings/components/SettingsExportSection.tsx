@@ -9,6 +9,7 @@ import PageSection from '@/shared/ui/PageSection'
 import { exportSettings } from '../api/settingsApi'
 import { downloadSettings, settingsFileName } from '../utils/settingsFile'
 import { contentWidth } from '@/shared/theme/tokens'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 /** Saves every setting of the installation as one JSON file, without secrets. */
 export default function SettingsExportSection() {
@@ -23,9 +24,7 @@ export default function SettingsExportSection() {
       downloadSettings(document, settingsFileName(new Date()))
       notify('Die Einstellungen wurden exportiert.', 'success')
     } catch (err: unknown) {
-      setError(
-        err instanceof Error ? err.message : 'Die Einstellungen konnten nicht exportiert werden.',
-      )
+      setError(errorMessage(err, 'Die Einstellungen konnten nicht exportiert werden.'))
     } finally {
       setBusy(false)
     }

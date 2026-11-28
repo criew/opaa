@@ -7,8 +7,8 @@ import { fontSize } from '@/shared/theme/tokens'
 import { formatDate } from '@/shared/utils/formatDate'
 
 /**
- * Fixed row geometry, so the frame height follows from the member count alone. The values hold
- * for the default font size; with a larger font the frame scrolls, which is intended.
+ * Fixed row geometry, so the frame height follows from the member count alone (default font size;
+ * with a larger font the frame scrolls).
  */
 const HEAD_HEIGHT = 37
 const ROW_HEIGHT = 41
@@ -43,10 +43,9 @@ interface GroupMembersTableProps {
 }
 
 /**
- * The members of a group as a table: alphabetical, with a fixed header row in a
- * scrollable frame, with a filter field for every group with members - internal and external
- * alike. The list is complete; filtering happens in the browser. Frame and result row keep
- * their height while filtering, so that the dialog does not jump.
+ * The members of a group as a table: alphabetical, with a fixed header in a scrollable frame and a
+ * browser-side filter. Frame and result row keep their height while filtering, so the dialog does
+ * not jump.
  */
 export default function GroupMembersTable({ members, onRemove }: GroupMembersTableProps) {
   const [filter, setFilter] = useState('')
@@ -114,8 +113,7 @@ export default function GroupMembersTable({ members, onRemove }: GroupMembersTab
             : undefined
         }
       />
-      {/* The total stands in the dialog title; only a filtered view needs its own count. The line
-          keeps its place while empty, so typing the first letter does not push the dialog. */}
+      {/* Only a filtered view shows a count; the line keeps its place while empty. */}
       {members.length > 0 && (
         <Typography
           aria-live="polite"

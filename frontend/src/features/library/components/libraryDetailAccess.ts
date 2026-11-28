@@ -9,8 +9,7 @@ export function canDeleteLibrary(role: AssetRole | undefined): boolean {
   return role === 'OWNER'
 }
 
-// ADR-0018, Entscheidung 2: whoever is at least EDITOR on the library may trigger it - the same
-// threshold as for uploading and deleting documents.
+// ADR-0018, Entscheidung 2: from EDITOR on, like uploading and deleting documents.
 export function canManageDocuments(role: AssetRole | undefined): boolean {
   return role === 'EDITOR' || role === 'MANAGER' || role === 'OWNER'
 }
@@ -23,10 +22,9 @@ export function formatIndexedAt(indexedAt: string | null | undefined): string {
 export type LibraryDetailTab = 'dokumente' | 'quelle' | 'metadaten' | 'freigaben' | 'zuordnungen'
 
 /**
- * The area named by `?tab=`. Every role sees every area, so only the source area can be missing -
- * an UPLOAD library has no source - and the metadata area, while the installation has switched
- * metadata off (ADR-0044). An unknown or retired value (such as
- * „indizierung" and „verwaltung") falls back to the documents.
+ * The area named by `?tab=`. Only the source area (not for UPLOAD) and the metadata area (when
+ * metadata is off, ADR-0044) can be missing; an unknown or retired value falls back to the
+ * documents.
  */
 export function resolveTab(
   requested: string | null,

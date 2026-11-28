@@ -21,6 +21,7 @@ import { notify } from '@/shared/stores/notificationStore'
 import FormDialog from '@/shared/ui/dialog/FormDialog'
 import LoadError from '@/shared/ui/states/LoadError'
 import LoadingState from '@/shared/ui/states/LoadingState'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 interface Loaded {
   requirement: ConnectorProfileRequirementResponse | null
@@ -68,7 +69,7 @@ export default function ProfileRequirementDialog({
         if (cancelled) return
         setLoaded({
           requirement: null,
-          error: err instanceof Error ? err.message : 'Die Angaben konnten nicht geladen werden.',
+          error: errorMessage(err, 'Die Angaben konnten nicht geladen werden.'),
         })
       })
     return () => {
@@ -100,7 +101,7 @@ export default function ProfileRequirementDialog({
       onChanged()
       onClose()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Die Einstellung ließ sich nicht speichern.')
+      setError(errorMessage(err, 'Die Einstellung ließ sich nicht speichern.'))
     } finally {
       setSubmitting(false)
     }

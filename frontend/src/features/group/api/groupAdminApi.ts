@@ -1,5 +1,5 @@
 import type { GroupKind, GroupOrigin, GroupPageResponse, GroupState } from '@/shared/api/types'
-import { apiClient, normalizeError } from '@/shared/api/api'
+import { apiClient, apiRequest } from '@/shared/api/api'
 
 /** The sort fields of the group list, as the server allow-lists them. */
 export type GroupSortField = 'name' | 'kind' | 'origin' | 'memberCount' | 'state' | 'createdAt'
@@ -35,12 +35,7 @@ function queryString(query: GroupListQuery): string {
 }
 
 export async function listGroupPage(query: GroupListQuery): Promise<GroupPageResponse> {
-  try {
-    const { data } = await apiClient.get<GroupPageResponse>(
-      `/v1/admin/groups/page?${queryString(query)}`,
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() =>
+    apiClient.get<GroupPageResponse>(`/v1/admin/groups/page?${queryString(query)}`),
+  )
 }

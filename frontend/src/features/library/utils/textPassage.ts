@@ -1,11 +1,9 @@
 import type { ChunkAnchor } from '@/shared/api/types'
 
 /**
- * Finds a chunk's anchor quotes in rendered text (the Markdown/plain text preview) and returns
- * them as a DOM Range. Only letters and digits are compared, case-insensitively: the quotes come
- * from the Markdown source, the preview shows it rendered, so markup, list bullets, table rules and
- * invisible format characters must not count. What the renderer may show or drop - link targets,
- * ordered-list numbers, a code fence's language - is tried both ways.
+ * Finds a chunk's anchor quotes in rendered text (Markdown/plain text preview) as a DOM Range.
+ * Only letters and digits are compared, case-insensitively, as the quotes come from the source and
+ * markup must not count; what the renderer may show or drop is tried both ways.
  */
 
 const IGNORED = /[\s\p{P}\p{S}\p{Cf}]/u
@@ -101,7 +99,7 @@ export function passageRange(root: Node, anchor: ChunkAnchor | null | undefined)
   const last = positions[(end > start.start ? end : start.end) - 1]
   const range = root.ownerDocument!.createRange()
   range.setStart(positions[start.start].node, positions[start.start].offset)
-  // the passage's closing punctuation is not compared but belongs to it
+  // The closing punctuation is not compared but belongs to the passage.
   let endOffset = last.offset + 1
   const tail = last.node.nodeValue ?? ''
   while (endOffset < tail.length && /\p{P}/u.test(tail[endOffset])) endOffset++

@@ -36,12 +36,8 @@ interface MarkdownRendererProps {
   /** Fires with every footnote number a clicked marker covers - a range like "3–4" covers two
    *  Belege, all of which the Belegfenster marks. */
   onCitationClick?: (numbers: number[]) => void
-  /** `content` here is a chat answer the backend generated with its own
-   *  `【source: …】` marker syntax baked in, which the default behaviour above resolves into
-   *  footnotes (or silently strips when no `citations` index matches). A document's own original
-   *  content is neither - a coincidental `【…】` run in the source text is part of what was
-   *  indexed, not a citation marker, so silently mutating it in DocumentTextPreviewDialog would be
-   *  wrong. Set to render `content` completely unprocessed by the citation-marker logic. */
+  /** Renders `content` untouched by the citation-marker logic: for a document's original text,
+   *  where a `【…】` run is content, not a backend marker. */
   preserveCitationMarkers?: boolean
   /** Reading text of the chat: paragraphs and list items one type step up (16 px, guidelines 3.2). */
   reading?: boolean
@@ -50,10 +46,8 @@ interface MarkdownRendererProps {
 const CITATION_RE = new RegExp(CLAIMED_MARKER_RE.source)
 
 /**
- * Every citation marker becomes a footnote mark - the same tinted circle EvidenceFooter shows.
- * Hovering names the cited document, clicking opens the Belegfenster at the Belege it covers.
- * Markers without a resolved number (no citations passed, or an unknown key) are stripped rather
- * than shown raw.
+ * Every citation marker becomes a footnote mark like EvidenceFooter's: hover names the document,
+ * click opens the Belegfenster. Unresolved markers are stripped, never shown raw.
  */
 interface ResolvedCitation {
   number: number
@@ -211,9 +205,7 @@ function makeProcessChildren(
   preserveCitationMarkers: boolean,
 ) {
   return function processChildren(children: React.ReactNode): React.ReactNode {
-    // A document preview's own content is not a chat answer - a
-    // coincidental `【…】` run is part of what was indexed, not a citation marker to resolve or
-    // strip.
+    // A document's own content: a `【…】` run is content, not a citation marker.
     if (preserveCitationMarkers) {
       return children
     }
@@ -255,9 +247,8 @@ function makeComponents(
   reading: boolean,
 ): Components {
   const textSx = reading ? { fontSize: fontSize.title } : {}
-  // The element level comes from rehypeNormalizeHeadings (per-message rank compression
-  // starting at h2); the visual variant keeps following the ORIGINAL Markdown level, carried in
-  // MD_LEVEL_PROPERTY - "## Zusammenfassung" looks exactly as before, whatever element it gets.
+  // The element level comes from rehypeNormalizeHeadings; the visual variant follows the original
+  // Markdown level in MD_LEVEL_PROPERTY.
   const VARIANT_BY_MD_LEVEL: Record<string, React.ComponentProps<typeof Typography>['variant']> = {
     '1': 'h5',
     '2': 'h6',

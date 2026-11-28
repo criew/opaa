@@ -12,6 +12,7 @@ import PageSection from '@/shared/ui/PageSection'
 import { contentWidth, formWidth } from '@/shared/theme/tokens'
 import LoadError from '@/shared/ui/states/LoadError'
 import LoadingState from '@/shared/ui/states/LoadingState'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 const MIN_DAYS = 1
 const MAX_DAYS = 365
@@ -66,8 +67,7 @@ function RhythmRow({ rhythm, onSaved }: RhythmRowProps) {
       )
       return true
     } catch (err: unknown) {
-      const message =
-        err instanceof Error ? err.message : 'Der Rhythmus konnte nicht gespeichert werden.'
+      const message = errorMessage(err, 'Der Rhythmus konnte nicht gespeichert werden.')
       setSaveError(message)
       notify(`Rhythmus von ${name} nicht gespeichert: ${message}`, 'error')
       return false

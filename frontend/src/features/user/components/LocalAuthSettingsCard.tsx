@@ -230,9 +230,8 @@ interface LinkFlowSwitchProps {
 }
 
 /**
- * One of the two switches that need a link. Without `OPAA_PUBLIC_BASE_URL` it is disabled
- * and says why (ADR-0033, Entscheidung 10) - the tooltip appears only then, so that it does not
- * hang on the control as an empty `aria-label`.
+ * One of the two switches that need a link: disabled without `OPAA_PUBLIC_BASE_URL`, with the
+ * reason as tooltip (ADR-0033, Entscheidung 10); otherwise no tooltip, so no empty `aria-label`.
  */
 function LinkFlowSwitch({
   label,
@@ -272,11 +271,7 @@ function LinkFlowSwitch({
   )
 }
 
-/**
- * Why a switched-on flow is still not reachable right now.
- * A switch that shows „ein" although the backend reports the flow as switched off would be
- * false information; the sentence does not change the stored value.
- */
+/** Why a switched-on flow is still not reachable; does not change the stored value. */
 function ineffectiveReason(settings: LocalAuthSettingsResponse, domains?: string[]): string | null {
   if (!settings.publicBaseUrlConfigured) {
     return 'Derzeit nicht erreichbar: ohne OPAA_PUBLIC_BASE_URL meldet das Backend den Fluss als abgeschaltet.'
@@ -291,13 +286,9 @@ function ineffectiveReason(settings: LocalAuthSettingsResponse, domains?: string
 }
 
 /**
- * The head card of the user management (ADR-0033 Entscheidungen 4 and 10): the three
- * switches of the local login with their consequences and preconditions, the rules and
- * periods, and the state of mail sending – because invitation and reset work only as
- * link handover without it.
- *
- * The switches take effect at once (one PUT per toggle), the rules below via „Speichern": a
- * half-typed number must not be saved with a click on a switch.
+ * The head card of the user management (ADR-0033 Entscheidungen 4 and 10): the three switches of
+ * the local login, the rules and periods, and the state of mail sending. Switches take effect at
+ * once (one PUT per toggle), the rules via „Speichern".
  */
 export default function LocalAuthSettingsCard() {
   const settings = useUserAdminStore((s) => s.settings)
@@ -308,9 +299,8 @@ export default function LocalAuthSettingsCard() {
   const saveSettings = useUserAdminStore((s) => s.saveSettings)
 
   /**
-   * `null` means „follow the server": the rules are derived from the response until someone
-   * touches a field. Derived while rendering instead of mirrored in an effect – and back to
-   * `null` after every save, so that the form shows what was actually saved.
+   * `null` follows the server: the rules derive from the response until a field is touched, and
+   * return to `null` after every save so the form shows what was saved.
    */
   const [edited, setEdited] = useState<RulesDraft | null>(null)
   // A switch reports beside the switches, the rules form under its footer (guidelines 5.16).
@@ -343,10 +333,7 @@ export default function LocalAuthSettingsCard() {
 
   const domains = parseDomains(draft.domains)
 
-  /**
-   * `discardDraft` only where the draft was actually saved (re-check N4): a
-   * switch click would otherwise silently discard what someone had just typed into the rules.
-   */
+  /** `discardDraft` only where the draft was saved, so a switch click keeps typed rules. */
   async function persist(
     request: LocalAuthSettingsUpdateRequest,
     success: (saved: LocalAuthSettingsResponse) => string,
@@ -378,11 +365,8 @@ export default function LocalAuthSettingsCard() {
   }
 
   /**
-   * A switch click saves the **server state** plus its own change – never the draft
-   * of the rules below: a half-typed number would otherwise be
-   * saved along, and an empty field would let the switch silently fail validation as `NaN`.
-   * `overrides` may carry the domain list – it is the precondition of the
-   * self-registration switch and thus belongs to exactly this action.
+   * A switch click saves the **server state** plus its own change, never the rules draft.
+   * `overrides` may carry the domain list, the precondition of the self-registration switch.
    */
   function saveSwitch(
     overrides: Partial<LocalAuthSettingsUpdateRequest>,
@@ -431,8 +415,7 @@ export default function LocalAuthSettingsCard() {
       return
     }
     saveSwitch(
-      // The domain list travels along **only when switching on** (re-check N1): when switching off
-      // it would be no part of the action, and a half-typed entry would be saved along.
+      // The domain list travels only when switching on.
       next
         ? { selfRegistrationEnabled: true, selfRegistrationAllowedDomains: domains }
         : { selfRegistrationEnabled: false },

@@ -19,6 +19,7 @@ import {
 } from '../api/promptLibraryApi'
 import { currentSessionEpoch, isStaleSessionEpoch } from '@/shared/session/sessionEpoch'
 import { registerSessionStore } from '@/shared/session/resettableStores'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 interface PromptLibraryState {
   libraries: PromptLibraryResponse[]
@@ -54,9 +55,8 @@ function byListOrder(list: PromptResponse[]): PromptResponse[] {
 }
 
 /**
- * Prompt libraries and their prompts, cached per session. Every write reloads what it changes
- * from the server, so the list's `promptCount` and the detail view never disagree with the
- * server's answer. Grants are not held here - they live in `grantStore` like every asset's.
+ * Prompt libraries and their prompts, cached per session. Every write reloads what it changes, so
+ * `promptCount` and the detail view match the server. Grants live in `grantStore`.
  */
 export const usePromptLibraryStore = create<PromptLibraryState>((set, get) => ({
   libraries: [],
@@ -86,8 +86,7 @@ export const usePromptLibraryStore = create<PromptLibraryState>((set, get) => ({
     } catch (err) {
       if (isStaleSessionEpoch(sessionEpoch)) return
       set({
-        error:
-          err instanceof Error ? err.message : 'Prompt-Bibliotheken konnten nicht geladen werden',
+        error: errorMessage(err, 'Prompt-Bibliotheken konnten nicht geladen werden'),
         isLoading: false,
       })
     }
@@ -102,7 +101,7 @@ export const usePromptLibraryStore = create<PromptLibraryState>((set, get) => ({
     } catch (err) {
       if (isStaleSessionEpoch(sessionEpoch)) return
       set({
-        error: err instanceof Error ? err.message : 'Prompt-Bibliothek konnte nicht geladen werden',
+        error: errorMessage(err, 'Prompt-Bibliothek konnte nicht geladen werden'),
       })
     }
   },
@@ -152,8 +151,7 @@ export const usePromptLibraryStore = create<PromptLibraryState>((set, get) => ({
       set({
         promptsErrorByLibrary: {
           ...get().promptsErrorByLibrary,
-          [promptLibraryId]:
-            err instanceof Error ? err.message : 'Prompts konnten nicht geladen werden',
+          [promptLibraryId]: errorMessage(err, 'Prompts konnten nicht geladen werden'),
         },
       })
     }

@@ -35,10 +35,8 @@ export function citationMarkColors(theme: Theme): CitationMarkColors {
 }
 
 /**
- * The footnote mark: a digit (or range, "+n") in a tinted accent circle that widens to a pill.
- * One look for the marks in the answer text and in EvidenceFooter's "Belege anzeigen", so the
- * reader sees they point at the same Belege. The tint is opaque, so a mark overlapping its
- * neighbour covers it instead of blending into it.
+ * The footnote mark: digit, range or "+n" in an opaque tinted accent circle widening to a pill;
+ * the same look in answer text and EvidenceFooter.
  */
 export function citationMarkSx(theme: Theme, size: number) {
   const { tint, text } = citationMarkColors(theme)

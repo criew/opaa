@@ -22,6 +22,7 @@ import { useErrorTitle } from './serviceAccountHooks'
 import { VALUE_ONCE_HINT, formatDate } from './serviceAccountLabels'
 import FormDialog from '@/shared/ui/dialog/FormDialog'
 import SecretDialog from '@/shared/ui/dialog/SecretDialog'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 export const CONFIRM_PURPOSE =
   'Ein Token eines Dienstkontos wirkt über diese Sitzung hinaus. Bevor Sie es ausstellen, ' +
@@ -141,7 +142,7 @@ function TokenDialog({
     } catch (err) {
       if (isRecentLoginRequired(err) && !afterConfirmation) setConfirming(true)
       else if (isRecentLoginRequired(err)) setFormError(recentLoginRefusalMessage(false))
-      else setFormError(err instanceof Error ? err.message : 'Das Token wurde nicht ausgestellt.')
+      else setFormError(errorMessage(err, 'Das Token wurde nicht ausgestellt.'))
     } finally {
       setSaving(false)
     }

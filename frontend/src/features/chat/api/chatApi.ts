@@ -11,71 +11,38 @@ import type {
   ChatUpdateRequest,
 } from '@/shared/api/types'
 import { isErrorResponse } from '@/shared/api/types'
-import { apiClient as client, normalizeError } from '@/shared/api/api'
+import { apiClient as client, apiRequest } from '@/shared/api/api'
 
 export async function listSpaceChats(spaceId: string): Promise<ChatSummary[]> {
-  try {
-    const { data } = await client.get<ChatSummary[]>(`/v1/spaces/${spaceId}/chats`)
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() => client.get<ChatSummary[]>(`/v1/spaces/${spaceId}/chats`))
 }
 
 export async function createChat(
   spaceId: string,
   request?: ChatCreateRequest,
 ): Promise<ChatDetail> {
-  try {
-    const { data } = await client.post<ChatDetail>(`/v1/spaces/${spaceId}/chats`, request)
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() => client.post<ChatDetail>(`/v1/spaces/${spaceId}/chats`, request))
 }
 
 export async function getChat(chatId: string): Promise<ChatDetail> {
-  try {
-    const { data } = await client.get<ChatDetail>(`/v1/chats/${chatId}`)
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() => client.get<ChatDetail>(`/v1/chats/${chatId}`))
 }
 
 export async function updateChat(chatId: string, request: ChatUpdateRequest): Promise<ChatDetail> {
-  try {
-    const { data } = await client.patch<ChatDetail>(`/v1/chats/${chatId}`, request)
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() => client.patch<ChatDetail>(`/v1/chats/${chatId}`, request))
 }
 
 export async function deleteChat(chatId: string): Promise<void> {
-  try {
-    await client.delete(`/v1/chats/${chatId}`)
-  } catch (err) {
-    normalizeError(err)
-  }
+  await apiRequest(() => client.delete(`/v1/chats/${chatId}`))
 }
 
 /** Pins the chat for the current person only; the chat itself (and its updatedAt) is unchanged. */
 export async function pinChat(chatId: string): Promise<ChatSummary> {
-  try {
-    const { data } = await client.put<ChatSummary>(`/v1/chats/${chatId}/pin`)
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() => client.put<ChatSummary>(`/v1/chats/${chatId}/pin`))
 }
 
 export async function unpinChat(chatId: string): Promise<void> {
-  try {
-    await client.delete(`/v1/chats/${chatId}/pin`)
-  } catch (err) {
-    normalizeError(err)
-  }
+  await apiRequest(() => client.delete(`/v1/chats/${chatId}/pin`))
 }
 
 /**
@@ -83,22 +50,12 @@ export async function unpinChat(chatId: string): Promise<void> {
  * leaves the chat itself unchanged. Not to be confused with an archived space.
  */
 export async function archiveChat(chatId: string): Promise<ChatSummary> {
-  try {
-    const { data } = await client.put<ChatSummary>(`/v1/chats/${chatId}/archive`)
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() => client.put<ChatSummary>(`/v1/chats/${chatId}/archive`))
 }
 
 /** Brings the chat back from the current person's chat archive, unpinned. */
 export async function unarchiveChat(chatId: string): Promise<ChatSummary> {
-  try {
-    const { data } = await client.delete<ChatSummary>(`/v1/chats/${chatId}/archive`)
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() => client.delete<ChatSummary>(`/v1/chats/${chatId}/archive`))
 }
 
 /** One page of the current person's chat archive in a space, most recently archived first. */
@@ -107,14 +64,11 @@ export async function listArchivedSpaceChats(
   page: number,
   size: number,
 ): Promise<ChatSummaryPage> {
-  try {
-    const { data } = await client.get<ChatSummaryPage>(`/v1/spaces/${spaceId}/chats/archived`, {
+  return apiRequest(() =>
+    client.get<ChatSummaryPage>(`/v1/spaces/${spaceId}/chats/archived`, {
       params: { page, size },
-    })
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+    }),
+  )
 }
 
 /** The chat search refused a request for its rate limit; the wait comes from `Retry-After`. */
@@ -168,15 +122,12 @@ export async function applyChatBulkAction(
   action: ChatBulkAction,
   chatIds: string[],
 ): Promise<ChatBulkActionResult> {
-  try {
-    const { data } = await client.post<ChatBulkActionResult>(
-      `/v1/spaces/${spaceId}/chats/bulk-actions`,
-      { action, chatIds },
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() =>
+    client.post<ChatBulkActionResult>(`/v1/spaces/${spaceId}/chats/bulk-actions`, {
+      action,
+      chatIds,
+    }),
+  )
 }
 
 /**
@@ -185,11 +136,7 @@ export async function applyChatBulkAction(
  * states the same thing again (ADR-0031).
  */
 export async function deleteChatNoteItem(chatId: string, itemId: string): Promise<void> {
-  try {
-    await client.delete(`/v1/chats/${chatId}/note-items/${itemId}`)
-  } catch (err) {
-    normalizeError(err)
-  }
+  await apiRequest(() => client.delete(`/v1/chats/${chatId}/note-items/${itemId}`))
 }
 
 const CHAT_PDF_EXPORT_FAILED = 'Der Chat konnte nicht als PDF exportiert werden.'
@@ -206,10 +153,8 @@ async function blobErrorMessage(body: unknown): Promise<string | null> {
 }
 
 /**
- * The error a failed PDF export reports. With `responseType: 'blob'` a refusal arrives as a blob
- * too; its German message is read from it, anything unreadable becomes one generic message.
- * Separate from {@link exportChatPdf} because a blob response body hangs against msw/node in the
- * jsdom tests, so the mapping is tested with a constructed error instead.
+ * The error of a failed PDF export: a refusal arrives as a blob, its German message is read from
+ * it, else one generic message. Separate from {@link exportChatPdf} so it is testable without msw.
  */
 export async function chatPdfExportError(err: unknown): Promise<Error> {
   const message = axios.isAxiosError(err) ? await blobErrorMessage(err.response?.data) : null

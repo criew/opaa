@@ -29,7 +29,7 @@ export default function DeleteFieldDialog({
       title={`„${deleteField?.label ?? ''}“ löschen?`}
       submitLabel="Löschen"
       onSubmit={() => {
-        // the consequence is not known yet: nothing to confirm
+        // The consequence is not known yet: nothing to confirm.
         if (deleteUsage != null) onConfirm()
       }}
       onClose={onClose}

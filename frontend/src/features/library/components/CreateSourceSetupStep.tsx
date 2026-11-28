@@ -108,9 +108,9 @@ export default function CreateSourceSetupStep({
         )}
       </Box>
     ) : undefined
-  // without a way of connection or before the consent, the connection fields have nothing to sign in with
+  // Without a way of connection or before the consent, the fields have nothing to sign in with.
   const ready = connectionChoice !== null && !awaitsConsent
-  // the wizard has the type's descriptor: its address rule decides over the connector's own note
+  // The type's descriptor: its address rule wins over the connector's own note.
   const described = descriptor
     ? { ...setup, fixedAddress: Boolean(descriptor.serverAddress.fixed) }
     : setup
@@ -124,7 +124,7 @@ export default function CreateSourceSetupStep({
   return (
     <Box>
       <SourceSetupRows
-        // a new way of connection starts the rows afresh, so no test result outlives it
+        // A new way of connection restarts the rows, so no test result outlives it.
         key={connectionChoice ?? 'none'}
         ref={setupRef}
         mode="create"
@@ -138,8 +138,8 @@ export default function CreateSourceSetupStep({
         firstRun={{ value: startFirstRun, onChange: onStartFirstRunChange, hint: firstRunHint }}
         connectionPrelude={prelude}
         connectionLead={connectionLead}
-        // nothing to fill in under „Verbindung“: the first open row is „Umfang“ - unless the one
-        // way was taken for the person and is private, whose consequence the open row shows
+        // Nothing to fill in under „Verbindung“ opens „Umfang“, unless the one way was preselected
+        // and is private: then the open row shows its consequence.
         initialRow={
           initialRow === 'connection' &&
           setup.quietConnection &&

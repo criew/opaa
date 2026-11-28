@@ -12,6 +12,7 @@ import {
 } from '../api/identityProviderApi'
 import { currentSessionEpoch, isStaleSessionEpoch } from '@/shared/session/sessionEpoch'
 import { registerSessionStore } from '@/shared/session/resettableStores'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 interface OidcProviderState {
   providers: OidcProviderResponse[]
@@ -46,9 +47,8 @@ function sortProviders(list: OidcProviderResponse[]): OidcProviderResponse[] {
 }
 
 /**
- * Identity providers (ADR-0025, admin API) - list, create, edit, enable/disable,
- * default, order, delete. Like {@link useLlmModelStore}, every mutation patches `providers`
- * from the server's own response instead of reloading, so an open card survives its own action.
+ * Identity providers (ADR-0025, admin API). Every mutation patches `providers` from the server's
+ * response instead of reloading, so an open card survives its own action.
  */
 export const useOidcProviderStore = create<OidcProviderState>((set, get) => ({
   providers: [],
@@ -66,8 +66,7 @@ export const useOidcProviderStore = create<OidcProviderState>((set, get) => ({
       set({ providers, isLoading: false })
     } catch (err) {
       if (isStaleSessionEpoch(sessionEpoch)) return
-      const message =
-        err instanceof Error ? err.message : 'Identitätsanbieter konnten nicht geladen werden'
+      const message = errorMessage(err, 'Identitätsanbieter konnten nicht geladen werden')
       set({ error: message, isLoading: false })
     }
   },
@@ -98,8 +97,7 @@ export const useOidcProviderStore = create<OidcProviderState>((set, get) => ({
   },
 
   makeProviderDefault: async (providerId) => {
-    // the response carries the new default only; the previous default lost the flag in the same
-    // backend transaction, so the local list mirrors that in one step
+    // The backend clears the old default's flag in the same transaction; so does this update.
     const updated = await makeOidcProviderDefault(providerId)
     set({
       providers: get().providers.map((p) =>
@@ -110,12 +108,8 @@ export const useOidcProviderStore = create<OidcProviderState>((set, get) => ({
   },
 
   /*
-   * The swap is with the next **OIDC** neighbour, not with the next entry of the list:
-   * the `LOCAL` row is part of `oidc_providers` as well and can lie between
-   * two providers. A swap with it would not have changed the visible order of the provider page
-   * - a swallowed click plus an order audit without effect. Its own
-   * position stays untouched, and the list sent still contains all rows, because the API
-   * expects the complete order.
+   * Swaps with the next OIDC neighbour, skipping the `LOCAL` row, which keeps its position. The
+   * list sent still contains all rows: the API expects the complete order.
    */
   moveProvider: async (providerId, direction) => {
     const ordered = sortProviders(get().providers)

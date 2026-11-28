@@ -17,10 +17,8 @@ export interface PendingPlans {
 }
 
 /**
- * The pending plans the page has loaded, per provider. Every retrieval of a plan is an audit entry
- * (ADR-0036, Entscheidung 9), so a plan is loaded once per id and page - neither a status reload
- * naming the same plan nor closing and reopening the side panel fetches it again. A plan the
- * server no longer has calls `onGone`, so the page can drop it with a fresh status.
+ * The pending plans per provider. Every retrieval is an audit entry (ADR-0036, Entscheidung 9),
+ * so a plan is loaded once per id and page. A plan the server no longer has calls `onGone`.
  */
 export function usePendingPlans(onGone: () => void): PendingPlans {
   const [plans, setPlans] = useState<Record<string, PlanState>>({})

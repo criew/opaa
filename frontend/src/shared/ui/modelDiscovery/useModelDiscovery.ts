@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from 'react'
 import type { LlmModelDiscoveryResponse } from '@/shared/api/types'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 export type DiscoveryState =
   | { status: 'idle' }
@@ -29,8 +30,7 @@ export function useModelDiscovery<R>(
         if (ticket === latest.current) {
           setState({
             status: 'rejected',
-            message:
-              err instanceof Error ? err.message : 'Die Modelle konnten nicht abgerufen werden.',
+            message: errorMessage(err, 'Die Modelle konnten nicht abgerufen werden.'),
           })
         }
       }

@@ -49,13 +49,8 @@ function Snippet({ label, value }: { label: string; value: string }) {
 }
 
 /**
- * The one-time display of the token value (ADR-0035 Entscheidung 2).
- *
- * Neither Escape nor a click outside closes it: the value exists exactly here and nowhere
- * else - afterwards the server only knows its hash and its prefix.
- *
- * The setup snippets are deliberately here and only here: they carry the value, and without it
- * they would be useless anywhere else. The detailed instructions stay in the manual.
+ * The one-time display of the token value (ADR-0035 Entscheidung 2), with the setup snippets.
+ * Neither Escape nor a click outside closes it: afterwards the server knows only hash and prefix.
  */
 export default function ExternalAccessTokenValueDialog({
   created,

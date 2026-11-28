@@ -20,17 +20,17 @@ import {
 } from '../../api/libraryMetadataApi'
 import { fontSize } from '@/shared/theme/tokens'
 import { formatNumber } from '@/shared/utils/formatDate'
+import { errorMessage } from '@/shared/utils/errorMessage'
+import { useLoad } from '@/shared/hooks/useLoad'
 
 interface MetadataExtractionSettingsSectionProps {
   libraryId: string
-  // Only a Verwaltungsberechtigter may move the switches; everyone who may read the library sees
-  // the Extraktionsgüte.
+  // Only a Verwaltungsberechtigter moves the switches; every reader sees the Extraktionsgüte.
   canManage: boolean
 }
 
-// ADR-0024: the two switches of step
-// 2, both off by default, with the Datenschutzhinweis that names the Abfluss, plus the
-// Extraktionsgüte the Handauswertung is measured against.
+// ADR-0024: the two switches of step 2, off by default, with the Datenschutzhinweis naming the
+// Abfluss, plus the Extraktionsgüte the Handauswertung is measured against.
 export default function MetadataExtractionSettingsSection({
   libraryId,
   canManage,
@@ -46,9 +46,7 @@ export default function MetadataExtractionSettingsSection({
     getLibraryMetadataQuality(libraryId)
       .then(setQuality)
       .catch((err: unknown) =>
-        setError(
-          err instanceof Error ? err.message : 'Extraktionsgüte konnte nicht geladen werden',
-        ),
+        setError(errorMessage(err, 'Extraktionsgüte konnte nicht geladen werden')),
       )
   }, [libraryId])
 
@@ -57,9 +55,7 @@ export default function MetadataExtractionSettingsSection({
       getLibraryMetadataExtractionSettings(libraryId)
         .then(setSettings)
         .catch((err: unknown) =>
-          setError(
-            err instanceof Error ? err.message : 'Einstellungen konnten nicht geladen werden',
-          ),
+          setError(errorMessage(err, 'Einstellungen konnten nicht geladen werden')),
         )
     }
     loadQuality()
@@ -80,7 +76,7 @@ export default function MetadataExtractionSettingsSection({
       )
       loadQuality()
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Einstellung konnte nicht gespeichert werden')
+      setError(errorMessage(err, 'Einstellung konnte nicht gespeichert werden'))
     } finally {
       setSaving(false)
     }
@@ -233,9 +229,8 @@ function SwitchRow({
 }
 
 /**
- * How full the fields of the library are - the one place for it: per field the empty
- * documents and a jump into the documents filtered to them; where the values come from stands in
- * the row's tooltip.
+ * How full the library's fields are: per field the empty documents and a jump into the filtered
+ * documents; the value sources stand in the row's tooltip.
  */
 export function MetadataFillSection({
   libraryId,
@@ -245,20 +240,12 @@ export function MetadataFillSection({
   /** The tab is shown; the counts change with every correction elsewhere, so each visit counts. */
   active?: boolean
 }) {
-  const [quality, setQuality] = useState<LibraryMetadataQualityResponse | null>(null)
   const [, setSearchParams] = useSearchParams()
-  useEffect(() => {
-    if (!active) return
-    let cancelled = false
-    getLibraryMetadataQuality(libraryId)
-      .then((response) => {
-        if (!cancelled) setQuality(response)
-      })
-      .catch(() => {})
-    return () => {
-      cancelled = true
-    }
-  }, [libraryId, active])
+  const quality = useLoad(
+    active ? () => getLibraryMetadataQuality(libraryId) : null,
+    [libraryId, active],
+    { keepPrevious: true },
+  ).data
   if (!quality || quality.totalDocuments === 0) return null
   return (
     <DetailSection title="Füllgrad">
@@ -271,7 +258,7 @@ export function MetadataFillSection({
             component="li"
             key={field.fieldKey}
             title={`regelbasiert ${field.deterministicDocuments} · modellbefüllt ${field.derivedDocuments} · von Hand ${field.manualDocuments} · nicht ermittelbar ${field.notDeterminableDocuments}`}
-            // the grid of the rows of the Reiter „Quelle“: title | content | action
+            // The row grid of the Reiter „Quelle“: title | content | action.
             sx={{
               display: 'grid',
               gridTemplateColumns: { xs: 'minmax(0, 1fr) auto', sm: '128px minmax(0, 1fr) auto' },

@@ -10,10 +10,8 @@ import { answerForOutside } from '@/shared/ui/markdown/outwardMarkdown'
 import { plainNoteText } from './copyNote'
 
 /**
- * The formats a chat answer is copied in. The stored answer carries the backend's citation markers
- * (`【source: <documentId>#<chunk> | <fileName>】`); none of the formats may let them through raw.
- * Every format ends in {@link answerForOutside}, so no image, foreign link or raw HTML of the
- * answer reaches the program the text is pasted into.
+ * The formats a chat answer is copied in. No format lets the backend's citation markers through
+ * raw, and every one ends in {@link answerForOutside}: no image, foreign link or raw HTML leaves.
  */
 
 /**
@@ -44,10 +42,8 @@ export function answerAsMarkdown(content: string, policy: OutwardPolicy = {}): s
 }
 
 /**
- * The answer as Markdown with its sources: each marker becomes a Markdown footnote (`[^1]`, the
- * same number the chat shows), repeated neighbours collapse, and the cited documents follow as a
- * footnote list with their Fundort where the pipeline knew one. `labelPrefix` goes in front of
- * every footnote label (`[^2-1]`), for documents that hold several answers.
+ * The answer as Markdown with footnotes (`[^1]`, the chat's numbers, neighbours collapsed) and
+ * the cited documents as footnote list. `labelPrefix` prefixes each label (`[^2-1]`).
  */
 export function answerWithSources(
   answer: string,
@@ -84,11 +80,9 @@ export function answerWithSources(
   return answerForOutside(`${body}\n\n${notes.join('\n')}`, options).trim()
 }
 
-// Each rule looks at most 300 characters ahead per position, so a line built to make them
-// backtrack still costs time linear in its length. A bracket written as an escape is text, not
-// syntax; escapes are resolved after the syntax rules, so the text keeps no backslash. What the
-// resolved escapes form anew is not syntax either: an image becomes its alt text, a link its text
-// with the address in parentheses, so no live link reaches a Markdown reader.
+// Each rule looks at most 300 characters ahead, so backtracking stays linear. Escaped brackets
+// are text and resolved after the rules; what they form anew is not syntax either, so no live
+// link reaches a Markdown reader.
 const INLINE_RULES: [RegExp, string][] = [
   [/(?<!\\)!\[([^\]]{0,300})(?<!\\)\]\([^)]{0,300}\)/g, '$1'], // image -> its alt text
   [/(?<!\\)\[([^\]]{1,300})(?<!\\)\]\([^)]{0,300}\)/g, '$1'], // link -> its text

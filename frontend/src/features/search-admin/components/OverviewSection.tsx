@@ -14,11 +14,7 @@ import {
   ROLE_STATE_LABELS,
 } from '../utils/searchAdminLabels'
 
-/**
- * A model role as a block, not as a card: the state is in the dot and the word, the
- * two details below it in a key-value list. An error stays an alert - that is
- * a message, not resting content.
- */
+/** A model role as a block: state as dot and word, details below, an error as an alert. */
 function ModelRoleCard({ role }: { role: SearchModelRoleStatusResponse }) {
   const tone: StatusTone = role.faulted ? 'error' : role.state === 'ACTIVE' ? 'success' : 'neutral'
   return (
@@ -64,8 +60,6 @@ export default function OverviewSection() {
       )}
 
       <PageSection title="Modellrollen">
-        {/* Stacked, not side by side: every role now carries two details below its
-           row, and three wrapping columns would be offset instead of flush. */}
         <Stack spacing={2.5}>
           {status?.modelRoles.map((role) => (
             <ModelRoleCard key={role.role} role={role} />

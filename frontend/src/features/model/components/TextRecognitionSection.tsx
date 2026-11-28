@@ -36,6 +36,7 @@ import {
 import { fontSize, formWidth } from '@/shared/theme/tokens'
 import LoadError from '@/shared/ui/states/LoadError'
 import LoadingState from '@/shared/ui/states/LoadingState'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 /** How long after a save the state is read again; the probe runs on the server meanwhile. */
 const RECHECK_DELAY_MS = 3000
@@ -58,10 +59,8 @@ const STAGE_STATE: Record<TestStageState, { tone: StatusTone; word: string }> = 
 }
 
 /**
- * The text recognition (OCR) model role: checkbox and the fields of the assistant's step
- * (`TextRecognitionFields`), with a connection test in the stages „Adresse · Anmeldung ·
- * Erkennung". While the operation has not released text recognition, only a notice is shown.
- * The key is write-only, as for the other roles.
+ * The text recognition (OCR) model role with a staged connection test. While the operation has
+ * not released text recognition, only a notice is shown. The key is write-only.
  */
 export default function TextRecognitionSection() {
   const [settings, setSettings] = useState<TextRecognitionModelSettingsResponse | null>(null)
@@ -91,7 +90,7 @@ export default function TextRecognitionSection() {
     getTextRecognitionModelSettings()
       .then((stored) => current && apply(stored))
       .catch((err: unknown) => {
-        if (current) setLoadError(err instanceof Error ? err.message : 'Laden fehlgeschlagen')
+        if (current) setLoadError(errorMessage(err, 'Laden fehlgeschlagen'))
       })
     return () => {
       current = false
@@ -142,7 +141,7 @@ export default function TextRecognitionSection() {
     } catch (err) {
       const fields = fieldErrorsOf(err)
       setErrors(fields)
-      setError(err instanceof Error ? err.message : 'Speichern fehlgeschlagen')
+      setError(errorMessage(err, 'Speichern fehlgeschlagen'))
     } finally {
       setSaving(false)
     }
@@ -169,7 +168,7 @@ export default function TextRecognitionSection() {
       if (fields.baseUrl) {
         setTestResult({ kind: 'addressRefused', message: fields.baseUrl })
       } else if (Object.keys(fields).length === 0 || fields.enabled) {
-        setError(err instanceof Error ? err.message : 'Verbindungstest fehlgeschlagen')
+        setError(errorMessage(err, 'Verbindungstest fehlgeschlagen'))
       }
     } finally {
       setTesting(false)

@@ -1,8 +1,6 @@
 /**
- * Design variants a UI lab can show side by side in one prototype build, chosen with
- * `?variant=<id>` and remembered in this tab's sessionStorage like the mock scenario. Empty on
- * `main`: a lab branch registers its variants here and lets components branch on
- * {@link currentUiLabVariant}. Without a registered variant every caller sees `null`.
+ * Design variants of a UI lab prototype build, chosen with `?variant=<id>` and kept in this tab's
+ * sessionStorage. Empty on `main`; without one {@link currentUiLabVariant} is `null`.
  */
 export const UI_LAB_VARIANTS: readonly { id: string; label: string }[] = []
 

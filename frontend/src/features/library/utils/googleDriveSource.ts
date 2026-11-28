@@ -26,9 +26,8 @@ export type GoogleDriveSettings = {
 }
 
 /**
- * Everything the form edits (ADR-0040): the uploaded key file - never shown, never returned -, the
- * account it belongs to, the imitated account and the scopes. `storedSubject` is the
- * imitated account the stored key serves; another one needs the key again.
+ * The form values (ADR-0040): the uploaded key file (never shown or returned), its account, the
+ * imitated account and the scopes. `storedSubject` is the account the stored key serves.
  */
 export interface GoogleDriveSourceValues {
   keyFile: string

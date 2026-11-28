@@ -7,6 +7,7 @@ import PageHeading from '@/shared/ui/a11y/PageHeading'
 import FormField from '@/shared/ui/form/FormField'
 import { fontSize } from '@/shared/theme/tokens'
 import FormDialog from '@/shared/ui/dialog/FormDialog'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 export interface AssetHeadlineProps {
   /** Prefix of the field ids, unique per page. */
@@ -108,8 +109,7 @@ export function EditHeadlineDialog({
     node?.focus()
   }, [])
 
-  // A fresh draft every time the dialog opens, so an earlier cancellation never lingers and a
-  // change made elsewhere is picked up.
+  // A fresh draft every time the dialog opens.
   function handleEnter() {
     setDraft({ name, description: description ?? '' })
     setError(null)
@@ -132,7 +132,7 @@ export function EditHeadlineDialog({
       await onSave(draft.name, draft.description)
       onClose()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Speichern fehlgeschlagen')
+      setError(errorMessage(err, 'Speichern fehlgeschlagen'))
     } finally {
       setSaving(false)
     }

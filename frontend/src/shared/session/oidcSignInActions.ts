@@ -16,6 +16,7 @@ import { resetAllStores } from './resettableStores'
 import { readStorage, writeStorage } from '../utils/storage'
 import { FLOW_PROVIDER_STORAGE_KEY, LAST_PROVIDER_STORAGE_KEY } from './authState'
 import type { AuthState, AuthStoreContext, SignInState } from './authState'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 export function createOidcSignInActions(
   ctx: AuthStoreContext,
@@ -150,26 +151,20 @@ export function createOidcSignInActions(
           return { kind: 'failed' }
         }
         if (silentFlow && isAuthorizationRefusal(err)) {
-          // No session at the provider (or none it will hand over unasked): the person asked for
-          // none of this, so the sign-in page comes back as it was, without an error of its own.
-          // Logged all the same - an installation whose prompt=none is refused for a reason other
-          // than a missing session (a client the provider does not know, a redirect URI it does not
-          // accept) would have nothing at all to go by otherwise. Never the error object itself:
-          // oidc-client-ts's ErrorResponse carries the failed token request in `form`.
+          // No usable provider session: the sign-in page returns as it was, without an error.
+          // Logged for misconfigurations, but never the error object (its `form` holds the
+          // token request).
           console.warn('Silent sign-in refused by the provider', authorizationErrorCode(err))
           set({ error: null, isLoading: false, isSigningIn: false })
-          // The route the link named is in the sign-in state of this very flow, and
-          // oidc-client-ts hands that state out with the refusal too (ErrorResponse.state). Without
-          // it the sign-in the person is now asked for by hand would end on the chat page, and the
-          // automatic attempt would have broken the direct link exactly where it could not help.
-          // Still read as untrusted input, like the state of a completed callback above.
+          // The link's route travels in this flow's sign-in state, which the refusal returns too
+          // (ErrorResponse.state); read as untrusted input.
           const refusedState = (err as { state?: unknown }).state as SignInState | undefined
           const refusedReturnTo =
             typeof refusedState?.returnTo === 'string' ? refusedState.returnTo : null
           return { kind: 'silent-refused', returnTo: safeRedirectPath(refusedReturnTo) }
         }
         set({
-          error: err instanceof Error ? err.message : 'OIDC-Rückmeldung fehlgeschlagen',
+          error: errorMessage(err, 'OIDC-Rückmeldung fehlgeschlagen'),
           isLoading: false,
         })
         return { kind: 'failed' }

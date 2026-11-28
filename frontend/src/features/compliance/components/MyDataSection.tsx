@@ -69,12 +69,9 @@ function transportFailed(err: unknown): boolean {
 }
 
 /**
- * „Meine Daten“ in the person's own settings: what the self-disclosure contains, the hint against
- * compelled disclosure, and the download after a recent sign-in. The browser downloads the ZIP
- * itself (a native form submission), which tells the page neither that it completed nor that it
- * broke off. The page therefore reads the status after the submission - every few seconds while
- * the tab is visible and at once when the person returns to it - and reports the result of the
- * attempt from there; on the next visit the status alone still tells an aborted last attempt.
+ * „Meine Daten“: the self-disclosure and its download after a recent sign-in. The native form
+ * download reports no outcome, so the page polls the status while the tab is visible and
+ * reports the attempt's result from there.
  */
 export default function MyDataSection() {
   const productName = useBrandingStore((s) => s.branding.productName)
@@ -169,9 +166,8 @@ export default function MyDataSection() {
       // a poll may have settled the attempt meanwhile
       if (phaseRef.current !== 'downloading') return
       const before = baseline.current
-      // Only a 503 (or an unreadable answer) can follow a start: the attempt broke off before the
-      // first byte. Any other refusal means the ticket was not redeemed, so a start in the status
-      // belongs to another tab.
+      // Only a 503 or an unreadable answer can follow a start; any other refusal means the
+      // ticket was not redeemed, so a start in the status belongs to another tab.
       const mayHaveStarted = refusal.status === null || refusal.status === 503
       if (mayHaveStarted && now && before && startedSince(before, now, sawRunning.current)) {
         if (!now.running) finish(now, null)

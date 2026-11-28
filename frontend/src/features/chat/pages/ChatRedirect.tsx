@@ -11,15 +11,9 @@ import LoadingState from '@/shared/ui/states/LoadingState'
 import { fieldWidth } from '@/shared/theme/tokens'
 
 /**
- * Resolves the global `/chat` entry point: it always lands on an empty, not-yet-persisted chat
- * ("new"), never on an existing conversation - continuing one is always a deliberate click in the
- * chat list. Instead of a never-resolving spinner, a failing or empty space list yields a German
- * message with a retry action.
- *
- * The chat opens in the space last used rather than always in the personal one. The
- * remembered space is only ever taken from the list the service delivered for this session, so one
- * that was archived, one whose membership was withdrawn and one belonging to a different account
- * on the same browser all fall back to the personal space without a request of their own.
+ * Resolves `/chat` to an empty new chat in the space last used, never to an existing one. The
+ * remembered space counts only if this session's space list contains it, otherwise the personal
+ * space; a failing or empty list yields a message with a retry action.
  */
 export default function ChatRedirect() {
   usePageTitle('Chat')

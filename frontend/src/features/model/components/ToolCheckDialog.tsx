@@ -32,6 +32,7 @@ import {
   toolCheckProposal,
   toolCheckReportFileName,
 } from './toolCheck'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 /** How often a running check is read again. */
 export const TOOL_CHECK_POLL_MS = 3000
@@ -70,7 +71,7 @@ export default function ToolCheckDialog({ model, open, onClose, onAdopt }: ToolC
       })
       .catch((err: unknown) => {
         if (!cancelled) {
-          setError(err instanceof Error ? err.message : 'Die Prüfung konnte nicht gelesen werden.')
+          setError(errorMessage(err, 'Die Prüfung konnte nicht gelesen werden.'))
         }
       })
       .finally(() => {
@@ -116,7 +117,7 @@ export default function ToolCheckDialog({ model, open, onClose, onAdopt }: ToolC
       link.click()
       setTimeout(() => URL.revokeObjectURL(url), 1000)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Der Bericht konnte nicht geladen werden.')
+      setError(errorMessage(err, 'Der Bericht konnte nicht geladen werden.'))
     }
   }
 

@@ -87,11 +87,7 @@ function sameDraft(a: Draft, b: Draft): boolean {
   return (Object.keys(a) as Array<keyof Draft>).every((key) => a[key] === b[key])
 }
 
-/**
- * The saved state deliberately stands next to and not in the switch label: as long as a
- * change is not saved yet, a name „derzeit aus“ next to `aria-checked="true"` would report two
- * different states right at the control that opens the path.
- */
+/** The saved state, shown next to the switch so its label never contradicts `aria-checked`. */
 function storedStateLine(settings: ExternalAccessSettingsResponse): string {
   return `Gespeichert: ${settings.enabled ? 'ein' : 'aus'} — zuletzt geändert am ${formatDate(settings.updatedAt)} durch ${settings.updatedBy ?? 'die Installation selbst'}`
 }
@@ -115,13 +111,9 @@ interface ExternalAccessSettingsDialogProps {
 }
 
 /**
- * The settings for external AI tools in a form dialog: the installation-wide switch, the
- * limits including network ranges and the introduction text for external tools. Everything is
- * saved together because the interface replaces the settings as a whole.
- *
- * State and time of the last change are at the top: a restore from a backup rolls back
- * switch, releases and tokens together - including the log that would prove the emergency
- * stop. A visible change date makes such a backdating recognizable.
+ * The settings for external AI tools: switch, limits with network ranges and introduction text,
+ * saved as a whole. The time of the last change stands at the top so a restore from a backup
+ * is recognizable.
  */
 export default function ExternalAccessSettingsDialog({
   settings,

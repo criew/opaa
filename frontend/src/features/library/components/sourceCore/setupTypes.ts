@@ -46,9 +46,8 @@ export interface SetupSectionSpec<V> {
 }
 
 /**
- * How one connector fills the rows „Verbindung“ and „Umfang“. Registered next to the connector's
- * form in the registry; the rows, the connection check, the error summary and the schedule are
- * shared and know nothing of the connector.
+ * How one connector fills the rows „Verbindung“ and „Umfang“, registered beside its form; rows,
+ * connection check, error summary and schedule are shared and connector-agnostic.
  */
 export interface SourceSetupSpec<V> {
   sections: SetupSectionSpec<V>[]
@@ -69,9 +68,8 @@ export interface SourceSetupSpec<V> {
   /** Whether the source signs in at all; without, the check skips the stage „Anmeldung“. */
   signsIn?: boolean
   /**
-   * Whether the type's address is fixed (SourceTypeDescriptor.serverAddress.fixed): the check
-   * then has no stage „Adresse“, since the person never entered one. The wizard takes it from the
-   * descriptor; the Reiter „Quelle“, which has none, from here.
+   * Whether the type's address is fixed (SourceTypeDescriptor.serverAddress.fixed): the check then
+   * has no stage „Adresse“. The wizard reads the descriptor, the Reiter „Quelle“ this flag.
    */
   fixedAddress?: boolean
 }

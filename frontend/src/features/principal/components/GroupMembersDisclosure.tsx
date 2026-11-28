@@ -6,15 +6,13 @@ import { TextAction } from '@/shared/ui/DetailSection'
 import { fontSize } from '@/shared/theme/tokens'
 import LoadError from '@/shared/ui/states/LoadError'
 import LoadingState from '@/shared/ui/states/LoadingState'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 /** How many names a page brings — the same default as in the service. */
 const PAGE_SIZE = 50
 
 interface GroupMembersDisclosureProps {
-  /**
-   * How the group is named in the accessible names, after the visible words. The caller chooses it so that it does not
-   * read out the raw identifier for a nameless row.
-   */
+  /** The group's name in the accessible names; never the raw identifier of a nameless row. */
   groupLabel: string
   /** Loads a page; called only on explicit request, never while rendering. */
   load: (offset: number, limit: number) => Promise<GroupMemberDisclosureResponse>
@@ -27,13 +25,9 @@ interface GroupMembersDisclosureProps {
 }
 
 /**
- * „Mitglieder anzeigen" on a group's row (ADR-0036 Entscheidung 9): whoever granted the group
- * a right on this object sees to whom. Loading happens **only on explicit
- * request** — a member list is a statement about persons and is not built as a by-product
- * of an overview.
- *
- * <p>What the response withholds — for a protected group — is decided by the service; here
- * is only how it is explained.
+ * „Mitglieder anzeigen" on a group's row (ADR-0036 Entscheidung 9), loaded only on explicit
+ * request. What is withheld for a protected group is the service's decision; here it is only
+ * explained.
  */
 export default function GroupMembersDisclosure({
   groupLabel,
@@ -44,9 +38,7 @@ export default function GroupMembersDisclosure({
   const [disclosure, setDisclosure] = useState<GroupMemberDisclosureResponse | null>(null)
   const [isLoading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  // An empty next page is the end, even when the total count is still higher: between two
-  // clicks the group can shrink, and otherwise the trigger would stay clickable forever without
-  // ever loading anything.
+  // An empty next page is the end even when the total is higher: the group may have shrunk.
   const [reachedEnd, setReachedEnd] = useState(false)
 
   async function loadPage(offset: number) {
@@ -59,7 +51,7 @@ export default function GroupMembersDisclosure({
         current && offset > 0 ? { ...next, members: [...current.members, ...next.members] } : next,
       )
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Die Mitglieder konnten nicht geladen werden.')
+      setError(errorMessage(err, 'Die Mitglieder konnten nicht geladen werden.'))
     } finally {
       setLoading(false)
     }

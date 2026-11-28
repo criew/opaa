@@ -4,6 +4,7 @@ import FormField from '@/shared/ui/form/FormField'
 import { TextAction } from '@/shared/ui/DetailSection'
 import { addLibraryMetadataFieldValue } from '../../api/libraryMetadataApi'
 import FormDialog from '@/shared/ui/dialog/FormDialog'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 /** „Wert ergänzen": adds one value to the list of a SELECT field. */
 export default function AddValueButton({
@@ -38,7 +39,7 @@ export default function AddValueButton({
       setLabel('')
       onAdded()
     } catch (err) {
-      onError(err instanceof Error ? err.message : 'Der Wert konnte nicht ergänzt werden')
+      onError(errorMessage(err, 'Der Wert konnte nicht ergänzt werden'))
     } finally {
       setSaving(false)
     }

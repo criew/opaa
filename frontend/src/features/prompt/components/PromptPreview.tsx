@@ -10,9 +10,8 @@ import FormFieldLabel from '@/shared/ui/form/FormFieldLabel'
 import { fontSize } from '@/shared/theme/tokens'
 
 /**
- * The prompt as someone inserting it would get it: example values for the variables, the system
- * variables resolved for the current person and day. Nothing here is saved - the values exist only
- * for the look at the result.
+ * The prompt as inserted: example values for the variables, system variables resolved for the
+ * current person and day. Nothing here is saved.
  */
 export default function PromptPreview({
   text,

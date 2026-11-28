@@ -148,10 +148,9 @@ function MoreActions({
 }
 
 /**
- * The head of every asset detail page: type, reach and role on one line with star and
- * „⋯" at its end, name and description changed through that „⋯", and the figures the catalog
- * tile shows - extent, spread, responsibility, last change. The type's own figures and states
- * come in through slots, so every type keeps the same order.
+ * The head of every asset detail page: type, reach and role with star and „⋯", name and
+ * description, and the catalog tile's figures. Type-specific figures and states come in
+ * through slots, so every type keeps the same order.
  */
 export default function AssetDetailHeader({
   assetType,
@@ -283,9 +282,8 @@ export default function AssetDetailHeader({
         />
       )}
 
-      {/* one line at 1280 px; below 600 px the state alone on one line with a toggle, the
-          figures below it on request - every figure kept whole, no line starts or ends on a
-          separator */}
+      {/* below 600 px the state with a toggle, the figures on request; no line starts or ends
+          on a separator */}
       <Typography
         component="div"
         sx={{

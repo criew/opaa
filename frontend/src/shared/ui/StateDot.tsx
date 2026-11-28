@@ -11,10 +11,8 @@ const TONE_COLOR: Record<StatusTone, string> = {
 }
 
 /**
- * A state inside a table cell or list entry: a dot before its word, the dot on the first line
- * when the word wraps. The dot is decorative - the word carries the whole statement. Where the
- * line may not wrap (a table cell), a word wider than its column ends in „…“ and names itself in
- * the tooltip; it is never cut off silently (guidelines 5.3).
+ * A state in a cell or list entry: decorative dot before its word, which carries the meaning.
+ * Where it may not wrap, it ends in „…“ with a tooltip, never cut silently (guidelines 5.3).
  */
 export default function StateDot({
   tone,

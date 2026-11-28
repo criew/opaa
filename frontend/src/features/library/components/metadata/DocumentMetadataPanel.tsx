@@ -16,6 +16,7 @@ import { metadataOriginLabel } from './metadataLabels'
 import EditMetadataValueDialog from './EditMetadataValueDialog'
 import { formatDateTime } from '@/shared/utils/formatDate'
 import LoadingState from '@/shared/ui/states/LoadingState'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 interface DocumentMetadataPanelProps {
   libraryId: string
@@ -57,11 +58,9 @@ export const METADATA_WITHHELD_HINT =
   'Die Metadaten stammen aus dem Inhalt des Dokuments. Wer sie braucht, gibt sich die Rolle ' +
   '„Leser“ an dieser Bibliothek; das steht in der Rechtehistorie.'
 
-// The core fields of one document with the provenance of every value. An empty field is
-// shown as such, a field marked "kein Wert ermittelbar" as its own state; a DERIVED value
-// is always marked "abgeleitet". Editing and deleting are only
-// offered to a person who may edit the library's documents. The values come from the content:
-// administering the library without a grant (403) gets the reason as a note, not as a failure.
+// The core fields of one document with each value's provenance: empty, "kein Wert ermittelbar"
+// as its own state, DERIVED always marked "abgeleitet". Editing only for document editors; a
+// library manager without a grant (403) gets the reason as a note.
 export default function DocumentMetadataPanel({
   libraryId,
   documentId,
@@ -92,7 +91,7 @@ export default function DocumentMetadataPanel({
           )
           return
         }
-        setError(err instanceof Error ? err.message : 'Metadaten konnten nicht geladen werden')
+        setError(errorMessage(err, 'Metadaten konnten nicht geladen werden'))
       })
     return () => {
       cancelled = true
@@ -121,7 +120,7 @@ export default function DocumentMetadataPanel({
       await deleteDocumentMetadataValue(libraryId, documentId, field.fieldKey)
       replaceField({ fieldKey: field.fieldKey, label: field.label, state: 'EMPTY' })
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Wert konnte nicht gelöscht werden')
+      setError(errorMessage(err, 'Wert konnte nicht gelöscht werden'))
     }
   }
 

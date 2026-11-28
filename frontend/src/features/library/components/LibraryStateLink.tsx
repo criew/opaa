@@ -77,7 +77,7 @@ export default function LibraryStateLink({
       {state.detail && <span>· {state.detail}</span>}
     </Box>
   )
-  // the retry stands beside the live region, so the state is announced without the action
+  // The retry stands beside the live region, so the state is announced without the action.
   return onRetry ? (
     <Box component="span" sx={{ display: 'inline-flex', alignItems: 'baseline', gap: 1 }}>
       {status}

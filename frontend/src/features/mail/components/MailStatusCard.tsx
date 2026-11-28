@@ -12,12 +12,8 @@ const TONE: Record<string, StatusTone> = {
 }
 
 /**
- * „Letzter erfolgreicher Versand" and „letzter Fehler" in one place (ADR-0033, Entscheidung
- * 10) - both lines stay, even when the verdict line names only one of them: after
- * a successful test the previous error is the information that explains what was repaired.
- *
- * A line with a dot instead of a card: the state is a statement, not an object
- * that would need a frame.
+ * Last successful sending and last failure in one place (ADR-0033, Entscheidung 10); both lines
+ * stay even when the verdict names only one.
  */
 export default function MailStatusCard({ settings }: { settings: MailSettingsResponse }) {
   const status = mailStatusOf(settings)

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { listConnectionProfileOptions } from '../api/connectionProfileApi'
 import { apiErrorStatus } from '@/shared/api/apiErrorDetails'
 import type { ConnectionProfileOption, SourceTypeKey } from '@/shared/api/types'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 export interface ConnectionProfileOptionsState {
   options: ConnectionProfileOption[]
@@ -26,10 +27,9 @@ const NOT_ASKED: ConnectionProfileOptionsState = {
 }
 
 /**
- * The profiles a library of `sourceType` may be connected through, loaded whenever the type
- * changes; `null` asks for nothing. With `libraryId` they are the ones that library's managers may
- * move it to - also without the right to create a library. An answer asked before counts as not
- * loaded.
+ * The profiles a library of `sourceType` may use, reloaded on a type change; `null` asks for
+ * nothing. With `libraryId`, those the library's managers may move it to. A stale answer counts
+ * as not loaded.
  */
 export function useConnectionProfileOptions(
   sourceType: SourceTypeKey | null,
@@ -57,7 +57,7 @@ export function useConnectionProfileOptions(
         setAnswer({
           asked,
           options: [],
-          error: err instanceof Error ? err.message : 'Die Zugänge konnten nicht geladen werden.',
+          error: errorMessage(err, 'Die Zugänge konnten nicht geladen werden.'),
           forbidden: apiErrorStatus(err) === 403,
           loaded: true,
         })

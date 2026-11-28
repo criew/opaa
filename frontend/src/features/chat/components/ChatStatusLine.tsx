@@ -8,11 +8,9 @@ interface ChatStatusLineProps {
 }
 
 /**
- * The status line of the running answer: a spinner with one short sentence. It is the only place
- * where a spinner carries visible text (guidelines 5.7) - it informs, it is not a loading state.
- * One mounted line from "Denkt nach …" to the end of the answer: a screen reader announces each
- * change of its text, which a region inserted together with its text would not be. Spinner size
- * and spacing do not change with the text, so nothing below it moves.
+ * The running answer's status line: the only spinner with visible text (guidelines 5.7). One
+ * mounted line throughout, so a screen reader announces each text change; its size stays fixed
+ * so nothing below moves.
  */
 export default function ChatStatusLine({ text }: ChatStatusLineProps) {
   return (

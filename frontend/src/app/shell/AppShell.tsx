@@ -42,10 +42,8 @@ export default function AppShell() {
     void loadAgentAvailability()
   }, [loadAgentAvailability])
 
-  // On every route change, move focus to the new page's heading so screen readers announce it, or
-  // to the element the page marks as its arrival focus target; if neither is rendered yet (data
-  // still loading), park focus on <main> and let PageHeading pick it up once it mounts. The initial
-  // load and a navigation that keeps the view (see KEEP_FOCUS_STATE) leave the focus where it is.
+  // On route change, focus the new page's heading or arrival target; if not rendered yet, park on
+  // <main> for PageHeading to pick up. The initial load and KEEP_FOCUS_STATE navigations keep focus.
   useEffect(() => {
     if (previousPathname.current === pathname) return
     previousPathname.current = pathname
@@ -55,10 +53,8 @@ export default function AppShell() {
     ;(target ?? main)?.focus()
   }, [pathname, keepFocus])
 
-  // Every navigation, also one to the same path, closes the drawer in the very render that shows
-  // its result. The drawer's focus restore (to "Menü öffnen") thus runs before the destination
-  // places its focus, so the focus follows the destination; Escape and the backdrop still hand it
-  // back to "Menü öffnen".
+  // Every navigation closes the drawer in the render showing its result, so the drawer's focus
+  // restore runs before the destination places its focus.
   const [drawerLocationKey, setDrawerLocationKey] = useState(locationKey)
   if ((!sidebarOpen || isDesktop) && drawerLocationKey !== locationKey) {
     setDrawerLocationKey(locationKey)
@@ -124,11 +120,9 @@ export default function AppShell() {
             display: 'flex',
             flexDirection: 'column',
             minHeight: 0,
-            // Containing block for absolutely positioned descendants of the page scroll containers
-            // (visually hidden live regions): without it they resolve against the document at
-            // their static position and stretch it below the shell - a second, empty scrollbar.
-            // 'clip', not 'hidden': main must not become a scroll container that scrollIntoView
-            // shifts without the user being able to scroll back.
+            // Containing block for visually hidden live regions, which would otherwise stretch the
+            // document into a second scrollbar. 'clip', not 'hidden': main must not become a
+            // scroll container that scrollIntoView shifts.
             overflow: 'clip',
             position: 'relative',
             // Focused only programmatically (skip link, route change) - no ring on the region itself.

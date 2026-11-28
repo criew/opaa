@@ -20,6 +20,7 @@ import {
   metadataValueRequestFor,
 } from './metadataValues'
 import FormDialog from '@/shared/ui/dialog/FormDialog'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 interface EditMetadataValueDialogProps {
   open: boolean
@@ -51,8 +52,8 @@ function initialValueOf(field: DocumentMetadataFieldResponse): MetadataValueRequ
   }
 }
 
-// Sets or changes one core or library field of one document by hand. The saved value carries the
-// origin "manuell" and the calling person; no automatic extraction overwrites it afterwards.
+// Sets one core or library field of one document by hand; the value carries origin "manuell" and
+// the person, and no automatic extraction overwrites it.
 export default function EditMetadataValueDialog({
   open,
   onClose,
@@ -83,7 +84,7 @@ export default function EditMetadataValueDialog({
       })
       .catch((err: unknown) => {
         if (!cancelled) {
-          setError(err instanceof Error ? err.message : 'Das Feld konnte nicht geladen werden')
+          setError(errorMessage(err, 'Das Feld konnte nicht geladen werden'))
         }
       })
     return () => {
@@ -100,9 +101,7 @@ export default function EditMetadataValueDialog({
       })
       .catch((err: unknown) => {
         if (!cancelled) {
-          setError(
-            err instanceof Error ? err.message : 'Dokumentarten konnten nicht geladen werden',
-          )
+          setError(errorMessage(err, 'Dokumentarten konnten nicht geladen werden'))
         }
       })
     return () => {
@@ -132,7 +131,7 @@ export default function EditMetadataValueDialog({
       onSaved(saved)
       onClose()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Wert konnte nicht gespeichert werden')
+      setError(errorMessage(err, 'Wert konnte nicht gespeichert werden'))
     } finally {
       setSubmitting(false)
     }

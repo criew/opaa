@@ -13,6 +13,7 @@ import PageSection from '@/shared/ui/PageSection'
 import { fontSize } from '@/shared/theme/tokens'
 import LoadError from '@/shared/ui/states/LoadError'
 import LoadingState from '@/shared/ui/states/LoadingState'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 /** One entry per line; blank lines drop out. */
 function entriesOf(text: string): string[] {
@@ -53,9 +54,7 @@ export default function OutboundProxySection() {
           setLoadError(null)
         })
         .catch((err: unknown) => {
-          setLoadError(
-            err instanceof Error ? err.message : 'Der Ausgangsproxy konnte nicht geladen werden.',
-          )
+          setLoadError(errorMessage(err, 'Der Ausgangsproxy konnte nicht geladen werden.'))
         }),
     [adopt],
   )
@@ -104,9 +103,7 @@ export default function OutboundProxySection() {
     } catch (err: unknown) {
       const perField = apiFieldErrors(err)
       setFieldErrors(Object.fromEntries(perField.map((e) => [e.field, e.message])))
-      setSaveError(
-        err instanceof Error ? err.message : 'Der Ausgangsproxy konnte nicht gespeichert werden.',
-      )
+      setSaveError(errorMessage(err, 'Der Ausgangsproxy konnte nicht gespeichert werden.'))
     } finally {
       setBusy(false)
     }

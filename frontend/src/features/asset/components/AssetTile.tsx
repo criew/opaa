@@ -90,11 +90,9 @@ const MAIN_CONTROL = '[data-tile-main]'
 const REASON = '[data-tile-reason]'
 
 /**
- * The one tile of an asset - in the catalog and in every choice of assets, with the same content
- * in both: what an asset is, how large, and states that need attention. The type badge,
- * the star and further actions are separate controls above the tile's main control, never inside
- * it: in the catalog that is the title as a link, in a choice a checkbox named by the title. A
- * click on the star therefore never changes the choice.
+ * The one tile of an asset, in the catalog and in every choice of assets. Type badge, star and
+ * further actions sit above the main control (title link or checkbox), never inside it, so a
+ * click on the star never changes the choice.
  */
 export default function AssetTile({ tile, mode, onFavoriteChange, actions }: AssetTileProps) {
   const definition = assetTypeDefinition(tile.assetType)

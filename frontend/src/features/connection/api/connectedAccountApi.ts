@@ -8,7 +8,7 @@ import type {
   ConnectionAuthorizationStartRequest,
   ConnectionAuthorizationStartResponse,
 } from '@/shared/api/types'
-import { apiClient as client, normalizeError } from '@/shared/api/api'
+import { apiClient as client, apiRequest } from '@/shared/api/api'
 
 const ME = '/v1/me/connected-accounts'
 const AUTHORIZATIONS = '/v1/connections/authorizations'
@@ -30,12 +30,7 @@ export class ConnectAccountError extends Error {
 }
 
 export async function listMyConnectedAccounts(): Promise<ConnectedAccountsOverview> {
-  try {
-    const { data } = await client.get<ConnectedAccountsOverview>(ME)
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() => client.get<ConnectedAccountsOverview>(ME))
 }
 
 /** The refusal as a {@link ConnectAccountError}, without the request that carried a secret. */
@@ -113,9 +108,5 @@ export async function completeConnectionAuthorization(
 }
 
 export async function disconnectMyAccount(profileId: string): Promise<void> {
-  try {
-    await client.delete(`${ME}/${profileId}`)
-  } catch (err) {
-    normalizeError(err)
-  }
+  await apiRequest(() => client.delete(`${ME}/${profileId}`))
 }

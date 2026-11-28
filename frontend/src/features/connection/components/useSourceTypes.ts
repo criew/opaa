@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { listSourceTypes } from './sourceTypeApi'
 import type { SourceTypeDescriptor } from '@/shared/api/types'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 export interface SourceTypesState {
   sourceTypes: SourceTypeDescriptor[]
@@ -12,8 +13,8 @@ export interface SourceTypesState {
 }
 
 /**
- * The source types the backend has a connector for (ADR-0038), loaded on mount and again on `reload` - the tiles
- * of the creation wizard. Which of them the frontend can configure decides its form registry.
+ * The source types the backend has a connector for (ADR-0038), loaded on mount and on `reload`;
+ * the form registry decides which of them the frontend can configure.
  */
 export function useSourceTypes(): SourceTypesState {
   const [state, setState] = useState<Omit<SourceTypesState, 'reload'>>({
@@ -33,7 +34,7 @@ export function useSourceTypes(): SourceTypesState {
         if (cancelled) return
         setState({
           sourceTypes: [],
-          error: err instanceof Error ? err.message : 'Quellarten konnten nicht geladen werden',
+          error: errorMessage(err, 'Quellarten konnten nicht geladen werden'),
           loaded: true,
         })
       })

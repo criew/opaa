@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { secretPart } from '@/shared/ui/setup/setupDrafts'
 import { Link as RouterLink } from 'react-router'
-import { AxiosError } from 'axios'
 import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
@@ -36,30 +35,9 @@ import {
 } from './embeddingChange'
 import { fontSize, formWidth } from '@/shared/theme/tokens'
 import { formatNumber } from '@/shared/utils/formatDate'
-
-/** The field errors of a 400, by the field name after the prefix (`embeddingModel.baseUrl`). */
-function fieldErrorsOf(err: unknown): Record<string, string> {
-  const cause = err instanceof Error ? err.cause : undefined
-  if (!(cause instanceof AxiosError)) return {}
-  const data = cause.response?.data as
-    { fieldErrors?: { field: string; message: string }[] } | undefined
-  const result: Record<string, string> = {}
-  for (const error of data?.fieldErrors ?? []) {
-    const field = error.field.substring(error.field.indexOf('.') + 1)
-    result[field] ??= error.message
-  }
-  return result
-}
-
-/** Whether the server refused the call for its rate limit. */
-function isRateLimited(err: unknown): boolean {
-  const cause = err instanceof Error ? err.cause : undefined
-  return cause instanceof AxiosError && cause.response?.status === 429
-}
-
-function messageOf(err: unknown, fallback: string): string {
-  return err instanceof Error ? err.message : fallback
-}
+import { errorMessage } from '@/shared/utils/errorMessage'
+import { apiErrorStatus } from '@/shared/api/apiErrorDetails'
+import { fieldErrorsOf } from './roleForm'
 
 interface EmbeddingChangeSectionProps {
   info: EmbeddingInfoResponse
@@ -68,10 +46,9 @@ interface EmbeddingChangeSectionProps {
 }
 
 /**
- * The guided change of the embedding model: a draft with probe embedding and preview, the
- * confirmation that starts the re-embedding, and while a change waits for its switch the discard
- * and the replacement endpoint. Without an installed model the same probe sets the first one. The key is write-only: „beibehalten" only for the same endpoint,
- * so a key never follows an address to another provider.
+ * The guided change of the embedding model: draft with probe and preview, confirmation, and while
+ * waiting for the switch discard and replacement endpoint; without a model it sets the first one.
+ * A key is kept only for the same endpoint, never following an address to another provider.
  */
 export default function EmbeddingChangeSection({ info, onChanged }: EmbeddingChangeSectionProps) {
   if (!info.model) {
@@ -136,7 +113,7 @@ function ChangeUnderWay({ info, index, onChanged }: ChangeUnderWayProps) {
       notify('Der Wechsel wurde verworfen; das bisherige Modell gilt wieder.', 'success')
       onChanged()
     } catch (err) {
-      setError(messageOf(err, 'Verwerfen fehlgeschlagen'))
+      setError(errorMessage(err, 'Verwerfen fehlgeschlagen'))
     } finally {
       setDiscarding(false)
     }
@@ -292,9 +269,9 @@ function EmbeddingDraftForm({ info, mode, fixedModel, onDone }: EmbeddingDraftFo
       setResult(await probeEmbeddingModelChange(draft()))
       setProbesExhausted(false)
     } catch (err) {
-      setProbesExhausted(isRateLimited(err))
+      setProbesExhausted(apiErrorStatus(err) === 429)
       setErrors(fieldErrorsOf(err))
-      setError(messageOf(err, 'Probeeinbettung fehlgeschlagen'))
+      setError(errorMessage(err, 'Probeeinbettung fehlgeschlagen'))
     } finally {
       setProbing(false)
     }
@@ -309,7 +286,7 @@ function EmbeddingDraftForm({ info, mode, fixedModel, onDone }: EmbeddingDraftFo
       onDone()
     } catch (err) {
       setErrors(fieldErrorsOf(err))
-      setError(messageOf(err, 'Endpunkt ändern fehlgeschlagen'))
+      setError(errorMessage(err, 'Endpunkt ändern fehlgeschlagen'))
     } finally {
       setSaving(false)
     }
@@ -337,7 +314,7 @@ function EmbeddingDraftForm({ info, mode, fixedModel, onDone }: EmbeddingDraftFo
       onDone()
     } catch (err) {
       setErrors(fieldErrorsOf(err))
-      setError(messageOf(err, 'Festlegen fehlgeschlagen'))
+      setError(errorMessage(err, 'Festlegen fehlgeschlagen'))
     } finally {
       setSaving(false)
     }
@@ -367,7 +344,7 @@ function EmbeddingDraftForm({ info, mode, fixedModel, onDone }: EmbeddingDraftFo
       onDone()
     } catch (err) {
       setErrors(fieldErrorsOf(err))
-      setError(messageOf(err, 'Wechsel fehlgeschlagen'))
+      setError(errorMessage(err, 'Wechsel fehlgeschlagen'))
     } finally {
       setSaving(false)
     }

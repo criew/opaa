@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { MailTemplatePreviewResponse } from '@/shared/api/types'
 import { previewMailTemplate } from '../api/mailApi'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 /** Long enough that typing a sentence is one request, short enough to feel live. */
 export const MAIL_PREVIEW_DEBOUNCE_MS = 500
@@ -12,11 +13,8 @@ interface MailTemplatePreviewState {
 }
 
 /**
- * The debounced preview of the template editor.
- *
- * Two guarantees carry it: a sequence of inputs triggers **one** request, and a response
- * that arrives after a newer one is discarded — without the sequence number the slow
- * server would turn the preview back to a state nobody has in the editor any more.
+ * The debounced preview of the template editor: a burst of inputs triggers one request, and a
+ * response arriving after a newer one is discarded.
  */
 export function useMailTemplatePreview(
   templateKey: string,
@@ -44,7 +42,7 @@ export function useMailTemplatePreview(
           if (requestId !== latestRequest.current) return
           setState({
             preview: null,
-            error: err instanceof Error ? err.message : 'Die Vorschau ist fehlgeschlagen.',
+            error: errorMessage(err, 'Die Vorschau ist fehlgeschlagen.'),
             isLoading: false,
           })
         })

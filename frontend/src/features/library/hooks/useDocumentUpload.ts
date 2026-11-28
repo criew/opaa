@@ -3,11 +3,8 @@ import type { DragEvent } from 'react'
 import { useDocumentStore } from '../stores/documentStore'
 import { filterAcceptedFiles, resolveDroppedItems } from '../utils/directoryEntries'
 
-// Mirrors what the registered DocumentFormats admit (DocumentFormat#admittedFormats,
-// backend/src/main/java/io/opaa/format) - only a client-side hint for the file picker;
-// the backend remains the authority on what is accepted.
-// Exported so directoryEntries.test.ts exercises filterAcceptedFiles against the same list rather
-// than a copy that can silently drift out of sync with it.
+// The extensions the backend's DocumentFormats admit, only a hint for the file picker; the backend
+// decides. Exported so directoryEntries.test.ts tests against the same list.
 export const ACCEPTED_FILE_EXTENSIONS =
   '.csv,.doc,.docx,.eml,.html,.md,.msg,.odp,.ods,.odt,.pdf,.pptx,.txt,.xlsx'
 
@@ -18,10 +15,9 @@ interface UploadEntry {
 }
 
 /**
- * The upload of an UPLOAD library: the file and folder pickers, drag and drop, the client-side
- * format filter and the per-file upload loop. Every upload that went through calls
- * onDocumentsChanged; a failed file is collected in documentStore.uploadErrors and does not stop
- * the others.
+ * The upload of an UPLOAD library: pickers, drag and drop, client-side format filter and per-file
+ * loop. Each successful upload calls onDocumentsChanged; a failed file goes to
+ * documentStore.uploadErrors without stopping the others.
  */
 export function useDocumentUpload(
   libraryId: string,
@@ -36,11 +32,9 @@ export function useDocumentUpload(
 
   const [isDragActive, setIsDragActive] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
-  // A whole-folder counterpart to fileInputRef - `webkitdirectory` is not part of React's
-  // JSX typings for <input>, so it is set imperatively via the effect below instead of as a prop.
+  // The folder picker; `webkitdirectory` is set imperatively (see the effect below).
   const folderInputRef = useRef<HTMLInputElement>(null)
-  // Ends a running wait for a 429 once the page leaves this library; files not yet sent still go
-  // out.
+  // Ends a running 429 wait once the page leaves this library; unsent files still go out.
   const abortRef = useRef<AbortController | null>(null)
 
   useEffect(() => {
@@ -50,8 +44,7 @@ export function useDocumentUpload(
   }, [libraryId])
 
   useEffect(() => {
-    // `webkitdirectory` (plus its older aliases) is not part of React's <input> typings, so
-    // it has to be set on the DOM node directly rather than passed as a JSX prop.
+    // `webkitdirectory` and its aliases are missing from React's <input> typings.
     const node = folderInputRef.current
     if (!node) return
     node.setAttribute('webkitdirectory', '')
@@ -61,8 +54,7 @@ export function useDocumentUpload(
 
   async function handleFiles(entries: UploadEntry[], options?: { skipClear?: boolean }) {
     if (!canManage) return
-    // The folder-upload entry points below already clear uploadErrors
-    // themselves, right before adding their own skipped-files summary.
+    // Folder uploads clear uploadErrors themselves before adding their skipped-files summary.
     if (!options?.skipClear) {
       clearUploadErrors()
     }
@@ -78,8 +70,7 @@ export function useDocumentUpload(
     }
   }
 
-  // One collective German message for every file skipped client-side before
-  // ever reaching the backend - naming three hundred rejected files would be worse than none.
+  // One collective message for all files skipped client-side.
   function reportSkippedFiles(skippedCount: number, failedCount: number) {
     const parts: string[] = []
     if (skippedCount > 0) {
@@ -101,8 +92,7 @@ export function useDocumentUpload(
     event.preventDefault()
     setIsDragActive(false)
     clearUploadErrors()
-    // DataTransferItemList.webkitGetAsEntry() must be read synchronously, before any await -
-    // the items list has to be captured here, inside this synchronous handler.
+    // webkitGetAsEntry() must be read synchronously, before any await.
     const items = event.dataTransfer.items
     if (items && items.length > 0) {
       resolveDroppedItems(items)

@@ -20,6 +20,7 @@ import type {
 } from '@/shared/api/types'
 import { contentWidth } from '@/shared/theme/tokens'
 import { formatProtocolTime, MISSING_VALUE } from '@/shared/utils/formatDate'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 const BASIS_LABELS: Record<AccessBasis, string> = {
   DIRECT_GRANT: 'Direkte Freigabe',
@@ -47,10 +48,9 @@ function toInstant(localValue: string): string {
 }
 
 /**
- * The point-in-time report from the rights history: who was allowed to read exactly this object
- * in exactly this period. There is deliberately no search across several objects and no entry
- * via a person — both would assemble a rights profile without authorization. The time window is
- * mandatory, so is the reason, and every request is logged afterwards.
+ * The point-in-time report: who was allowed to read exactly this object in exactly this period.
+ * No search across objects and no entry via a person, as both would assemble a rights profile.
+ * Time window and reason are mandatory; every request is logged.
  */
 export default function RightsHistoryPage() {
   const isAuditor = useAuthStore((s) => s.user?.systemRole === 'AUDITOR')
@@ -92,7 +92,7 @@ export default function RightsHistoryPage() {
       setError(null)
     } catch (err: unknown) {
       setResult(null)
-      setError(err instanceof Error ? err.message : 'Die Auskunft konnte nicht erstellt werden')
+      setError(errorMessage(err, 'Die Auskunft konnte nicht erstellt werden'))
     } finally {
       setIsLoading(false)
     }

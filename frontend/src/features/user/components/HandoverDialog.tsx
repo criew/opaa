@@ -42,12 +42,9 @@ export interface HandoverTarget {
 }
 
 /**
- * The initiation of a handover (ADR-0033 Entscheidung 12). The system administration chooses the
- * provider here and names the reason — nothing more: the subject comes from the person's token,
- * never from an input, and that is why there is no field for it here.
- *
- * The selection lists only the installation's enabled identity providers; without one
- * there is nothing to hand over, and the dialog says so instead of showing an empty list.
+ * The initiation of a handover (ADR-0033 Entscheidung 12): the administration picks the provider
+ * and names the reason; the subject comes from the person's token, never from an input. Lists only
+ * enabled identity providers and says so when there is none.
  */
 export default function HandoverDialog({
   target,

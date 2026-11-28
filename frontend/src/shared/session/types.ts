@@ -57,10 +57,8 @@ export interface AuthConfig {
 }
 
 /**
- * {@link AuthConfig} as {@link getAuthConfig} returns it: `localAccounts` is never absent, because
- * that function always substitutes {@link LOCAL_ACCOUNTS_DISABLED} for a missing block. Every
- * caller of `getAuthConfig` reads through this type instead, so the absent-block case cannot be
- * read from a store state that changed since - only from the configuration a call just loaded.
+ * {@link AuthConfig} as {@link getAuthConfig} returns it, with `localAccounts` always present
+ * ({@link LOCAL_ACCOUNTS_DISABLED} substituted).
  */
 export interface ResolvedAuthConfig extends Omit<
   AuthConfig,

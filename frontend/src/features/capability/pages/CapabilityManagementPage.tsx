@@ -13,6 +13,7 @@ import CapabilityAccessPanel from '../components/CapabilityAccessPanel'
 import { contentWidth, fontSize } from '@/shared/theme/tokens'
 import LoadingState from '@/shared/ui/states/LoadingState'
 import LoadError from '@/shared/ui/states/LoadError'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 /** The rights that read rather than create; they stand in a section of their own. */
 const READING_RIGHTS: Capability[] = ['VIEW_AGENT_DIRECTORY']
@@ -37,8 +38,7 @@ export default function CapabilityManagementPage() {
   const [isLoading, setIsLoading] = useState(isSystemAdmin)
   const [editing, setEditing] = useState<Capability | null>(null)
 
-  // No synchronous setState in the body: the effect below calls the same function, and a
-  // synchronous setState from there causes a render cascade (react-hooks/set-state-in-effect).
+  // No synchronous setState here: an effect calls this (react-hooks/set-state-in-effect).
   const load = useCallback(
     () =>
       getCapabilityOverview()
@@ -47,9 +47,7 @@ export default function CapabilityManagementPage() {
           setError(null)
         })
         .catch((err: unknown) =>
-          setError(
-            err instanceof Error ? err.message : 'Die Anlegerechte konnten nicht geladen werden.',
-          ),
+          setError(errorMessage(err, 'Die Anlegerechte konnten nicht geladen werden.')),
         )
         .finally(() => setIsLoading(false)),
     [],

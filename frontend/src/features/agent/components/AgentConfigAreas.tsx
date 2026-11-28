@@ -41,6 +41,7 @@ import {
   toolLabel,
   type LimitKey,
 } from './agentTexts'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 type Save = (change: Partial<AgentUpdateRequest>) => Promise<void>
 
@@ -137,7 +138,7 @@ export function KnowledgeAndToolsArea({
     let active = true
     getReadableLibraries()
       .then((loaded) => active && setLibraries(loaded))
-      .catch((err) => active && setLibraryError(err instanceof Error ? err.message : ''))
+      .catch((err) => active && setLibraryError(errorMessage(err, '')))
     return () => {
       active = false
     }

@@ -8,6 +8,7 @@ import { confirmAction } from '@/shared/stores/confirmStore'
 import { useLibraryStore } from '../stores/libraryStore'
 import { notify } from '@/shared/stores/notificationStore'
 import LibraryConnectionDialog, { type ConnectableLibrary } from './LibraryConnectionDialog'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 interface LibraryConnectionPanelProps {
   libraryId: string
@@ -27,9 +28,9 @@ interface LibraryConnectionPanelProps {
 }
 
 /**
- * The profile of a library in the Bereich „Anbindung“, for its managers: which one it runs on and
- * the actions „Zugang zuordnen“, „Zugang wechseln“ and „Zuordnung entfernen“ - the last one not where the
- * type is usable only through profiles. A type without profiles shows nothing here.
+ * The profile of a library in the Bereich „Anbindung“, for its managers: „Zugang zuordnen“,
+ * „Zugang wechseln“ and „Zuordnung entfernen“ (not where the type works only through profiles).
+ * A type without profiles shows nothing.
  */
 export default function LibraryConnectionPanel({
   libraryId,
@@ -64,10 +65,7 @@ export default function LibraryConnectionPanel({
       await releaseLibraryFromProfile(libraryId)
       notify(`Die Zuordnung zu „${current.name}“ ist entfernt.`, 'success')
     } catch (err) {
-      notify(
-        err instanceof Error ? err.message : 'Die Zuordnung ließ sich nicht entfernen.',
-        'error',
-      )
+      notify(errorMessage(err, 'Die Zuordnung ließ sich nicht entfernen.'), 'error')
     } finally {
       setReleasing(false)
     }
@@ -107,7 +105,7 @@ export default function LibraryConnectionPanel({
       )}
       {descriptor && admitsProfiles && (
         <LibraryConnectionDialog
-          // a fresh instance on every opening starts without a previous choice or error
+          // A fresh instance per opening starts without a previous choice or error.
           key={dialogOpen ? 'connection-open' : 'connection-closed'}
           open={dialogOpen}
           onClose={() => onDialogOpenChange(false)}

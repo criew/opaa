@@ -38,13 +38,9 @@ export function useMentionSuggestions({
   chooseAgent,
 }: MentionSuggestionsOptions) {
   const [mention, setMention] = useState<ActiveMention | null>(null)
-  // -1 means "nothing explicitly highlighted yet" - Enter only selects once ArrowDown/ArrowUp/
-  // hover has set an index, so a bare '@' at the end of the text does not select the first
-  // suggestion out from under the user on a plain Enter.
+  // -1: nothing highlighted yet, so a plain Enter after '@' does not select the first suggestion.
   const [highlightedIndex, setHighlightedIndex] = useState(-1)
-  // Start index of a mention dismissed via Escape - suppresses reopening the list while the
-  // cursor stays inside that same '@'-fragment, until the fragment is left (space, deletion past
-  // '@', or a new '@' elsewhere).
+  // Start of a mention dismissed via Escape; the list stays closed until that fragment is left.
   const [dismissedMentionStart, setDismissedMentionStart] = useState<number | null>(null)
 
   const suggestions = useMemo((): MentionSuggestion[] => {

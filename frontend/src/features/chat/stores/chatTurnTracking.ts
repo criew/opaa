@@ -1,11 +1,8 @@
 import type { ChatMessage } from '../types/chat'
 import type { ChatMessageResponse } from '@/shared/api/types'
 
-// Monotonically increasing token guarding loadChat against two hazards:
-// a slower-arriving response from an earlier loadChat(A) call overwriting a faster one from a
-// later loadChat(B), and a synchronous startNewChat() in between being clobbered once the
-// in-flight loadChat eventually resolves. Deliberately module-level, not store state - it is
-// never read by a component, only compared against itself across async gaps.
+// Guards loadChat against a slower earlier response overwriting a later one and against
+// clobbering a startNewChat() in between. Module-level; never read by a component.
 let chatLoadSequence = 0
 
 export function currentChatLoadSequence(): number {
@@ -32,9 +29,8 @@ export interface InFlightSend {
   abort?: () => void
 }
 
-// Every question still waiting for its answer, across chats - the source of each view's isLoading
-// and of the questions a (re)loaded chat shows before the server has persisted them. Module state
-// like chatLoadSequence; reset() clears it.
+// Every question still waiting for its answer, across chats: source of each view's isLoading and
+// of questions a (re)loaded chat shows before the server persisted them. reset() clears it.
 export const inFlightSends = new Set<InFlightSend>()
 
 // Per chat, the number of user messages the server is known to hold - the baseline a question
@@ -42,10 +38,9 @@ export const inFlightSends = new Set<InFlightSend>()
 export const persistedUserTurnsByChatId = new Map<string, number>()
 
 /**
- * Takes note of a server read of `chatId` that is about to be applied. An outstanding question
- * counts as contained once a user message with its text follows the user messages persisted when
- * it was sent - the position tells a repeated question from the earlier one. A contained question
- * is neither appended again nor keeps the view loading; its answer then re-reads the chat.
+ * Notes a server read of `chatId` about to be applied. An outstanding question counts as
+ * contained once its text follows the user messages persisted at sending; it is then neither
+ * appended again nor keeps the view loading.
  */
 export function recordPersistedTurns(chatId: string, serverMessages: ChatMessageResponse[]): void {
   const userContents = serverMessages

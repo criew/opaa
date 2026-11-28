@@ -14,32 +14,18 @@ import type {
   SpaceUpdateRequest,
 } from '@/shared/api/types'
 import { useAuthStore } from '@/shared/session/authStore'
-import { apiClient as client, normalizeError } from '@/shared/api/api'
+import { apiClient as client, apiRequest, normalizeError } from '@/shared/api/api'
 
 export async function getSpaces(): Promise<SpaceListResponse[]> {
-  try {
-    const { data } = await client.get<SpaceListResponse[]>('/v1/spaces')
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() => client.get<SpaceListResponse[]>('/v1/spaces'))
 }
 
 export async function getSpace(spaceId: string): Promise<SpaceResponse> {
-  try {
-    const { data } = await client.get<SpaceResponse>(`/v1/spaces/${spaceId}`)
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() => client.get<SpaceResponse>(`/v1/spaces/${spaceId}`))
 }
 
-// the full member list (identities and display names) is only reachable here - SpaceResponse
-// does not carry it, and the backend restricts this endpoint to ADMIN, owner and system admins.
-// A 403 here is an expected, silent "not allowed to see this" for a caller
-// without the role - it resolves to an empty list rather than an error, but every other failure
-// (network error, 404, 500, ...) still throws through normalizeError so the store can tell the two
-// apart instead of treating every failure alike.
+// The full member list, restricted to ADMIN, owner and system admins. The expected 403 resolves
+// to an empty list; every other failure throws through normalizeError.
 export async function listSpaceMembers(spaceId: string): Promise<SpaceMemberResponse[]> {
   try {
     const { data } = await client.get<SpaceMemberResponse[]>(`/v1/spaces/${spaceId}/members`)
@@ -52,32 +38,24 @@ export async function listSpaceMembers(spaceId: string): Promise<SpaceMemberResp
   }
 }
 
-// A space member is a person or a group, and every membership is addressed by its own id -
-// so a person and a group carrying the same id can never be confused on the remove/role paths.
+// A member is a person or a group; every membership is addressed by its own id.
 export async function addSpaceMember(
   spaceId: string,
   subjectType: PermissionSubjectType,
   subjectId: string,
   role?: SpaceRole,
 ): Promise<SpaceMemberResponse> {
-  try {
-    const { data } = await client.post<SpaceMemberResponse>(`/v1/spaces/${spaceId}/members`, {
+  return apiRequest(() =>
+    client.post<SpaceMemberResponse>(`/v1/spaces/${spaceId}/members`, {
       subjectType,
       subjectId,
       role,
-    })
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+    }),
+  )
 }
 
 export async function removeSpaceMember(spaceId: string, membershipId: string): Promise<void> {
-  try {
-    await client.delete(`/v1/spaces/${spaceId}/members/${membershipId}`)
-  } catch (err) {
-    normalizeError(err)
-  }
+  await apiRequest(() => client.delete(`/v1/spaces/${spaceId}/members/${membershipId}`))
 }
 
 export async function updateSpaceMemberRole(
@@ -85,23 +63,13 @@ export async function updateSpaceMemberRole(
   membershipId: string,
   role: SpaceRole,
 ): Promise<SpaceMemberResponse> {
-  try {
-    const { data } = await client.put<SpaceMemberResponse>(
-      `/v1/spaces/${spaceId}/members/${membershipId}/role`,
-      { role },
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() =>
+    client.put<SpaceMemberResponse>(`/v1/spaces/${spaceId}/members/${membershipId}/role`, { role }),
+  )
 }
 
 export async function transferSpaceOwnership(spaceId: string, userId: string): Promise<void> {
-  try {
-    await client.post(`/v1/spaces/${spaceId}/transfer-ownership`, { userId })
-  } catch (err) {
-    normalizeError(err)
-  }
+  await apiRequest(() => client.post(`/v1/spaces/${spaceId}/transfer-ownership`, { userId }))
 }
 
 export async function updateSpaceDetails(
@@ -151,31 +119,16 @@ export async function createSpace(
 
 /** The automatic chat cleanup periods as configured by the operator. */
 export async function getChatAutoCleanupPeriods(): Promise<ChatAutoCleanupPeriods> {
-  try {
-    const { data } = await client.get<ChatAutoCleanupPeriods>('/v1/spaces/chat-auto-cleanup')
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() => client.get<ChatAutoCleanupPeriods>('/v1/spaces/chat-auto-cleanup'))
 }
 
 export async function deleteSpace(spaceId: string): Promise<void> {
-  try {
-    await client.delete(`/v1/spaces/${spaceId}`)
-  } catch (err) {
-    normalizeError(err)
-  }
+  await apiRequest(() => client.delete(`/v1/spaces/${spaceId}`))
 }
 
-// the way out of a space fk_chats_space makes permanently undeletable because it still
-// contains a chat authored by someone other than the space owner.
+// The way out for a space that cannot be deleted while it contains other people's chats.
 export async function archiveSpace(spaceId: string): Promise<SpaceResponse> {
-  try {
-    const { data } = await client.post<SpaceResponse>(`/v1/spaces/${spaceId}/archive`)
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() => client.post<SpaceResponse>(`/v1/spaces/${spaceId}/archive`))
 }
 
 /**
@@ -188,15 +141,12 @@ export async function getSpaceGroupMembers(
   offset = 0,
   limit = 50,
 ): Promise<GroupMemberDisclosureResponse> {
-  try {
-    const { data } = await client.get<GroupMemberDisclosureResponse>(
+  return apiRequest(() =>
+    client.get<GroupMemberDisclosureResponse>(
       `/v1/spaces/${spaceId}/members/groups/${groupId}/members`,
       { params: { offset, limit } },
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+    ),
+  )
 }
 
 /**
@@ -207,13 +157,10 @@ export async function getSpaceAccessDerivation(
   spaceId: string,
   userId?: string,
 ): Promise<SpaceAccessDerivationResponse> {
-  try {
-    const { data } = await client.get<SpaceAccessDerivationResponse>(
+  return apiRequest(() =>
+    client.get<SpaceAccessDerivationResponse>(
       `/v1/spaces/${spaceId}/access-derivation`,
       userId ? { params: { userId } } : undefined,
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+    ),
+  )
 }

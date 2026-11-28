@@ -42,12 +42,9 @@ interface WizardLayoutProps {
 }
 
 /**
- * The frame of every creation assistant (guidelines 5.15): the object above the step name as
- * title, the step bar, the step's fields at {@link WIZARD_WIDTH} and the footer „Abbrechen“ ·
- * „Zurück“ · „Weiter“, in the last step „Anlegen“. Neither „Weiter“ nor „Anlegen“ is ever
- * disabled: a missing answer is reported at its field, a missing right by the hint „Anlegen“
- * leads to, and a running creation swallows a second click. After a step change the focus moves
- * to the new step's title.
+ * The frame of every creation assistant (guidelines 5.15): title, step bar, fields at
+ * {@link WIZARD_WIDTH}, footer „Abbrechen“ · „Zurück“ · „Weiter“/„Anlegen“, never disabled.
+ * Focus moves to the new step's title after a step change.
  */
 export default function WizardLayout({
   object,

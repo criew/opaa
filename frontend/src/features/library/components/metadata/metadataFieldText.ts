@@ -20,9 +20,8 @@ export function effectChips(field: LibraryMetadataFieldResponse) {
 }
 
 /**
- * A running schema change in one sentence: what is retired and how far the run is. The
- * field is named with its configured name, not with its key — the key is a
- * technical identifier that has no place in the interface.
+ * A running schema change in one sentence: what is retired and how far the run is, naming the
+ * field by its configured name, never its technical key.
  */
 export function describeChange(
   change: LibraryMetadataSchemaChangeResponse,

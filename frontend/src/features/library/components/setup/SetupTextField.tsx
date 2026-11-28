@@ -49,7 +49,7 @@ export default function SetupTextField({
         onBlur={onBlur}
         error={Boolean(error)}
         helperText={
-          // a hint naming where the value is found stays below the error
+          // A hint naming where the value is found stays below the error.
           error && hint ? (
             <>
               {error}

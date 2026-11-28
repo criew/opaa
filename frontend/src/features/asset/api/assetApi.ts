@@ -9,24 +9,16 @@ import type {
   SpaceAssetAssociationListResponse,
   SpaceAssetAssociationResponse,
 } from '@/shared/api/types'
-import { apiClient as client, normalizeError } from '@/shared/api/api'
+import { apiClient as client, apiRequest } from '@/shared/api/api'
 
-// the space's own view of its associated assets, of every type. For a plain MEMBER, filtered
-// server-side to what they may themselves read - two members of the same space can see different
-// lists. For a CURATOR/ADMIN/owner, unfiltered - see SpaceAssetAssociationListResponse's own
-// description. hasAssociations is a count-free state field, independent of items, that
-// distinguishes "no curation at all" from "curated, but nothing the caller may read".
+// The space's associated assets of every type, filtered server-side to what a plain MEMBER may
+// read. hasAssociations tells "no curation at all" from "curated, but nothing readable".
 export async function getSpaceAssetAssociations(
   spaceId: string,
 ): Promise<SpaceAssetAssociationListResponse> {
-  try {
-    const { data } = await client.get<SpaceAssetAssociationListResponse>(
-      `/v1/spaces/${spaceId}/assets`,
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() =>
+    client.get<SpaceAssetAssociationListResponse>(`/v1/spaces/${spaceId}/assets`),
+  )
 }
 
 export async function associateSpaceAsset(
@@ -34,23 +26,16 @@ export async function associateSpaceAsset(
   assetType: AssetType,
   assetId: string,
 ): Promise<SpaceAssetAssociationResponse> {
-  try {
-    const { data } = await client.post<SpaceAssetAssociationResponse>(
-      `/v1/spaces/${spaceId}/assets`,
-      { assetType, assetId },
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() =>
+    client.post<SpaceAssetAssociationResponse>(`/v1/spaces/${spaceId}/assets`, {
+      assetType,
+      assetId,
+    }),
+  )
 }
 
 export async function detachSpaceAsset(spaceId: string, assetId: string): Promise<void> {
-  try {
-    await client.delete(`/v1/spaces/${spaceId}/assets/${assetId}`)
-  } catch (err) {
-    normalizeError(err)
-  }
+  await apiRequest(() => client.delete(`/v1/spaces/${spaceId}/assets/${assetId}`))
 }
 
 // the "Zuordnungen" of an asset (requires VIEWER or above). From MANAGER on it is never filtered
@@ -60,14 +45,9 @@ export async function getAssetSpaceAssociations(
   assetType: AssetType,
   assetId: string,
 ): Promise<AssetSpaceAssociationListResponse> {
-  try {
-    const { data } = await client.get<AssetSpaceAssociationListResponse>(
-      `/v1/assets/${assetType}/${assetId}/spaces`,
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() =>
+    client.get<AssetSpaceAssociationListResponse>(`/v1/assets/${assetType}/${assetId}/spaces`),
+  )
 }
 
 /**
@@ -82,15 +62,12 @@ export async function getGrantedGroupMembers(
   offset = 0,
   limit = 50,
 ): Promise<GroupMemberDisclosureResponse> {
-  try {
-    const { data } = await client.get<GroupMemberDisclosureResponse>(
+  return apiRequest(() =>
+    client.get<GroupMemberDisclosureResponse>(
       `/v1/assets/${assetType}/${assetId}/grants/groups/${groupId}/members`,
       { params: { offset, limit } },
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+    ),
+  )
 }
 
 /**
@@ -101,28 +78,20 @@ export async function getAssetAccessDerivation(
   assetType: AssetType,
   assetId: string,
 ): Promise<AssetAccessDerivationResponse> {
-  try {
-    const { data } = await client.get<AssetAccessDerivationResponse>(
+  return apiRequest(() =>
+    client.get<AssetAccessDerivationResponse>(
       `/v1/assets/${assetType}/${assetId}/access-derivation`,
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+    ),
+  )
 }
 
 export async function getAssetGrants(
   assetType: AssetType,
   assetId: string,
 ): Promise<AssetGrantResponse[]> {
-  try {
-    const { data } = await client.get<AssetGrantResponse[]>(
-      `/v1/assets/${assetType}/${assetId}/grants`,
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() =>
+    client.get<AssetGrantResponse[]>(`/v1/assets/${assetType}/${assetId}/grants`),
+  )
 }
 
 export async function upsertAssetGrant(
@@ -130,15 +99,9 @@ export async function upsertAssetGrant(
   assetId: string,
   request: AssetGrantRequest,
 ): Promise<AssetGrantResponse> {
-  try {
-    const { data } = await client.post<AssetGrantResponse>(
-      `/v1/assets/${assetType}/${assetId}/grants`,
-      request,
-    )
-    return data
-  } catch (err) {
-    normalizeError(err)
-  }
+  return apiRequest(() =>
+    client.post<AssetGrantResponse>(`/v1/assets/${assetType}/${assetId}/grants`, request),
+  )
 }
 
 export async function revokeAssetGrant(
@@ -146,11 +109,7 @@ export async function revokeAssetGrant(
   assetId: string,
   grantId: string,
 ): Promise<void> {
-  try {
-    await client.delete(`/v1/assets/${assetType}/${assetId}/grants/${grantId}`)
-  } catch (err) {
-    normalizeError(err)
-  }
+  await apiRequest(() => client.delete(`/v1/assets/${assetType}/${assetId}/grants/${grantId}`))
 }
 
 /**
@@ -162,27 +121,17 @@ export async function transferAssetOwnership(
   assetId: string,
   request: AssetOwnershipTransferRequest,
 ): Promise<void> {
-  try {
-    await client.post(`/v1/assets/${assetType}/${assetId}/transfer-ownership`, request)
-  } catch (err) {
-    normalizeError(err)
-  }
+  await apiRequest(() =>
+    client.post(`/v1/assets/${assetType}/${assetId}/transfer-ownership`, request),
+  )
 }
 
 /** Marks a readable asset as one of the caller's own favorites (ADR-0039, Entscheidung 7). */
 export async function markAssetFavorite(assetType: AssetType, assetId: string): Promise<void> {
-  try {
-    await client.put(`/v1/assets/${assetType}/${assetId}/favorite`)
-  } catch (err) {
-    normalizeError(err)
-  }
+  await apiRequest(() => client.put(`/v1/assets/${assetType}/${assetId}/favorite`))
 }
 
 /** Removes the caller's own favorite mark; always possible, whatever the asset's state. */
 export async function unmarkAssetFavorite(assetType: AssetType, assetId: string): Promise<void> {
-  try {
-    await client.delete(`/v1/assets/${assetType}/${assetId}/favorite`)
-  } catch (err) {
-    normalizeError(err)
-  }
+  await apiRequest(() => client.delete(`/v1/assets/${assetType}/${assetId}/favorite`))
 }

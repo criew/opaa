@@ -14,18 +14,9 @@ import type { LocalSession } from './localSession'
 import type { OidcSession } from './oidcSession'
 
 /**
- * Sign-in with several identity providers (ADR-0025, Entscheidung 1 and 5): one UserManager per
- * enabled provider, all sharing the redirect URI `<origin>/auth/callback`. The provider of the
- * running flow - and of the active session afterwards - is remembered per tab in sessionStorage,
- * where oidc-client-ts keeps both its user and its sign-in state (PKCE verifier included) for
- * these managers; the provider used last is remembered in localStorage only as the suggestion
- * for the next sign-in. Everything token-related (renewal, 401 handling, logout) works on the
- * active session's manager.
- *
- * A tab holds at most one session, and its kind lives in this store only (ADR-0033): a local
- * session keeps its access token in memory - never in localStorage - and is restored after a
- * reload through the HttpOnly refresh cookie, gated by the non-secret note
- * `opaa.auth.lastSessionKind` (see authApi.ts).
+ * Multi-provider sign-in (ADR-0025): one UserManager per provider on `<origin>/auth/callback`,
+ * the flow's provider per tab in sessionStorage. A local session (ADR-0033) keeps its token in
+ * memory and is restored via the HttpOnly refresh cookie.
  */
 export const FLOW_PROVIDER_STORAGE_KEY = 'opaa.oidc.flowProvider'
 export const LAST_PROVIDER_STORAGE_KEY = 'opaa.oidc.lastProvider'
@@ -43,9 +34,8 @@ export interface SignInState {
 }
 
 /**
- * What a completed provider callback was. `returnTo` is always a same-origin path - the route the
- * sign-in was started for, or the chat page. A refusal carries it too: the sign-in the person is
- * now asked for by hand has to lead to the same place the link named.
+ * What a completed provider callback was. `returnTo` is always a same-origin path (the route the
+ * sign-in was started for, or the chat page), also on a refusal.
  */
 export type OidcCallbackOutcome =
   | { kind: 'session'; returnTo: string }
@@ -94,9 +84,8 @@ export interface AuthState {
    */
   signedOut: boolean
   /**
-   * A sign-out is on its way to the provider's end-session endpoint. oidc-client-ts removes the
-   * user before the browser leaves, so without this the login page would show - and be usable -
-   * in between. Stays set once the redirect started: the page is leaving anyway.
+   * A sign-out is on its way to the end-session endpoint; oidc-client-ts removes the user before
+   * the browser leaves, so this keeps the login page from showing in between.
    */
   isSigningOut: boolean
 
@@ -108,36 +97,29 @@ export interface AuthState {
    */
   refreshPublicAuthConfig: () => Promise<void>
   /**
-   * Starts the sign-in at `providerId` (default: the suggested provider). `silent` sends
-   * `prompt=none` and belongs to {@link AuthState.attemptSilentSignIn} alone; every other sign-in
-   * leaves the prompt to the provider, which asks for credentials only where it has no session.
-   * `returnTo` travels with the flow and comes back from {@link handleOidcCallback}.
+   * Starts the sign-in at `providerId` (default: the suggested one). `silent` sends `prompt=none`
+   * and belongs to {@link AuthState.attemptSilentSignIn} alone. `returnTo` comes back from
+   * {@link handleOidcCallback}.
    */
   loginOidc: (
     providerId?: string,
     options?: { silent?: boolean; returnTo?: string },
   ) => Promise<void>
   /**
-   * Takes up a running provider session without a click: one authorization redirect with
-   * `prompt=none` to the suggested provider, answered either with a session or with a refusal that
-   * brings the person back to the sign-in page. `returnTo` travels with it like it does with a
-   * clicked sign-in. Answers whether the attempt was made - it is not, whenever the sign-in page is
-   * what the person is owed: no provider to try, a session already, an attempt already spent in
-   * this tab, or a message on the page that the redirect would carry away unread.
+   * One `prompt=none` redirect to the suggested provider, answered with a session or a refusal.
+   * Answers whether it was made: not without a provider, with a session, after this tab's attempt
+   * or while a message on the page would be carried away unread.
    */
   attemptSilentSignIn: (returnTo?: string) => Promise<boolean>
   /**
-   * Whether that attempt is still to come in this very moment. Read while rendering, like
-   * {@link AuthState.suggestedProvider}: the sign-in page shows itself as busy until the question
-   * is settled, because its tiles would otherwise be there to click for the instant between the
-   * configuration arriving and the redirect leaving.
+   * Whether that attempt is still to come; the sign-in page shows itself busy meanwhile so its
+   * tiles are not clickable before the redirect leaves.
    */
   isSilentSignInPending: () => boolean
   /**
-   * Completes the provider redirect. Answers what the callback was: an ordinary session, a handover
-   * whose provider token is now waiting in {@link ./handoverFlow} - deliberately **without** any
-   * authenticated call, `/auth/me` included (ADR-0033, Entscheidung 12) - or a failure whose reason
-   * is in {@link AuthState.error}.
+   * Completes the provider redirect: an ordinary session, a handover whose provider token waits in
+   * {@link ./handoverFlow} without any authenticated call (ADR-0033, Entscheidung 12), or a failure
+   * in {@link AuthState.error}.
    */
   handleOidcCallback: () => Promise<OidcCallbackOutcome>
   /**
@@ -175,13 +157,11 @@ export interface AuthState {
   confirmSignInAtProvider: (returnTo: string) => Promise<void>
   logout: () => Promise<void>
   getAccessToken: () => Promise<string | null>
-  // A single silent-renew attempt via the refresh token, used by the response interceptor
-  // (apiInterceptors.ts) on a 401 before it retries the original request. Returns whether the
-  // renew succeeded - no iframe involved, see createUserManager in oidcSession.ts.
+  // One silent renew via the refresh token (no iframe), used by the 401 interceptor before its
+  // retry. Returns whether it succeeded.
   renewToken: () => Promise<boolean>
-  // The "second failure" branch of the 401 handling - resets local session state without
-  // signoutRedirect(), which would also destroy the IdP session. Left for the OIDC case; a
-  // deliberate logout button click still calls logout() above and its full signoutRedirect().
+  // Second-failure branch of the 401 handling: resets local state without signoutRedirect(), so
+  // the IdP session survives. logout() stays the full sign-out.
   expireSession: (reason?: SessionExpiredReason) => void
   /** The 403 of the forced password change (ADR-0033, Entscheidung 8), from the interceptor. */
   requirePasswordChange: (reason: PasswordChangeReason | null) => void

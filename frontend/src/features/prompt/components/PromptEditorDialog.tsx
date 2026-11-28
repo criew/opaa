@@ -23,6 +23,7 @@ import PromptTextHighlight from './PromptTextHighlight'
 import PromptVariablesTable from './PromptVariablesTable'
 import PromptPreview from './PromptPreview'
 import FormDialog from '@/shared/ui/dialog/FormDialog'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 interface PromptEditorDialogProps {
   open: boolean
@@ -37,10 +38,9 @@ function knownVariablesOf(prompt: PromptResponse | null): Record<string, PromptV
 }
 
 /**
- * Creates or changes one prompt. The variable rows follow the text: writing `{{name}}` adds a
- * definition, removing it drops the definition from what is saved - a definition the text does
- * not use is refused by the server anyway. The client checks run before sending; whatever the
- * server still refuses is shown verbatim, with its field errors.
+ * Creates or changes one prompt. The variable rows follow the text: `{{name}}` adds a definition,
+ * removing it drops the definition from what is saved. Client checks run before sending; server
+ * refusals are shown verbatim with their field errors.
  */
 export default function PromptEditorDialog({
   open,
@@ -86,8 +86,7 @@ export default function PromptEditorDialog({
       })
       onClose()
     } catch (err) {
-      const message =
-        err instanceof Error ? err.message : 'Der Prompt konnte nicht gespeichert werden'
+      const message = errorMessage(err, 'Der Prompt konnte nicht gespeichert werden')
       const fieldErrors = apiFieldErrors(err).map((fieldError) =>
         fieldError.field
           ? `${promptFieldLabel(fieldError.field, variables)}: ${fieldError.message}`

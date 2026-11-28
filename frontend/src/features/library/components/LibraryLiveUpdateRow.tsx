@@ -8,9 +8,9 @@ import SummaryRow from './setup/SummaryRow'
 import type { S3ScopeRef } from '../utils/s3Source'
 
 /**
- * The fourth row of the Reiter „Quelle“ for Confluence and S3: whether the source reports its
- * changes right away (Confluence webhook, S3 event notification). The secret behind it needs the
- * library's id, so it is set up here, after the creation.
+ * The fourth row of the Reiter „Quelle“ for Confluence and S3: whether the source reports changes
+ * at once (webhook, event notification). Its secret needs the library id, so it is set up after
+ * creation.
  */
 export default function LibraryLiveUpdateRow({
   libraryId,

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import MenuItem from '@mui/material/MenuItem'
@@ -15,10 +15,12 @@ import type {
   SearchPermissionProfileResponse,
 } from '@/shared/api/types'
 import { useFeatureEnabled } from '@/shared/session/useFeatureEnabled'
+import { useLoad } from '@/shared/hooks/useLoad'
 import { getDocumentTypeVocabulary } from '@/features/library'
 import { plural, UUID_PATTERN } from '@/shared/utils/format'
 
 const OWN_CONTEXT_VALUE = 'SELF'
+const NO_VOCABULARY: DocumentTypeVocabularyEntryResponse[] = []
 const PERSON_CONTEXT_VALUE = 'USER'
 
 /**
@@ -51,37 +53,26 @@ export default function DiagnosisForm({
   const [targetUserId, setTargetUserId] = useState('')
   const [justification, setJustification] = useState('')
   const [trackedDocumentId, setTrackedDocumentId] = useState('')
-  // The core-field filter the diagnosis runs with - applied exactly as a chat query applies
-  // it, so "Sicht als" can check what a person's filtered question sees. The Dokumentart choices
-  // come from the vocabulary (schema, not an aggregate), since the diagnosis may run in a foreign
-  // rights context whose occurring values this page must not aggregate.
+  // The core-field filter, applied as a chat query applies it. The Dokumentart choices come from
+  // the vocabulary, never from values aggregated in a foreign rights context.
   const [filterDocumentTypes, setFilterDocumentTypes] = useState<string[]>([])
   const [filterDateFrom, setFilterDateFrom] = useState('')
   const [filterDateTo, setFilterDateTo] = useState('')
-  const [vocabulary, setVocabulary] = useState<DocumentTypeVocabularyEntryResponse[]>([])
   // Without metadata (ADR-0044) a chat query runs unfiltered, and so does the diagnosis.
   const metadataEnabled = useFeatureEnabled('metadata')
 
-  useEffect(() => {
-    if (!metadataEnabled) return
-    let cancelled = false
-    getDocumentTypeVocabulary()
-      .then((response) => {
-        if (!cancelled) setVocabulary(response.items)
-      })
-      .catch(() => {
-        // The filter field then offers no Dokumentart; the diagnosis itself is unaffected.
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [metadataEnabled])
+  // Without a vocabulary the filter field offers no Dokumentart; the diagnosis itself is unaffected.
+  const vocabulary =
+    useLoad(
+      metadataEnabled ? () => getDocumentTypeVocabulary().then((response) => response.items) : null,
+      [metadataEnabled],
+      { keepPrevious: true },
+    ).data ?? NO_VOCABULARY
 
   const filterDateInvalid =
     filterDateFrom !== '' && filterDateTo !== '' && filterDateTo < filterDateFrom
 
-  // Derived rather than set from an effect once the profiles arrive: the preselected context is a
-  // permission profile wherever one exists, the caller's own context otherwise - never a person
+  // Preselected: the first permission profile, else the caller's own context, never a person
   // (Berechtigungs-Leitplanke (d)).
   const contextValue = contextChoice ?? (profiles.length > 0 ? profiles[0].id : OWN_CONTEXT_VALUE)
   const isPersonContext = contextValue === PERSON_CONTEXT_VALUE

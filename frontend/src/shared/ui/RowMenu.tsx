@@ -33,10 +33,8 @@ const HINT_SX = { px: 2, py: 1, maxWidth: 340 } as const
 const HINT_TEXT_SX = { fontSize: fontSize.meta, color: 'text.secondary' } as const
 
 /**
- * „⋯": the further actions of a row, tile or detail page, the same everywhere. Trigger, names
- * and keyboard operation (arrows, Enter, Escape, focus back on the trigger) live here; callers
- * only list their entries, as text without icons. Destructive entries move to the end behind a
- * divider.
+ * „⋯": further actions of a row, tile or detail page. Trigger, names and keyboard handling live
+ * here; callers list text entries. Destructive entries go last behind a divider.
  */
 export default function RowMenu({
   name,

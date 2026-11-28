@@ -1,18 +1,12 @@
-import { useEffect, useState } from 'react'
-import Box from '@mui/material/Box'
+import { useEffect } from 'react'
 import MenuItem from '@mui/material/MenuItem'
-import Stack from '@mui/material/Stack'
-import TextField from '@mui/material/TextField'
-import FormField from '@/shared/ui/form/FormField'
+import { FilterBar, FilterSearch, FilterSelect } from '@/shared/ui/list/FilterBar'
 import type { GroupState } from '@/shared/api/types'
 import { useOidcProviderStore } from '@/features/identity-provider'
 import { useGroupAdminListStore, type GroupFilters } from '../stores/groupAdminListStore'
-import { SEARCH_DEBOUNCE_MS } from '@/features/user'
 import { GROUP_STATES, GROUP_STATE_LABEL } from './groupListLabels'
 
 const PROVIDER_OPTION_PREFIX = 'provider:'
-
-const selectSx = { minWidth: 150, flex: '0 1 180px' } as const
 
 /** The one select value of the origin filter, folded from the two store fields. */
 function originValue(filters: GroupFilters): string {
@@ -29,35 +23,18 @@ function originPatch(value: string): Partial<GroupFilters> {
 }
 
 /**
- * Search and filters of the group list, built like those of the account list: the search field
- * debounced, next to it origin (all, internal, all providers or a single provider) and
- * state. The primary action is in the head of the area above, so that this row only carries
- * filters.
+ * Search and filters of the group list: the debounced search field, origin (all, internal, all
+ * providers or a single provider) and state. The primary action lives in the area head above.
  */
 export default function GroupFilterBar() {
   const filters = useGroupAdminListStore((s) => s.filters)
   const setFilters = useGroupAdminListStore((s) => s.setFilters)
   const providers = useOidcProviderStore((s) => s.providers)
   const loadProviders = useOidcProviderStore((s) => s.loadProviders)
-  // Typing stays local and follows the store once its query is set elsewhere - see
-  // AccountFilterBar for why this is derived while rendering rather than synced in an effect.
-  const [typed, setTyped] = useState<{ value: string; basedOn: string } | null>(null)
-  const search = typed && typed.basedOn === filters.query ? typed.value : filters.query
 
   useEffect(() => {
     void loadProviders()
   }, [loadProviders])
-
-  useEffect(() => {
-    if (search === filters.query) return
-    // Once committed the store holds the query; dropping the typed copy keeps a later reset of the
-    // filters from bringing the old text back.
-    const timer = setTimeout(() => {
-      setTyped(null)
-      void setFilters({ query: search })
-    }, SEARCH_DEBOUNCE_MS)
-    return () => clearTimeout(timer)
-  }, [search, filters.query, setFilters])
 
   function update(patch: Partial<GroupFilters>) {
     void setFilters(patch)
@@ -67,30 +44,17 @@ export default function GroupFilterBar() {
   const providerOptions = providers.filter((provider) => provider.providerType !== 'LOCAL')
 
   return (
-    <Stack
-      direction="row"
-      spacing={1.5}
-      sx={{ flexWrap: 'wrap', rowGap: 1.5, alignItems: 'flex-end', mb: 2 }}
-    >
-      <Box sx={{ flex: '1 1 220px', minWidth: 180 }}>
-        <TextField
-          size="small"
-          fullWidth
-          value={search}
-          onChange={(e) => setTyped({ value: e.target.value, basedOn: filters.query })}
-          placeholder="Name, Beschreibung oder Pfad suchen …"
-          type="search"
-          slotProps={{ htmlInput: { 'aria-label': 'Gruppen suchen', 'data-list-search': '' } }}
-        />
-      </Box>
-      <FormField
-        size="small"
-        select
-        sx={selectSx}
+    <FilterBar>
+      <FilterSearch
+        query={filters.query}
+        onCommit={(query) => update({ query })}
+        placeholder="Name, Beschreibung oder Pfad suchen …"
+        label="Gruppen suchen"
+      />
+      <FilterSelect
         label="Herkunft"
-        hideLabel
         value={originValue(filters)}
-        onChange={(e) => update(originPatch(e.target.value))}
+        onChange={(value) => update(originPatch(value))}
       >
         <MenuItem value="ALL">Alle Gruppen</MenuItem>
         <MenuItem value="INTERNAL">Intern</MenuItem>
@@ -101,17 +65,11 @@ export default function GroupFilterBar() {
             {provider.enabled ? '' : ' (deaktiviert)'}
           </MenuItem>
         ))}
-      </FormField>
-      <FormField
-        size="small"
-        select
-        sx={selectSx}
+      </FilterSelect>
+      <FilterSelect
         label="Zustand"
-        hideLabel
         value={filters.state ?? 'ALL'}
-        onChange={(e) =>
-          update({ state: e.target.value === 'ALL' ? null : (e.target.value as GroupState) })
-        }
+        onChange={(value) => update({ state: value === 'ALL' ? null : (value as GroupState) })}
       >
         <MenuItem value="ALL">Alle Zustände</MenuItem>
         {GROUP_STATES.map((state) => (
@@ -119,7 +77,7 @@ export default function GroupFilterBar() {
             {GROUP_STATE_LABEL[state]}
           </MenuItem>
         ))}
-      </FormField>
-    </Stack>
+      </FilterSelect>
+    </FilterBar>
   )
 }

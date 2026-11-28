@@ -3,6 +3,7 @@ import { getGroupDeactivationPreview } from '../api/groupApi'
 import { confirmAction } from '@/shared/stores/confirmStore'
 import { notify } from '@/shared/stores/notificationStore'
 import { countLabel } from '@/features/principal'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 /** What depends on the group, as an enumeration — empty when it carries nothing. */
 function effectParts(preview: GroupDeactivationPreviewResponse): string[] {
@@ -58,10 +59,8 @@ export function deactivationConsequence(
 }
 
 /**
- * Asks with the quantified consequences before deactivating or reactivating and performs the
- * action. If something stands in the way of deactivating (ownership, last capable
- * space administration), a message names the reason instead of asking.
- *
+ * Confirms with the quantified consequences, then deactivates or reactivates; if something blocks
+ * deactivating (ownership, last capable space administration), a message names it instead.
  * @returns whether the state has changed
  */
 export async function confirmGroupDeactivation(
@@ -73,10 +72,7 @@ export async function confirmGroupDeactivation(
   try {
     preview = await getGroupDeactivationPreview(group.id)
   } catch (err) {
-    notify(
-      err instanceof Error ? err.message : 'Die Folgen konnten nicht ermittelt werden.',
-      'error',
-    )
+    notify(errorMessage(err, 'Die Folgen konnten nicht ermittelt werden.'), 'error')
     return false
   }
   if (deactivate && preview.blockedReason) {

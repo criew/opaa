@@ -17,6 +17,7 @@ import { fontSize } from '@/shared/theme/tokens'
 import ViewDialog from '@/shared/ui/dialog/ViewDialog'
 import LoadError from '@/shared/ui/states/LoadError'
 import LoadingState from '@/shared/ui/states/LoadingState'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 const AUDIT_NOTICE =
   'Ruft die Systemverwaltung die Mitgliederliste ab, wird das im Nachweisprotokoll festgehalten.'
@@ -30,10 +31,9 @@ interface GroupMembersDialogProps {
 }
 
 /**
- * The members of a group as a table. Their retrieval by the system administration is an
- * audit event (ADR-0036, Entscheidungen 4 and 9); opening the dialog is the explicit
- * request, so the list loads at once, and the dialog names the logging. Adding and
- * removing is possible only for an internal group - its source maintains the others.
+ * The members of a group as a table. Opening the dialog is the explicit request whose retrieval is
+ * an audit event for the system administration (ADR-0036, Entscheidungen 4 and 9), so the list
+ * loads at once and the dialog names the logging. Only internal groups can add and remove.
  */
 export default function GroupMembersDialog({ group, onClose }: GroupMembersDialogProps) {
   if (!group) return null
@@ -65,9 +65,7 @@ function GroupMembersDialogContent({
 
   useEffect(() => {
     loadGroupMembers(group.id).catch((err: unknown) =>
-      setLoadError(
-        err instanceof Error ? err.message : 'Die Mitgliederliste konnte nicht geladen werden.',
-      ),
+      setLoadError(errorMessage(err, 'Die Mitgliederliste konnte nicht geladen werden.')),
     )
   }, [group.id, loadGroupMembers, attempt])
 
@@ -78,7 +76,7 @@ function GroupMembersDialogContent({
     try {
       await action()
     } catch (err) {
-      setError(err instanceof Error ? err.message : fallback)
+      setError(errorMessage(err, fallback))
     }
   }
 

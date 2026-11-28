@@ -31,9 +31,7 @@ export function useChatMetadataFilterChips({
 }: ChatMetadataFilterChipsOptions) {
   const filterOptions = useMetadataFilterOptionsStore((s) => s.options)
 
-  // The scope the next question searches - the filter options are loaded for exactly this scope,
-  // resolved server-side with the query's own rules: the chat's own settings, or for a chat not yet
-  // created its space with the chip bar's settings.
+  // The scope the next question searches; the options are resolved for it server-side.
   const filterScope = useMemo(
     () => ({
       chatId,
@@ -44,9 +42,8 @@ export function useChatMetadataFilterChips({
     [chatId, chatSpaceId, referencedLibraryIds, scope],
   )
 
-  // A chat loaded with a Dokumentart condition needs the labels before the popover was ever
-  // opened; loading the options for the current scope resolves them.
-  // Without metadata (ADR-0044) the chat offers no filter and shows no stored one.
+  // A loaded Dokumentart condition needs its labels before the popover opens. Without metadata
+  // (ADR-0044) no filter is offered or shown.
   const metadataEnabled = useFeatureEnabled('metadata')
   const filterOptionsScopeKey = useMetadataFilterOptionsStore((s) => s.optionsScopeKey)
   const loadFilterOptions = useMetadataFilterOptionsStore((s) => s.loadOptions)

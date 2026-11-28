@@ -6,7 +6,6 @@ import type {
   CapabilityOverviewResponse,
   ConnectionProfileImpactResponse,
   ConnectionProfileResponse,
-  ConnectorTypeStateResponse,
 } from '@/shared/api/types'
 import CreateButton from '@/shared/ui/CreateButton'
 import { confirmAction } from '@/shared/stores/confirmStore'
@@ -34,6 +33,10 @@ import { accessOf, attentionOf, profileAccessEntry, signsInItself, summaryOf } f
 import EmptyState from '@/shared/ui/states/EmptyState'
 import LoadError from '@/shared/ui/states/LoadError'
 import LoadingState from '@/shared/ui/states/LoadingState'
+import { errorMessage } from '@/shared/utils/errorMessage'
+import { useLoad } from '@/shared/hooks/useLoad'
+
+const NO_PROFILES: ConnectionProfileResponse[] = []
 
 function connectionCount(count: number) {
   return count === 1 ? '1 Verbindung' : `${count} Verbindungen`
@@ -60,25 +63,19 @@ function accountsClause(
 export const PROFILE_PARAM = 'profile'
 
 /**
- * The „Zugänge“ tab of the connections area: at the top what needs doing, below it per profile
- * source type and state, server, who may use it, the connections and the need for action - one
- * row per profile. Everything else is in the side panel; `?profile=<id>` opens it. Below that,
- * the libraries with a dormant source. The role barrier is on the page.
+ * The „Zugänge“ tab: what needs doing, one row per profile, then the libraries with a dormant
+ * source. Details are in the side panel, opened by `?profile=<id>`; the role barrier is on the
+ * page.
  */
 export default function ConnectionProfilesTab() {
   const [searchParams, setSearchParams] = useSearchParams()
   const openId = searchParams.get(PROFILE_PARAM)
   const { sourceTypes, loaded: sourceTypesLoaded } = useSourceTypes()
   const anyTypeAdmitsProfiles = sourceTypes.some(admitsProfiles)
-  const [profiles, setProfiles] = useState<ConnectionProfileResponse[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
   const [form, setForm] = useState<{ open: boolean; profile: ConnectionProfileResponse | null }>({
     open: false,
     profile: null,
   })
-  const [typeStates, setTypeStates] = useState<ConnectorTypeStateResponse[] | null>(null)
-  const [typeError, setTypeError] = useState<string | null>(null)
   const [overview, setOverview] = useState<CapabilityOverviewResponse[] | null>(null)
   const [overviewError, setOverviewError] = useState<string | null>(null)
   const [dormant, setDormant] = useState<number | null>(null)
@@ -86,8 +83,7 @@ export default function ConnectionProfilesTab() {
   const [reloadKey, setReloadKey] = useState(0)
   const reload = () => setReloadKey((key) => key + 1)
 
-  // No synchronous setState in the body: the effect below calls this function, and a synchronous
-  // setState from there causes a render cascade (react-hooks/set-state-in-effect).
+  // No synchronous setState here: an effect calls this (react-hooks/set-state-in-effect).
   const loadOverview = useCallback(
     () =>
       getCapabilityOverview()
@@ -96,46 +92,28 @@ export default function ConnectionProfilesTab() {
           setOverviewError(null)
         })
         .catch((err: unknown) =>
-          setOverviewError(
-            err instanceof Error ? err.message : 'Die Freigaben konnten nicht geladen werden.',
-          ),
+          setOverviewError(errorMessage(err, 'Die Freigaben konnten nicht geladen werden.')),
         ),
     [],
   )
 
+  const profileList = useLoad(() => listConnectionProfiles(), [reloadKey], {
+    fallback: 'Zugänge konnten nicht geladen werden.',
+    keepPrevious: true,
+  })
+  const profiles = profileList.data ?? NO_PROFILES
+  const error = profileList.error
+  // `true` until the first answer only; a reload keeps showing the last list
+  const loading = profileList.data === undefined && error === null
+  const typeList = useLoad(() => listConnectorTypeStates(), [reloadKey], {
+    fallback: 'Quellarten konnten nicht geladen werden.',
+    keepPrevious: true,
+  })
+  const typeStates = typeList.data ?? null
+  const typeError = typeList.error
+
   useEffect(() => {
-    let cancelled = false
-    void listConnectionProfiles()
-      .then((loaded) => {
-        if (cancelled) return
-        setProfiles(loaded)
-        setError(null)
-      })
-      .catch((err) => {
-        if (!cancelled) {
-          setError(err instanceof Error ? err.message : 'Zugänge konnten nicht geladen werden.')
-        }
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false)
-      })
-    void listConnectorTypeStates()
-      .then((loaded) => {
-        if (cancelled) return
-        setTypeStates(loaded)
-        setTypeError(null)
-      })
-      .catch((err) => {
-        if (!cancelled) {
-          setTypeError(
-            err instanceof Error ? err.message : 'Quellarten konnten nicht geladen werden.',
-          )
-        }
-      })
     void loadOverview()
-    return () => {
-      cancelled = true
-    }
   }, [reloadKey, loadOverview])
 
   const displayNameOf = (type: string) =>
@@ -167,7 +145,7 @@ export default function ConnectionProfilesTab() {
       notify(`${connectionCount(result.connections)} getrennt.`, 'success')
       reload()
     } catch (err) {
-      notify(err instanceof Error ? err.message : 'Trennen fehlgeschlagen.', 'error')
+      notify(errorMessage(err, 'Trennen fehlgeschlagen.'), 'error')
     }
   }
 
@@ -188,7 +166,7 @@ export default function ConnectionProfilesTab() {
       )
       reload()
     } catch (err) {
-      notify(err instanceof Error ? err.message : 'Die Sperre ließ sich nicht ändern.', 'error')
+      notify(errorMessage(err, 'Die Sperre ließ sich nicht ändern.'), 'error')
     }
   }
 
@@ -198,7 +176,7 @@ export default function ConnectionProfilesTab() {
       notify(result.message, result.success ? 'success' : 'error')
       reload()
     } catch (err) {
-      notify(err instanceof Error ? err.message : 'Der Anmeldetest ist fehlgeschlagen.', 'error')
+      notify(errorMessage(err, 'Der Anmeldetest ist fehlgeschlagen.'), 'error')
     }
   }
 
@@ -217,7 +195,7 @@ export default function ConnectionProfilesTab() {
       reload()
       return true
     } catch (err) {
-      notify(err instanceof Error ? err.message : 'Löschen fehlgeschlagen.', 'error')
+      notify(errorMessage(err, 'Löschen fehlgeschlagen.'), 'error')
       return false
     }
   }
@@ -242,8 +220,7 @@ export default function ConnectionProfilesTab() {
     dormant ?? 0,
     unknown,
   )
-  // The line speaks only once every part has answered: a part still loading is neither good nor
-  // failed, so summaryOf could only call it good too early.
+  // The summary waits until every part has answered.
   const settled =
     (overview !== null || overviewError !== null) &&
     (typeStates !== null || typeError !== null) &&

@@ -35,10 +35,9 @@ function CatalogCard({ entry, to }: { entry: CatalogEntryResponse; to: string })
 }
 
 /**
- * The one entry for every asset type (ADR-0039, Entscheidung 1): what the person may read, as
- * cards, in the fixed order favorites first, then by name. Search and filters run on the server;
- * the filters stand in the address (`?type=&favorites=1`), so `/libraries` and `/prompts` can lead
- * here narrowed to their type and a filtered view survives a reload.
+ * The one entry for every asset type (ADR-0039, Entscheidung 1): readable assets, favorites
+ * first, then by name. Search and filters run on the server; the filters stand in the address
+ * (`?type=&favorites=1`), so other pages can link here narrowed.
  */
 export default function CatalogPage() {
   const navigate = useNavigate()

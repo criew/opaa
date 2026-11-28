@@ -48,7 +48,6 @@ export interface LibraryDocumentListProps {
   isLoading: boolean
   /** The library's selected spaces (CONFLUENCE) - resolves a row's space key to its name. */
   confluenceSpaces?: ConfluenceSpaceRef[] | null
-  /** What to say when neither a document nor a folder is left to show. */
   /** A search or filter narrows the list; an empty result then offers „Filter zurücksetzen". */
   narrowed: boolean
   onResetFilters: () => void
@@ -99,7 +98,6 @@ export interface LibraryDocumentListProps {
  * A document's state as dot and word, like a run's: „indiziert“ quiet without a dot, a failure
  * with its reason one focus away (guidelines 5.5).
  */
-
 function DocumentStatusMark({ document }: { document: LibraryDocumentResponse }) {
   const label = DOCUMENT_STATUS_WORDS[document.status]
   if (document.status === 'INDEXED') {
@@ -137,14 +135,9 @@ function originOf(
 }
 
 /**
- * The one document list of a Wissensbibliothek - search, page size, selection, folder rows,
- * document rows with their attachment groups, and paging. Every source type uses it; what differs
- * per type comes in as props: the extra caption lines follow from the row's own fields
- * (Space/Bucket, Herkunft, Ordner), the actions are passed in ({@link
- * LibraryDocumentListProps#renderRowActions}, {@link LibraryDocumentListProps#bulkActions}).
- *
- * <p>Presentation only: every piece of state it shows is owned by the caller, so the selection a
- * Sammelaktion acts on and the rows on screen can never drift apart.
+ * The one document list of a Wissensbibliothek for every source type; per-type captions follow
+ * from the row's fields, actions come in as props. Presentation only: the caller owns all state,
+ * so selection and rows on screen never drift apart.
  */
 export default function LibraryDocumentList({
   documents,
@@ -178,17 +171,16 @@ export default function LibraryDocumentList({
   onToggleAttachmentGroup,
 }: LibraryDocumentListProps) {
   const isSearchActive = Boolean(pageState?.q)
-  // folders are not paged by the backend: from eight on the list shows the first ones
+  // Folders are not paged by the backend: from eight on the list shows the first ones.
   const [allFolders, setAllFolders] = useState(false)
   const shownFolders = allFolders ? folders : folders.slice(0, FOLDERS_SHOWN)
-  // both filters list document rows bibliotheksweit: an attachment is a row of its own
+  // Both filters list document rows bibliotheksweit: an attachment is a row of its own.
   const isFlatList = Boolean(pageState?.missingMetadataField || pageState?.status)
   const pageCount = pageState ? Math.max(1, Math.ceil(pageState.totalElements / pageState.size)) : 1
 
   const documentsById = new Map(documents.map((doc) => [doc.id, doc]))
-  // The backend guarantees each attachment row follows its (transitive) top-level parent
-  // within the same page, so grouping is a single sequential pass. A row whose parent is missing
-  // from the page is rendered as its own top-level row rather than dropped.
+  // The backend puts each attachment after its top-level parent on the same page, so grouping is
+  // one pass; a row whose parent is missing renders as a top-level row.
   const documentGroups: {
     parent: LibraryDocumentResponse
     attachments: LibraryDocumentResponse[]
@@ -216,7 +208,7 @@ export default function LibraryDocumentList({
   ) {
     const isAttachment = Boolean(document.parentDocumentId)
     const attachments = options.attachments ?? []
-    // visible toggle text; the toggle's accessible name starts with it so voice control can target it
+    // The toggle's accessible name starts with this visible text, for voice control.
     const attachmentCount = `${attachments.length} ${attachments.length === 1 ? 'Anhang' : 'Anhänge'}`
     const expanded = isGroupExpanded(document.id)
     const metadataOpen = Boolean(renderMetadataPanel && metadataOpenById?.[document.id])
@@ -259,8 +251,8 @@ export default function LibraryDocumentList({
               </Typography>
               {isAttachment && <Chip label="Anhang" size="small" variant="outlined" />}
             </Stack>
-            {/* one line under the name: where it lies (search hits), size, sections, date - its
-                origin in the source stands in the name's tooltip (P6) */}
+            {/* One line under the name: location (search hits), size, sections, date; the origin
+                stands in the name's tooltip. */}
             <Typography variant="caption" sx={{ color: 'text.secondary' }}>
               {options.viaFileName && `Anhang von ${options.viaFileName} · `}
               {document.folderPath && (
@@ -276,13 +268,13 @@ export default function LibraryDocumentList({
                 </>
               )}
               {formatFileSize(document.fileSize)}
-              {/* sections and date only where the document was indexed - no placeholders */}
+              {/* Sections and date only for indexed documents. */}
               {document.status === 'INDEXED' && (
                 <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>
                   {` · ${document.chunkCount} ${document.chunkCount === 1 ? 'Abschnitt' : 'Abschnitte'} · ${formatIndexedAt(document.indexedAt)}`}
                 </Box>
               )}
-              {/* below 600 px the state joins this line, with its dot, instead of its own column */}
+              {/* Below 600 px the state joins this line instead of its own column. */}
               <Box
                 component="span"
                 sx={{ display: { xs: 'inline-flex', sm: 'none' }, ml: 1, verticalAlign: 'top' }}
@@ -354,7 +346,7 @@ export default function LibraryDocumentList({
         <Stack
           direction={{ xs: 'column', sm: 'row' }}
           spacing={1.5}
-          // without a search the actions keep to the right edge
+          // Without a search the actions keep to the right edge.
           sx={{ mb: 2, justifyContent: 'flex-end', alignItems: { sm: 'center' } }}
         >
           {showSearch && (
@@ -400,8 +392,8 @@ export default function LibraryDocumentList({
         </Stack>
       )}
 
-      {/* The list's head for every role: the select-all box (or its space) and the column
-          name; while something is selected, its actions */}
+      {/* The list head for every role: select-all box (or its space) and column name, or the
+          actions of a selection. */}
       {(documents.length > 0 || folders.length > 0) && (
         <Stack
           direction="row"
@@ -430,7 +422,7 @@ export default function LibraryDocumentList({
           ) : (
             <Box aria-hidden sx={{ width: 28, flex: 'none' }} />
           )}
-          {/* accessibility.md 2.8: the count changes without moving the focus */}
+          {/* accessibility.md 2.8: the count changes without moving the focus. */}
           <Typography
             role="status"
             aria-live="polite"
@@ -464,8 +456,7 @@ export default function LibraryDocumentList({
         )
       ) : (
         <Stack spacing={1}>
-          {/* Folders are rows ahead of the documents, mirroring a plain file browser - a
-              folder's documentCount already counts its own subtree recursively. */}
+          {/* Folders come before documents; a folder's documentCount covers its whole subtree. */}
           {shownFolders.map((folder) => (
             <Box
               key={folder.id}
@@ -481,7 +472,7 @@ export default function LibraryDocumentList({
                 '&:last-of-type': { borderBottom: 0 },
               }}
             >
-              {/* a folder is no document and has no box; the space keeps the names aligned */}
+              {/* A folder has no checkbox; the space keeps the names aligned. */}
               <Box aria-hidden sx={{ width: 28, flex: 'none' }} />
               <Box
                 role="button"
@@ -503,7 +494,7 @@ export default function LibraryDocumentList({
                 }}
               >
                 <FolderIcon color="action" />
-                {/* below 600 px the count goes under the name, which keeps the whole width */}
+                {/* Below 600 px the count goes under the name. */}
                 <Box
                   sx={{
                     display: 'flex',
@@ -538,8 +529,8 @@ export default function LibraryDocumentList({
               </TextAction>
             </Box>
           )}
-          {/* A top-level document with its attachments is one group - the attachments hang
-              indented on a guide line below it, a divider closes the group against the next. */}
+          {/* A top-level document and its attachments form one group: attachments indented on a
+              guide line, a divider closes the group. */}
           {documentGroups.map(({ parent, attachments }) => (
             <Box
               key={parent.id}
@@ -551,7 +542,7 @@ export default function LibraryDocumentList({
             >
               {renderDocumentRow(parent, {
                 attachments,
-                // a flat list shows an attachment without its parent: the row names it
+                // A flat list shows an attachment without its parent: the row names it.
                 viaFileName: isFlatList ? parent.parentFileName : null,
               })}
               {isGroupExpanded(parent.id) && attachments.length > 0 && (
@@ -573,8 +564,8 @@ export default function LibraryDocumentList({
                       }}
                     >
                       {renderDocumentRow(attachment, {
-                        // Mail-in-Mail: an attachment whose direct parent is itself an attachment
-                        // names that parent, since visually it sits flat under the top-level row.
+                        // Mail-in-Mail: an attachment of an attachment names its direct parent, as
+                        // it sits flat under the top-level row.
                         viaFileName:
                           attachment.parentDocumentId && attachment.parentDocumentId !== parent.id
                             ? (documentsById.get(attachment.parentDocumentId)?.fileName ?? null)
@@ -589,7 +580,7 @@ export default function LibraryDocumentList({
         </Stack>
       )}
 
-      {/* the head names the documents; the foot counts only a page or a filtered list */}
+      {/* The head names the documents; the foot counts only a page or a filtered list. */}
       {!isLoading && pageState && (pageCount > 1 || isSearchActive || isFlatList) && (
         <Stack
           direction="row"
@@ -602,7 +593,6 @@ export default function LibraryDocumentList({
           }}
         >
           <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-            {/* the head counts the library; the foot counts a filtered list only */}
             {[
               isSearchActive
                 ? `${formatNumber(pageState.totalElements)} Treffer für „${pageState.q}“`
@@ -622,8 +612,7 @@ export default function LibraryDocumentList({
               boundaryCount={1}
               page={(pageState?.page ?? 0) + 1}
               onChange={(_event, page) => onPageChange(page)}
-              // The app shell's own persistent navigation is also a <nav>; without a
-              // distinguishing name, a test scoping to "the" navigation region would match both.
+              // Distinguishes this <nav> from the app shell's navigation.
               aria-label="Dokumentenliste blättern"
             />
           )}

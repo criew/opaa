@@ -15,6 +15,7 @@ import { formatNumber } from '@/shared/utils/formatDate'
 import LoadError from '@/shared/ui/states/LoadError'
 import LoadingState from '@/shared/ui/states/LoadingState'
 import SettingValueRow from '@/shared/ui/settings/SettingValueRow'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 /** The limit in force in words; 0 is none. */
 function currentText(quota: SharedLibraryQuotaResponse): string {
@@ -63,7 +64,7 @@ function QuotaForm({
   const [draft, setDraft] = useState(current.quotaBytes === 0 ? '' : limitDraft(current.quotaBytes))
   const [busy, setBusy] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
-  // an empty field is no error while it is being filled, only once „Speichern“ was pressed
+  // An empty field is an error only once „Speichern“ was pressed.
   const [attempted, setAttempted] = useState(false)
 
   const parsed = validated(draft, current)
@@ -86,9 +87,7 @@ function QuotaForm({
       )
       return true
     } catch (err: unknown) {
-      setSaveError(
-        err instanceof Error ? err.message : 'Die Grenze konnte nicht gespeichert werden.',
-      )
+      setSaveError(errorMessage(err, 'Die Grenze konnte nicht gespeichert werden.'))
       return false
     } finally {
       setBusy(false)

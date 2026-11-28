@@ -21,11 +21,8 @@ interface AgentRunStampLineProps {
 }
 
 /**
- * The draft mark and version stamp under an agent answer: one quiet line with the label "Entwurf"
- * and the agent's revision - "mit Fassung N erstellt, aktuell Fassung M" once the agent has
- * changed - and, opened, the libraries, templates and model the answer was made with. The agent
- * itself is named once, at the question. A run kept before stamps were recorded shows the draft
- * mark alone.
+ * Draft mark and version stamp under an agent answer: "Entwurf" with the agent's revision and,
+ * opened, the libraries, templates and model used. A run without a stamp shows the mark alone.
  */
 export default function AgentRunStampLine({ run }: AgentRunStampLineProps) {
   const [open, setOpen] = useState(false)

@@ -10,10 +10,8 @@ interface MetaBadgeProps {
 }
 
 /**
- * The quiet text label of guidelines 5.5 (role, origin, kind, notes in lists): outline in
- * `border-strong`, text in `fg-2`, never an accent or signal colour - the word carries the
- * meaning. It reads the same as the theme's outlined `Chip`. Wider than its column, it ends in
- * „…“ with the full word in the tooltip instead of losing its edge (guidelines 5.3).
+ * The quiet text label of guidelines 5.5: `border-strong` outline, `fg-2` text, never a signal
+ * colour. Too wide for its column, it ends in „…“ with the word in a tooltip (guidelines 5.3).
  */
 export default function MetaBadge({ children, wrap = false, ariaLabel }: MetaBadgeProps) {
   return (

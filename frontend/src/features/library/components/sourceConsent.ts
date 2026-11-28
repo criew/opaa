@@ -56,8 +56,8 @@ export type SourceConsentIntent =
   | { purpose: 'LIBRARY_RECONNECT'; profileId: string; libraryId: string }
 
 /**
- * The entered `values` a draft may keep: only the `fields` the source form lists as such
- * (SourceConfiguration.draftFields), so a field added later stays out until it is listed.
+ * The entered `values` a draft may keep: only the `fields` the source form lists
+ * (SourceConfiguration.draftFields).
  */
 export function draftValues(values: unknown, fields: readonly string[]): Record<string, unknown> {
   if (values === null || typeof values !== 'object') return {}

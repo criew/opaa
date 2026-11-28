@@ -19,10 +19,9 @@ import { redirectTargetOf } from '@/shared/session/safeRedirectPath'
 import { fontSize, iconSize } from '@/shared/theme/tokens'
 
 /**
- * The sign-in of the local system administrators (ADR-0033, Entscheidung 4 and 5). It is
- * reachable at all times - it is the way back into an installation whose last identity provider is
- * misconfigured. Once the local account management is switched on there is nothing this page could
- * do that the regular sign-in does not, so it sends the visitor there.
+ * The sign-in of the local system administrators (ADR-0033, Entscheidung 4 and 5), reachable at
+ * all times as the way back when the identity providers fail. With local account management on,
+ * it redirects to the regular sign-in.
  */
 export default function SystemLoginPage() {
   const location = useLocation()
@@ -35,8 +34,7 @@ export default function SystemLoginPage() {
   if (isAuthenticated) {
     return <Navigate to={redirectTargetOf(location.state, location.search)} replace />
   }
-  // Until the configuration is in, "switched off" is only the default - showing the mask now would
-  // mean showing it and then redirecting away from it.
+  // Wait for the configuration, or the mask would flash before a redirect.
   if (isLoading) {
     return (
       <AuthLayout>
@@ -47,11 +45,8 @@ export default function SystemLoginPage() {
     )
   }
   if (localAccounts.enabled) {
-    // This is the documented second door, and it has to stay one. With a running provider
-    // session the regular page would otherwise be carried away automatically before its mask
-    // renders, and whoever wants an account of this installation would have no way left that does
-    // not end the provider session too. Spending the attempt here settles that before the page it
-    // redirects to renders; the call is idempotent, and nothing rendered depends on it.
+    // Spends the automatic sign-in attempt before redirecting, so a running provider session
+    // cannot carry the regular page away before its local mask renders. Idempotent.
     spendSilentSignIn()
     return <Navigate to={LOGIN_ROUTE} replace />
   }

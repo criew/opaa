@@ -3,10 +3,9 @@ import type { FieldError } from '@/shared/session/types'
 import { authClient, FieldValidationError, retryAfterSecondsOf } from '@/shared/session/authApi'
 
 /**
- * The four public self-service endpoints of local accounts (ADR-0033, Entscheidung 11). None of
- * them needs a session, all of them are rate-limited, and none may say more than the backend does:
- * "Passwort vergessen" and the registration answer the same whether or not an account exists, and
- * every unusable link is the same `TOKEN_INVALID`.
+ * The public self-service endpoints of local accounts (ADR-0033, Entscheidung 11): no session,
+ * rate-limited, and never more telling than the backend. "Passwort vergessen" and the registration
+ * answer the same whether or not an account exists; every unusable link is `TOKEN_INVALID`.
  */
 const LOCAL_AUTH_BASE = '/v1/auth/local'
 
@@ -14,8 +13,8 @@ const LOCAL_AUTH_BASE = '/v1/auth/local'
 const TOKEN_INVALID = 'TOKEN_INVALID'
 
 /**
- * The link cannot be redeemed - and deliberately without a reason: unknown, expired, consumed, of
- * another purpose and "the account is meanwhile locked" all arrive as the same answer.
+ * The link cannot be redeemed, deliberately without a reason: unknown, expired, consumed, other
+ * purpose and locked account all arrive alike.
  */
 export class LinkInvalidError extends Error {
   constructor() {
@@ -36,9 +35,8 @@ export class RateLimitedError extends Error {
 }
 
 /**
- * The flow does not exist in this installation. The backend answers exactly like an unknown route
- * (404) so its existence cannot be probed; the pages normally know the state from `/auth/config`
- * and never get here, except when a switch is turned off between page load and submission.
+ * The flow does not exist in this installation; the backend answers like an unknown route (404).
+ * Pages normally know this from `/auth/config`, unless a switch changes before submission.
  */
 export class FlowUnavailableError extends Error {
   constructor() {
@@ -48,9 +46,8 @@ export class FlowUnavailableError extends Error {
 }
 
 /**
- * Translates a refused self-service call into the one error class its page distinguishes. Anything
- * else - a 5xx, a network failure, a timeout - is passed on unchanged: a page must be able to say
- * "not submitted" rather than blame the entry.
+ * Translates a refused self-service call into the error class its page distinguishes. A 5xx, a
+ * network failure or a timeout passes unchanged, so the page can say "not submitted".
  */
 function rethrowAsSelfServiceFailure(err: unknown, fallbackMessage: string): never {
   if (axios.isAxiosError(err) && err.response) {
@@ -67,10 +64,7 @@ function rethrowAsSelfServiceFailure(err: unknown, fallbackMessage: string): nev
   throw err
 }
 
-/**
- * Redeems an invitation or a password-reset link - one call for both purposes, because the page
- * behind the link must not have to know which kind it is.
- */
+/** Redeems an invitation or a password-reset link; the page need not know which kind it is. */
 export async function setPassword(token: string, newPassword: string): Promise<void> {
   try {
     await authClient.post(`${LOCAL_AUTH_BASE}/set-password`, { token, newPassword })
@@ -89,8 +83,8 @@ export async function forgotPassword(email: string): Promise<void> {
 }
 
 /**
- * Registers an account. Answers 202 whether or not one was created. Carries no password: the person
- * sets it with the verification link, so whoever registers somebody else's address cannot.
+ * Registers an account; answers 202 whether or not one was created. Carries no password: it is set
+ * with the verification link, so nobody can register someone else's address with a password.
  */
 export async function register(email: string): Promise<void> {
   try {
@@ -116,8 +110,8 @@ export async function confirmRegistration(
       newPassword,
     })
   } catch (err) {
-    // A backend from before this endpoint (rolling update) answers an anonymous call with 401,
-    // since every other /api path needs a session; that is "not yet available", not a dead link.
+    // During a rolling update an older backend answers this anonymous call with 401: that is
+    // "not yet available", not a dead link.
     if (axios.isAxiosError(err) && err.response?.status === 401) throw new FlowUnavailableError()
     rethrowAsSelfServiceFailure(err, 'Die Bestätigung war nicht möglich.')
   }

@@ -29,6 +29,7 @@ import {
   type OverviewFilter,
 } from '../components/directorySyncState'
 import { contentWidth, fontSize } from '@/shared/theme/tokens'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 /** From this many providers on, the overview offers a filter and a search. */
 const FILTER_FROM = 6
@@ -76,8 +77,7 @@ export default function DirectorySyncPage() {
   const [query, setQuery] = useState('')
   const [now, setNow] = useState(() => new Date())
 
-  // No synchronous setState in the body: the effect below calls the same function, and a
-  // synchronous setState from there causes a render cascade (react-hooks/set-state-in-effect).
+  // No synchronous setState here: an effect calls this (react-hooks/set-state-in-effect).
   const reload = useCallback(
     () =>
       Promise.all([loadProviders(), getDirectorySyncStatus()])
@@ -87,9 +87,7 @@ export default function DirectorySyncPage() {
           setError(null)
         })
         .catch((err: unknown) =>
-          setError(
-            err instanceof Error ? err.message : 'Der Abgleichstand konnte nicht geladen werden.',
-          ),
+          setError(errorMessage(err, 'Der Abgleichstand konnte nicht geladen werden.')),
         )
         .finally(() => setIsLoading(false)),
     [loadProviders],

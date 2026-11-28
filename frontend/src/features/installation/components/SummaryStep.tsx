@@ -27,10 +27,8 @@ interface SummaryStepProps extends Pick<StepNavigationProps, 'onBack'> {
 const STEP_LINK_SX = { verticalAlign: 'baseline', fontSize: 'inherit' } as const
 
 /**
- * Every step with its state as a link to the step, and the completion. Whether it can complete is
- * the API's verdict (`completable`). „Installation abschließen“ is always active: while a step
- * holds the completion up, it names that step in a notice and leads there. A checked mail step
- * also shows the backend's sentence about its check, which says whether a test message went out.
+ * Every step with its state as a link, and the completion per the API's `completable`. The
+ * always active completion button names a blocking step and leads there.
  */
 export default function SummaryStep({
   installation,

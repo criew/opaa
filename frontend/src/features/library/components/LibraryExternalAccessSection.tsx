@@ -14,15 +14,15 @@ import { updateLibraryExternalAccess } from '@/features/external-access'
 import { formatDate } from '@/shared/utils/formatDate'
 import FormDialog from '@/shared/ui/dialog/FormDialog'
 import { fieldWidth } from '@/shared/theme/tokens'
+import { errorMessage } from '@/shared/utils/errorMessage'
 
 interface LibraryExternalAccessSectionProps {
   libraryId: string
 }
 
 /**
- * Deliberately without a time of day: the date is placed at the end of the chosen calendar day
- * in the caller's time zone, so that the release ends on the day the person chose -
- * the same rule as for the time limit of a grant.
+ * No time of day: the date is placed at the end of the chosen day in the caller's time zone, as
+ * for the time limit of a grant.
  */
 function toExpiresAt(dateInput: string): string | null {
   if (!dateInput) return null
@@ -58,10 +58,8 @@ function stateValue(access: LibraryExternalAccessResponse): string {
 }
 
 /**
- * One day less than the upper bound: `toExpiresAt` places the chosen day at its local end,
- * so the point in time sent lies up to 24 hours after the chosen date. Without the deduction
- * the field would offer as admissible exactly the value the backend rejects with
- * „gilt höchstens N Tage".
+ * One day below the upper bound: `toExpiresAt` places the day at its local end, up to 24 hours
+ * later, so the full bound would be rejected („gilt höchstens N Tage").
  */
 function latestAdmissibleDate(maxReleaseDays: number): string {
   const latest = new Date()
@@ -70,11 +68,9 @@ function latestAdmissibleDate(maxReleaseDays: number): string {
 }
 
 /**
- * A library's release for external access as one row of the Reiter „Freigaben" — state on the
- * left, „Freigeben" resp. „Ändern" at the right edge (guidelines 5.1). The change pops up in a
- * dialog: the expiry date (never pre-filled), the number of access tokens that hold the library
- * (a number, no names), and „Freigabe widerrufen" with a confirmation. Visible to everyone who may
- * grant rights on the library; below this role the backend omits the field entirely.
+ * A library's external access release as a row of the Reiter „Freigaben" (guidelines 5.1). The
+ * dialog holds the expiry date (never prefilled), the count of access tokens holding the library,
+ * and „Freigabe widerrufen" with confirmation. Below the granting role the backend omits the field.
  */
 export default function LibraryExternalAccessSection({
   libraryId,
@@ -93,20 +89,19 @@ export default function LibraryExternalAccessSection({
         setError(null)
       })
       .catch((err: unknown) =>
-        setError(err instanceof Error ? err.message : 'Die Freigabe konnte nicht geladen werden'),
+        setError(errorMessage(err, 'Die Freigabe konnte nicht geladen werden')),
       )
   }, [libraryId])
 
   if (!access) {
-    // a failed load is named, never swallowed; a missing field (below the manager role) shows nothing
+    // A failed load is named; a missing field (below the manager role) shows nothing.
     return error ? <Alert severity="error">{error}</Alert> : null
   }
 
   const released = access.state === 'ACTIVE'
 
   function openDialog() {
-    // „Ändern" starts from the running expiry; „Freigeben" starts empty - a release is never
-    // pre-dated on the person's behalf.
+    // „Ändern" starts from the running expiry, „Freigeben" empty: a release is never pre-dated.
     setDateInput(released && access?.expiresAt ? toDateInput(access.expiresAt) : '')
     setDialogError(null)
     setOpen(true)
