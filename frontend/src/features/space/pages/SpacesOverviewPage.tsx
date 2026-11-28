@@ -24,8 +24,7 @@ function SpaceCard({ space }: { space: SpaceListResponse }) {
   return (
     <OverviewCard to={spaceHref(space)}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-        {/* Beside the space column the cards are narrow; a long compound word breaks instead of
-            running out of its card. */}
+        {/* Narrow cards: a long compound word breaks inside its card. */}
         <Typography
           component="span"
           sx={{
@@ -60,8 +59,7 @@ function SpaceCard({ space }: { space: SpaceListResponse }) {
           {plural(space.chatCount, 'Chat', 'Chats')}
         </Typography>
       )}
-      {/* ADR-0036, Entscheidung 6 requires the marking in overview *and* detail view -
-         state and addressee, without date, owner or reason. */}
+      {/* ADR-0036, Entscheidung 6: the marking in overview and detail view. */}
       <SuccessionStateNote succession={space.succession} variant="badge" />
     </OverviewCard>
   )

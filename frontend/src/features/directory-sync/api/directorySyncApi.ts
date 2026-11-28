@@ -13,11 +13,7 @@ import type {
 } from '@/shared/api/types'
 import { apiClient, apiRequest, normalizeError } from '@/shared/api/api'
 
-/**
- * The directory sync per provider (ADR-0036 Entscheidung 3). Its own file instead of
- * `api.ts`: sync, connector and plan belong together and are needed only by the
- * administration.
- */
+/** The directory sync per provider (ADR-0036 Entscheidung 3). */
 export async function getDirectorySyncStatus(): Promise<DirectorySyncStatusResponse[]> {
   return apiRequest(() =>
     apiClient.get<DirectorySyncStatusResponse[]>('/v1/admin/directory-sync/status'),

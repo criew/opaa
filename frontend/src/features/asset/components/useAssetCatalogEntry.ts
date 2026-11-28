@@ -21,10 +21,8 @@ interface Loaded {
 }
 
 /**
- * One asset's own catalog entry - the same source for favorite mark and spread as the catalog's
- * tile. The catalog holds only what the caller may read, so an administrator without a right of
- * the formula gets `null`, and with it no star. After a change of asset the entry is `undefined`
- * until the new one has arrived; the previous asset's mark is never shown for the next.
+ * One asset's catalog entry, the source of favorite mark and spread. `null` when the caller may
+ * not read it (no star); `undefined` after a change of asset until the new entry has arrived.
  */
 export function useAssetCatalogEntry(assetType: AssetType, assetId: string): AssetCatalogEntry {
   const [loaded, setLoaded] = useState<Loaded | undefined>(undefined)

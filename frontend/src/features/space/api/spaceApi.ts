@@ -24,12 +24,8 @@ export async function getSpace(spaceId: string): Promise<SpaceResponse> {
   return apiRequest(() => client.get<SpaceResponse>(`/v1/spaces/${spaceId}`))
 }
 
-// the full member list (identities and display names) is only reachable here - SpaceResponse
-// does not carry it, and the backend restricts this endpoint to ADMIN, owner and system admins.
-// A 403 here is an expected, silent "not allowed to see this" for a caller
-// without the role - it resolves to an empty list rather than an error, but every other failure
-// (network error, 404, 500, ...) still throws through normalizeError so the store can tell the two
-// apart instead of treating every failure alike.
+// The full member list, restricted to ADMIN, owner and system admins. The expected 403 resolves
+// to an empty list; every other failure throws through normalizeError.
 export async function listSpaceMembers(spaceId: string): Promise<SpaceMemberResponse[]> {
   try {
     const { data } = await client.get<SpaceMemberResponse[]>(`/v1/spaces/${spaceId}/members`)
@@ -42,8 +38,7 @@ export async function listSpaceMembers(spaceId: string): Promise<SpaceMemberResp
   }
 }
 
-// A space member is a person or a group, and every membership is addressed by its own id -
-// so a person and a group carrying the same id can never be confused on the remove/role paths.
+// A member is a person or a group; every membership is addressed by its own id.
 export async function addSpaceMember(
   spaceId: string,
   subjectType: PermissionSubjectType,
@@ -131,8 +126,7 @@ export async function deleteSpace(spaceId: string): Promise<void> {
   await apiRequest(() => client.delete(`/v1/spaces/${spaceId}`))
 }
 
-// the way out of a space fk_chats_space makes permanently undeletable because it still
-// contains a chat authored by someone other than the space owner.
+// The way out for a space that cannot be deleted while it contains other people's chats.
 export async function archiveSpace(spaceId: string): Promise<SpaceResponse> {
   return apiRequest(() => client.post<SpaceResponse>(`/v1/spaces/${spaceId}/archive`))
 }

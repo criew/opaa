@@ -216,14 +216,12 @@ export default function SubjectPicker({
 }: SubjectPickerProps) {
   const userSearch = useUserSearch()
   const groupSearch = useGroupSearch()
-  // What the field shows is not always what is searched for: after a choice it shows the chosen
-  // label, which must not become a new request.
+  // The searched text; after a choice the field shows the label, which is no new request.
   const [inputText, setInputText] = useState('')
   const query = userSearch.query
 
-  // The list shows one settled result of both searches at a time: while either is still running,
-  // the previous result stays in place with its query, so options neither arrive in two steps
-  // nor reorder under the keyboard highlight.
+  // While either search runs, the previous settled result stays, so options never reorder
+  // under the keyboard highlight.
   const settled = !userSearch.isLoading && !groupSearch.isLoading
   const [shown, setShown] = useState({ users: userSearch.users, groups: groupSearch.groups, query })
   if (
@@ -243,8 +241,7 @@ export default function SubjectPicker({
       .filter((group) => !excludedGroupIds.includes(group.id))
       .map((group) => ({ kind: 'GROUP' as const, group })),
   ]
-  // "Alle Konten" only where the input is empty or names it - otherwise it would be the one
-  // option left whenever nothing matches, and the empty-result hint would never appear.
+  // "Alle Konten" only for an empty input or one naming it, so the empty-result hint can appear.
   const offersAllAccounts =
     allowAllAccounts && (shown.query.trim() === '' || matchRank(allAccountsLabel, shown.query) < 4)
   const options = rankSubjectOptions(

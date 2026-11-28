@@ -144,10 +144,8 @@ function administrationSentence(
 }
 
 /**
- * „Warum hat … Zugriff?" / „Warum sehe ich …?" — the derivation of ADR-0036, Entscheidung 9:
- * one sentence with the effective role, with exactly one path including its origin; with several,
- * one line per path and the hint that the higher role applies. A path via a protected group that
- * concerns another person stays unnamed and still counts as a path.
+ * The access derivation of ADR-0036, Entscheidung 9: the effective role with one line per path
+ * and its origin. A path via a protected group of another person stays unnamed but counts.
  */
 export default function AccessDerivation(props: AccessDerivationProps) {
   const { target, subjectName = null } = props
@@ -155,8 +153,7 @@ export default function AccessDerivation(props: AccessDerivationProps) {
     target.kind === 'asset'
       ? `asset:${target.assetType}:${target.assetId}`
       : `space:${target.spaceId}:${target.userId ?? 'self'}`
-  // The key condenses the requested object; the object literal itself changes its identity on
-  // every render and would otherwise trigger an endless loop of requests.
+  // The key condenses the requested object, whose literal changes identity on every render.
   const { data, error, loading, reload } = useLoad(() => loadDerivation(props), [key], {
     fallback: 'Die Herleitung konnte nicht geladen werden.',
   })

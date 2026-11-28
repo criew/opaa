@@ -24,10 +24,9 @@ interface SpaceContentSectionProps {
 }
 
 /**
- * The tab "Inhalte" of the space settings: every asset type in one tile list, a check mark meaning
- * "associated with this space". A check mark takes effect at once; a failed request springs it
- * back. The association grants nobody access. Mounted per space: its
- * pending changes, notices and remembered tiles never carry over to another one.
+ * The tab "Inhalte": every asset type in one tile list, a check mark meaning "associated". It
+ * takes effect at once and springs back on failure; the association grants nobody access.
+ * Mounted per space, so no state carries over.
  */
 export default function SpaceContentSection({ spaceId, canManage }: SpaceContentSectionProps) {
   const storeError = useSpaceStore((s) => s.error)

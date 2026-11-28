@@ -84,10 +84,6 @@ export async function disconnectAllConnections(
   )
 }
 
-/**
- * Signs in once with the profile's own registration (client credentials, service account key);
- * success lifts a rejection of the provider, a rejection sets it.
- */
 /** The redirect URI the server names to every OAuth provider; `null` without a public address. */
 export async function getConnectionRedirectUri(): Promise<string | null> {
   try {

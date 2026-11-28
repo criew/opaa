@@ -200,9 +200,8 @@ export default function SpaceMemberList({
                   )}
                 </Stack>
                 {ownerRow && canManage ? (
-                  // Same look as the other role choices, but read-only with a lock instead of the
-                  // arrow. Why, and where the owner is changed instead, reaches hover, keyboard
-                  // focus and screen readers alike.
+                  // Read-only with a lock; the reason reaches hover, keyboard focus and screen
+                  // readers alike.
                   <>
                     <Tooltip title={OWNER_ROLE_HINT} describeChild>
                       <Select

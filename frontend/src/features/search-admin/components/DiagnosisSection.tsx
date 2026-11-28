@@ -10,13 +10,7 @@ import DiagnosisResult from './DiagnosisResult'
 import type { ChunkNavigation } from './DiagnosisStagePanel'
 import DocumentChunkSection, { type DocumentChunkSectionHandle } from './DocumentChunkSection'
 
-/**
- * The diagnosis and a document's chunk view.
- *
- * Both deliberately live in one tab: a click on a document title in the diagnosis jumps
- * into the chunk view below. Separated, that would be a tab change with a parameter - without
- * a loading gain, since the chunk view fetches nothing by itself.
- */
+/** The diagnosis and a document's chunk view; a document title in the diagnosis opens the view. */
 export default function DiagnosisSection() {
   const profiles = useSearchAdminStore((s) => s.profiles)
   const personContextAvailable = useSearchAdminStore((s) => s.personContextAvailable)

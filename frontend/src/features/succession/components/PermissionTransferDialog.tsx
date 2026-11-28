@@ -47,11 +47,7 @@ interface PermissionTransferDialogProps {
   onClose: () => void
   /** The fixed source, when the caller knows it (group, own account). */
   source?: TransferSubject
-  /**
-   * Instead of a fixed source: the source is chosen here. The operations list needs that, because
-   * a row names the previous owner only as text — the API deliberately does not hand out an
-   * identifier (ADR-0036, Entscheidung 6).
-   */
+  /** Lets the source be chosen here; the operations list has no owner id (ADR-0036/6). */
   sourceKinds?: PermissionSubjectType[]
   /** Which target kinds are eligible — a person as source hands over only to a person. */
   targetKinds: PermissionSubjectType[]
@@ -64,10 +60,8 @@ interface PermissionTransferDialogProps {
 }
 
 /**
- * The transfer of rights (ADR-0036, Entscheidung 10): source and target, the selectable scope,
- * the mandatory preview and the explicit confirmation. If the state shifts between
- * preview and confirmation, the backend requires a new presentation — the dialog says so and
- * starts over at the preview.
+ * The transfer of rights (ADR-0036, Entscheidung 10) with mandatory preview and confirmation. If
+ * the state shifts in between, the dialog says so and starts over at the preview.
  */
 export default function PermissionTransferDialog({
   open,
@@ -246,9 +240,7 @@ export default function PermissionTransferDialog({
         {targetType === 'GROUP' ? (
           <Box>
             <FormFieldLabel htmlFor="transfer-target-group">{targetGroupLabel}</FormFieldLabel>
-            {/* The shared group search: server-side selection with origin,
-                 „extern" marker and the eligibility rules - instead of the full
-                 administration list in a select field. */}
+            {/* The shared server-side group search with origin, „extern" marker and eligibility. */}
             <GroupPicker
               inputId="transfer-target-group"
               ariaLabel={targetGroupLabel}

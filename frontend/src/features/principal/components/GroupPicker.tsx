@@ -24,10 +24,9 @@ interface GroupPickerProps {
 }
 
 /**
- * The group search of the subject picker (ADR-0036 Entscheidung 9). Every row carries the
- * origin, so that two groups of the same name can be told apart; a group of an external
- * provider is set off with an icon of its own, not only with text. A group that is not effective
- * stays visible but cannot be chosen — with the reason.
+ * The group search of the subject picker (ADR-0036 Entscheidung 9). Every row carries the origin,
+ * an external provider's group also an icon; an ineffective group stays visible but cannot be
+ * chosen, with the reason.
  */
 export default function GroupPicker({
   ariaLabel,
@@ -38,8 +37,7 @@ export default function GroupPicker({
   inputId,
 }: GroupPickerProps) {
   const { query, setQuery, groups, isLoading, error } = useGroupSearch()
-  // What the field shows is not always what is searched for: after a choice it shows the chosen
-  // group's label, which must not become a new request.
+  // The searched text; after a choice the field shows the label, which is no new request.
   const [inputText, setInputText] = useState('')
   const options = groups.filter((group) => !excludedGroupIds.includes(group.id))
 

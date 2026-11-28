@@ -63,10 +63,8 @@ export interface ProfileAttention {
 }
 
 /**
- * What needs doing about a profile, the most pressing first: a rejected sign-in or an expired
- * secret stop its libraries, an expiring secret soon will, many expired accounts and a profile
- * nobody may use are open tasks. A lock is a deliberate state, not a task. `access` is null while
- * the release is unknown.
+ * What needs doing about a profile, the most pressing first. A lock is a deliberate state, not
+ * a task. `access` is null while the release is unknown.
  */
 export function attentionOf(
   profile: ConnectionProfileResponse,

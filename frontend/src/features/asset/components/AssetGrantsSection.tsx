@@ -62,15 +62,12 @@ const PAGE = 50
 type GrantKind = 'ALL' | 'GROUP' | 'USER'
 
 /**
- * The most „Alle Konten" may hold (ADR-0037 Entscheidung 1): management and
- * ownership are responsibilities and stay bound to a named person or group. The
- * backend rejects more with 400; here it is not even offered.
+ * The most „Alle Konten" may hold (ADR-0037 Entscheidung 1); management and ownership stay
+ * bound to a named person or group.
  */
 const allAccountsRoles: AssetRole[] = ['VIEWER', 'EDITOR']
 
-// RFC 4122-shaped, version-agnostic - loose enough for any UUID the backend hands out (v4 grant
-// subjects, v7-or-whatever future ids) while still catching the typo/paste-error case the client
-// can check without a round trip.
+// RFC 4122-shaped and version-agnostic: catches typos without rejecting any UUID version.
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 function rolesFor(subjectType: AssetGrantSubjectType): AssetRole[] {
@@ -95,9 +92,7 @@ function isExpired(expiresAt: string | null | undefined): boolean {
   return !!expiresAt && new Date(expiresAt).getTime() < Date.now()
 }
 
-// Deliberately without a trailing "Z": interpreted in the caller's local timezone so the
-// resulting instant stays end-of-day on the selected calendar date for that caller, instead of
-// end-of-day UTC rolling into the next local date for anyone east of Greenwich.
+// Without a trailing "Z": end of the selected day in the caller's local timezone, not UTC.
 function toExpiresAt(dateInput: string): string | null {
   if (!dateInput) return null
   return new Date(`${dateInput}T23:59:59.999`).toISOString()
@@ -107,10 +102,8 @@ function isDateInThePast(dateInput: string): boolean {
   return new Date(`${dateInput}T23:59:59.999`).getTime() < Date.now()
 }
 
-// subjectDisplayName/grantedByDisplayName come resolved from the backend (AssetGrantService), which
-// is what a MANAGER without the admin user list can see; the raw id is the fallback for a subject
-// the backend itself could no longer resolve. A protected group stays nameless (ADR-0036,
-// Entscheidung 9), and "Alle Konten" names no row at all.
+// Names come resolved from the backend; the raw id is the fallback for an unresolvable subject.
+// A protected group stays nameless (ADR-0036, Entscheidung 9).
 function subjectDisplayName(grant: AssetGrantResponse): string {
   if (grant.protectedGroup) return 'Geschützte Gruppe'
   return grant.subjectDisplayName ?? grant.subjectId ?? allAccountsLabel
@@ -136,8 +129,7 @@ export default function AssetGrantsSection({ assetType, assetId }: AssetGrantsSe
 
   const [showForm, setShowForm] = useState(false)
   const [subject, setSubject] = useState<SubjectSelection>(emptySubjectSelection)
-  // Entry by identifier stays the fallback when the search yields nothing - for a
-  // group it is subject to the same enforcement as the search: a group that is not shared
+  // Entry by identifier is the fallback when the search yields nothing; an unshared group
   // answers „nicht gefunden" here as well (ADR-0036, Entscheidung 9).
   const [manualIdEntry, setManualIdEntry] = useState(false)
   const [manualId, setManualId] = useState('')
@@ -167,9 +159,7 @@ export default function AssetGrantsSection({ assetType, assetId }: AssetGrantsSe
 
   async function handleRoleChange(grant: AssetGrantResponse, newRole: AssetRole) {
     setRowError(null)
-    // ADR-0037 Entscheidung 9: the follow-up question depends on the reach, not on the form.
-    // Whoever moves the existing row „Alle Konten" from „Lesen" to „Bearbeiten" enlarges it
-    // just as when granting - and is asked just the same.
+    // ADR-0037 Entscheidung 9: raising „Alle Konten" asks back just like granting it.
     if (
       grant.subjectType === 'ALL_ACCOUNTS' &&
       !(await confirmAllAccountsSubject(assetRoleLabel(newRole)))
@@ -189,9 +179,7 @@ export default function AssetGrantsSection({ assetType, assetId }: AssetGrantsSe
   }
 
   async function handleRevoke(grant: AssetGrantResponse) {
-    // Revoking one's own grant is backend-permitted (only the last-active-OWNER guard can block
-    // it) and can lock the caller out of this very section, which the generic "cannot be undone"
-    // wording does not say.
+    // Revoking one's own grant can lock the caller out of this section; the dialog says so.
     const isSelf = grant.subjectType === 'USER' && grant.subjectId === currentUserId
     const confirmed = await confirmAction({
       question: `Freigabe für „${subjectDisplayName(grant)}“ widerrufen?`,
@@ -214,8 +202,7 @@ export default function AssetGrantsSection({ assetType, assetId }: AssetGrantsSe
 
   async function handleSubmit() {
     setFormError(null)
-    // "Alle Konten" names no row - it is the one recipient that carries no id, and
-    // the only one that asks back before it is granted.
+    // "Alle Konten" carries no id and asks back before it is granted.
     if (subject.type === 'ALL_ACCOUNTS') {
       if (expiryInput && isDateInThePast(expiryInput)) {
         setFormError('Das Ablaufdatum darf nicht in der Vergangenheit liegen')
@@ -256,10 +243,8 @@ export default function AssetGrantsSection({ assetType, assetId }: AssetGrantsSe
       setFormError('Das Ablaufdatum darf nicht in der Vergangenheit liegen')
       return
     }
-    // The identifier path resolves the group before anything is granted - otherwise the
-    // confirmation question for a group of an external provider would be missing exactly where
-    // origin and symbol are not visible anyway (ADR-0036, Entscheidung 2). Whatever cannot be
-    // resolved for this caller is not granted.
+    // The identifier path resolves the group first so the external-provider confirmation applies
+    // (ADR-0036, Entscheidung 2); whatever cannot be resolved is not granted.
     if (manualIdEntry && subject.type === 'GROUP') {
       setSubmitting(true)
       let resolved

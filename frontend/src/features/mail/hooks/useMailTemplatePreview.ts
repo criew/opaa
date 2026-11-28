@@ -13,11 +13,8 @@ interface MailTemplatePreviewState {
 }
 
 /**
- * The debounced preview of the template editor.
- *
- * Two guarantees carry it: a sequence of inputs triggers **one** request, and a response
- * that arrives after a newer one is discarded — without the sequence number the slow
- * server would turn the preview back to a state nobody has in the editor any more.
+ * The debounced preview of the template editor: a burst of inputs triggers one request, and a
+ * response arriving after a newer one is discarded.
  */
 export function useMailTemplatePreview(
   templateKey: string,

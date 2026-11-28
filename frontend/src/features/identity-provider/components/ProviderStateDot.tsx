@@ -1,10 +1,7 @@
 import Box from '@mui/material/Box'
 import type { ProviderState } from './oidcProviderState'
 
-/**
- * A provider's state dot — decorative. The colour never carries alone: the word is
- * always next to it, in the table as in the legend of the setup instructions.
- */
+/** A provider's decorative state dot; the word always stands next to it. */
 export default function ProviderStateDot({ state }: { state: ProviderState }) {
   return (
     <Box

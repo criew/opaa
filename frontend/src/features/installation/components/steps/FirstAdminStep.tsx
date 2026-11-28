@@ -17,10 +17,9 @@ interface FirstAdminStepProps extends StepNavigationProps {
 }
 
 /**
- * The first account: a local system administrator, the emergency account of ADR-0033. The API
- * takes the password with every save; a stored account left unchanged is therefore only checked
- * again, and changing it asks for the password anew. The password rule is the backend's; its
- * field errors arrive per rule and stand under the field.
+ * The first account, the local emergency administrator of ADR-0033. The API takes the password
+ * with every save, so an unchanged stored account is only checked again. The password rule and
+ * its field errors are the backend's.
  */
 export default function FirstAdminStep({ step, submit, onBack, onSkip }: FirstAdminStepProps) {
   const id = useId()

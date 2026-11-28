@@ -120,10 +120,8 @@ export default function DirectorySyncDialog({
   const blocker = runBlocker(provider)
 
   /**
-   * A refused confirmation leaves a **new** plan with a new id behind on the server
-   * (`DIRECTORY_SYNC_PLAN_CHANGED`). The error path loads it, so the next confirmation does not
-   * run into the old id (404) and the report shown is the one that would now be applied. A sync
-   * run that broke off is on record as `FAILED`; `syncRun` reloads the status line to show it.
+   * A refused confirmation (`DIRECTORY_SYNC_PLAN_CHANGED`) leaves a new plan with a new id; the
+   * error path loads it. A broken-off run is recorded as `FAILED` and shown via the status line.
    */
   async function run(
     action: () => Promise<void>,

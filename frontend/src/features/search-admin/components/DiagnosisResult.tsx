@@ -35,9 +35,7 @@ export default function DiagnosisResult({
       {diagnosis.lockedLibraryCount > 0 && (
         <Alert severity="info" sx={{ mb: 2 }}>
           {`In dieser Organisation ${diagnosis.lockedLibraryCount === 1 ? 'ist' : 'sind'} ${plural(diagnosis.lockedLibraryCount, 'Bibliothek', 'Bibliotheken')} für die Diagnose gesperrt; daraus zeigt die Diagnose nichts - weder Treffer noch Titel. Die Zahl gilt für den gesamten Bestand und sagt nichts darüber, was die betrachtete Person lesen darf. Aufheben kann die Sperre nur die für die Bibliothek zuständige Stelle, nicht die Systemverwaltung.`}{' '}
-          {/* The lock is operated on the library's detail page. The link only leads into
-             the catalog and names no locked library (guardrail (e): no title from
-             a locked area). */}
+          {/* The link names no locked library (guardrail (e)). */}
           Bedient wird sie auf der Seite der Bibliothek, zu finden im{' '}
           <Link component={RouterLink} to={catalogRoute('KNOWLEDGE_LIBRARY')}>
             Katalog

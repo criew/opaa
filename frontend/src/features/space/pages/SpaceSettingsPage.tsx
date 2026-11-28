@@ -70,8 +70,7 @@ export default function SpaceSettingsPage() {
     )
   }
 
-  // A typo in the path is not silently read as master data: the address bar
-  // says in the end what is actually shown.
+  // An unknown tab redirects, so the address bar names what is shown.
   if (!isSpaceSettingsTab(tab)) {
     const successor = tab ? FORMER_SPACE_SETTINGS_TABS[tab] : undefined
     return <Navigate to={spaceSettingsRoute(spaceId, successor)} replace />
@@ -97,9 +96,7 @@ export default function SpaceSettingsPage() {
         </Box>
 
         {space.successionOpen && (
-          // ADR-0036 Entscheidung 6: state and addressee, deliberately without a date,
-          // without the previous owner and without a reason - those belong in the operational list,
-          // not beside a colleague's name. The space stays fully usable.
+          // ADR-0036 Entscheidung 6: state and addressee only; the space stays fully usable.
           <Alert severity="warning" sx={{ mb: 2 }}>
             Nachfolge offen — zuständig: Systemverwaltung. Der Space bleibt nutzbar, bestehende
             Rechte bleiben bestehen.
@@ -141,9 +138,7 @@ export default function SpaceSettingsPage() {
                     canManage={canManageAssets(space.userRole, isOwner)}
                   />
                 )
-              // Every tab has its own branch: a value in SPACE_SETTINGS_TABS without a branch
-              // lands here and is visibly led back to the master data instead of
-              // silently showing another tab's content.
+              // A tab without its own branch is visibly led back to the master data.
               default:
                 return <Navigate to={spaceSettingsRoute(spaceId)} replace />
             }

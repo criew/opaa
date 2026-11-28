@@ -59,10 +59,8 @@ const STAGE_STATE: Record<TestStageState, { tone: StatusTone; word: string }> = 
 }
 
 /**
- * The text recognition (OCR) model role: checkbox and the fields of the assistant's step
- * (`TextRecognitionFields`), with a connection test in the stages „Adresse · Anmeldung ·
- * Erkennung". While the operation has not released text recognition, only a notice is shown.
- * The key is write-only, as for the other roles.
+ * The text recognition (OCR) model role with a staged connection test. While the operation has
+ * not released text recognition, only a notice is shown. The key is write-only.
  */
 export default function TextRecognitionSection() {
   const [settings, setSettings] = useState<TextRecognitionModelSettingsResponse | null>(null)

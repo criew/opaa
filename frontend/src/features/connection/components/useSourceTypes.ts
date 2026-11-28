@@ -13,8 +13,8 @@ export interface SourceTypesState {
 }
 
 /**
- * The source types the backend has a connector for (ADR-0038), loaded on mount and again on `reload` - the tiles
- * of the creation wizard. Which of them the frontend can configure decides its form registry.
+ * The source types the backend has a connector for (ADR-0038), loaded on mount and on `reload`;
+ * the form registry decides which of them the frontend can configure.
  */
 export function useSourceTypes(): SourceTypesState {
   const [state, setState] = useState<Omit<SourceTypesState, 'reload'>>({

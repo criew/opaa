@@ -26,9 +26,8 @@ interface AssetOwnerFieldsProps {
 }
 
 /**
- * The owner of a new asset: the creating person or one of their groups. A group owner survives
- * a change of staff; only a
- * member may choose a group, so the choice offers the caller's own groups only.
+ * The owner of a new asset: the creating person or one of their own groups, since only a member
+ * may choose a group.
  */
 export default function AssetOwnerFields({
   idPrefix,

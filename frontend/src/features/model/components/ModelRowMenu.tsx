@@ -19,11 +19,8 @@ interface ModelRowMenuProps {
 }
 
 /**
- * The row menu of a chat model. Bearbeiten opens the dialog; connection test,
- * activation and deletion take effect at once and report their result as a notification.
- *
- * The menu closes before a confirmation opens: two stacked layers with their own
- * focus trap could be left neither with the keyboard nor with a screen reader.
+ * The row menu of a chat model. It closes before a confirmation opens, since two stacked focus
+ * traps could not be left with keyboard or screen reader.
  */
 export default function ModelRowMenu({ model, onEdit }: ModelRowMenuProps) {
   // „Werkzeuge prüfen“ only while agents are switched on; the server answers 404 otherwise
@@ -51,8 +48,7 @@ export default function ModelRowMenu({ model, onEdit }: ModelRowMenuProps) {
   async function test() {
     setBusy(true)
     try {
-      // Without `apiKey`, but with `modelId`: the test thus falls back to this model's **stored**
-      // key instead of running without one.
+      // Without `apiKey` but with `modelId`, the test uses this model's stored key.
       const result = await testLlmModel({
         baseUrl: model.baseUrl,
         modelIdentifier: model.modelIdentifier,

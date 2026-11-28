@@ -38,8 +38,7 @@ export async function applyPendingGrants(
 
 /**
  * Applies the noted grants of a just created asset and names the refused ones in a warning that
- * outlives the navigation to the detail page. The wizard always leaves after this: the asset
- * exists, and staying on the last step would offer to create it a second time.
+ * outlives the navigation; the wizard always leaves afterwards, since the asset exists.
  */
 export async function applyPendingGrantsAfterCreation(
   assetType: AssetType,

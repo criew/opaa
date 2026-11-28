@@ -46,10 +46,9 @@ interface EmbeddingChangeSectionProps {
 }
 
 /**
- * The guided change of the embedding model: a draft with probe embedding and preview, the
- * confirmation that starts the re-embedding, and while a change waits for its switch the discard
- * and the replacement endpoint. Without an installed model the same probe sets the first one. The key is write-only: „beibehalten" only for the same endpoint,
- * so a key never follows an address to another provider.
+ * The guided change of the embedding model: draft with probe and preview, confirmation, and while
+ * waiting for the switch discard and replacement endpoint; without a model it sets the first one.
+ * A key is kept only for the same endpoint, never following an address to another provider.
  */
 export default function EmbeddingChangeSection({ info, onChanged }: EmbeddingChangeSectionProps) {
   if (!info.model) {

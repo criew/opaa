@@ -40,11 +40,8 @@ function ToolCapabilityCell({ model }: { model: LlmModelResponse }) {
 }
 
 /**
- * The chat models as a list — one row per model, the actions in the row menu.
- *
- * Temperature and maximum response length deliberately have no column: they are fine tuning
- * nobody skims a list for, and are in the dialog. An overview that shows everything shows
- * nothing.
+ * The chat models, one row per model with a row menu; temperature and response length are only
+ * in the dialog.
  */
 export default function ModelList({ models, onEdit }: ModelListProps) {
   return (

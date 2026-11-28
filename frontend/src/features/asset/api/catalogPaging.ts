@@ -14,10 +14,8 @@ export function appendNewEntries(
 }
 
 /**
- * The pages "Weitere laden" fetches after page `shownPage`. The server sorts favorites first, so a
- * favorite toggled since the last load has moved there while its tile stayed put; the next page by
- * offset would repeat one entry and skip another. Then everything shown is fetched again, plus one
- * page, in the server's current order.
+ * The pages "Weitere laden" fetches after `shownPage`. After a favorite toggle the server order
+ * shifted, so everything shown is fetched again plus one page, avoiding repeats and gaps.
  */
 export function pagesForMore(
   shownPage: number,

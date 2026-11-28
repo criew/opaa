@@ -13,11 +13,8 @@ interface MailTemplatePreviewPaneProps {
 }
 
 /**
- * Subject, text version and rendered HTML version of the preview.
- *
- * The HTML runs in an `iframe` with an empty `sandbox` — no script, no forms, no
- * access to the surrounding document. A template is editable text; it is
- * viewed here, not executed.
+ * Subject, text and rendered HTML of the preview. The HTML runs in an `iframe` with an empty
+ * `sandbox`: no script, no forms, no access to the surrounding document.
  */
 export default function MailTemplatePreviewPane({
   preview,

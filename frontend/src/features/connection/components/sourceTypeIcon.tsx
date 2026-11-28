@@ -5,10 +5,8 @@ import { sourceTypeEntry } from './sourceTypeDirectory'
 import { iconSize } from '@/shared/theme/tokens'
 
 /**
- * The one icon per source type: the detail page's header and the wizard's tile
- * show the same symbol, so that the choice in the wizard and the created library are visibly
- * the same thing. Always decorative — the type stands next to it as text. A type without its own
- * registration carries a neutral icon.
+ * The one icon per source type, shared by detail header and wizard tile. Always decorative; an
+ * unregistered type gets a neutral icon.
  */
 export default function SourceTypeIcon({
   sourceType,

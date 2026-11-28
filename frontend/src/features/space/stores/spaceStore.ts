@@ -29,11 +29,8 @@ import { registerSessionStore } from '@/shared/session/resettableStores'
 import { apiErrorStatus } from '@/shared/api/apiErrorDetails'
 import { errorMessage } from '@/shared/utils/errorMessage'
 
-// module-level, mirroring chatStore's chatLoadSequence - guards loadAssetAssociations
-// against a *newer* call for a different space, not just against a session reset. Without it, a
-// quick space switch (e.g. ChatInput reacting to the chat's spaceId) could let an in-flight
-// response for the space just left overwrite state a later call already started clearing, so the
-// wrong space's association count would render.
+// Guards loadAssetAssociations against a newer call for a different space, not only against a
+// session reset: a late answer for the space just left must not overwrite the current one.
 let assetAssociationsRequestSeq = 0
 // The space whose associations were asked for last; a change elsewhere does not refresh them.
 let assetAssociationsRequestedSpaceId: string | null = null
@@ -49,8 +46,7 @@ interface SpaceState {
   isLoadingList: boolean
   isLoadingDetails: boolean
   error: string | null
-  // SpaceResponse does not carry the full member list - it is loaded separately, and only
-  // reachable for ADMIN, owner and system admins (a 403 for anyone else leaves members empty).
+  // Loaded separately and only for ADMIN, owner and system admins; empty for anyone else.
   members: SpaceMemberResponse[]
   isLoadingMembers: boolean
   // The space's associated assets of every type that the caller may read, in every role - two
@@ -66,11 +62,9 @@ interface SpaceState {
   // Count-free: some association is left out of assetAssociations because the caller cannot read it.
   hasUnreadableAssociations: boolean
   isLoadingAssetAssociations: boolean
-  // The space id that assetAssociations/hasAssetAssociations actually describe -
-  // null while nothing has successfully loaded yet, or after a failed load. A caller reading
-  // assetAssociations/hasAssetAssociations must compare this against the space it cares about
-  // before trusting the count for anything - otherwise a stale value from a previously loaded
-  // space (or a failed load silently read as "no associations") renders as if it were current.
+  // The space id that assetAssociations/hasAssetAssociations describe; null before a successful
+  // load and after a failed one. Readers must compare it against their space before trusting
+  // the associations.
   assetAssociationsSpaceId: string | null
   reset: () => void
   loadSpaces: () => Promise<void>
@@ -124,11 +118,9 @@ export type MembershipRefresh = 'refreshed' | 'accessLost' | 'notRefreshed'
 const membershipRefreshSeq = new Map<string, number>()
 
 /**
- * Re-reads the selected space and its members after the caller's own membership change, in place:
- * no loading state and no emptied list in between, so an open members tab keeps its rows and the
- * focus. Writes only for the latest re-read of a space that is still selected. Never throws - the
- * change itself already succeeded. A 403/404 means the caller lost access: the space is dropped
- * like a failed `selectSpace`; any other failure becomes {@link MEMBERS_NOT_REFRESHED}.
+ * Re-reads the selected space and its members in place after the caller's own membership change;
+ * only the latest re-read of a still selected space writes. Never throws: a 403/404 drops the
+ * space like a failed `selectSpace`, other failures become {@link MEMBERS_NOT_REFRESHED}.
  */
 async function refreshMembership(spaceId: string): Promise<MembershipRefresh> {
   const sessionEpoch = currentSessionEpoch()
@@ -201,9 +193,7 @@ export const useSpaceStore = create<SpaceState>((set, get) => ({
     }),
 
   loadSpaces: async () => {
-    // Captured before the await below - checked again once it resolves, so a response
-    // arriving after a logout (resetAllStores) skips its write-back instead of resurrecting the
-    // previous user's spaces into the now-emptied store.
+    // A response arriving after a logout (resetAllStores) skips its write-back.
     const sessionEpoch = currentSessionEpoch()
     set({ isLoadingList: true, error: null })
     try {
@@ -228,9 +218,7 @@ export const useSpaceStore = create<SpaceState>((set, get) => ({
 
   selectSpace: async (spaceId: string) => {
     const sessionEpoch = currentSessionEpoch()
-    // Members and assetAssociations belong to whichever space was selected before -
-    // clearing them here prevents either from briefly appearing to belong to the newly selected
-    // space while the new lists (or a 403 for a non-admin) are still in flight.
+    // Cleared so the previous space's members and associations never show for the new one.
     set({
       selectedSpaceId: spaceId,
       isLoadingDetails: true,
@@ -261,11 +249,8 @@ export const useSpaceStore = create<SpaceState>((set, get) => ({
     }
   },
 
-  // Only ADMIN, the owner and system admins may call this - listSpaceMembers already turns
-  // a 403 for anyone else into a silent empty list (the caller already knows they lack the role),
-  // so any error still reaching this catch is a real failure (network, 404, 500, ...) and gets the
-  // same error-state treatment as every other loader here (it must not be
-  // folded into "no members to show" alongside the expected 403 case).
+  // listSpaceMembers already turns the expected 403 into an empty list; any error reaching the
+  // catch is a real failure and sets the error state.
   loadMembers: async (spaceId: string) => {
     const sessionEpoch = currentSessionEpoch()
     set({ isLoadingMembers: true, error: null })
@@ -315,9 +300,7 @@ export const useSpaceStore = create<SpaceState>((set, get) => ({
     if (fallbackSpaceId) {
       await get().selectSpace(fallbackSpaceId)
     } else {
-      // loadSpaces()/selectSpace() above already guard their own write-backs - this direct
-      // set() needs the same guard, otherwise a logout in between still resurrects an (empty but
-      // non-null) selection state into the store reset() just cleared.
+      // A logout in between must not resurrect a selection state into the reset store.
       if (isStaleSessionEpoch(sessionEpoch)) return
       set({ selectedSpace: null, selectedSpaceId: null })
     }
@@ -325,8 +308,7 @@ export const useSpaceStore = create<SpaceState>((set, get) => ({
 
   archiveSelectedSpace: async (spaceId) => {
     await archiveSpace(spaceId)
-    // The space itself stays selectable - archiving stops new content, it does not remove the
-    // space or navigate away from it.
+    // Archiving stops new content; the space stays selected.
     await Promise.all([get().loadSpaces(), get().selectSpace(spaceId), get().loadMembers(spaceId)])
   },
 
@@ -337,13 +319,9 @@ export const useSpaceStore = create<SpaceState>((set, get) => ({
     return space.id
   },
 
-  // Clears the previous space's data at the start (not just on success), and
-  // only writes a response back if this is still the most recently requested call - otherwise a
-  // quick space switch (e.g. ChatInput reacting to the chat's spaceId) could let an in-flight
-  // response for the space just left land after a later call already started for the next space,
-  // making the wrong space's association count render. On failure, assetAssociationsSpaceId stays
-  // null rather than becoming "this space has no associations" - an unresolved
-  // load must render as unknown, not silently as a claim about what the space searches.
+  // Clears the previous space's data at the start and writes back only the latest call's
+  // response. On failure assetAssociationsSpaceId stays null: an unresolved load renders as
+  // unknown, never as "no associations".
   loadAssetAssociations: async (spaceId, options) => {
     const sessionEpoch = currentSessionEpoch()
     const requestId = ++assetAssociationsRequestSeq

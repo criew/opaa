@@ -17,9 +17,8 @@ interface InstallationLayoutProps {
 }
 
 /**
- * The frame of the assistant, outside the application shell: the installation's mark and the
- * page's one h1 on top, the step list in a light secondary column beside the step from `md` (900 px)
- * on, collapsed to one line above it below that. The step keeps a reading width; extra width goes to the margins.
+ * The assistant's frame outside the application shell: mark and the page's h1 on top, the step
+ * list beside the step from `md`, collapsed above it below. The step keeps a reading width.
  */
 export default function InstallationLayout({
   progress,

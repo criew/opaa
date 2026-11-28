@@ -10,10 +10,9 @@ import { formatNumber } from '@/shared/utils/formatDate' /**
  */
 
 /**
- * A note the backend can produce, and the German sentence that carries the same statement. `name`
- * is the backend's enum constant (`io.opaa.retrieval.RetrievalNote`/`RetrievalListLabel`/`StageStatus`)
- * this rule translates - the join key `retrievalProtocolText.test.ts` uses against
- * `retrieval-note-templates.json` to check coverage in both directions.
+ * A backend note and its German sentence. `name` is the backend enum constant
+ * (`RetrievalNote`/`RetrievalListLabel`/`StageStatus`), the key the test uses to check coverage
+ * against `retrieval-note-templates.json`.
  */
 type NoteRule = {
   name: string
@@ -246,8 +245,7 @@ const NOTE_RULES: NoteRule[] = [
   },
   {
     name: 'RERANK_NOT_USABLE',
-    // The backend points at the role's status provider here; on this page the same answer stands a
-    // few lines further up, in the card of the rerank model role.
+    // On this page the rerank role's status stands in its own card above.
     pattern: /^the rerank model role is switched on but was not usable when this run started/,
     german: () =>
       'Die Modellrolle Reranking ist eingeschaltet, war beim Start dieses Laufs aber nicht nutzbar: kein Endpunkt oder Modell hinterlegt, oder der Endpunkt hat nicht geantwortet. Welcher Fall vorliegt, steht oben im Zustand der Modellrolle.',
@@ -377,11 +375,8 @@ const LIST_LABEL_RULES: NoteRule[] = [
 ]
 
 /**
- * Both rule inventories, name and pattern only (never the German wording) - what
- * `retrievalProtocolText.test.ts` reads to check `retrieval-note-templates.json` coverage: every
- * backend template's name has a same-named rule here, and that rule's pattern actually matches an
- * instantiation of the backend's own raw template (a name-only comparison would miss
- * a reworded template or two rules swapped between names).
+ * Both rule inventories, name and pattern only, for the coverage test: every backend template
+ * name has a same-named rule whose pattern matches an instantiation of that template.
  */
 export function noteRules(): readonly Pick<NoteRule, 'name' | 'pattern'>[] {
   return NOTE_RULES
@@ -398,8 +393,7 @@ function translate(rules: NoteRule[], text: string): string {
       return rule.german(match)
     }
   }
-  // A note this layer does not know is shown as it came: a newly added backend note belongs in
-  // front of the operator in English rather than being silently swallowed.
+  // An unknown note is shown in English as it came, never swallowed.
   return text
 }
 

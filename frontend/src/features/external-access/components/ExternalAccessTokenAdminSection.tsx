@@ -91,15 +91,8 @@ function TokenMenu({
 }
 
 /**
- * The inventory list of all access tokens of the installation.
- *
- * It carries **no** usage date and offers **no** filter by person: a table filterable by
- * person with a usage date would be the person-related evaluation path whose
- * non-existence ADR-0068 promises. A revocation decision does not need it -
- * revocation happens because of an incident or an account life cycle.
- *
- * The revocation per person is therefore an action on a row and not an evaluation: it writes
- * instead of grouping the list by person.
+ * The inventory of all access tokens. No usage date and no filter by person (ADR-0068); the
+ * revocation per person is a row action, not an evaluation.
  */
 export default function ExternalAccessTokenAdminSection({
   onChanged,
@@ -112,8 +105,7 @@ export default function ExternalAccessTokenAdminSection({
   const [expiringSoon, setExpiringSoon] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  // The state updates live in the promise's continuations, not in the effect body: a
-  // synchronous setState there causes a cascade of renders (react-hooks).
+  // State updates only in the promise's continuations (react-hooks/set-state-in-effect).
   const load = useCallback(
     () =>
       listAllExternalAccessTokens({

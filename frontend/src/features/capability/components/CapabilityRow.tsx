@@ -97,10 +97,9 @@ interface CapabilityRowProps {
 }
 
 /**
- * One right of the overview: what it creates, who may, and the one way to change it. A right with
- * scopes lists them grouped by state, so a deviating source stands out instead of drowning among
- * equal ones. The backend's plain-text line (ADR-0036, Entscheidung 5) is part of the row's text
- * for screen readers and stands visibly in the panel.
+ * One right of the overview: what it creates, who may, and the way to change it; scopes are
+ * grouped by state. The backend's plain-text line (ADR-0036, Entscheidung 5) is part of the
+ * row's accessible text and visible in the panel.
  */
 export default function CapabilityRow({ entries, onEdit }: CapabilityRowProps) {
   const headingId = useId()

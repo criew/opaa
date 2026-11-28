@@ -32,9 +32,8 @@ interface BrandingStepProps extends StepNavigationProps {
 }
 
 /**
- * The optional branding, with the text and colour fields of „Administration → Allgemein & Branding“ and its
- * preview. Every field left as it is keeps the OPAA standard, so a step saved without changes
- * writes nothing; the images stay with the administration, as the step's sentence says.
+ * The optional branding's text and colour fields with preview. An unchanged field keeps the OPAA
+ * standard, so saving without changes writes nothing; images stay with the administration.
  */
 export default function BrandingStep({ step, submit, onBack, onSkip }: BrandingStepProps) {
   const id = useId()

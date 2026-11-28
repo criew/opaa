@@ -110,10 +110,9 @@ function load(kind: ModelRoleKind): Promise<RoleSettings> {
 }
 
 /**
- * The rerank or the transcription model role in one form: switch, the endpoint and model fields
- * of the assistant's step (`ModelEndpointFields`) and — for dictation — language, the
- * installation's vocabulary list and the live service, with a connection test and the role's last
- * known state. The key is write-only: it reads „Gesetzt“ until it is replaced or removed.
+ * The rerank or transcription model role in one form, with connection test and last known
+ * state; dictation adds language, vocabulary and live service. The key is write-only and reads
+ * „Gesetzt“ until replaced or removed.
  */
 export default function ModelRoleSection({ kind }: { kind: ModelRoleKind }) {
   const texts = TEXTS[kind]

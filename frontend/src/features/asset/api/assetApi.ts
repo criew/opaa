@@ -11,11 +11,8 @@ import type {
 } from '@/shared/api/types'
 import { apiClient as client, apiRequest } from '@/shared/api/api'
 
-// the space's own view of its associated assets, of every type. For a plain MEMBER, filtered
-// server-side to what they may themselves read - two members of the same space can see different
-// lists. For a CURATOR/ADMIN/owner, unfiltered - see SpaceAssetAssociationListResponse's own
-// description. hasAssociations is a count-free state field, independent of items, that
-// distinguishes "no curation at all" from "curated, but nothing the caller may read".
+// The space's associated assets of every type, filtered server-side to what a plain MEMBER may
+// read. hasAssociations tells "no curation at all" from "curated, but nothing readable".
 export async function getSpaceAssetAssociations(
   spaceId: string,
 ): Promise<SpaceAssetAssociationListResponse> {

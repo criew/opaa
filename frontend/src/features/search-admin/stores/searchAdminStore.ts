@@ -40,10 +40,9 @@ export const BATCH_RUN_STALLED_MESSAGE =
   'Der Lauf wurde angehalten: Mehrere Chargen nacheinander haben kein Dokument vorangebracht.'
 
 /**
- * The state of one library's chargen run as this page drives it - the core-metadata backfill
- * and the Kontextpräfix-Nachlauf alike: the page loops batch calls while
- * `running`; pausing clears the flag and the loop stops after the batch in flight - nothing
- * server-side keeps running, the next start simply calls again.
+ * One library's batch run (core-metadata backfill or Kontextpräfix-Nachlauf): the page loops
+ * batch calls while `running`; pausing stops after the batch in flight, nothing keeps running
+ * server-side.
  */
 export interface LibraryBatchRun {
   running: boolean
@@ -127,13 +126,9 @@ const EMPTY: Omit<
 }
 
 /**
- * The state of the "Suche & Indexierung" administration page. Read-only except for the
- * two chargen runs - the core-metadata backfill and the Kontextpraefix-Nachlauf -
- * each an explicit, library-wise start on this page.
- *
- * A diagnosis result of a run in someone else's rights context is never persisted anywhere -
- * it lives in this store for as long as the page is open and is dropped on sign-out like every
- * other session-scoped cache.
+ * The state of the "Suche & Indexierung" page; read-only except for the two batch runs. A
+ * diagnosis result in someone else's rights context is never persisted and is dropped on
+ * sign-out.
  */
 export const useSearchAdminStore = create<SearchAdminState>((set, get) => {
   type RunsKey = 'metadataBackfillRuns' | 'contextPrefixRuns'
@@ -204,12 +199,7 @@ export const useSearchAdminStore = create<SearchAdminState>((set, get) => {
 
     reset: () => set({ ...EMPTY }),
 
-    /**
-     * Status and diagnosis context are loaded separately: they feed different tabs,
-     * and a tab should only fetch what it shows. Previously both ran in one `Promise.all` with
-     * a shared error state - an unreachable diagnosis context thus hid the
-     * index status, which it does not concern at all.
-     */
+    /** Loads only the index status; the diagnosis context has its own loader and error state. */
     loadStatus: async () => {
       const sessionEpoch = currentSessionEpoch()
       try {

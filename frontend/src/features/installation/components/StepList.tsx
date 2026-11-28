@@ -144,11 +144,9 @@ function GroupTitle({ id, children }: { id: string; children: string }) {
 }
 
 /**
- * The steps of the assistant, mandatory and optional ones in two labelled groups. Every step
- * can be opened from here once the token is accepted; its state comes from the API only. From
- * 900 px on the list stands open beside the step. Below that it shows one line with the position
- * and the current step's name and opens on a tap, so the step itself starts near the top; choosing
- * a step closes it again.
+ * The assistant's steps in a mandatory and an optional group, each openable once the token is
+ * accepted; states come from the API. From 900 px open beside the step, below that one line that
+ * opens on a tap and closes on a choice.
  */
 export default function StepList({ installation, view, onSelect }: StepListProps) {
   const theme = useTheme()

@@ -89,10 +89,9 @@ export type SuccessionNextStep =
   'HANDOVER' | 'GROUP_TRANSFER' | 'OWNER_GROUP_TRANSFER' | 'GROUP_ADMIN'
 
 /**
- * The one recommended way out of an entry: an object of a person goes to a successor, an object of
- * a provider's group moves with a transfer from that group, the rights of a group without members
- * go to another group, and a group without stewards, an object of an internal group and a group
- * that holds nothing are settled in the group management.
+ * The one recommended way out of an entry: a successor for a person's object, a transfer for a
+ * provider group's object or a memberless group's rights; everything else is settled in the
+ * group management.
  */
 export function nextStepOf(
   kind: SuccessionKind,

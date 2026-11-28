@@ -100,8 +100,7 @@ export default function SpaceMembersSection({
     useSpaceStore.setState({ error: null })
   }
 
-  // The service answers the list only for ADMIN, the owner and the system administration;
-  // for everybody else it stays empty and the tab shows the counts instead.
+  // The list is answered only for managers; everyone else sees the counts.
   useEffect(() => {
     if (!space.isDefault) void loadMembers(spaceId)
   }, [loadMembers, spaceId, space.isDefault])
@@ -136,8 +135,7 @@ export default function SpaceMembersSection({
       {isLoadingMembers ? (
         <LoadingState />
       ) : members.length === 0 && !canManage && !isOwner ? (
-        // A MEMBER or CURATOR gets no names (the service answers the list with an empty one),
-        // only how large the space is per role.
+        // A MEMBER or CURATOR sees only the counts per role.
         <Stack spacing={0.5}>
           <Typography sx={{ fontSize: fontSize.text }}>{subjectCountsLabel(space)}</Typography>
           <Typography sx={{ fontSize: fontSize.text, color: 'text.secondary' }}>

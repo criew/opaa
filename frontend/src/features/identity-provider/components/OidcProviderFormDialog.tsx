@@ -116,11 +116,9 @@ interface OidcProviderFormDialogProps {
 }
 
 /**
- * Creation and editing of an identity provider (ADR-0025) in two sections: the
- * connection (what the provider is) and the claim mapping (what OPAA reads from its tokens). No
- * secret field on purpose - the SPA is a public client with PKCE. Setting a roles claim needs an
- * explicit confirmation, because it hands the system roles to the provider (ADR-0025,
- * Entscheidung 4).
+ * Creation and editing of an identity provider (ADR-0025): connection and claim mapping. No
+ * secret field, the SPA is a public client with PKCE. A roles claim needs explicit confirmation
+ * (ADR-0025, Entscheidung 4).
  */
 export default function OidcProviderFormDialog({
   open,
@@ -131,8 +129,7 @@ export default function OidcProviderFormDialog({
   const createNewProvider = useOidcProviderStore((s) => s.createNewProvider)
   const updateExistingProvider = useOidcProviderStore((s) => s.updateExistingProvider)
 
-  // Seeded once per mount: the page remounts the dialog (a fresh `key`) for every opening, so a
-  // reopened dialog never carries the previous draft, error or test result along.
+  // Seeded once per mount; the page remounts the dialog for every opening.
   const [draft, setDraft] = useState<OidcProviderDraft>(() =>
     provider ? draftFromProvider(provider) : emptyDraft(),
   )

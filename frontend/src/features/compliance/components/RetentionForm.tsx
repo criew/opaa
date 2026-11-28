@@ -38,10 +38,8 @@ function drafts(fields: RetentionField[], values: RetentionValues): Record<strin
 }
 
 /**
- * The form of one retention setting: whole numbers within their bounds, an optional checkbox that
- * takes effect with „Speichern“, the state „Werkseinstellung“ or „Eigener Wert“ and the way back
- * to the factory defaults. Confirming and saving is the caller's; the form only sends values that
- * passed their bounds.
+ * The form of one retention setting with bounds, state and the way back to the factory defaults.
+ * Confirming and saving is the caller's; only values within their bounds are sent.
  */
 export default function RetentionForm({
   fields,

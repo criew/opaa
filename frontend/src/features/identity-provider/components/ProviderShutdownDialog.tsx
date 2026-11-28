@@ -48,10 +48,8 @@ interface ProviderShutdownDialogProps {
 
 /**
  * The confirmation before deactivating or deleting an identity provider (ADR-0041,
- * Entscheidung 4). It names the effect on any connected accounts, never a number per provider,
- * and only then sends the confirmations the backend requires: the confirmation that was read is
- * the acknowledgement. If it cannot be loaded whether connection profiles admit persons, it
- * names the effect as a precaution.
+ * Entscheidung 4); it names the effect on connected accounts, as a precaution when that cannot
+ * be loaded, and is the acknowledgement the backend requires.
  */
 export default function ProviderShutdownDialog({
   provider,

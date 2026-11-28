@@ -47,11 +47,9 @@ interface AssetFilterBarProps {
 }
 
 /**
- * The one filter row of catalog, asset choice and token selection (guidelines 5.11): search, then
- * the type as a toggle group named "Typ" without a visible title, then the personal chips set
- * apart from it. Type, chips and `trailing` wrap below the search as one unit; on phone widths the
- * type buttons drop their icons, so the unit fits one line there too. The search is named
- * "Suchen" wherever the row stands.
+ * The one filter row of catalog, asset choice and token selection (guidelines 5.11): search, the
+ * type toggle group "Typ" and the personal chips. Type, chips and `trailing` wrap below the
+ * search as one unit; on phone widths the type buttons drop their icons.
  */
 export default function AssetFilterBar({
   search,

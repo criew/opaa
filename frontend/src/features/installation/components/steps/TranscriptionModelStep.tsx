@@ -50,10 +50,9 @@ const TRANSCRIPTION_MODEL_FIELDS = [
 const DEFAULT_LANGUAGE = 'de'
 
 /**
- * The model that turns dictated questions into text, with the fields and the language rule of
- * „Modelle → Spracheingabe“. Its check is the probe of the model administration, which sends no
- * recording; the completion switches speech input on with it. The API lists the step only while
- * the operation allows speech input.
+ * The speech input model, as in „Modelle → Spracheingabe“; checked by the recording-free probe
+ * of the model administration. Completing it switches speech input on; the API lists the step
+ * only while the operation allows speech input.
  */
 export default function TranscriptionModelStep({
   step,

@@ -32,9 +32,8 @@ const templatePurposes: Record<string, string> = {
 }
 
 /**
- * List of the twelve templates and the editor of the selected one. The registry is
- * closed: a template can be overridden and reset, not created and not
- * deleted — that is why there is no „Neu“ button here.
+ * The templates and the editor of the selected one. The registry is closed: a template can be
+ * overridden and reset, never created or deleted.
  */
 export default function MailTemplatesSection() {
   const templates = useMailStore((s) => s.templates)
@@ -66,8 +65,6 @@ export default function MailTemplatesSection() {
       )}
 
       <Stack direction={{ xs: 'column', md: 'row' }} spacing={3} sx={{ alignItems: 'flex-start' }}>
-        {/* A vertical line separates the selection from the content, no frame all around -
-           the same separation the page's area navigation on the left already uses. */}
         <Box
           component="nav"
           aria-label="Vorlagen"
@@ -137,9 +134,7 @@ export default function MailTemplatesSection() {
             </Box>
           )}
           {!isLoadingTemplate && template && (
-            // The key carries the state: after saving or resetting, the server's response
-            // is the source of the draft, and a freshly mounted editor adopts it
-            // without catching up the draft from an effect.
+            // The key remounts the editor after save or reset, so the draft is the server's.
             <MailTemplateEditor
               key={`${template.key}-${template.source}-${template.updatedAt ?? 'default'}`}
               template={template}
