@@ -6,9 +6,9 @@ import java.util.Base64;
 
 /**
  * Credentials of a Confluence library by edition (ADR-0023, Entscheidung 3), stored as one string:
- * Cloud {@code <e-mail>:<API-Token>} (HTTP Basic), Data Center the bare PAT ({@code Bearer}).
- * {@link Object#toString() toString()} never reveals the secret; only {@link
- * #authorizationHeader()} builds the header value.
+ * Cloud {@code <e-mail>:<API-Token>} (HTTP Basic), Data Center the bare PAT ({@code Bearer}). The
+ * secret appears in no log line, exception message or API response: {@link Object#toString()
+ * toString()} never reveals it; only {@link #authorizationHeader()} builds the header value.
  */
 public sealed interface ConfluenceCredentials {
 

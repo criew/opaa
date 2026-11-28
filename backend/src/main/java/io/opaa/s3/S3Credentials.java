@@ -2,8 +2,9 @@ package io.opaa.s3;
 
 /**
  * Static S3 credentials (ADR-0027, Entscheidung 7), stored as {@code
- * accessKey:secretKey[:sessionToken]}; neither key may contain a colon. {@link #toString()} reveals
- * no part, and only {@link S3ClientSettings} hands the values to the SDK.
+ * accessKey:secretKey[:sessionToken]}; neither key may contain a colon. No key appears in a log
+ * line, exception message or API response: {@link #toString()} reveals no part, and only {@link
+ * S3ClientSettings} hands the values to the SDK.
  */
 public record S3Credentials(String accessKey, String secretKey, String sessionToken) {
 

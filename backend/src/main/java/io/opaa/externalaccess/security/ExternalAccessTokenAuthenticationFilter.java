@@ -32,9 +32,10 @@ import tools.jackson.databind.json.JsonMapper;
 /**
  * Authenticates an access-token bearer value (ADR-0035, Entscheidung 2) in its own chain. A refusal
  * is {@code 401} with the reason in {@code WWW-Authenticate} unless an {@link
- * ExternalAccessRefusalStyle} claims the path. The {@link CurrentUser} carries the lowest system
- * role and {@link #AUTHORITY}, never full rights. "Zuletzt benutzt" is written only after a
- * successful chain, once per day. Never logs the value or its prefix.
+ * ExternalAccessRefusalStyle} claims the path. The authentication carries only {@link #AUTHORITY},
+ * the {@link CurrentUser} the lowest system role; neither carries the person's system role.
+ * "Zuletzt benutzt" is written only after a successful chain, once per day. Never logs the value or
+ * its prefix.
  */
 public class ExternalAccessTokenAuthenticationFilter extends OncePerRequestFilter {
 

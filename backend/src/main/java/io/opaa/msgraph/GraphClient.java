@@ -42,7 +42,8 @@ import tools.jackson.databind.json.JsonMapper;
 /**
  * Microsoft Graph v1.0 at {@code origin} through {@link RedirectFollowingFetcher}: a JSON read
  * refuses an off-origin redirect; a download follows one only to {@code https} without {@code
- * Authorization}, validating every hop. A {@code 401} is retried once with a renewed token; {@code
+ * Authorization}, validating every hop; the download address (it holds a short-lived token) is
+ * named in no log or message. A {@code 401} is retried once with a renewed token; {@code
  * 429}/{@code 503} are waited out per {@link RateLimitPolicy}. A page link is honoured only as a
  * token on Graph's own origin.
  */

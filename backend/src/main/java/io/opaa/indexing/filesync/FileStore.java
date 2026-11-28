@@ -18,17 +18,25 @@ public interface FileStore extends AutoCloseable {
   List<FileContainer> containers();
 
   /**
-   * Folder markers of the last complete full sync for {@code container}, handed over before its
-   * first page; ignored by default. Contract: a folder's marker changes whenever anything in or
-   * below it changes, and a folder may be reported unchanged only when its marker equals the one
-   * handed over for exactly its path.
+   * The folder markers the last complete full sync remembered for {@code container}, keyed by
+   * hierarchy path ({@link FilePage}), handed over before its first page; empty when there are none
+   * or they no longer apply. Ignored by default.
+   *
+   * <p>A store that reports folders keeps this contract: a folder's marker changes whenever
+   * anything in or below it changes - content, a name, a file or folder added, removed, renamed or
+   * moved. A folder may be reported unchanged only when its marker equals the one handed over for
+   * exactly its path; a renamed or moved folder has no marker at its new path and is listed. {@link
+   * FileSync} hands over no marker for a folder in or above a document awaiting a visit or one
+   * removed outside a run since a full sync last listed its folder.
    */
   default void recall(FileContainer container, Map<String, String> subtreeMarkers) {}
 
   /**
-   * One page of {@code container}'s files from {@code continuation} ({@code null} first). Every
-   * file appears on exactly one page unless it lies in a {@link FilePage#unchangedSubtrees()}
-   * folder.
+   * One page of {@code container}'s files, starting from {@code continuation} ({@code null} for the
+   * first page). Every file in the container appears on exactly one page unless it lies in one of
+   * the page's {@link FilePage#unchangedSubtrees()}. A store that reports subtrees gives every
+   * entry the container's key as {@link FileEntry#context()} container key, and none of its folder
+   * names contains {@link io.opaa.knowledge.SourceDocumentContext#HIERARCHY_SEPARATOR}.
    *
    * @throws FileAccessException.ContainerUnlistable when the container cannot be listed completely
    */
@@ -36,8 +44,12 @@ public interface FileStore extends AutoCloseable {
       throws FileAccessException, InterruptedException;
 
   /**
-   * The first page after an earlier run's {@code checkpoint}; later pages follow via {@link #list}.
-   * It holds every file not delivered up to the checkpoint; {@link #recall} is called before.
+   * The first page after {@code checkpoint}, which an earlier run's page of {@code container} gave
+   * ({@link FilePage#checkpoint()}); later pages follow through {@link #list} as usual. They hold
+   * every file the pages up to the checkpoint did not deliver, unless it lies in a reported
+   * unchanged folder, and name as listed only folders none of whose files came up to the
+   * checkpoint. {@link #recall} is called before, as for a first page. A store that gives no
+   * checkpoint never gets here.
    *
    * @throws FileAccessException.CheckpointExpired when the checkpoint no longer applies
    */

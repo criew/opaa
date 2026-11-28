@@ -37,8 +37,9 @@ import org.springframework.transaction.support.TransactionTemplate;
  * untouched successor renews once; anything else is a replay: all families {@code REUSE_DETECTED},
  * all access tokens invalid, audited, WARN with account id only. Writers lock the credentials row
  * before any token row (no deadlock); rotation runs under a share lock on the session generation. A
- * lost rotation rolls back; the replay handling has its own transaction. Non-login-capable: unknown
- * token.
+ * lost rotation rolls back and is judged once like a presentation of the rotated token; the replay
+ * handling has its own transaction, and if it fails the token is already revoked, so the next
+ * presentation detects the replay again. Non-login-capable: unknown token.
  */
 @Service
 public class LocalRefreshTokenService {
