@@ -5,17 +5,11 @@ import com.sun.net.httpserver.HttpServer;
 import com.sun.net.httpserver.HttpsConfigurator;
 import com.sun.net.httpserver.HttpsServer;
 import java.io.IOException;
-import java.io.OutputStream;
 import java.io.UncheckedIOException;
 import java.net.InetSocketAddress;
 import java.net.URI;
-import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
-import java.util.Base64;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -228,7 +222,7 @@ public final class FakeAuthorizationServer implements AutoCloseable {
    * @throws IllegalArgumentException for a request without PKCE (S256), client id or redirect
    */
   public String approve(URI authorizationUrl) {
-    Map<String, String> query = form(authorizationUrl.getRawQuery());
+    Map<String, String> query = HttpExchanges.form(authorizationUrl.getRawQuery());
     if (!"code".equals(query.get("response_type"))
         || !"S256".equals(query.get("code_challenge_method"))
         || query.get("code_challenge") == null
@@ -302,7 +296,7 @@ public final class FakeAuthorizationServer implements AutoCloseable {
 
   private void handleToken(HttpExchange exchange) throws IOException {
     String body = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
-    Map<String, String> form = form(body);
+    Map<String, String> form = HttpExchanges.form(body);
     requests.add(
         new Request(
             exchange.getRequestURI(),
@@ -315,7 +309,7 @@ public final class FakeAuthorizationServer implements AutoCloseable {
     pause();
     String refused = rejection;
     if (refused != null) {
-      answer(exchange, errorStatus, refused);
+      HttpExchanges.json(exchange, errorStatus, refused);
       return;
     }
     String grantType = form.get("grant_type");
@@ -328,26 +322,26 @@ public final class FakeAuthorizationServer implements AutoCloseable {
       Consent consent = codes.remove(form.getOrDefault("code", ""));
       if (consent == null
           || !consent.redirectUri().equals(form.get("redirect_uri"))
-          || !consent.challenge().equals(challengeOf(form.get("code_verifier")))) {
-        answer(exchange, 400, "{\"error\": \"invalid_grant\"}");
+          || !consent.challenge().equals(HttpExchanges.pkceChallenge(form.get("code_verifier")))) {
+        HttpExchanges.json(exchange, 400, "{\"error\": \"invalid_grant\"}");
         return;
       }
-      answer(exchange, 200, tokens(true));
+      HttpExchanges.json(exchange, 200, tokens(true));
       return;
     }
     if ("refresh_token".equals(grantType)) {
       String used = form.getOrDefault("refresh_token", "");
       if (!liveRefreshTokens.contains(used)) {
-        answer(exchange, 400, "{\"error\": \"invalid_grant\"}");
+        HttpExchanges.json(exchange, 400, "{\"error\": \"invalid_grant\"}");
         return;
       }
       if (rotateRefreshTokens) {
         liveRefreshTokens.remove(used);
       }
-      answer(exchange, 200, tokens(rotateRefreshTokens));
+      HttpExchanges.json(exchange, 200, tokens(rotateRefreshTokens));
       return;
     }
-    answer(
+    HttpExchanges.json(
         exchange,
         200,
         "{\"access_token\": \""
@@ -378,7 +372,7 @@ public final class FakeAuthorizationServer implements AutoCloseable {
 
   private void handleRevocation(HttpExchange exchange) throws IOException {
     String body = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
-    Map<String, String> form = form(body);
+    Map<String, String> form = HttpExchanges.form(body);
     String authorization = exchange.getRequestHeaders().getFirst("Authorization");
     requests.add(new Request(exchange.getRequestURI(), authorization, form));
     CountDownLatch gate = revocationGate;
@@ -398,7 +392,7 @@ public final class FakeAuthorizationServer implements AutoCloseable {
     if (token != null) {
       liveRefreshTokens.remove(token);
     }
-    answer(exchange, 200, "{}");
+    HttpExchanges.json(exchange, 200, "{}");
   }
 
   private void pause() {
@@ -410,44 +404,6 @@ public final class FakeAuthorizationServer implements AutoCloseable {
       Thread.sleep(wait.toMillis());
     } catch (InterruptedException e) {
       Thread.currentThread().interrupt();
-    }
-  }
-
-  private static String challengeOf(String verifier) {
-    if (verifier == null) {
-      return "";
-    }
-    try {
-      byte[] digest =
-          MessageDigest.getInstance("SHA-256").digest(verifier.getBytes(StandardCharsets.US_ASCII));
-      return Base64.getUrlEncoder().withoutPadding().encodeToString(digest);
-    } catch (NoSuchAlgorithmException e) {
-      throw new IllegalStateException(e);
-    }
-  }
-
-  private static Map<String, String> form(String body) {
-    Map<String, String> form = new LinkedHashMap<>();
-    if (body == null || body.isEmpty()) {
-      return form;
-    }
-    for (String pair : body.split("&")) {
-      int equals = pair.indexOf('=');
-      String key = equals < 0 ? pair : pair.substring(0, equals);
-      String value = equals < 0 ? "" : pair.substring(equals + 1);
-      form.put(
-          URLDecoder.decode(key, StandardCharsets.UTF_8),
-          URLDecoder.decode(value, StandardCharsets.UTF_8));
-    }
-    return form;
-  }
-
-  private static void answer(HttpExchange exchange, int status, String json) throws IOException {
-    byte[] bytes = json.getBytes(StandardCharsets.UTF_8);
-    exchange.getResponseHeaders().set("Content-Type", "application/json");
-    exchange.sendResponseHeaders(status, bytes.length);
-    try (OutputStream out = exchange.getResponseBody()) {
-      out.write(bytes);
     }
   }
 

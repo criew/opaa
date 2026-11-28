@@ -1,19 +1,14 @@
 package io.opaa.llm.embedding;
 
+import static io.opaa.test.ModelRedirectServers.assertRefusedWithStatus;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.openai.errors.UnexpectedStatusCodeException;
-import com.sun.net.httpserver.HttpExchange;
-import com.sun.net.httpserver.HttpServer;
 import io.micrometer.observation.ObservationRegistry;
+import io.opaa.test.HttpExchanges;
+import io.opaa.test.ModelRedirectServers;
 import java.io.IOException;
-import java.io.OutputStream;
-import java.net.InetSocketAddress;
-import java.nio.charset.StandardCharsets;
 import java.time.Duration;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -37,34 +32,16 @@ class EmbeddingClientRedirectTest {
        "usage": {"prompt_tokens": 1, "total_tokens": 1}}
       """;
 
-  private final ExecutorService serverThreads = Executors.newCachedThreadPool();
-  private HttpServer origin;
-  private HttpServer target;
-  private final AtomicInteger originRequests = new AtomicInteger();
-  private final AtomicInteger targetRequests = new AtomicInteger();
+  private final ModelRedirectServers servers = new ModelRedirectServers();
 
   @BeforeEach
   void startServers() throws IOException {
-    origin = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
-    origin.setExecutor(serverThreads);
-    origin.start();
-    target = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
-    target.setExecutor(serverThreads);
-    target.createContext(
-        "/",
-        exchange -> {
-          targetRequests.incrementAndGet();
-          exchange.getRequestBody().readAllBytes();
-          send(exchange, 200, EMBEDDING);
-        });
-    target.start();
+    servers.start(EMBEDDING);
   }
 
   @AfterEach
   void stopServers() {
-    origin.stop(0);
-    target.stop(0);
-    serverThreads.shutdownNow();
+    servers.stop();
   }
 
   // regression guard for the embedding role: a 3xx never reaches an address the target check never
@@ -72,44 +49,44 @@ class EmbeddingClientRedirectTest {
   @ParameterizedTest
   @ValueSource(ints = {301, 302, 303, 307, 308})
   void theEmbeddingClientFollowsNoRedirect(int status) {
-    redirectEverything(status);
+    servers.redirectEverything(status);
     EmbeddingModel client =
         embeddingClientFactory()
-            .create(new EmbeddingEndpoint(originBaseUrl(), "bge-m3", "sk-geheim", 2048));
+            .create(new EmbeddingEndpoint(servers.originBaseUrl(), "bge-m3", "sk-geheim", 2048));
 
     assertThatThrownBy(() -> client.embed("vertraulicher Text"))
         .satisfies(e -> assertRefusedWithStatus(e, status));
 
-    assertThat(targetRequests).hasValue(0);
-    assertThat(originRequests).hasValue(1);
+    assertThat(servers.targetRequests).hasValue(0);
+    assertThat(servers.originRequests).hasValue(1);
   }
 
   @Test
   void theEmbeddingClientWithoutKeyFollowsNoRedirect() {
-    redirectEverything(307);
+    servers.redirectEverything(307);
     EmbeddingModel client =
         embeddingClientFactory()
-            .create(new EmbeddingEndpoint(originBaseUrl(), "bge-m3", null, 2048));
+            .create(new EmbeddingEndpoint(servers.originBaseUrl(), "bge-m3", null, 2048));
 
     assertThatThrownBy(() -> client.embed("vertraulicher Text")).isNotNull();
 
-    assertThat(targetRequests).hasValue(0);
+    assertThat(servers.targetRequests).hasValue(0);
   }
 
   @Test
   void aRelativeRedirectOnTheSameServerIsNotFollowedEither() {
     AtomicInteger elsewhereRequests = new AtomicInteger();
-    origin.createContext(
+    servers.origin.createContext(
         "/elsewhere",
         exchange -> {
           elsewhereRequests.incrementAndGet();
           exchange.getRequestBody().readAllBytes();
-          send(exchange, 200, EMBEDDING);
+          HttpExchanges.json(exchange, 200, EMBEDDING);
         });
-    origin.createContext(
+    servers.origin.createContext(
         "/v1",
         exchange -> {
-          originRequests.incrementAndGet();
+          servers.originRequests.incrementAndGet();
           exchange.getRequestBody().readAllBytes();
           exchange.getResponseHeaders().add("Location", "/elsewhere/embeddings");
           exchange.sendResponseHeaders(307, -1);
@@ -117,63 +94,18 @@ class EmbeddingClientRedirectTest {
         });
     EmbeddingModel client =
         embeddingClientFactory()
-            .create(new EmbeddingEndpoint(originBaseUrl(), "bge-m3", "sk-geheim", 2048));
+            .create(new EmbeddingEndpoint(servers.originBaseUrl(), "bge-m3", "sk-geheim", 2048));
 
     assertThatThrownBy(() -> client.embed("vertraulicher Text"))
         .satisfies(e -> assertRefusedWithStatus(e, 307));
 
     assertThat(elsewhereRequests).hasValue(0);
-    assertThat(originRequests).hasValue(1);
-  }
-
-  private void redirectEverything(int status) {
-    String location = "http://127.0.0.1:" + target.getAddress().getPort();
-    origin.createContext(
-        "/",
-        exchange -> {
-          originRequests.incrementAndGet();
-          exchange.getRequestBody().readAllBytes();
-          exchange
-              .getResponseHeaders()
-              .add("Location", location + exchange.getRequestURI().getPath());
-          exchange.getResponseHeaders().add("Content-Type", "application/json");
-          byte[] body =
-              "{\"geheim\": \"Inhalt der Weiterleitung\"}".getBytes(StandardCharsets.UTF_8);
-          exchange.sendResponseHeaders(status, body.length);
-          try (OutputStream out = exchange.getResponseBody()) {
-            out.write(body);
-          }
-        });
-  }
-
-  /** The refusal arrives as the SDK's status exception, not as the fail-closed IOException. */
-  private static void assertRefusedWithStatus(Throwable thrown, int status) {
-    Throwable cause = thrown;
-    while (cause != null && !(cause instanceof UnexpectedStatusCodeException)) {
-      cause = cause.getCause();
-    }
-    assertThat(cause)
-        .as("UnexpectedStatusCodeException in the cause chain of %s", thrown)
-        .isInstanceOf(UnexpectedStatusCodeException.class);
-    assertThat(((UnexpectedStatusCodeException) cause).statusCode()).isEqualTo(status);
-  }
-
-  private String originBaseUrl() {
-    return "http://127.0.0.1:" + origin.getAddress().getPort() + "/v1";
+    assertThat(servers.originRequests).hasValue(1);
   }
 
   private static OpenAiEmbeddingClientFactory embeddingClientFactory() {
     return new OpenAiEmbeddingClientFactory(
         Duration.ofSeconds(30),
         new StaticListableBeanFactory().getBeanProvider(ObservationRegistry.class));
-  }
-
-  private static void send(HttpExchange exchange, int status, String body) throws IOException {
-    byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
-    exchange.getResponseHeaders().add("Content-Type", "application/json");
-    exchange.sendResponseHeaders(status, bytes.length);
-    try (OutputStream out = exchange.getResponseBody()) {
-      out.write(bytes);
-    }
   }
 }
