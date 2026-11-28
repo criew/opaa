@@ -6,6 +6,7 @@ import io.opaa.auth.CurrentUser;
 import io.opaa.common.ConflictException;
 import io.opaa.common.NotFoundException;
 import io.opaa.common.PublicBaseUrl;
+import io.opaa.common.Sha256;
 import io.opaa.common.TooManyRequestsException;
 import io.opaa.common.ValidationException;
 import io.opaa.connection.account.AccountOverview;
@@ -30,14 +31,11 @@ import io.opaa.security.CredentialsEncryptor;
 import io.opaa.security.TargetAddressValidator;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Base64;
-import java.util.HexFormat;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -550,20 +548,12 @@ public class ConnectionAuthorizationService {
   static String challengeOf(String verifier) {
     return Base64.getUrlEncoder()
         .withoutPadding()
-        .encodeToString(sha256(verifier.getBytes(StandardCharsets.US_ASCII)));
+        .encodeToString(Sha256.bytes(verifier.getBytes(StandardCharsets.US_ASCII)));
   }
 
   /** The stored form of a state: only its hash, so the table alone completes nothing. */
   static String hash(String state) {
-    return HexFormat.of().formatHex(sha256(state.getBytes(StandardCharsets.UTF_8)));
-  }
-
-  private static byte[] sha256(byte[] input) {
-    try {
-      return MessageDigest.getInstance("SHA-256").digest(input);
-    } catch (NoSuchAlgorithmException e) {
-      throw new IllegalStateException(e);
-    }
+    return Sha256.hex(state);
   }
 
   /** A started consent: where the browser goes, and until when it can be completed. */

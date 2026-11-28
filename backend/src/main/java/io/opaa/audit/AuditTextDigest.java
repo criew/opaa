@@ -1,9 +1,6 @@
 package io.opaa.audit;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.util.HexFormat;
+import io.opaa.common.Sha256;
 import java.util.Map;
 
 /**
@@ -26,12 +23,6 @@ public final class AuditTextDigest {
   }
 
   static String sha256(String text) {
-    try {
-      byte[] hash =
-          MessageDigest.getInstance("SHA-256").digest(text.getBytes(StandardCharsets.UTF_8));
-      return HexFormat.of().formatHex(hash);
-    } catch (NoSuchAlgorithmException missing) {
-      throw new IllegalStateException("SHA-256 is part of every Java platform", missing);
-    }
+    return Sha256.hex(text);
   }
 }

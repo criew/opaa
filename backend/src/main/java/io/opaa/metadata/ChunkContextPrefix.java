@@ -1,14 +1,11 @@
 package io.opaa.metadata;
 
+import io.opaa.common.Sha256;
 import io.opaa.format.chunk.ChunkContextTitle;
 import io.opaa.format.chunk.ChunkMetadataKeys;
 import io.opaa.format.chunk.MarkdownHeading;
 import io.opaa.knowledge.SourceDocumentContext;
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
-import java.util.HexFormat;
 import java.util.List;
 import java.util.Locale;
 import java.util.regex.Matcher;
@@ -138,14 +135,7 @@ public final class ChunkContextPrefix {
     if (values != null) {
       values.forEach(value -> source.append('\0').append(value));
     }
-    try {
-      byte[] digest =
-          MessageDigest.getInstance("SHA-256")
-              .digest(source.toString().getBytes(StandardCharsets.UTF_8));
-      return HexFormat.of().formatHex(digest).substring(0, STAMP_LENGTH);
-    } catch (NoSuchAlgorithmException e) {
-      throw new IllegalStateException("SHA-256 is required by every Java platform", e);
-    }
+    return Sha256.hex(source.toString()).substring(0, STAMP_LENGTH);
   }
 
   /**

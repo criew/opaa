@@ -7,6 +7,7 @@ import com.nimbusds.jose.JWSHeader;
 import com.nimbusds.jose.crypto.RSASSASigner;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
+import io.opaa.common.Sha256;
 import io.opaa.compliance.DataFlow;
 import io.opaa.indexing.spi.ConnectorData;
 import io.opaa.indexing.spi.Secret;
@@ -22,7 +23,6 @@ import io.opaa.sourceaccess.SourceHttpClientFactory;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -315,18 +315,14 @@ public class ServiceAccountTokens {
   }
 
   private static String cacheKey(String storedKey, String subject, ServiceAccountKeyAuth auth) {
-    try {
-      MessageDigest digest = MessageDigest.getInstance("SHA-256");
-      digest.update(storedKey.getBytes(StandardCharsets.UTF_8));
-      for (String part : new String[] {subject, auth.tokenEndpoint().toString(), auth.scope()}) {
-        digest.update((byte) 0);
-        if (part != null) {
-          digest.update(part.getBytes(StandardCharsets.UTF_8));
-        }
+    MessageDigest digest = Sha256.newDigest();
+    digest.update(storedKey.getBytes(StandardCharsets.UTF_8));
+    for (String part : new String[] {subject, auth.tokenEndpoint().toString(), auth.scope()}) {
+      digest.update((byte) 0);
+      if (part != null) {
+        digest.update(part.getBytes(StandardCharsets.UTF_8));
       }
-      return HexFormat.of().formatHex(digest.digest());
-    } catch (NoSuchAlgorithmException e) {
-      throw new IllegalStateException(e);
     }
+    return HexFormat.of().formatHex(digest.digest());
   }
 }

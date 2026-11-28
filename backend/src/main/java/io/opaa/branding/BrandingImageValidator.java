@@ -2,13 +2,11 @@ package io.opaa.branding;
 
 import io.opaa.common.FatalErrors;
 import io.opaa.common.PayloadTooLargeException;
+import io.opaa.common.Sha256;
 import io.opaa.common.ValidationException;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.util.HexFormat;
 import java.util.Iterator;
 import java.util.Set;
 import javax.imageio.ImageIO;
@@ -157,12 +155,7 @@ public class BrandingImageValidator {
    * this identifies a version, it does not authenticate one.
    */
   private String version(byte[] content) {
-    try {
-      byte[] digest = MessageDigest.getInstance("SHA-256").digest(content);
-      return HexFormat.of().formatHex(digest).substring(0, 16);
-    } catch (NoSuchAlgorithmException e) {
-      throw new IllegalStateException("SHA-256 is required to be available on every JRE", e);
-    }
+    return Sha256.hex(content).substring(0, 16);
   }
 
   /** An accepted image: the bytes, the type detected in them, and their content-derived version. */

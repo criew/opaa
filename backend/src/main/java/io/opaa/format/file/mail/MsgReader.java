@@ -1,17 +1,15 @@
 package io.opaa.format.file.mail;
 
+import io.opaa.common.Sha256;
 import io.opaa.sourceaccess.LoggedName;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.HexFormat;
 import java.util.List;
 import java.util.Set;
 import org.apache.poi.hsmf.MAPIMessage;
@@ -202,11 +200,7 @@ final class MsgReader {
     }
 
     private static String sha256(byte[] data) {
-      try {
-        return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(data));
-      } catch (NoSuchAlgorithmException e) {
-        throw new IllegalStateException("SHA-256 is not available", e);
-      }
+      return Sha256.hex(data);
     }
   }
 

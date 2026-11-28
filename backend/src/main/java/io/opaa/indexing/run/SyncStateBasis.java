@@ -1,5 +1,6 @@
 package io.opaa.indexing.run;
 
+import io.opaa.common.Sha256;
 import io.opaa.indexing.credentials.SourceConnectionResolver;
 import io.opaa.indexing.registry.SourceConnectorRegistry;
 import io.opaa.indexing.spi.ConnectorData;
@@ -7,10 +8,6 @@ import io.opaa.indexing.spi.SourceConnector;
 import io.opaa.indexing.spi.SourceSettings;
 import io.opaa.indexing.spi.SourceSyncState;
 import io.opaa.knowledge.KnowledgeLibrary;
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.Supplier;
@@ -81,12 +78,6 @@ public final class SyncStateBasis {
   }
 
   private static String sha256(String text) {
-    try {
-      return HexFormat.of()
-          .formatHex(
-              MessageDigest.getInstance("SHA-256").digest(text.getBytes(StandardCharsets.UTF_8)));
-    } catch (NoSuchAlgorithmException e) {
-      throw new IllegalStateException("SHA-256 is unavailable", e);
-    }
+    return Sha256.hex(text);
   }
 }
