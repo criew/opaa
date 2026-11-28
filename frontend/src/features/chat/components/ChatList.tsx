@@ -1,18 +1,11 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import Box from '@mui/material/Box'
-import Button from '@mui/material/Button'
 import IconButton from '@mui/material/IconButton'
 import List from '@mui/material/List'
-import ListItem from '@mui/material/ListItem'
-import ListItemButton from '@mui/material/ListItemButton'
-import ListItemText from '@mui/material/ListItemText'
-import TextField from '@mui/material/TextField'
 import Tooltip from '@mui/material/Tooltip'
 import Typography from '@mui/material/Typography'
 import AddIcon from '@mui/icons-material/Add'
-import ExpandLessIcon from '@mui/icons-material/ExpandLess'
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import PushPinIcon from '@mui/icons-material/PushPin'
 import SearchIcon from '@mui/icons-material/Search'
 import visuallyHidden from '@mui/utils/visuallyHidden'
@@ -26,47 +19,14 @@ import { useSpaceStore } from '@/features/space'
 import CollapsibleSectionHead from '@/shared/ui/CollapsibleSectionHead'
 import { useSectionCollapsed, useUiStore } from '@/shared/stores/uiStore'
 import { chatTitle, splitChats } from './chatListSections'
+import ChatListPaging from './ChatListPaging'
+import ChatListRow from './ChatListRow'
 import { RECENT_PAGE_SIZE } from '../stores/chatListStore'
-import { exportChat } from './exportChat'
-import RowMenu from '@/shared/ui/RowMenu'
-import { fontSize, iconSize } from '@/shared/theme/tokens'
+import { iconSize } from '@/shared/theme/tokens'
 import EmptyState from '@/shared/ui/states/EmptyState'
 import LoadError from '@/shared/ui/states/LoadError'
 import LoadingState from '@/shared/ui/states/LoadingState'
 import { tourAnchor } from '@/shared/ui/a11y/tourAnchor'
-
-/** The paging buttons under "Zuletzt verwendet": quiet, small, never wrapping their label. */
-const PAGING_BUTTON_SX = {
-  minHeight: 0,
-  px: 0.75,
-  py: 0.25,
-  fontSize: fontSize.meta,
-  whiteSpace: 'nowrap',
-  '& .MuiButton-endIcon': { ml: 0.25 },
-  '& .MuiButton-endIcon > svg': { fontSize: iconSize.sm },
-} as const
-
-/**
- * A visible label followed by a part only assistive technology reads. The separating space stays
- * outside the hidden part: as an absolute box it is a block, whose edge whitespace is dropped.
- */
-function labelWithHiddenRest(visible: string, hiddenRest: string): ReactNode {
-  return (
-    <>
-      {visible}{' '}
-      <Box component="span" sx={visuallyHidden}>
-        {hiddenRest}
-      </Box>
-    </>
-  )
-}
-
-/** "15 weitere" visibly, "15 weitere Chats anzeigen" as the name. */
-function revealMoreLabel(count: number): ReactNode {
-  return count === 1
-    ? labelWithHiddenRest('1 weiteren', 'Chat anzeigen')
-    : labelWithHiddenRest(`${count} weitere`, 'Chats anzeigen')
-}
 
 interface ChatListProps {
   spaceId: string
@@ -324,101 +284,38 @@ export default function ChatList({ spaceId, header, collapsibleGroups = false }:
     const active = location.pathname === `/spaces/${spaceId}/chats/${chat.id}`
     const isRenaming = renamingChatId === chat.id
     return (
-      <ListItem
+      <ChatListRow
         key={chat.id}
-        data-testid={`chat-entry-${chat.id}`}
-        disablePadding
-        // The design keeps chat rows quiet - the actions only surface on hover or
-        // keyboard focus. They stay in the tab order either way.
-        sx={{
-          '& .MuiListItemSecondaryAction-root': {
-            opacity: menuChatId === chat.id ? 1 : 0,
-            transition: 'opacity 120ms',
-          },
-          '&:hover .MuiListItemSecondaryAction-root, &:focus-within .MuiListItemSecondaryAction-root':
-            { opacity: 1 },
+        chat={chat}
+        active={active}
+        isRenaming={isRenaming}
+        menuOpen={menuChatId === chat.id}
+        renameValue={renameValue}
+        onRenameValueChange={setRenameValue}
+        onRenameEnter={() => {
+          refocusChatIdRef.current = chat.id
+          void commitRename(chat.id)
         }}
-        secondaryAction={
-          !isRenaming && (
-            // One quiet three-dot trigger per row, the actions live in a
-            // light dropdown.
-            <RowMenu
-              name={chatTitle(chat)}
-              dense
-              triggerRef={(el) => {
-                if (el) getActionButtonRefs().set(chat.id, el)
-                else getActionButtonRefs().delete(chat.id)
-              }}
-              onOpenChange={(open) => setMenuChatId(open ? chat.id : null)}
-              items={[
-                { label: 'Umbenennen', onClick: () => startRename(chat) },
-                {
-                  label: chat.pinnedAt ? 'Lösen' : 'Anheften',
-                  onClick: () => handlePin(chat, !chat.pinnedAt),
-                },
-                {
-                  label: 'Archivieren',
-                  onClick: () => void handleArchive(chat),
-                },
-                {
-                  label: 'Exportieren als Markdown',
-                  onClick: () => void exportChat(chat, 'markdown'),
-                },
-                {
-                  label: 'Exportieren als PDF',
-                  onClick: () => void exportChat(chat, 'pdf'),
-                },
-                {
-                  label: 'Löschen',
-                  onClick: () => void handleDelete(chat),
-                  danger: true,
-                },
-              ]}
-            />
-          )
-        }
-      >
-        <ListItemButton
-          selected={active}
-          ref={(el: HTMLElement | null) => {
-            if (el) getRowButtonRefs().set(chat.id, el)
-            else getRowButtonRefs().delete(chat.id)
-          }}
-          onClick={isRenaming ? undefined : () => navigate(`/spaces/${spaceId}/chats/${chat.id}`)}
-          sx={{ borderRadius: '6px', mb: 0.25, pr: 5.5, py: 0.5 }}
-        >
-          {isRenaming ? (
-            <TextField
-              // Appears only after the user chose "Umbenennen".
-              // eslint-disable-next-line jsx-a11y-x/no-autofocus
-              autoFocus
-              size="small"
-              fullWidth
-              value={renameValue}
-              slotProps={{ htmlInput: { 'aria-label': 'Chat-Titel' } }}
-              onClick={(e) => e.stopPropagation()}
-              onChange={(e) => setRenameValue(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  e.preventDefault()
-                  refocusChatIdRef.current = chat.id
-                  void commitRename(chat.id)
-                } else if (e.key === 'Escape') {
-                  e.preventDefault()
-                  refocusChatIdRef.current = chat.id
-                  setRenamingChatId(null)
-                }
-              }}
-              onBlur={() => void commitRename(chat.id)}
-            />
-          ) : (
-            <ListItemText
-              primary={chatTitle(chat)}
-              slotProps={{ primary: { noWrap: true, variant: 'body2' } }}
-            />
-          )}
-        </ListItemButton>
-      </ListItem>
+        onRenameEscape={() => {
+          refocusChatIdRef.current = chat.id
+          setRenamingChatId(null)
+        }}
+        onRenameBlur={() => void commitRename(chat.id)}
+        onOpen={() => navigate(`/spaces/${spaceId}/chats/${chat.id}`)}
+        onMenuOpenChange={(open) => setMenuChatId(open ? chat.id : null)}
+        onStartRename={() => startRename(chat)}
+        onPin={() => handlePin(chat, !chat.pinnedAt)}
+        onArchive={() => void handleArchive(chat)}
+        onDelete={() => void handleDelete(chat)}
+        actionRef={(el) => {
+          if (el) getActionButtonRefs().set(chat.id, el)
+          else getActionButtonRefs().delete(chat.id)
+        }}
+        rowRef={(el) => {
+          if (el) getRowButtonRefs().set(chat.id, el)
+          else getRowButtonRefs().delete(chat.id)
+        }}
+      />
     )
   }
 
@@ -489,41 +386,12 @@ export default function ChatList({ spaceId, header, collapsibleGroups = false }:
     const shown = Math.max(recentShown, RECENT_PAGE_SIZE)
     const remaining = recent.length - shown
     const paging = (remaining > 0 || shown > RECENT_PAGE_SIZE) && (
-      // Short visible labels on one line each; the arrow carries "anzeigen", the hidden rest
-      // completes the accessible name, which still starts with the visible text.
-      <Box
-        sx={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          justifyContent: 'space-between',
-          columnGap: 1,
-          px: 0.25,
-          mt: 0.5,
-        }}
-      >
-        {remaining > 0 && (
-          <Button
-            variant="text"
-            size="small"
-            onClick={revealMore}
-            endIcon={<ExpandMoreIcon aria-hidden />}
-            sx={PAGING_BUTTON_SX}
-          >
-            {revealMoreLabel(Math.min(remaining, RECENT_PAGE_SIZE))}
-          </Button>
-        )}
-        {shown > RECENT_PAGE_SIZE && (
-          <Button
-            variant="text"
-            size="small"
-            onClick={showFewer}
-            endIcon={<ExpandLessIcon aria-hidden />}
-            sx={{ ...PAGING_BUTTON_SX, ml: 'auto' }}
-          >
-            {labelWithHiddenRest('Weniger', 'anzeigen')}
-          </Button>
-        )}
-      </Box>
+      <ChatListPaging
+        more={remaining > 0 ? Math.min(remaining, RECENT_PAGE_SIZE) : 0}
+        canShowFewer={shown > RECENT_PAGE_SIZE}
+        onMore={revealMore}
+        onFewer={showFewer}
+      />
     )
     return (
       <>
