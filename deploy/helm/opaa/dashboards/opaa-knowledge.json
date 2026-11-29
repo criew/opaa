@@ -990,6 +990,88 @@
           "sort": "desc"
         }
       }
+    },
+    {
+      "id": 310,
+      "type": "timeseries",
+      "title": "Fehlanzeigen nachgeprüft",
+      "description": "Anteil der Antworten mit Fehlanzeige („steht nicht in den Quellen“), die im Suchbereich nachgesucht (searched) oder mit neuen Textstellen neu beantwortet wurden (replaced), je Weg, pro Stunde, ohne ihre Zahl. Ein hoher Anteil replaced heißt, die erste Auswahl der Suche verfehlt Stellen mit den Kennungen der Frage.",
+      "gridPos": {
+        "x": 0,
+        "y": 27,
+        "w": 24,
+        "h": 7
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "expr": "sum by (mode, step) (increase(opaa_query_absence_recheck_total{namespace=~\"$namespace\", host=~\"$host\", step!=\"detected\"}[$__interval])) / ignoring(step) group_left sum by (mode) (increase(opaa_query_absence_recheck_total{namespace=~\"$namespace\", host=~\"$host\", step=\"detected\"}[$__interval]))",
+          "legendFormat": "{{mode}} {{step}}",
+          "range": true,
+          "instant": false,
+          "editorMode": "code",
+          "interval": "1h"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "showPoints": "never",
+            "spanNulls": 300000,
+            "lineInterpolation": "smooth",
+            "barAlignment": -1,
+            "axisBorderShow": false,
+            "axisPlacement": "auto",
+            "axisSoftMin": 0,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "max": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "interval": "1h"
     }
   ],
   "version": 1

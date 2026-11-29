@@ -26,9 +26,9 @@ Jede Kachel öffnet ihren Bereich:
 
 | Dashboard | Für |
 |---|---|
-| opaa · Betrieb & Bereitschaft | Bausteine, Antwortzeiten, Fehlerantworten, Heap, Datenbankverbindungen, geplante Läufe, Warteschlangen, Instanzen, Belegung der Agentenplätze, Abweisungen an Kapazitätsgrenzen |
+| opaa · Betrieb & Bereitschaft | Bausteine, Antwortzeiten, Fehlerantworten, Heap, Datenbankverbindungen, geplante Läufe, Warteschlangen, Instanzen, Belegung der Agentenplätze, Abweisungen an Kapazitätsgrenzen, Schreibwiederholungen nach Verbindungsabriss |
 | opaa · Indexierung & Konnektoren | Läufe, Rückstände und Verarbeitungsschritte je Konnektortyp, Texterkennung, Neueinbettung |
-| opaa · Wissensbestand & Bibliotheken | Bestand, Aktualität, Suchen ohne Fundstelle, Belegstand, Speicher, Verzeichnisabgleich |
+| opaa · Wissensbestand & Bibliotheken | Bestand, Aktualität, Suchen ohne Fundstelle, Belegstand, Speicher, Verzeichnisabgleich, Fehlanzeigen nachgeprüft |
 | opaa · KI-Modelle & Kosten | Erreichbarkeit der Modellrollen, Antwortzeit, Drosselung, Tokens und Kosten, Agentenläufe und Werkzeugaufrufe, Ende der Live-Diktate; die Kachel „KI-Modelle“ zeigt auch die Alarme der Agenten |
 | opaa · Sicherheit & Nachweis | Prüfsummenkette, Siegel, Ausleitung, Löschlauf, abgewiesene Anmeldungen, Virenprüfung |
 
