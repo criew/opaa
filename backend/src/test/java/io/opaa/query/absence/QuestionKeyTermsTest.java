@@ -165,6 +165,13 @@ class QuestionKeyTermsTest {
   }
 
   @Test
+  void aSpellingStartsAtItsIdentifierNotAtTheWordsBeforeIt() {
+    QuestionKeyTerms terms = QuestionKeyTerms.of("Was gilt nach §§ 1, 2, 3, 4, 5, 6 BauGB?");
+
+    assertThat(terms.spellings()).containsExactly("§§ 1, 2, 3, 4, 5, 6 BauGB");
+  }
+
+  @Test
   @Timeout(value = 2, unit = TimeUnit.SECONDS, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
   void aLongQuestionFullOfNumbersIsReadQuickly() {
     StringBuilder question = new StringBuilder("Was gilt für");

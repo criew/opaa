@@ -278,10 +278,13 @@ public record QuestionKeyTerms(
         start++;
         continue;
       }
-      int end = run.end();
-      while (run.start() + 1 < end
-          && spelled(tokens, run.start() + 1, end, unseen).containsAll(run.lexemes())) {
-        run = bestRun(tokens, run.start() + 1, unseen);
+      int trimmed = run.start();
+      while (trimmed + 1 < run.end()
+          && spelled(tokens, trimmed + 1, run.end(), unseen).containsAll(run.lexemes())) {
+        trimmed++;
+      }
+      if (trimmed > run.start()) {
+        run = bestRun(tokens, trimmed, unseen);
       }
       spellings.add(run.spelling());
       run.lexemes().forEach(unseen::remove);
