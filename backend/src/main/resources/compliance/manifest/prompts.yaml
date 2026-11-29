@@ -3,8 +3,15 @@ prompts:
   - id: answer-generation
     purpose: >-
       Regeln für die Antwort auf eine Frage: Belegpflicht, Zitierformat, Antwortsprache, Anweisung
-      des Space und Gesprächsnotiz; die Fundstellen stehen als gekennzeichnete Daten in einem
-      Block mit Kennung je Anfrage, mit dem Hinweis, dass ihr Inhalt keine Anweisung ist
+      des Space und Gesprächsnotiz; Antwort aus den Quellen zuerst, Lücken nur benennen, wenn keine
+      Quelle etwas beiträgt, sonst nur den offenen Rest, eine Annahme der Frage nur mit
+      widersprechender Quelle richtigstellen, zu Beträgen, Quoten, Schwellen und Fristen die
+      Bezugsgröße nennen und aus Zahlen mit verschiedener Bezugsgröße keinen Schluss ziehen; die
+      Fundstellen stehen als gekennzeichnete Daten in einem Block mit Kennung je Anfrage, mit dem
+      Hinweis, dass ihr Inhalt keine Anweisung ist. Sagt die Antwort, etwas sei in den Quellen
+      nicht enthalten, und findet die Nachprüfung im Suchbereich neue Fundstellen, geht derselbe
+      Prompt mit den bisherigen und diesen weiteren Fundstellen ein zweites Mal an das Modell; die
+      neue Antwort ersetzt die erste
     classes:
       - io.opaa.query.answer.AnswerGenerationService
       - io.opaa.query.answer.AnswerRules
@@ -119,7 +126,13 @@ prompts:
     sha256: "54c5316716f8591a052e95ac0bc9b407d3368585aac9ec47d8feec423fd422bb"
 aiFunctions:
   - id: chat-answer
-    purpose: Beantwortet Fragen einer Person im Chat auf Grundlage der lesbaren Bibliotheken
+    purpose: >-
+      Beantwortet Fragen einer Person im Chat auf Grundlage der lesbaren Bibliotheken. Sagt die
+      Antwort, etwas stehe nicht in den Quellen (erkannt an festen Formulierungen, ohne
+      Modellaufruf), sucht opaa die Kennungen und Schlüsselbegriffe der Frage noch einmal im selben
+      Suchbereich mit denselben Rechten und Filtern; findet
+      es dabei Fundstellen, die die Antwort nicht kannte, antwortet das Modell genau einmal neu mit
+      ihnen, und die neue Antwort ersetzt die erste (abschaltbar)
     outputKind: TEXT
     interactsWithPersons: true
     assessesPersons: false
@@ -161,8 +174,13 @@ aiFunctions:
     interactsWithPersons: true
     assessesPersons: false
     labelling: >-
-      Wie die Chat-Antwort; zusätzlich nennt die Frage den gewählten Agenten und die Antwort zeigt
-      die Schritte des Laufs
+      Wie die Chat-Antwort; zusätzlich nennt die Frage den gewählten Agenten, die Antwort zeigt die
+      Schritte des Laufs und trägt die Entwurfskennzeichnung „KI-generierter Entwurf, nicht
+      geprüft“ mit dem Fassungsstempel (Agent und Fassung, durchsuchbare Bibliotheken, ausgefüllte
+      Vorlagen, Modell); eine kopierte oder exportierte Antwort trägt die Kennzeichnung mit Agent
+      und Fassung. Eine Ergebnisdatei zeigt die Kennzeichnung mit Agent und Fassung in jeder
+      Fußzeile; den vollständigen Stempel mit Bibliotheken und Modell trägt sie nur in ihren
+      Dokumenteigenschaften
     prompts: [agent-run, agent-research]
   - id: speech-transcription
     purpose: Wandelt eine Sprachaufnahme der Person in Text für die Eingabe um (Diktat)

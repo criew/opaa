@@ -9,8 +9,10 @@ dataFlows:
       festlegt und die Systemverwaltung später wechseln kann; für die Werkzeugprüfung jeder Eintrag
       der Modellverwaltung, den die Systemverwaltung prüfen lässt, auch ein nicht aktiver
     data: >-
-      Frage und Gesprächsverlauf, die gefundenen Textstellen aus den Bibliotheken samt Titeln und
-      System-Prompt; Chatinhalte für Titel und Notizen; Dokumenttext für die modellgestützte
+      Frage und Gesprächsverlauf, die gefundenen Textstellen aus den Bibliotheken samt Titeln,
+      Fundort (Seite, Abschnitt, Tabellenblatt und Zeilen) und Stellung im Dokument („Teil x von
+      n“) und System-Prompt; nach einer Fehlanzeige, die die Nachprüfung im Suchbereich widerlegt,
+      dieselbe Anfrage noch einmal mit den weiteren gefundenen Textstellen; Chatinhalte für Titel und Notizen; Dokumenttext für die modellgestützte
       Metadatenextraktion. In einem Agentenlauf zusätzlich die Anweisung des Agenten, die
       Beschreibungen der eingeschalteten Werkzeuge, die Ergebnisse jedes Werkzeugaufrufs (Fundstellen
       der Suche, Dokumenttext aus read_document bis zur Lesemenge des Laufs, Ausgaben von run_code,
@@ -21,7 +23,9 @@ dataFlows:
       Chats oder über Personen
     trigger: >-
       Jede Chat-Anfrage, jeder Schritt eines Agentenlaufs, Zerlegung einer Suchanfrage, Chattitel und
-      -notiz, Metadatenextraktion beim Indizieren, Statusprüfung des Modells; die Werkzeugprüfung
+      -notiz, ein zweiter Antwortaufruf im Chat oder Agentenlauf, wenn eine Antwort sagt, etwas
+      stehe nicht in den Quellen, und die Nachsuche im selben Suchbereich Textstellen findet, die die
+      Antwort nicht kannte (einmal je Antwort, abschaltbar), Metadatenextraktion beim Indizieren, Statusprüfung des Modells; die Werkzeugprüfung
       eines Eintrags, die die Systemverwaltung bei eingeschalteten Agenten startet (jeder Fall der
       Fallbasis bis zu dreimal); endet eine gestreamte Antwort ohne ersten Teil oder
       lehnt das Modell die gestreamte Anfrage ab (nicht bei Netz-, Anmelde-, Last- oder

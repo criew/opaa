@@ -501,8 +501,9 @@ data:
       ausgehenden Aufrufen, abgewiesenen Anmeldungen, Agentenläufen (Ergebnis, Laufdauer und nicht
       belegbare Quellenangaben je Agentenart, Werkzeugaufrufe je Werkzeug, Abweisungen nach Grund,
       belegte und verfügbare Plätze für gleichzeitige Läufe),
-      Sitzungen des Live-Diktats nach Art ihres Endes und an den Speicherkontingenten
-      abgewiesenen Chat-Anhängen nach Kontingent
+      Sitzungen des Live-Diktats nach Art ihres Endes, an den Speicherkontingenten
+      abgewiesenen Chat-Anhängen nach Kontingent und Antworten mit Fehlanzeige nach Weg (Chat oder
+      Agent) und Stufe der Nachprüfung
     personalReference: NONE
     tables: []
     personExcluded: >-
@@ -526,7 +527,8 @@ data:
       höchstens nach Instanz (host) und Build, nie für eine Person oder ein einzelnes Objekt; Tags
       nehmen nur Werte aus
       festen, kleinen Wertemengen an (Modell, Anbieter, Rolle, Operation, Konnektortyp,
-      Ergebnisklasse, Agentenart, Werkzeug, Abweisungsgrund, Kontingent, Job- oder Queue-Name), nie Kennungen von Personen, Spaces, Bibliotheken,
+      Ergebnisklasse, Agentenart, Werkzeug, Abweisungsgrund, Kontingent, Job- oder Queue-Name,
+      Stufe der Nachprüfung einer Fehlanzeige: erkannt, nachgesucht, neu beantwortet), nie Kennungen von Personen, Spaces, Bibliotheken,
       Dokumenten oder Chats, Adressen, Suchbegriffe oder Inhalte. Erfolgreiche Anmeldungen und
       aktive Personen werden nicht gezählt, abgewiesene Anmeldungen nur nach Art und Grund; private
       Bibliotheken zählen unter einer Sammelangabe statt unter ihrem Quellentyp

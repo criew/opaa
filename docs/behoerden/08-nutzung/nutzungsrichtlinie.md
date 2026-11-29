@@ -1,5 +1,5 @@
 ---
-stand: 2026-11-27
+stand: 2026-11-29
 gilt-fuer: main
 erzeugung: redaktionell
 rechtsstand: 2026-10-13
@@ -72,6 +72,11 @@ sind Sie verantwortlich.
 - „Beleg nicht bestätigt“: Erst im Original prüfen, dann verwenden.
 - Keine Fußnote: Die Aussage ist nicht belegt.
 - „Stand vom …“: Die Quelle war beim Antworten nicht aktuell.
+- „In den Dokumenten nicht enthalten“: [Name der Installation] sucht nach einer solchen Antwort
+  in der Voreinstellung noch einmal selbst und antwortet neu, wenn es passende Stellen findet.
+  Bleibt die Fehlanzeige stehen, tragen die durchsuchten Bibliotheken nichts dazu bei; das heißt
+  nicht, dass es das Gefragte nicht gibt
+  ([Wie die Suche arbeitet](../../handbuch/referenz/wie-die-suche-arbeitet.md#die-antwort)).
 - Eine Antwort ersetzt keine Rechtsprüfung, keine Mitzeichnung und keine Entscheidung. [Weitere
   Regeln, etwa zu Bescheiden oder Auskünften an Bürgerinnen und Bürger.]
 - Antworten eines Agenten und Dateien daraus, etwa ein Schreiben nach Vorlage, tragen

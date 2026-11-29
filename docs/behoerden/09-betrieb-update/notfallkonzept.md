@@ -1,5 +1,5 @@
 ---
-stand: 2026-10-23
+stand: 2026-11-29
 gilt-fuer: main
 erzeugung: redaktionell
 rechtsstand: 2026-10-13
@@ -31,6 +31,7 @@ Projekt.
 | Ausfall | Wirkung | Datenverlust | Wiederanlauf |
 |---|---|---|---|
 | Backend | Mit einer Instanz steht der Dienst, mit mehreren antworten die übrigen | keiner | [Readiness und Liveness](../../handbuch/betrieb/images-und-laufzeit.md#readiness-und-liveness) |
+| Primärserver einer replizierten Datenbank fällt aus | In der Messung rund 20 Sekunden ohne Antwort, einzelne laufende Anfragen enden mit Fehler; danach arbeitet opaa ohne Eingriff auf dem neuen Primärserver weiter | bei asynchroner Replikation Transaktionen, die der neue Primärserver noch nicht empfangen hatte | [Replizierte Datenbank](../../handbuch/betrieb/datenbank.md#was-während-einer-umschaltung-geschieht) |
 | Datenbank verloren | Dienst steht | alles seit der letzten Sicherung | [Sicherung und Wiederherstellung](../../handbuch/betrieb/sicherung-und-wiederherstellung.md) |
 | Originalablage verloren | Suche läuft, „Original öffnen“ und Uploads scheitern | Originale seit der letzten Sicherung | [Originalablage](../../handbuch/betrieb/originalablage.md#sicherung-und-wiederherstellung) |
 | Verschlüsselungsschlüssel verloren | Zugangsdaten zu Quellen und Modellen unlesbar | nur diese Zugangsdaten | [Zugangsdaten-Verschlüsselung](../../handbuch/betrieb/netz-und-sicherheit.md#zugangsdaten-verschlüsselung) |

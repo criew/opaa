@@ -23,7 +23,8 @@ data:
             Aus sources gehen nur Dokumenttitel, Bibliothek und Seite der Fundstellen heraus, nie
             ihre Textausschnitte, Überschriften oder Blattnamen (Dokumentinhalt), auch nicht die
             Zitate und der Abschnittspfad des gespeicherten Fundstellen-Ankers; agent_run nennt je
-            Werkzeugschritt die Unterfrage, bei run_code die Namen der erzeugten Dateien und bei
+            Werkzeugschritt die Unterfrage, beim Schritt der Nachprüfung einer Fehlanzeige statt
+            einer Unterfrage die Kennungen und Schlüsselbegriffe der Frage, bei run_code die Namen der erzeugten Dateien und bei
             fill_template den Namen der Vorlage mit den Namen der erzeugten Dateien, dazu Kennung und
             Namen des Agenten, den die Person für die Frage gewählt hat, und den Fassungsstempel der
             Antwort: Fassung des Agenten, die durchsuchbaren Bibliotheken mit Namen zum Zeitpunkt,

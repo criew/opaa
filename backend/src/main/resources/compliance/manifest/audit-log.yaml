@@ -867,7 +867,12 @@ auditEvents:
       - state
       - value
   - id: BRANDING_SETTINGS_CHANGED
-    trigger: Das Erscheinungsbild (Name, Claim, Logo, Farben) ändert sich, durch die Systemverwaltung oder beim Abschluss der Installation
+    trigger: >-
+      Das Erscheinungsbild (Name, Claim, Logo, Farben) ändert sich, durch die Systemverwaltung oder
+      beim Abschluss der Installation. Kein Eintrag, wenn ein Update einen gespeicherten früheren
+      Standardwert von Akzentfarbe, Claim oder Produktname per Datenbankmigration leert, damit die
+      Installation wieder der aktuellen Voreinstellung folgt (Migrationen V2026.11.26.1 bis
+      V2026.11.26.3)
     payloadKeys:
       - aiNotice
       - claim
