@@ -16,6 +16,7 @@ import io.opaa.knowledge.KnowledgeLibrary;
 import io.opaa.knowledge.KnowledgeLibraryRepository;
 import io.opaa.knowledge.SourceType;
 import io.opaa.organization.Organization;
+import io.opaa.test.LibraryShells;
 import io.opaa.test.OpaaIntegrationTest;
 import io.opaa.test.OwnLibraryFixtures;
 import java.nio.charset.StandardCharsets;
@@ -23,7 +24,6 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -317,13 +317,8 @@ class OwnerOnlyLibraryIntegrationTest {
 
   private UUID create(KnowledgeLibrary library, UUID creator) {
     UUID id =
-        transactionTemplate.execute(
-            status -> {
-              KnowledgeLibrary saved = libraryRepository.save(library);
-              shellService.registerCreated(
-                  saved, creator, Map.of("name", saved.getName(), "sourceType", "UPLOAD"));
-              return saved.getId();
-            });
+        LibraryShells.saved(transactionTemplate, libraryRepository, shellService, library, creator)
+            .getId();
     libraryIds.add(id);
     return id;
   }

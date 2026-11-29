@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import io.opaa.api.types.AssetRole;
 import io.opaa.organization.Organization;
+import io.opaa.test.BareLibraries;
 import io.opaa.test.ForeignCommit;
 import io.opaa.test.OpaaIntegrationTest;
 import java.sql.Timestamp;
@@ -71,14 +72,8 @@ class GroupGrantTransferRowWriteIntegrationTest {
         groupId,
         Organization.DEFAULT_ID,
         "Übertragungsprobe " + groupId);
-    jdbc.update(
-        "WITH shell AS (INSERT INTO assets (id, asset_type, organization_id, name, owner_type,"
-            + " owner_user_id) VALUES (?, 'KNOWLEDGE_LIBRARY', ?, 'Übertragungsprobe', 'USER', ?)"
-            + " RETURNING id, organization_id) INSERT INTO knowledge_libraries (id,"
-            + " organization_id, source_type) SELECT id, organization_id, 'UPLOAD' FROM shell",
-        libraryId,
-        Organization.DEFAULT_ID,
-        userId);
+    BareLibraries.insertUpload(
+        jdbc, libraryId, Organization.DEFAULT_ID, "Übertragungsprobe", userId);
     jdbc.update(
         "INSERT INTO asset_grants (id, asset_id, organization_id, subject_type, subject_group_id,"
             + " role, expires_at, granted_by_user_id, asset_type)"

@@ -2,44 +2,25 @@ package io.opaa.indexing.filesync;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import io.opaa.api.types.IndexingRunMode;
 import io.opaa.api.types.SystemRole;
 import io.opaa.indexing.chunk.VectorChunkStore;
-import io.opaa.indexing.credentials.LibrarySourceConnectionResolver;
 import io.opaa.indexing.document.DocumentIngestService;
 import io.opaa.indexing.job.IndexingJob;
-import io.opaa.indexing.job.IndexingJobRepository;
-import io.opaa.indexing.job.IndexingJobService;
-import io.opaa.indexing.job.IndexingRunEventRepository;
-import io.opaa.indexing.job.JobTriggerSource;
-import io.opaa.indexing.maintenance.StaleDocumentCleanupService;
-import io.opaa.indexing.run.IndexingRunTemplate;
-import io.opaa.indexing.spi.ConnectorData;
-import io.opaa.indexing.spi.ScanJournal;
-import io.opaa.indexing.spi.SourceIndexingExecutor;
-import io.opaa.indexing.spi.SourceSyncState;
-import io.opaa.indexing.spi.SourceSyncStateRepository;
-import io.opaa.indexing.spi.VanishedDocumentPolicy;
 import io.opaa.knowledge.Document;
-import io.opaa.knowledge.DocumentRepository;
 import io.opaa.knowledge.KnowledgeLibrary;
 import io.opaa.knowledge.KnowledgeLibraryRepository;
 import io.opaa.knowledge.LibraryFolder;
 import io.opaa.knowledge.LibraryFolderRepository;
-import io.opaa.knowledge.LibraryFolderService;
 import io.opaa.knowledge.LibraryStorageQuotaService;
 import io.opaa.knowledge.SourceDocumentContext;
 import io.opaa.knowledge.SourceType;
 import io.opaa.organization.Organization;
 import io.opaa.test.OpaaIntegrationTest;
-import io.opaa.test.ProductionDocumentFormats;
 import io.opaa.test.SourceTypes;
-import java.time.Clock;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 import org.assertj.core.api.SoftAssertions;
 import org.junit.jupiter.api.AfterEach;
@@ -53,23 +34,15 @@ import org.springframework.jdbc.core.JdbcTemplate;
  * stored uncut, and a run over it without a change costs neither a download nor a failure.
  */
 @OpaaIntegrationTest
-class FileSyncLongHierarchyPathIntegrationTest {
+class FileSyncLongHierarchyPathIntegrationTest extends FileSyncIntegrationRuns {
 
   private static final SourceType TYPE = SourceTypes.S3;
 
   @Autowired private DocumentIngestService documentIngestService;
-  @Autowired private IndexingJobService indexingJobService;
-  @Autowired private IndexingJobRepository indexingJobRepository;
-  @Autowired private IndexingRunEventRepository eventRepository;
-  @Autowired private DocumentRepository documentRepository;
   @Autowired private KnowledgeLibraryRepository libraryRepository;
   @Autowired private LibraryFolderRepository folderRepository;
-  @Autowired private LibraryFolderService folderService;
   @Autowired private LibraryStorageQuotaService quotaService;
   @Autowired private VectorChunkStore vectorChunkStore;
-  @Autowired private StaleDocumentCleanupService cleanupService;
-  @Autowired private SourceSyncStateRepository syncStateRepository;
-  @Autowired private ScanJournal scanJournal;
   @Autowired private JdbcTemplate jdbcTemplate;
 
   private UUID userId;
@@ -173,50 +146,12 @@ class FileSyncLongHierarchyPathIntegrationTest {
   }
 
   private IndexingJob run(InMemoryFileStore store) {
-    IndexingJob job =
-        indexingJobService.startJob(
-            library.getId(),
-            Organization.DEFAULT_ID,
-            JobTriggerSource.MANUAL,
-            IndexingRunMode.FULL);
-    IndexingRunTemplate template =
-        new IndexingRunTemplate(
-            indexingJobService,
-            eventRepository,
-            cleanupService,
-            documentRepository,
-            quotaService,
-            new LibrarySourceConnectionResolver(),
-            Clock.systemUTC());
-    SourceSyncState state =
-        syncStateRepository
-            .findByLibraryId(library.getId())
-            .orElseGet(() -> new SourceSyncState(library.getId()));
-    template.run(
-        job.getId(),
+    return run(
         library,
-        IndexingRunMode.FULL,
-        EXECUTOR,
-        frame -> {
-          frame.recordRequestCost(store.meter());
-          try (FileSync sync =
-              new FileSync(
-                  frame,
-                  store,
-                  new FileSyncSettings(
-                      FileSyncHarness.MAX_FILE_SIZE, 1_000, 1, "long-path-download-", null),
-                  FileSyncHarness.WORDING,
-                  documentIngestService,
-                  documentRepository,
-                  folderService,
-                  state,
-                  scanJournal,
-                  Clock.systemUTC(),
-                  ProductionDocumentFormats.supportedFormats())) {
-            return sync.run();
-          }
-        });
-    return indexingJobRepository.findById(job.getId()).orElseThrow();
+        store,
+        documentIngestService,
+        quotaService,
+        new FileSyncSettings(FileSyncHarness.MAX_FILE_SIZE, 1_000, 1, "long-path-download-", null));
   }
 
   private int depthOf(LibraryFolder folder) {
@@ -228,25 +163,4 @@ class FileSyncLongHierarchyPathIntegrationTest {
     }
     return depth;
   }
-
-  private static final SourceIndexingExecutor EXECUTOR =
-      new SourceIndexingExecutor() {
-        @Override
-        public Map<IndexingRunMode, VanishedDocumentPolicy> runModes() {
-          return Map.of(IndexingRunMode.FULL, VanishedDocumentPolicy.REMOVE_ON_ABSENCE);
-        }
-
-        @Override
-        public IndexingRunMode defaultRunMode(KnowledgeLibrary library, ConnectorData settings) {
-          return IndexingRunMode.FULL;
-        }
-
-        @Override
-        public SourceType sourceType() {
-          return TYPE;
-        }
-
-        @Override
-        public void execute(UUID jobId, KnowledgeLibrary targetLibrary, IndexingRunMode mode) {}
-      };
 }

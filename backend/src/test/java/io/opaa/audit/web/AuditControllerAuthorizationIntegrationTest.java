@@ -1,5 +1,6 @@
 package io.opaa.audit.web;
 
+import static io.opaa.test.DevRequests.devUser;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -16,7 +17,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
 /**
  * {@code AuditControllerTest} (the {@code @WebMvcTest} slice) mocks {@code AuditQueryService}
@@ -52,13 +52,6 @@ class AuditControllerAuthorizationIntegrationTest {
     // this test left behind (which is exactly what a failed delete did before this fix).
     jdbcTemplate.update(
         "UPDATE users SET system_role = 'USER' WHERE email = 'dev-user@opaa.local'");
-  }
-
-  private RequestPostProcessor devUser(String subject) {
-    return request -> {
-      request.addHeader(DevAuthFilter.DEV_USER_HEADER, subject);
-      return request;
-    };
   }
 
   /**

@@ -5,6 +5,7 @@ import io.opaa.format.SupportedDocumentFormats;
 import io.opaa.indexing.document.DocumentIngestService;
 import io.opaa.indexing.filesync.FileEntry;
 import io.opaa.indexing.filesync.FileSync;
+import io.opaa.indexing.filesync.FileSyncServices;
 import io.opaa.indexing.filesync.FileSyncSettings;
 import io.opaa.indexing.filesync.FileSyncWording;
 import io.opaa.indexing.run.IndexingRun;
@@ -42,14 +43,9 @@ public class NextcloudIndexingExecutor implements SourceIndexingExecutor, FileSy
   private final NextcloudProperties properties;
   private final TargetAddressValidator targetAddressValidator;
   private final SourceRequestPolicy requestPolicy;
-  private final DocumentIngestService documentIngestService;
-  private final DocumentRepository documentRepository;
-  private final LibraryFolderService folderService;
-  private final ScanJournal journal;
   private final FullSyncRhythm rhythm;
-  private final Clock clock;
   private final IndexingRunTemplate runTemplate;
-  private final SupportedDocumentFormats supportedFormats;
+  private final FileSyncServices fileSync;
 
   public NextcloudIndexingExecutor(
       NextcloudProperties properties,
@@ -66,14 +62,16 @@ public class NextcloudIndexingExecutor implements SourceIndexingExecutor, FileSy
     this.properties = properties;
     this.targetAddressValidator = targetAddressValidator;
     this.requestPolicy = requestPolicy;
-    this.documentIngestService = documentIngestService;
-    this.documentRepository = documentRepository;
-    this.folderService = folderService;
-    this.journal = journal;
     this.rhythm = rhythm;
-    this.clock = clock;
     this.runTemplate = runTemplate;
-    this.supportedFormats = supportedFormats;
+    this.fileSync =
+        new FileSyncServices(
+            documentIngestService,
+            documentRepository,
+            folderService,
+            journal,
+            clock,
+            supportedFormats);
   }
 
   @Override
@@ -83,7 +81,7 @@ public class NextcloudIndexingExecutor implements SourceIndexingExecutor, FileSy
 
   @Override
   public Map<IndexingRunMode, VanishedDocumentPolicy> runModes() {
-    return Map.of(IndexingRunMode.FULL, VanishedDocumentPolicy.REMOVE_ON_ABSENCE);
+    return FileSyncServices.FULL_ONLY;
   }
 
   @Override
@@ -117,8 +115,14 @@ public class NextcloudIndexingExecutor implements SourceIndexingExecutor, FileSy
             properties.requestBudgetPerRun(),
             requestPolicy.maxRateLimitWaitPerRun());
     run.recordRequestCost(budget.meter());
-    UUID libraryId = run.library().getId();
-    SourceSyncState state = journal.load(libraryId);
+    SourceSyncState state = fileSync.journal().load(run.library().getId());
+    FileSyncSettings bounds =
+        new FileSyncSettings(
+            properties.maxFileSizeBytes(),
+            properties.maxEntriesPerRun(),
+            properties.downloadConcurrency(),
+            "nextcloud-download-",
+            fullDescentInterval());
     NextcloudDav dav =
         new NextcloudDav(
                 connection,
@@ -132,27 +136,8 @@ public class NextcloudIndexingExecutor implements SourceIndexingExecutor, FileSy
                 properties.requestTimeout(),
                 properties.maxResponseBytes())
             .loggingNamesAs(run.library().loggedNames());
-    try (NextcloudFileStore store = new NextcloudFileStore(dav, settings);
-        FileSync sync =
-            new FileSync(
-                run,
-                store,
-                new FileSyncSettings(
-                    properties.maxFileSizeBytes(),
-                    properties.maxEntriesPerRun(),
-                    properties.downloadConcurrency(),
-                    "nextcloud-download-",
-                    fullDescentInterval()),
-                this,
-                documentIngestService,
-                documentRepository,
-                folderService,
-                state,
-                journal,
-                clock,
-                supportedFormats)) {
-      return sync.run();
-    }
+    return fileSync.sync(
+        run, IndexingRunMode.FULL, bounds, this, state, new NextcloudFileStore(dav, settings));
   }
 
   /** The installation's full-sync rhythm of Nextcloud, read for every run. */

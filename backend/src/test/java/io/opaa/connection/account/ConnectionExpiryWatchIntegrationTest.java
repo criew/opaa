@@ -1,5 +1,6 @@
 package io.opaa.connection.account;
 
+import static io.opaa.test.DevRequests.as;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -7,7 +8,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
-import io.opaa.auth.DevAuthFilter;
 import io.opaa.connection.profile.SecretTarget;
 import io.opaa.connection.token.ConnectionSecrets;
 import io.opaa.connection.token.NewSecret;
@@ -26,10 +26,8 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -214,12 +212,5 @@ class ConnectionExpiryWatchIntegrationTest {
 
   private UUID userId(String email) {
     return jdbc.queryForObject("SELECT id FROM users WHERE email = ?", UUID.class, email);
-  }
-
-  private static MockHttpServletRequestBuilder as(
-      String user, MockHttpServletRequestBuilder request) {
-    return request
-        .header(DevAuthFilter.DEV_USER_HEADER, user)
-        .contentType(MediaType.APPLICATION_JSON);
   }
 }

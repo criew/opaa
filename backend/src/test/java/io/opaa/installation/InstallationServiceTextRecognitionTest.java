@@ -10,36 +10,17 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import io.opaa.account.InitialAdministrator;
 import io.opaa.api.types.TextRecognitionConnectionType;
 import io.opaa.audit.AuditEvent;
-import io.opaa.audit.AuditEventRecorder;
-import io.opaa.auth.UserRepository;
-import io.opaa.branding.BrandingSettingsService;
 import io.opaa.common.FeatureFlags;
 import io.opaa.common.ValidationException;
-import io.opaa.directory.OidcProviderService;
 import io.opaa.installation.InstallationState.CompletionSource;
-import io.opaa.knowledge.MalwareScanSettingsService;
-import io.opaa.llm.LlmModelService;
-import io.opaa.llm.administration.ModelRoleAdministration;
-import io.opaa.llm.embedding.EmbeddingModelService;
-import io.opaa.mail.MailSettingsService;
 import io.opaa.organization.Organization;
-import java.time.Clock;
-import java.time.Instant;
-import java.time.ZoneOffset;
-import java.util.EnumMap;
 import java.util.List;
-import java.util.Map;
-import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
-import org.springframework.core.env.Environment;
 import org.springframework.mock.env.MockEnvironment;
-import org.springframework.transaction.PlatformTransactionManager;
-import tools.jackson.databind.json.JsonMapper;
 
 /**
  * The text recognition model step hangs on the operation's switch {@code opaa.ocr.enabled}
@@ -47,31 +28,15 @@ import tools.jackson.databind.json.JsonMapper;
  * administration; with it off, the step is neither listed, saved, skipped nor completed, and a step
  * saved while it was on holds nothing up and is left out.
  */
-class InstallationServiceTextRecognitionTest {
+class InstallationServiceTextRecognitionTest extends GatedInstallationStepTest {
 
-  private static final Instant NOW = Instant.EPOCH;
   private static final String TEXT_RECOGNITION =
       "{\"connectionType\":\"DOCLING_SERVE\",\"baseUrl\":\"http://opaa-ocr:5001\"}";
 
-  private final InstallationStateRepository states = mock(InstallationStateRepository.class);
-  private final InstallationStepRepository steps = mock(InstallationStepRepository.class);
-  private final StepRules rules = mock(StepRules.class);
-  private final ModelRoleAdministration modelRoles = mock(ModelRoleAdministration.class);
-  private final AuditEventRecorder audit = mock(AuditEventRecorder.class);
-  private final StepRules real =
-      new StepRules(null, null, null, null, JsonMapper.builder().build(), null, null);
-
   @BeforeEach
-  void setUp() {
-    when(states.findForUpdate()).thenReturn(Optional.of(InstallationState.pending(NOW)));
-    when(rules.firstAdminPayload(any()))
-        .thenAnswer(call -> real.firstAdminPayload(call.getArgument(0)));
-    when(rules.signInPayload(any())).thenAnswer(call -> real.signInPayload(call.getArgument(0)));
+  void stubTheGatedStep() {
     when(rules.textRecognitionModelPayload(any()))
         .thenAnswer(call -> real.textRecognitionModelPayload(call.getArgument(0)));
-    when(rules.view(any(), any(), any()))
-        .thenAnswer(
-            call -> real.view(call.getArgument(0), call.getArgument(1), call.getArgument(2)));
   }
 
   @Test
@@ -199,29 +164,7 @@ class InstallationServiceTextRecognitionTest {
 
   @Test
   void withoutTheOperationsReleaseAnAnswerIgnoresTheTextRecognitionModel() {
-    StepChecks checks = mock(StepChecks.class);
-    when(rules.toStored(any(), any(), any()))
-        .thenAnswer(
-            call ->
-                switch (call.<StepInput>getArgument(0).step()) {
-                  case FIRST_ADMIN ->
-                      new StepRules.Stored(
-                          "{\"email\":\"it@stadt.example\",\"displayName\":\"IT\"}", "hash");
-                  case SIGN_IN -> new StepRules.Stored("{\"mode\":\"LOCAL_ONLY\"}", null);
-                  default -> new StepRules.Stored(TEXT_RECOGNITION, null);
-                });
-    when(checks.check(any(), any(), any(), any())).thenReturn(new StepChecks.Outcome(true, "ok"));
-    Map<InstallationStep, InstallationStepRecord> stored = new EnumMap<>(InstallationStep.class);
-    when(steps.save(any()))
-        .thenAnswer(
-            call -> {
-              InstallationStepRecord record = call.getArgument(0);
-              stored.put(record.getStep(), record);
-              return record;
-            });
-    when(steps.findAll()).thenAnswer(call -> List.copyOf(stored.values()));
-    when(steps.findForUpdate(any()))
-        .thenAnswer(call -> Optional.ofNullable(stored.get(call.getArgument(0))));
+    StepChecks checks = passingChecksOverStoredSteps(TEXT_RECOGNITION);
 
     InstallationOverview completed =
         service(false, checks)
@@ -248,47 +191,7 @@ class InstallationServiceTextRecognitionTest {
   }
 
   private InstallationService service(boolean textRecognition, StepChecks checks) {
-    return new InstallationService(
-        states,
-        steps,
-        rules,
-        checks,
-        mock(InitialAdministrator.class),
-        mock(OidcProviderService.class),
-        mock(LlmModelService.class),
-        mock(EmbeddingModelService.class),
-        modelRoles,
-        mock(MailSettingsService.class),
-        mock(MalwareScanSettingsService.class),
-        mock(BrandingSettingsService.class),
-        new OfferedSteps(new FeatureFlags(new MockEnvironment()), textRecognition),
-        audit,
-        mock(UserRepository.class),
-        mock(DatabaseInstallationStatus.class),
-        Clock.fixed(NOW, ZoneOffset.UTC),
-        mock(Environment.class),
-        mock(PlatformTransactionManager.class));
-  }
-
-  private static InstallationStepRecord mandatoryAdmin() {
-    return record(
-        InstallationStep.FIRST_ADMIN,
-        "{\"email\":\"a@b.example\",\"displayName\":\"IT\"}",
-        "hash",
-        true);
-  }
-
-  private static InstallationStepRecord mandatorySignIn() {
-    return record(InstallationStep.SIGN_IN, "{\"mode\":\"LOCAL_ONLY\"}", null, true);
-  }
-
-  private static InstallationStepRecord record(
-      InstallationStep step, String payload, String secret, boolean checked) {
-    InstallationStepRecord record = new InstallationStepRecord(step);
-    record.replaceValues(payload, secret, NOW);
-    if (checked) {
-      record.recordCheck(true, "geprüft", NOW);
-    }
-    return record;
+    return service(
+        new OfferedSteps(new FeatureFlags(new MockEnvironment()), textRecognition), checks);
   }
 }

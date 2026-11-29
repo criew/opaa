@@ -14,12 +14,12 @@ import io.opaa.knowledge.SourceType;
 import io.opaa.llm.embedding.InstalledEmbeddingModel;
 import io.opaa.organization.Organization;
 import io.opaa.test.EmbeddingModelRemoval;
+import io.opaa.test.LibraryShells;
 import io.opaa.test.OpaaPropertyVariantIntegrationTest;
 import io.opaa.test.OwnLibraryFixtures;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -137,13 +137,7 @@ class LibrariesWithoutVectorTableIntegrationTest {
 
   private KnowledgeLibrary create(KnowledgeLibrary library) {
     KnowledgeLibrary saved =
-        transactionTemplate.execute(
-            status -> {
-              KnowledgeLibrary stored = libraryRepository.save(library);
-              shellService.registerCreated(
-                  stored, owner, Map.of("name", stored.getName(), "sourceType", "UPLOAD"));
-              return stored;
-            });
+        LibraryShells.saved(transactionTemplate, libraryRepository, shellService, library, owner);
     libraries.add(saved.getId());
     return saved;
   }

@@ -1,5 +1,6 @@
 package io.opaa.connection.oauth;
 
+import static io.opaa.test.DevRequests.as;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -415,12 +416,5 @@ class ProfileSignInIntegrationTest {
             .getContentAsString(StandardCharsets.UTF_8);
     answers.add(answer);
     return answer;
-  }
-
-  private static MockHttpServletRequestBuilder as(
-      String user, MockHttpServletRequestBuilder request) {
-    return request
-        .header(DevAuthFilter.DEV_USER_HEADER, user)
-        .contentType(MediaType.APPLICATION_JSON);
   }
 }

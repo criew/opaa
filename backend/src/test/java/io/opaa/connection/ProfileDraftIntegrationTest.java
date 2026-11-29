@@ -1,5 +1,6 @@
 package io.opaa.connection;
 
+import static io.opaa.test.DevRequests.as;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -10,7 +11,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
-import io.opaa.auth.DevAuthFilter;
 import io.opaa.indexing.source.profileprobe.ProfileProbeIndexingExecutor;
 import io.opaa.indexing.source.profileprobe.ProfileProbeIndexingExecutor.Seen;
 import io.opaa.indexing.source.profileprobe.ProfileProbeSourceConnector;
@@ -29,7 +29,6 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
@@ -442,12 +441,5 @@ class ProfileDraftIntegrationTest {
          "authMethod": "%s", "ownership": "LIBRARY"%s}
         """
         .formatted(name, method, defaults == null ? "" : ", \"connectorSettings\": " + defaults);
-  }
-
-  private static MockHttpServletRequestBuilder as(
-      String user, MockHttpServletRequestBuilder request) {
-    return request
-        .header(DevAuthFilter.DEV_USER_HEADER, user)
-        .contentType(MediaType.APPLICATION_JSON);
   }
 }

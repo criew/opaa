@@ -32,7 +32,6 @@ import io.opaa.indexing.spi.SignIn;
 import io.opaa.indexing.spi.SourceConnectorDescriptor;
 import io.opaa.knowledge.KnowledgeLibrary;
 import io.opaa.knowledge.KnowledgeLibraryRepository;
-import io.opaa.permission.CapabilityService;
 import io.opaa.security.CredentialsEncryptor;
 import io.opaa.sourceaccess.ServerAddressRule;
 import java.net.URI;
@@ -75,22 +74,8 @@ class ProfileEndpointsTest {
   private final ConnectionSecrets secrets = spy(wiring.secrets);
   private final CredentialsEncryptor encryptor = mock(CredentialsEncryptor.class);
   private final ConnectionProfileService service =
-      new ConnectionProfileService(
-          profiles,
-          connections,
-          libraries,
-          registry,
-          secrets,
-          TestPersonCounts.NO_PERSONS,
-          TestPersonCounts.NO_CONSENTS,
-          TestPersonCounts.numbers(),
-          wiring.transitions,
-          encryptor,
-          wiring.audit,
-          mock(CapabilityService.class),
-          mock(PrivateLibraryRelease.class),
-          mock(ProfileFullSync.class),
-          Clock.fixed(NOW, ZoneOffset.UTC));
+      wiring.profileService(
+          secrets, encryptor, mock(PrivateLibraryRelease.class), Clock.fixed(NOW, ZoneOffset.UTC));
 
   @Test
   void endpointsLeftToTheProfileAreRequiredAndAbsoluteAddresses() {

@@ -1,12 +1,12 @@
 package io.opaa.externalaccess.web;
 
+import static io.opaa.test.DevRequests.devUser;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import io.opaa.auth.DevAuthFilter;
 import io.opaa.externalaccess.ExternalAccessDefaults;
 import io.opaa.externalaccess.ExternalAccessNetworkPolicy;
 import io.opaa.externalaccess.ExternalAccessSettings;
@@ -31,7 +31,6 @@ import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
 /**
  * The channel settings of the external access at the HTTP boundary (ADR-0035), against the real
@@ -502,12 +501,5 @@ class ExternalAccessSettingsIntegrationTest {
     MockHttpServletRequest request = new MockHttpServletRequest();
     request.setRemoteAddr(remoteAddress);
     return request;
-  }
-
-  private RequestPostProcessor devUser(String subject) {
-    return request -> {
-      request.addHeader(DevAuthFilter.DEV_USER_HEADER, subject);
-      return request;
-    };
   }
 }

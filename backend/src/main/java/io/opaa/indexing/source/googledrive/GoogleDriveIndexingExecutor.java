@@ -3,7 +3,7 @@ package io.opaa.indexing.source.googledrive;
 import io.opaa.api.types.IndexingRunMode;
 import io.opaa.format.SupportedDocumentFormats;
 import io.opaa.indexing.document.DocumentIngestService;
-import io.opaa.indexing.filesync.FileSync;
+import io.opaa.indexing.filesync.FileSyncServices;
 import io.opaa.indexing.filesync.FileSyncSettings;
 import io.opaa.indexing.run.IndexingRun;
 import io.opaa.indexing.run.IndexingRunTemplate;
@@ -42,14 +42,9 @@ import org.springframework.scheduling.annotation.Async;
 public class GoogleDriveIndexingExecutor implements SourceIndexingExecutor {
 
   private final DriveApiFactory apis;
-  private final DocumentIngestService documentIngestService;
-  private final DocumentRepository documentRepository;
-  private final LibraryFolderService folderService;
-  private final ScanJournal journal;
   private final FullSyncRhythm rhythm;
-  private final Clock clock;
   private final IndexingRunTemplate runTemplate;
-  private final SupportedDocumentFormats supportedFormats;
+  private final FileSyncServices fileSync;
 
   public GoogleDriveIndexingExecutor(
       DriveApiFactory apis,
@@ -62,14 +57,16 @@ public class GoogleDriveIndexingExecutor implements SourceIndexingExecutor {
       IndexingRunTemplate runTemplate,
       SupportedDocumentFormats supportedFormats) {
     this.apis = apis;
-    this.documentIngestService = documentIngestService;
-    this.documentRepository = documentRepository;
-    this.folderService = folderService;
-    this.journal = journal;
     this.rhythm = rhythm;
-    this.clock = clock;
     this.runTemplate = runTemplate;
-    this.supportedFormats = supportedFormats;
+    this.fileSync =
+        new FileSyncServices(
+            documentIngestService,
+            documentRepository,
+            folderService,
+            journal,
+            clock,
+            supportedFormats);
   }
 
   @Override
@@ -79,34 +76,18 @@ public class GoogleDriveIndexingExecutor implements SourceIndexingExecutor {
 
   @Override
   public Map<IndexingRunMode, VanishedDocumentPolicy> runModes() {
-    return Map.of(
-        IndexingRunMode.FULL,
-        VanishedDocumentPolicy.REMOVE_ON_ABSENCE,
-        IndexingRunMode.INCREMENTAL,
-        VanishedDocumentPolicy.KEEP_ON_ABSENCE);
+    return FileSyncServices.FULL_OR_CHANGES;
   }
 
   @Override
   public IndexingRunMode defaultRunMode(KnowledgeLibrary library, ConnectorData settings) {
-    GoogleDriveSettings driveSettings;
-    try {
-      driveSettings = GoogleDriveSettings.stored(settings);
-    } catch (RuntimeException e) {
-      return IndexingRunMode.FULL;
-    }
+    GoogleDriveSettings driveSettings =
+        FileSyncServices.storedOrNull(() -> GoogleDriveSettings.stored(settings));
     if (driveSettings == null) {
       return IndexingRunMode.FULL;
     }
-    Duration interval = interval(driveSettings);
-    return journal
-        .find(library.getId())
-        .filter(
-            state -> {
-              Set<String> streams = streams(driveSettings, state);
-              return streams != null && state.canReadChanges(streams, interval, clock.instant());
-            })
-        .map(state -> IndexingRunMode.INCREMENTAL)
-        .orElse(IndexingRunMode.FULL);
+    return fileSync.changeRunWhileReadable(
+        library, interval(driveSettings), state -> streams(driveSettings, state));
   }
 
   @Override
@@ -116,46 +97,31 @@ public class GoogleDriveIndexingExecutor implements SourceIndexingExecutor {
   }
 
   ListingOutcome sync(IndexingRun run, IndexingRunMode runMode) throws InterruptedException {
-    GoogleDriveSettings settings;
-    try {
-      settings = GoogleDriveSettings.stored(run.settings().connectorSettings());
-    } catch (RuntimeException e) {
-      throw new IndexingRunFailedException(e.getMessage());
-    }
-    if (settings == null) {
-      throw new IndexingRunFailedException("Die Bibliothek hat keine Google-Drive-Bereiche.");
-    }
+    GoogleDriveSettings settings =
+        FileSyncServices.requiredForRun(
+            () -> GoogleDriveSettings.stored(run.settings().connectorSettings()),
+            "Die Bibliothek hat keine Google-Drive-Bereiche.");
     GoogleDriveProperties properties = apis.properties();
     RequestBudget budget =
         new RequestBudget(new SourceRequestMeter(), properties.requestBudgetPerRun(), null);
     DriveApi api = apis.open(run.settings(), run.credentials(), budget);
     run.recordRequestCost(budget.meter());
-    UUID libraryId = run.library().getId();
-    SourceSyncState state = journal.load(libraryId);
+    SourceSyncState state = fileSync.journal().load(run.library().getId());
     if (settings.allScopes()) {
       settings = resolve(run, api, settings, state);
-      state = journal.save(run.jobId(), state);
+      state = fileSync.journal().save(run.jobId(), state);
     }
-    try (DriveFileStore store = new DriveFileStore(api, settings, properties.pageSize());
-        FileSync sync =
-            new FileSync(
-                run,
-                store,
-                new FileSyncSettings(
-                    properties.maxFileSizeBytes(),
-                    properties.maxFilesPerRun(),
-                    properties.downloadConcurrency(),
-                    "gdrive-download-"),
-                new GoogleDriveWording(),
-                documentIngestService,
-                documentRepository,
-                folderService,
-                state,
-                journal,
-                clock,
-                supportedFormats)) {
-      return runMode == IndexingRunMode.INCREMENTAL ? sync.runChanges() : sync.run();
-    }
+    return fileSync.sync(
+        run,
+        runMode,
+        new FileSyncSettings(
+            properties.maxFileSizeBytes(),
+            properties.maxFilesPerRun(),
+            properties.downloadConcurrency(),
+            "gdrive-download-"),
+        new GoogleDriveWording(),
+        state,
+        new DriveFileStore(api, settings, properties.pageSize()));
   }
 
   /**
