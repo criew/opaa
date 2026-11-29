@@ -1060,6 +1060,12 @@ logging:
     # org.apache or the root logger for diagnosis never prints one; guarded by
     # McpServerIntegrationTest#noBearerValueReachesALogLine.
     org.apache.coyote.http11.Http11InputBuffer: INFO
+    # PDFBox and FontBox log once per operator, array element, token or glyph of the file they
+    # read, at WARN and ERROR alike, so a few kilobytes of upload fill the log. Off: a failed read
+    # reaches the log as one line of the format module, broken operators as one summary per pass;
+    # guarded by PdfLibraryLogTest.
+    org.apache.pdfbox: "OFF"
+    org.apache.fontbox: "OFF"
 
 ---
 spring:

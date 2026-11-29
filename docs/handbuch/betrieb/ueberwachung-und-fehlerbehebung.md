@@ -21,6 +21,10 @@ Installation beschreibt die [Betriebsübersicht](README.md).
 - **Inhalt:** Geheimnisse, Zugangsdaten und Request-Bodies erscheinen nicht, Namen aus privaten
   Bibliotheken auch auf `DEBUG` nicht. Ausgaben eingebundener Bibliotheken auf `DEBUG`/`TRACE` und
   Datenbankfehler können Inhalte nennen: Ein Log über `INFO` wie Inhalte behandeln.
+- **PDF-Bibliotheken:** Die Meldungen von PDFBox und FontBox sind ab Werk abgeschaltet, weil eine
+  präparierte PDF-Datei sie zu Millionen auslösen und so das Log füllen kann. Ein gescheitertes PDF
+  steht trotzdem mit einer Zeile im Log. Um ein einzelnes schlecht gelesenes PDF zu untersuchen,
+  vorübergehend `LOGGING_LEVEL_ORG_APACHE_PDFBOX=WARN` setzen und danach wieder entfernen.
 - **Handlungen von Personen** stehen nicht im Log, sondern im Nachweis- und Revisionsprotokoll der
   Anwendung ([Rechte-Matrix](../referenz/rechte-matrix.md)).
 - **Ohne Spur im Regelbetrieb:** Den Aufruf `PUT /api/v1/me/quick-tour-hint`, mit dem eine Person den Hinweis

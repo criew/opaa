@@ -121,6 +121,8 @@ public class PdfDocumentFormat extends FileDocumentFormat<PdfDocumentFormat.PdfC
       }
       return new PdfContent(
           pageTexts, flattenOutline(doc, pageIndexes(pages)), infoProperties(doc), scannedPages);
+    } finally {
+      budget.reportBrokenOperators();
     }
   }
 
@@ -170,6 +172,8 @@ public class PdfDocumentFormat extends FileDocumentFormat<PdfDocumentFormat.PdfC
       return properties(
           new PdfContent(
               firstPage, flattenOutline(doc, pageIndexes(pages)), infoProperties(doc), 0));
+    } finally {
+      budget.reportBrokenOperators();
     }
   }
 
