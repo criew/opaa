@@ -693,6 +693,13 @@ class Builder:
                      (f"sum by (quota) (increase(opaa_chat_attachments_rejected_total{{{SEL}}}[$__interval]))", "Anhang {{quota}}"),
                      (f'sum(increase(opaa_transcription_live_sessions_total{{{SEL}, end="installation_busy"}}[$__interval]))', "Live-Diktat belegt")],
                     self.gp(12, 28, 12, 7), bars=True, stack=True, interval="1h", decimals=0),
+            self.ts("Schreibwiederholungen nach Verbindungsabriss",
+                    "Pro Stunde: Schreibvorgänge von Dokumenten und Uploads, die nach einem Abriss der "
+                    "Datenbankverbindung wiederholt werden (repeated), endgültig scheitern (exhausted) oder einer "
+                    "anderen Instanz gehören (not_held). Einzelne Wiederholungen bei einer Umschaltung sind erwartet; "
+                    "exhausted ohne Umschaltung deutet auf eine instabile Verbindung zur Datenbank.",
+                    [(f"sum by (result) (increase(opaa_indexing_write_repeats_total{{{SEL}}}[$__interval]))", "{{result}}")],
+                    self.gp(0, 35, 24, 7), bars=True, stack=True, interval="1h", decimals=0),
         ]
         return self.dashboard("operations", "opaa · Betrieb & Bereitschaft", panels, self.variables("connector-hidden"),
                               "Bereich Betrieb: Bausteine, Nutzerseite, Hintergrund und Plattform.")
@@ -745,6 +752,15 @@ class Builder:
                      (f"max by (provider) (opaa_directory_sync_plan_pending_age_seconds{{{SEL}}}) / 3600", "Plan wartet {{provider}}")],
                     self.gp(12, 20, 12, 7), unit=H, decimals=1,
                     thresholds=self.thr("transparent", ("orange", r["directorySyncPlanPendingHours"])), thr_style="dashed"),
+            self.ts("Fehlanzeigen nachgeprüft",
+                    "Anteil der Antworten mit Fehlanzeige („steht nicht in den Quellen“), die im Suchbereich nachgesucht "
+                    "(searched) oder mit neuen Textstellen neu beantwortet wurden (replaced), je Weg, pro Stunde, ohne "
+                    "ihre Zahl. Ein hoher Anteil replaced heißt, die erste Auswahl der Suche verfehlt Stellen mit den "
+                    "Kennungen der Frage.",
+                    [(f'sum by (mode, step) (increase(opaa_query_absence_recheck_total{{{SEL}, step!="detected"}}[$__interval])) '
+                      f'/ ignoring(step) group_left() (sum by (mode) (increase(opaa_query_absence_recheck_total{{{SEL}, step="detected"}}[$__interval])) > 0)',
+                      "{{mode}} {{step}}")],
+                    self.gp(0, 27, 24, 7), unit="percentunit", max_=1, interval="1h", fill=0),
         ]
         return self.dashboard("knowledge", "opaa · Wissensbestand & Bibliotheken", panels, self.variables("connector"),
                               "Bereich Wissensbestand: Bestand, Aktualität, Suche und Verzeichnisabgleich.")
