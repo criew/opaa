@@ -106,9 +106,9 @@ PostgreSQL in diesem Fall verloren ginge:
 
 ## Verschlüsselte Verbindung
 
-Liegt die Datenbank außerhalb des Compose-Stapels oder des Clusters, verbindet sich opaa mit TLS
-und prüft das Zertifikat des Servers; sonst kann jemand im Netz dazwischen die Verbindung
-übernehmen und das Passwort mitlesen. Unter Kubernetes setzt das `database.sslMode: verify-full`
+Liegt die Datenbank außerhalb des Compose-Stapels oder des Clusters, soll sich opaa mit TLS
+verbinden und das Zertifikat des Servers prüfen; von sich aus tut es das nicht. Sonst kann jemand
+im Netz dazwischen die Verbindung übernehmen und Inhalte mitlesen oder verändern. Unter Kubernetes setzt das `database.sslMode: verify-full`
 ([Kubernetes](kubernetes.md#datenbank)). Unter Docker Compose und mit einer eigenen
 Verbindungs-URL gehören die Parameter selbst in `OPAA_DB_URL`, nach `prepareThreshold=0`:
 
@@ -225,9 +225,8 @@ Umschaltung auf den neuen Primärserver zeigt.
   Replik; jede schreibende Anfrage scheitert dann. Der Wert gehört in jede URL mit mehreren Hosts,
   `prepareThreshold=0` ebenso wie in jede andere.
 - **`sslmode` und `sslfactory`** stehen in der eigenen URL selbst, wie unter
-  [Verschlüsselte Verbindung](#verschlüsselte-verbindung) beschrieben. Unter Kubernetes wirkt
-  `database.sslMode` mit eigener URL nicht; ohne die beiden Werte verbindet der Treiber, ohne das
-  Zertifikat des Servers zu prüfen.
+  [Verschlüsselte Verbindung](#verschlüsselte-verbindung) beschrieben; ohne die beiden Werte
+  verbindet der Treiber, ohne das Zertifikat des Servers zu prüfen.
 - **`connectTimeout`** begrenzt, wie lange der Treiber auf einen Host wartet, bevor er den nächsten
   probiert; ohne den Wert wartet er zehn Sekunden. Ein alter Primärserver, der während einer
   geplanten Umschaltung keine Verbindung annimmt, verlängerte die längste Lücke ohne Antwort damit

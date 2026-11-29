@@ -907,8 +907,8 @@ database:
 Das Passwort gehört als `OPAA_DB_PASSWORD` in das Secret von opaa. Eine Verbindungs-URL mit mehreren
 Hosts setzt `OPAA_DB_URL` in `backend.extraEnv`; sie gilt dann für die Pods, den Migrations-Job und
 den wartenden Init-Container und ersetzt den URL aus `database.host`, `database.port`,
-`database.name` und `database.sslMode`. `database.sslMode` wirkt dann nicht; `sslmode` und
-`sslfactory` stehen deshalb in der URL selbst
+`database.name` und `database.sslMode`. `sslmode` und `sslfactory` stehen deshalb in der URL
+selbst
 ([Verschlüsselte Verbindung](datenbank.md#verschlüsselte-verbindung)):
 
 ```yaml
