@@ -82,13 +82,15 @@ gemeinsame Obergrenzen:
   einer Seite im Speicher, bis die Seite fertig ist; ohne diese Grenze könnte eine wenige Kilobyte
   große Datei, die eine Zeichnung tausendfach auf eine Seite setzt, den Speicher füllen, bevor
   `max-text-characters` greift. Eine Seite darüber macht das ganze Dokument „fehlgeschlagen".
-- **Fehlerhafte Zeichenanweisungen eines PDF** (`max-pdf-broken-operators`): Eine Anweisung, die
-  der Leser nicht ausführen kann, etwa weil ihr Werte oder eine benannte Ressource fehlen,
-  überspringt er. Das kostet ein Vielfaches einer gültigen Anweisung. Jede zählt in jedem
-  Lesedurchgang, der sie trifft; zusammen über alle Seiten und Durchgänge darf ein PDF höchstens
-  so viele haben, sonst ist es „fehlgeschlagen". Das gilt auch für die Seitenbilder der
-  Texterkennung. Statt eines Eintrags je Anweisung schreibt der Leser je Dokument eine Warnung mit
-  ihrer Anzahl ins Protokoll. So kann eine wenige Kilobyte große Datei mit Millionen fehlerhafter
+- **Fehlerhafte Zeichenanweisungen eines PDF** (`max-pdf-broken-operators`): Fehlerhaft ist eine
+  Anweisung, an der der Leser scheitert, etwa weil ihr Werte oder eine benannte Ressource fehlen.
+  Er überspringt sie, das kostet aber ein Vielfaches einer gültigen Anweisung. Jede zählt in jedem
+  Lesedurchgang, der sie trifft. Das Lesen eines PDF zum Indexieren, das Lesen seiner ersten Seite
+  für die Metadaten und das Darstellen seiner Seitenbilder für die Texterkennung zählen jeweils für
+  sich, über alle Seiten und Durchgänge, gegen die Grenze; darüber ist das PDF
+  „fehlgeschlagen". Ins Protokoll schreibt jeder dieser Vorgänge höchstens eine Warnung mit der
+  Anzahl. Anweisungen, die der Leser ohne Wirkung übergeht, und unlesbare Teile des Inhalts
+  protokolliert er nicht. So kann eine wenige Kilobyte große Datei mit Millionen fehlerhafter
   Anweisungen weder minutenlang lesen noch das Protokoll füllen.
 - **Gliederung eines PDF:** Jeder Lesezeichen-Eintrag wird höchstens einmal gelesen, so dass eine
   Gliederung, die auf sich selbst zurückverweist, das Lesen nicht aufhält; tiefer als 64 Ebenen und
