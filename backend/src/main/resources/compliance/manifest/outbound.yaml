@@ -9,23 +9,30 @@ dataFlows:
       festlegt und die Systemverwaltung später wechseln kann; für die Werkzeugprüfung jeder Eintrag
       der Modellverwaltung, den die Systemverwaltung prüfen lässt, auch ein nicht aktiver
     data: >-
-      Frage und Gesprächsverlauf, die gefundenen Textstellen aus den Bibliotheken samt Titeln und
-      System-Prompt; Chatinhalte für Titel und Notizen; Dokumenttext für die modellgestützte
+      Frage und Gesprächsverlauf, die gefundenen Textstellen aus den Bibliotheken samt Titeln,
+      Fundort (etwa Seite, Folie, Abschnitt, Tabellenblatt und Zeilen) und Stellung im Dokument
+      („Teil x von n“) und System-Prompt; nach einer Fehlanzeige, die die Nachprüfung im Suchbereich
+      widerlegt, im Chat dieselbe Anfrage noch einmal mit den weiteren gefundenen Textstellen, im
+      Agentenlauf der bisherige Verlauf des Laufs, die erste Antwort und ein Prüfhinweis mit den
+      neuen Textstellen; Chatinhalte für Titel und Notizen; Dokumenttext für die modellgestützte
       Metadatenextraktion. In einem Agentenlauf zusätzlich die Anweisung des Agenten, die
-      Beschreibungen der eingeschalteten Werkzeuge, die Ergebnisse jedes Werkzeugaufrufs (Fundstellen
-      der Suche, Dokumenttext aus read_document bis zur Lesemenge des Laufs, Ausgaben von run_code,
-      Liste der Quellen, ausgefüllte Vorlagen), Plan und Planänderungen sowie Rückfragen und die
-      Antworten der Person darauf. Bei der Werkzeugprüfung nur die mitgelieferte Fallbasis
-      (System-Prompt, erfundene Fragen und Werkzeugergebnisse einer fiktiven Stadtverwaltung, die
-      Werkzeugbeschreibung der Suche) und eine Bereitschaftsprobe; keine Daten aus Bibliotheken,
-      Chats oder über Personen
+      Beschreibungen der eingeschalteten Werkzeuge, die Ergebnisse jedes Werkzeugaufrufs
+      (Fundstellen der Suche, Dokumenttext aus read_document bis zur Lesemenge des Laufs, Ausgaben
+      von run_code, Liste der Quellen, ausgefüllte Vorlagen), Plan und Planänderungen sowie
+      Rückfragen und die Antworten der Person darauf. Bei der Werkzeugprüfung nur die mitgelieferte
+      Fallbasis (System-Prompt, erfundene Fragen und Werkzeugergebnisse einer fiktiven
+      Stadtverwaltung, die Werkzeugbeschreibung der Suche) und eine Bereitschaftsprobe; keine Daten
+      aus Bibliotheken, Chats oder über Personen
     trigger: >-
-      Jede Chat-Anfrage, jeder Schritt eines Agentenlaufs, Zerlegung einer Suchanfrage, Chattitel und
-      -notiz, Metadatenextraktion beim Indizieren, Statusprüfung des Modells; die Werkzeugprüfung
-      eines Eintrags, die die Systemverwaltung bei eingeschalteten Agenten startet (jeder Fall der
-      Fallbasis bis zu dreimal); endet eine gestreamte Antwort ohne ersten Teil oder
-      lehnt das Modell die gestreamte Anfrage ab (nicht bei Netz-, Anmelde-, Last- oder
-      Serverfehlern), geht dieselbe Anfrage einmal ohne Streaming erneut an das Modell
+      Jede Chat-Anfrage, jeder Schritt eines Agentenlaufs, Zerlegung einer Suchanfrage, Chattitel
+      und -notiz, ein zweiter Antwortaufruf im Chat oder Agentenlauf, wenn eine Antwort sagt, etwas
+      stehe nicht in den Quellen, und die Nachsuche im selben Suchbereich Textstellen findet, die
+      die Antwort nicht kannte (einmal je Antwort, abschaltbar), Metadatenextraktion beim
+      Indizieren, Statusprüfung des Modells; die Werkzeugprüfung eines Eintrags, die die
+      Systemverwaltung bei eingeschalteten Agenten startet (jeder Fall der Fallbasis bis zu
+      dreimal); endet eine gestreamte Antwort ohne ersten Teil oder lehnt das Modell die gestreamte
+      Anfrage ab (nicht bei Netz-, Anmelde-, Last- oder Serverfehlern), geht dieselbe Anfrage einmal
+      ohne Streaming erneut an das Modell
     switchOff: >-
       Nicht abschaltbar, der Chat braucht ein Modell. Das erste Ziel legt der Schritt Chat-Modell der
       Installation fest, im Helm-Chart über bootstrap.chatModel in der Antwortdatei; danach bestimmt
