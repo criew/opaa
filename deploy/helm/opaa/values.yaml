@@ -637,6 +637,8 @@ backend:
   #     whenUnsatisfiable: ScheduleAnyway
   topologySpreadConstraints: []
   # Further environment variables, e.g. an OPAA_* setting the values do not cover yet.
+  # An OPAA_DB_URL here replaces the URL built from database.*, sslMode included: it must carry
+  # sslmode and sslfactory itself.
   extraEnv: []
   extraEnvFrom: []
   extraVolumes: []
