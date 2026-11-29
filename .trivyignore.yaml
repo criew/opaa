@@ -484,8 +484,9 @@ vulnerabilities:
       ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
       ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
       no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
-      Kubernetes das OpenSandbox-Chart). libexpat nutzen Python (pyexpat, etwa über openpyxl) und
-      LibreOffice. Fremde Eingabe ist nur die Vorlage von fill_template, die hochlädt, wer das Recht
+      Kubernetes das OpenSandbox-Chart). Das Debian-Paket nutzt LibreOffice, auch über fontconfig;
+      Python bringt in pyexpat ein eigenes expat mit. Fremde Eingabe ist nur die Vorlage von
+      fill_template, die hochlädt, wer das Recht
       „Vorlagen anlegen“ hat. Folge ist ein Denial of Service des einen Sandbox-Laufs; der Überlauf in
       storeAtts braucht ein Dokument von mehreren Gigabyte, weit über der Grenze für Vorlagen. Debian
       trixie hat keinen Fix (Stand 15.11.2026). Neu zu bewerten, sobald Debian einen Fix liefert (dann
@@ -502,8 +503,9 @@ vulnerabilities:
       ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
       ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
       no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
-      Kubernetes das OpenSandbox-Chart). libexpat nutzen Python (pyexpat, etwa über openpyxl) und
-      LibreOffice. Fremde Eingabe ist nur die Vorlage von fill_template, die hochlädt, wer das Recht
+      Kubernetes das OpenSandbox-Chart). Das Debian-Paket nutzt LibreOffice, auch über fontconfig;
+      Python bringt in pyexpat ein eigenes expat mit. Fremde Eingabe ist nur die Vorlage von
+      fill_template, die hochlädt, wer das Recht
       „Vorlagen anlegen“ hat. Folge ist ein Denial of Service des einen Sandbox-Laufs; der Überlauf in
       storeAtts braucht ein Dokument von mehreren Gigabyte, weit über der Grenze für Vorlagen. Debian
       trixie hat keinen Fix (Stand 15.11.2026). Neu zu bewerten, sobald Debian einen Fix liefert (dann
@@ -520,8 +522,9 @@ vulnerabilities:
       ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
       ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
       no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
-      Kubernetes das OpenSandbox-Chart). libexpat nutzen Python (pyexpat, etwa über openpyxl) und
-      LibreOffice. Fremde Eingabe ist nur die Vorlage von fill_template, die hochlädt, wer das Recht
+      Kubernetes das OpenSandbox-Chart). Das Debian-Paket nutzt LibreOffice, auch über fontconfig;
+      Python bringt in pyexpat ein eigenes expat mit. Fremde Eingabe ist nur die Vorlage von
+      fill_template, die hochlädt, wer das Recht
       „Vorlagen anlegen“ hat. Folge ist ein Denial of Service des einen Sandbox-Laufs; der Überlauf in
       storeAtts braucht ein Dokument von mehreren Gigabyte, weit über der Grenze für Vorlagen. Debian
       trixie hat keinen Fix (Stand 15.11.2026). Neu zu bewerten, sobald Debian einen Fix liefert (dann
@@ -538,8 +541,9 @@ vulnerabilities:
       ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
       ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
       no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
-      Kubernetes das OpenSandbox-Chart). libexpat nutzen Python (pyexpat, etwa über openpyxl) und
-      LibreOffice. Fremde Eingabe ist nur die Vorlage von fill_template, die hochlädt, wer das Recht
+      Kubernetes das OpenSandbox-Chart). Das Debian-Paket nutzt LibreOffice, auch über fontconfig;
+      Python bringt in pyexpat ein eigenes expat mit. Fremde Eingabe ist nur die Vorlage von
+      fill_template, die hochlädt, wer das Recht
       „Vorlagen anlegen“ hat. Folge ist ein Denial of Service des einen Sandbox-Laufs; der Überlauf in
       storeAtts braucht ein Dokument von mehreren Gigabyte, weit über der Grenze für Vorlagen. Debian
       trixie hat keinen Fix (Stand 15.11.2026). Neu zu bewerten, sobald Debian einen Fix liefert (dann
@@ -1335,4 +1339,657 @@ vulnerabilities:
       Geheimnisse erhält oder die Härtung entfällt, sobald soffice in der Sandbox ODF-Dokumente
       fremder Herkunft umwandelt oder sobald Vorlagen von Personen ohne Vorlagenrecht eingebracht
       werden können.
+    expired_at: 2027-02-15
+
+  # Sandbox image, Debian trixie without a fix (triage of 29.11.2026, one statement per package
+  # group). Every entry is bound to the Debian packages of the group by purl.
+  - id: CVE-2026-107494
+    purls:
+      - pkg:deb/debian/libssl3t64
+      - pkg:deb/debian/openssl
+      - pkg:deb/debian/openssl-provider-legacy
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter Kubernetes
+      das OpenSandbox-Chart). libssl3t64 nutzen Python (Module ssl und hashlib) und libcurl4t64, eine
+      Abhängigkeit von LibreOffice; das Werkzeug openssl und den Legacy-Provider ruft kein Prozess des
+      Images auf. CVE-2026-107494 (unbegrenzt viele RETIRE_CONNECTION_ID-Frames) trifft jeden Endpunkt
+      des QUIC-Stacks von OpenSSL, auch einen Client, der sich mit einem bösartigen QUIC-Peer verbindet;
+      CVE-2026-84785 nur einen QUIC-Dienst, der eingehende Streams annimmt. Python bindet keine
+      QUIC-Methode ein (das Modul ssl bindet nur TLS-Methoden ein, TLS_*/TLSv1*_method, keine
+      OSSL_QUIC_*-Methode), libcurl spricht QUIC nur für HTTP/3, das der Aufrufer ausdrücklich anfordern
+      muss, und soffice wandelt in fill_template eine lokale Datei. Ein Netz nach außen gibt es nicht;
+      unter Compose erreichen sich gleichzeitige Sandboxen, aber kein Prozess des Images öffnet von sich
+      aus QUIC-Verbindungen oder nimmt sie an. CVE-2026-121482 trifft nur das Prüfen von CMS- oder
+      PKCS#7-Signaturen mit eingeschalteter CRL-Prüfung; Python bindet weder CMS_verify() noch
+      PKCS7_verify() ein, und LibreOffice prüft Signaturen über NSS. CVE-2026-121481 verlangt einen
+      Aufrufer, der EVP_EncodeBlock() eine Länge nahe INT_MAX übergibt; TLS, QUIC und CMS von OpenSSL
+      tun das nie, Python ruft die Funktion nicht auf. Folge wäre ein Speicher- oder CPU-Engpass oder
+      ein Absturz des einen Laufs; ein Skript, das einen dieser Pfade selbst aufbaut, etwa über ctypes
+      oder mit einem eigenen QUIC-Peer in einer zweiten Sandbox, gewinnt nichts über run_code hinaus.
+      Debian trixie hat keinen Fix (Stand 29.11.2026). Neu zu bewerten, sobald Debian einen Fix liefert
+      (dann neu bauen, Eintrag entfällt), das Paket in einem Image außerhalb der Sandbox auftaucht (der
+      purl gilt in jedem Debian-Image; heute ist das außer der Sandbox nur das Backend auf distroless,
+      das keines dieser Pakete trägt), die Sandbox Ausgang oder Geheimnisse erhält oder die Härtung
+      entfällt, oder sobald in der Sandbox ein QUIC-Dienst läuft oder ein Programm dort QUIC, HTTP/3
+      oder CMS-Signaturprüfungen nutzt.
+    expired_at: 2027-02-15
+  - id: CVE-2026-84785
+    purls:
+      - pkg:deb/debian/libssl3t64
+      - pkg:deb/debian/openssl
+      - pkg:deb/debian/openssl-provider-legacy
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter Kubernetes
+      das OpenSandbox-Chart). libssl3t64 nutzen Python (Module ssl und hashlib) und libcurl4t64, eine
+      Abhängigkeit von LibreOffice; das Werkzeug openssl und den Legacy-Provider ruft kein Prozess des
+      Images auf. CVE-2026-107494 (unbegrenzt viele RETIRE_CONNECTION_ID-Frames) trifft jeden Endpunkt
+      des QUIC-Stacks von OpenSSL, auch einen Client, der sich mit einem bösartigen QUIC-Peer verbindet;
+      CVE-2026-84785 nur einen QUIC-Dienst, der eingehende Streams annimmt. Python bindet keine
+      QUIC-Methode ein (das Modul ssl bindet nur TLS-Methoden ein, TLS_*/TLSv1*_method, keine
+      OSSL_QUIC_*-Methode), libcurl spricht QUIC nur für HTTP/3, das der Aufrufer ausdrücklich anfordern
+      muss, und soffice wandelt in fill_template eine lokale Datei. Ein Netz nach außen gibt es nicht;
+      unter Compose erreichen sich gleichzeitige Sandboxen, aber kein Prozess des Images öffnet von sich
+      aus QUIC-Verbindungen oder nimmt sie an. CVE-2026-121482 trifft nur das Prüfen von CMS- oder
+      PKCS#7-Signaturen mit eingeschalteter CRL-Prüfung; Python bindet weder CMS_verify() noch
+      PKCS7_verify() ein, und LibreOffice prüft Signaturen über NSS. CVE-2026-121481 verlangt einen
+      Aufrufer, der EVP_EncodeBlock() eine Länge nahe INT_MAX übergibt; TLS, QUIC und CMS von OpenSSL
+      tun das nie, Python ruft die Funktion nicht auf. Folge wäre ein Speicher- oder CPU-Engpass oder
+      ein Absturz des einen Laufs; ein Skript, das einen dieser Pfade selbst aufbaut, etwa über ctypes
+      oder mit einem eigenen QUIC-Peer in einer zweiten Sandbox, gewinnt nichts über run_code hinaus.
+      Debian trixie hat keinen Fix (Stand 29.11.2026). Neu zu bewerten, sobald Debian einen Fix liefert
+      (dann neu bauen, Eintrag entfällt), das Paket in einem Image außerhalb der Sandbox auftaucht (der
+      purl gilt in jedem Debian-Image; heute ist das außer der Sandbox nur das Backend auf distroless,
+      das keines dieser Pakete trägt), die Sandbox Ausgang oder Geheimnisse erhält oder die Härtung
+      entfällt, oder sobald in der Sandbox ein QUIC-Dienst läuft oder ein Programm dort QUIC, HTTP/3
+      oder CMS-Signaturprüfungen nutzt.
+    expired_at: 2027-02-15
+  - id: CVE-2026-121482
+    purls:
+      - pkg:deb/debian/libssl3t64
+      - pkg:deb/debian/openssl
+      - pkg:deb/debian/openssl-provider-legacy
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter Kubernetes
+      das OpenSandbox-Chart). libssl3t64 nutzen Python (Module ssl und hashlib) und libcurl4t64, eine
+      Abhängigkeit von LibreOffice; das Werkzeug openssl und den Legacy-Provider ruft kein Prozess des
+      Images auf. CVE-2026-107494 (unbegrenzt viele RETIRE_CONNECTION_ID-Frames) trifft jeden Endpunkt
+      des QUIC-Stacks von OpenSSL, auch einen Client, der sich mit einem bösartigen QUIC-Peer verbindet;
+      CVE-2026-84785 nur einen QUIC-Dienst, der eingehende Streams annimmt. Python bindet keine
+      QUIC-Methode ein (das Modul ssl bindet nur TLS-Methoden ein, TLS_*/TLSv1*_method, keine
+      OSSL_QUIC_*-Methode), libcurl spricht QUIC nur für HTTP/3, das der Aufrufer ausdrücklich anfordern
+      muss, und soffice wandelt in fill_template eine lokale Datei. Ein Netz nach außen gibt es nicht;
+      unter Compose erreichen sich gleichzeitige Sandboxen, aber kein Prozess des Images öffnet von sich
+      aus QUIC-Verbindungen oder nimmt sie an. CVE-2026-121482 trifft nur das Prüfen von CMS- oder
+      PKCS#7-Signaturen mit eingeschalteter CRL-Prüfung; Python bindet weder CMS_verify() noch
+      PKCS7_verify() ein, und LibreOffice prüft Signaturen über NSS. CVE-2026-121481 verlangt einen
+      Aufrufer, der EVP_EncodeBlock() eine Länge nahe INT_MAX übergibt; TLS, QUIC und CMS von OpenSSL
+      tun das nie, Python ruft die Funktion nicht auf. Folge wäre ein Speicher- oder CPU-Engpass oder
+      ein Absturz des einen Laufs; ein Skript, das einen dieser Pfade selbst aufbaut, etwa über ctypes
+      oder mit einem eigenen QUIC-Peer in einer zweiten Sandbox, gewinnt nichts über run_code hinaus.
+      Debian trixie hat keinen Fix (Stand 29.11.2026). Neu zu bewerten, sobald Debian einen Fix liefert
+      (dann neu bauen, Eintrag entfällt), das Paket in einem Image außerhalb der Sandbox auftaucht (der
+      purl gilt in jedem Debian-Image; heute ist das außer der Sandbox nur das Backend auf distroless,
+      das keines dieser Pakete trägt), die Sandbox Ausgang oder Geheimnisse erhält oder die Härtung
+      entfällt, oder sobald in der Sandbox ein QUIC-Dienst läuft oder ein Programm dort QUIC, HTTP/3
+      oder CMS-Signaturprüfungen nutzt.
+    expired_at: 2027-02-15
+  - id: CVE-2026-121481
+    purls:
+      - pkg:deb/debian/libssl3t64
+      - pkg:deb/debian/openssl
+      - pkg:deb/debian/openssl-provider-legacy
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter Kubernetes
+      das OpenSandbox-Chart). libssl3t64 nutzen Python (Module ssl und hashlib) und libcurl4t64, eine
+      Abhängigkeit von LibreOffice; das Werkzeug openssl und den Legacy-Provider ruft kein Prozess des
+      Images auf. CVE-2026-107494 (unbegrenzt viele RETIRE_CONNECTION_ID-Frames) trifft jeden Endpunkt
+      des QUIC-Stacks von OpenSSL, auch einen Client, der sich mit einem bösartigen QUIC-Peer verbindet;
+      CVE-2026-84785 nur einen QUIC-Dienst, der eingehende Streams annimmt. Python bindet keine
+      QUIC-Methode ein (das Modul ssl bindet nur TLS-Methoden ein, TLS_*/TLSv1*_method, keine
+      OSSL_QUIC_*-Methode), libcurl spricht QUIC nur für HTTP/3, das der Aufrufer ausdrücklich anfordern
+      muss, und soffice wandelt in fill_template eine lokale Datei. Ein Netz nach außen gibt es nicht;
+      unter Compose erreichen sich gleichzeitige Sandboxen, aber kein Prozess des Images öffnet von sich
+      aus QUIC-Verbindungen oder nimmt sie an. CVE-2026-121482 trifft nur das Prüfen von CMS- oder
+      PKCS#7-Signaturen mit eingeschalteter CRL-Prüfung; Python bindet weder CMS_verify() noch
+      PKCS7_verify() ein, und LibreOffice prüft Signaturen über NSS. CVE-2026-121481 verlangt einen
+      Aufrufer, der EVP_EncodeBlock() eine Länge nahe INT_MAX übergibt; TLS, QUIC und CMS von OpenSSL
+      tun das nie, Python ruft die Funktion nicht auf. Folge wäre ein Speicher- oder CPU-Engpass oder
+      ein Absturz des einen Laufs; ein Skript, das einen dieser Pfade selbst aufbaut, etwa über ctypes
+      oder mit einem eigenen QUIC-Peer in einer zweiten Sandbox, gewinnt nichts über run_code hinaus.
+      Debian trixie hat keinen Fix (Stand 29.11.2026). Neu zu bewerten, sobald Debian einen Fix liefert
+      (dann neu bauen, Eintrag entfällt), das Paket in einem Image außerhalb der Sandbox auftaucht (der
+      purl gilt in jedem Debian-Image; heute ist das außer der Sandbox nur das Backend auf distroless,
+      das keines dieser Pakete trägt), die Sandbox Ausgang oder Geheimnisse erhält oder die Härtung
+      entfällt, oder sobald in der Sandbox ein QUIC-Dienst läuft oder ein Programm dort QUIC, HTTP/3
+      oder CMS-Signaturprüfungen nutzt.
+    expired_at: 2027-02-15
+  - id: CVE-2026-134703
+    purls:
+      - pkg:deb/debian/libexpat1
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter Kubernetes
+      das OpenSandbox-Chart). Das Debian-Paket libexpat1 nutzt LibreOffice, auch über fontconfig; Python
+      bringt in pyexpat ein eigenes expat mit und lädt libexpat1 nicht. Fremde Eingabe ist nur die
+      Vorlage von fill_template, die hochlädt, wer das Recht „Vorlagen anlegen“ hat. CVE-2026-134703 und
+      CVE-2026-137951 treffen nur Builds mit XML_UNICODE; das von LibreOffice und fontconfig geladene
+      libexpat.so.1 ist ohne XML_UNICODE gebaut, libexpatw.so.1 lädt niemand. CVE-2026-137951 trifft
+      zusätzlich nur Builds ohne allgemeine Entitäten (XML_GE=0, Debian baut mit ihnen); CVE-2026-134703
+      liefert dort ungültige Einzelzeichen an den Aufrufer, keinen Speicherfehler. CVE-2026-137992 lässt
+      wiederholte ATTLIST-Deklarationen in einer internen DTD quadratisch Rechenzeit kosten. Ein Netz
+      nach außen gibt es nicht; unter Compose erreichen sich gleichzeitige Sandboxen, aber kein Prozess
+      des Images öffnet von sich aus Verbindungen, über die fremdes XML hereinkäme. Folge ist höchstens
+      ein Denial of Service des einen Sandbox-Laufs, begrenzt durch seine Laufzeitgrenze; ein Skript,
+      das selbst solches XML parst, gewinnt nichts über run_code hinaus. Debian trixie hat keinen Fix
+      (Stand 29.11.2026). Neu zu bewerten, sobald Debian einen Fix liefert (dann neu bauen, Eintrag
+      entfällt), das Paket in einem Image außerhalb der Sandbox auftaucht (der purl gilt in jedem
+      Debian-Image; heute ist das außer der Sandbox nur das Backend auf distroless, das keines dieser
+      Pakete trägt), die Sandbox Ausgang oder Geheimnisse erhält oder die Härtung entfällt, oder sobald
+      Vorlagen von Personen ohne Vorlagenrecht eingebracht werden können.
+    expired_at: 2027-02-15
+  - id: CVE-2026-137951
+    purls:
+      - pkg:deb/debian/libexpat1
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter Kubernetes
+      das OpenSandbox-Chart). Das Debian-Paket libexpat1 nutzt LibreOffice, auch über fontconfig; Python
+      bringt in pyexpat ein eigenes expat mit und lädt libexpat1 nicht. Fremde Eingabe ist nur die
+      Vorlage von fill_template, die hochlädt, wer das Recht „Vorlagen anlegen“ hat. CVE-2026-134703 und
+      CVE-2026-137951 treffen nur Builds mit XML_UNICODE; das von LibreOffice und fontconfig geladene
+      libexpat.so.1 ist ohne XML_UNICODE gebaut, libexpatw.so.1 lädt niemand. CVE-2026-137951 trifft
+      zusätzlich nur Builds ohne allgemeine Entitäten (XML_GE=0, Debian baut mit ihnen); CVE-2026-134703
+      liefert dort ungültige Einzelzeichen an den Aufrufer, keinen Speicherfehler. CVE-2026-137992 lässt
+      wiederholte ATTLIST-Deklarationen in einer internen DTD quadratisch Rechenzeit kosten. Ein Netz
+      nach außen gibt es nicht; unter Compose erreichen sich gleichzeitige Sandboxen, aber kein Prozess
+      des Images öffnet von sich aus Verbindungen, über die fremdes XML hereinkäme. Folge ist höchstens
+      ein Denial of Service des einen Sandbox-Laufs, begrenzt durch seine Laufzeitgrenze; ein Skript,
+      das selbst solches XML parst, gewinnt nichts über run_code hinaus. Debian trixie hat keinen Fix
+      (Stand 29.11.2026). Neu zu bewerten, sobald Debian einen Fix liefert (dann neu bauen, Eintrag
+      entfällt), das Paket in einem Image außerhalb der Sandbox auftaucht (der purl gilt in jedem
+      Debian-Image; heute ist das außer der Sandbox nur das Backend auf distroless, das keines dieser
+      Pakete trägt), die Sandbox Ausgang oder Geheimnisse erhält oder die Härtung entfällt, oder sobald
+      Vorlagen von Personen ohne Vorlagenrecht eingebracht werden können.
+    expired_at: 2027-02-15
+  - id: CVE-2026-137992
+    purls:
+      - pkg:deb/debian/libexpat1
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter Kubernetes
+      das OpenSandbox-Chart). Das Debian-Paket libexpat1 nutzt LibreOffice, auch über fontconfig; Python
+      bringt in pyexpat ein eigenes expat mit und lädt libexpat1 nicht. Fremde Eingabe ist nur die
+      Vorlage von fill_template, die hochlädt, wer das Recht „Vorlagen anlegen“ hat. CVE-2026-134703 und
+      CVE-2026-137951 treffen nur Builds mit XML_UNICODE; das von LibreOffice und fontconfig geladene
+      libexpat.so.1 ist ohne XML_UNICODE gebaut, libexpatw.so.1 lädt niemand. CVE-2026-137951 trifft
+      zusätzlich nur Builds ohne allgemeine Entitäten (XML_GE=0, Debian baut mit ihnen); CVE-2026-134703
+      liefert dort ungültige Einzelzeichen an den Aufrufer, keinen Speicherfehler. CVE-2026-137992 lässt
+      wiederholte ATTLIST-Deklarationen in einer internen DTD quadratisch Rechenzeit kosten. Ein Netz
+      nach außen gibt es nicht; unter Compose erreichen sich gleichzeitige Sandboxen, aber kein Prozess
+      des Images öffnet von sich aus Verbindungen, über die fremdes XML hereinkäme. Folge ist höchstens
+      ein Denial of Service des einen Sandbox-Laufs, begrenzt durch seine Laufzeitgrenze; ein Skript,
+      das selbst solches XML parst, gewinnt nichts über run_code hinaus. Debian trixie hat keinen Fix
+      (Stand 29.11.2026). Neu zu bewerten, sobald Debian einen Fix liefert (dann neu bauen, Eintrag
+      entfällt), das Paket in einem Image außerhalb der Sandbox auftaucht (der purl gilt in jedem
+      Debian-Image; heute ist das außer der Sandbox nur das Backend auf distroless, das keines dieser
+      Pakete trägt), die Sandbox Ausgang oder Geheimnisse erhält oder die Härtung entfällt, oder sobald
+      Vorlagen von Personen ohne Vorlagenrecht eingebracht werden können.
+    expired_at: 2027-02-15
+  - id: CVE-2026-137067
+    purls:
+      - pkg:deb/debian/libxml2
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter Kubernetes
+      das OpenSandbox-Chart). Debian-Paket libxml2 als Abhängigkeit von LibreOffice; Skripte von
+      run_code nutzen das libxml2 der Python-Wheels. Erreicht wird es, wenn fill_template eine Vorlage
+      per soffice in PDF wandelt; die Vorlage lädt nur hoch, wer das Recht „Vorlagen anlegen“ hat. Die
+      Lücken setzen voraus, dass ein Programm einen xmlTextReader, einen Parser-Kontext oder einen
+      xmlBuffer nach einem Fehler, Schließen oder Zurücksetzen wiederverwendet. Dass soffice das beim
+      Wandeln nie tut, ist nicht belegt; deshalb gilt die schlimmste Folge, bei CVE-2026-137073 Code
+      über einen präparierten Heap. Das ist Code der Vorlagen-Autorin, der als uid 1000 im Lauf einer
+      anderen Person läuft: fill_template und run_code teilen sich die Sandbox eines Laufs, dieser Code
+      kann also die Ausgaben in /workspace/out verändern, bevor OPAA sie prüft und anhängt. Er hat
+      keinen Ausgang und findet keine Geheimnisse, die Prüfungen der Anhänge gelten unverändert. Ein
+      Netz nach außen gibt es nicht; unter Compose erreichen sich gleichzeitige Sandboxen, aber kein
+      Prozess des Images öffnet von sich aus Verbindungen, über die fremdes XML hereinkäme.
+      Vertrauensgrenze ist das Recht „Vorlagen anlegen“. Debian trixie hat keinen Fix (Stand
+      29.11.2026). Neu zu bewerten, sobald Debian einen Fix liefert (dann neu bauen, Eintrag entfällt),
+      das Paket in einem Image außerhalb der Sandbox auftaucht (der purl gilt in jedem Debian-Image;
+      heute ist das außer der Sandbox nur das Backend auf distroless, das keines dieser Pakete trägt),
+      die Sandbox Ausgang oder Geheimnisse erhält oder die Härtung entfällt, oder sobald Vorlagen von
+      Personen ohne Vorlagenrecht eingebracht werden können.
+    expired_at: 2027-02-15
+  - id: CVE-2026-137068
+    purls:
+      - pkg:deb/debian/libxml2
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter Kubernetes
+      das OpenSandbox-Chart). Debian-Paket libxml2 als Abhängigkeit von LibreOffice; Skripte von
+      run_code nutzen das libxml2 der Python-Wheels. Erreicht wird es, wenn fill_template eine Vorlage
+      per soffice in PDF wandelt; die Vorlage lädt nur hoch, wer das Recht „Vorlagen anlegen“ hat. Die
+      Lücken setzen voraus, dass ein Programm einen xmlTextReader, einen Parser-Kontext oder einen
+      xmlBuffer nach einem Fehler, Schließen oder Zurücksetzen wiederverwendet. Dass soffice das beim
+      Wandeln nie tut, ist nicht belegt; deshalb gilt die schlimmste Folge, bei CVE-2026-137073 Code
+      über einen präparierten Heap. Das ist Code der Vorlagen-Autorin, der als uid 1000 im Lauf einer
+      anderen Person läuft: fill_template und run_code teilen sich die Sandbox eines Laufs, dieser Code
+      kann also die Ausgaben in /workspace/out verändern, bevor OPAA sie prüft und anhängt. Er hat
+      keinen Ausgang und findet keine Geheimnisse, die Prüfungen der Anhänge gelten unverändert. Ein
+      Netz nach außen gibt es nicht; unter Compose erreichen sich gleichzeitige Sandboxen, aber kein
+      Prozess des Images öffnet von sich aus Verbindungen, über die fremdes XML hereinkäme.
+      Vertrauensgrenze ist das Recht „Vorlagen anlegen“. Debian trixie hat keinen Fix (Stand
+      29.11.2026). Neu zu bewerten, sobald Debian einen Fix liefert (dann neu bauen, Eintrag entfällt),
+      das Paket in einem Image außerhalb der Sandbox auftaucht (der purl gilt in jedem Debian-Image;
+      heute ist das außer der Sandbox nur das Backend auf distroless, das keines dieser Pakete trägt),
+      die Sandbox Ausgang oder Geheimnisse erhält oder die Härtung entfällt, oder sobald Vorlagen von
+      Personen ohne Vorlagenrecht eingebracht werden können.
+    expired_at: 2027-02-15
+  - id: CVE-2026-137069
+    purls:
+      - pkg:deb/debian/libxml2
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter Kubernetes
+      das OpenSandbox-Chart). Debian-Paket libxml2 als Abhängigkeit von LibreOffice; Skripte von
+      run_code nutzen das libxml2 der Python-Wheels. Erreicht wird es, wenn fill_template eine Vorlage
+      per soffice in PDF wandelt; die Vorlage lädt nur hoch, wer das Recht „Vorlagen anlegen“ hat. Die
+      Lücken setzen voraus, dass ein Programm einen xmlTextReader, einen Parser-Kontext oder einen
+      xmlBuffer nach einem Fehler, Schließen oder Zurücksetzen wiederverwendet. Dass soffice das beim
+      Wandeln nie tut, ist nicht belegt; deshalb gilt die schlimmste Folge, bei CVE-2026-137073 Code
+      über einen präparierten Heap. Das ist Code der Vorlagen-Autorin, der als uid 1000 im Lauf einer
+      anderen Person läuft: fill_template und run_code teilen sich die Sandbox eines Laufs, dieser Code
+      kann also die Ausgaben in /workspace/out verändern, bevor OPAA sie prüft und anhängt. Er hat
+      keinen Ausgang und findet keine Geheimnisse, die Prüfungen der Anhänge gelten unverändert. Ein
+      Netz nach außen gibt es nicht; unter Compose erreichen sich gleichzeitige Sandboxen, aber kein
+      Prozess des Images öffnet von sich aus Verbindungen, über die fremdes XML hereinkäme.
+      Vertrauensgrenze ist das Recht „Vorlagen anlegen“. Debian trixie hat keinen Fix (Stand
+      29.11.2026). Neu zu bewerten, sobald Debian einen Fix liefert (dann neu bauen, Eintrag entfällt),
+      das Paket in einem Image außerhalb der Sandbox auftaucht (der purl gilt in jedem Debian-Image;
+      heute ist das außer der Sandbox nur das Backend auf distroless, das keines dieser Pakete trägt),
+      die Sandbox Ausgang oder Geheimnisse erhält oder die Härtung entfällt, oder sobald Vorlagen von
+      Personen ohne Vorlagenrecht eingebracht werden können.
+    expired_at: 2027-02-15
+  - id: CVE-2026-137072
+    purls:
+      - pkg:deb/debian/libxml2
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter Kubernetes
+      das OpenSandbox-Chart). Debian-Paket libxml2 als Abhängigkeit von LibreOffice; Skripte von
+      run_code nutzen das libxml2 der Python-Wheels. Erreicht wird es, wenn fill_template eine Vorlage
+      per soffice in PDF wandelt; die Vorlage lädt nur hoch, wer das Recht „Vorlagen anlegen“ hat. Die
+      Lücken setzen voraus, dass ein Programm einen xmlTextReader, einen Parser-Kontext oder einen
+      xmlBuffer nach einem Fehler, Schließen oder Zurücksetzen wiederverwendet. Dass soffice das beim
+      Wandeln nie tut, ist nicht belegt; deshalb gilt die schlimmste Folge, bei CVE-2026-137073 Code
+      über einen präparierten Heap. Das ist Code der Vorlagen-Autorin, der als uid 1000 im Lauf einer
+      anderen Person läuft: fill_template und run_code teilen sich die Sandbox eines Laufs, dieser Code
+      kann also die Ausgaben in /workspace/out verändern, bevor OPAA sie prüft und anhängt. Er hat
+      keinen Ausgang und findet keine Geheimnisse, die Prüfungen der Anhänge gelten unverändert. Ein
+      Netz nach außen gibt es nicht; unter Compose erreichen sich gleichzeitige Sandboxen, aber kein
+      Prozess des Images öffnet von sich aus Verbindungen, über die fremdes XML hereinkäme.
+      Vertrauensgrenze ist das Recht „Vorlagen anlegen“. Debian trixie hat keinen Fix (Stand
+      29.11.2026). Neu zu bewerten, sobald Debian einen Fix liefert (dann neu bauen, Eintrag entfällt),
+      das Paket in einem Image außerhalb der Sandbox auftaucht (der purl gilt in jedem Debian-Image;
+      heute ist das außer der Sandbox nur das Backend auf distroless, das keines dieser Pakete trägt),
+      die Sandbox Ausgang oder Geheimnisse erhält oder die Härtung entfällt, oder sobald Vorlagen von
+      Personen ohne Vorlagenrecht eingebracht werden können.
+    expired_at: 2027-02-15
+  - id: CVE-2026-137073
+    purls:
+      - pkg:deb/debian/libxml2
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter Kubernetes
+      das OpenSandbox-Chart). Debian-Paket libxml2 als Abhängigkeit von LibreOffice; Skripte von
+      run_code nutzen das libxml2 der Python-Wheels. Erreicht wird es, wenn fill_template eine Vorlage
+      per soffice in PDF wandelt; die Vorlage lädt nur hoch, wer das Recht „Vorlagen anlegen“ hat. Die
+      Lücken setzen voraus, dass ein Programm einen xmlTextReader, einen Parser-Kontext oder einen
+      xmlBuffer nach einem Fehler, Schließen oder Zurücksetzen wiederverwendet. Dass soffice das beim
+      Wandeln nie tut, ist nicht belegt; deshalb gilt die schlimmste Folge, bei CVE-2026-137073 Code
+      über einen präparierten Heap. Das ist Code der Vorlagen-Autorin, der als uid 1000 im Lauf einer
+      anderen Person läuft: fill_template und run_code teilen sich die Sandbox eines Laufs, dieser Code
+      kann also die Ausgaben in /workspace/out verändern, bevor OPAA sie prüft und anhängt. Er hat
+      keinen Ausgang und findet keine Geheimnisse, die Prüfungen der Anhänge gelten unverändert. Ein
+      Netz nach außen gibt es nicht; unter Compose erreichen sich gleichzeitige Sandboxen, aber kein
+      Prozess des Images öffnet von sich aus Verbindungen, über die fremdes XML hereinkäme.
+      Vertrauensgrenze ist das Recht „Vorlagen anlegen“. Debian trixie hat keinen Fix (Stand
+      29.11.2026). Neu zu bewerten, sobald Debian einen Fix liefert (dann neu bauen, Eintrag entfällt),
+      das Paket in einem Image außerhalb der Sandbox auftaucht (der purl gilt in jedem Debian-Image;
+      heute ist das außer der Sandbox nur das Backend auf distroless, das keines dieser Pakete trägt),
+      die Sandbox Ausgang oder Geheimnisse erhält oder die Härtung entfällt, oder sobald Vorlagen von
+      Personen ohne Vorlagenrecht eingebracht werden können.
+    expired_at: 2027-02-15
+  - id: CVE-2026-137074
+    purls:
+      - pkg:deb/debian/libxml2
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter Kubernetes
+      das OpenSandbox-Chart). Debian-Paket libxml2 als Abhängigkeit von LibreOffice; Skripte von
+      run_code nutzen das libxml2 der Python-Wheels. Erreicht wird es, wenn fill_template eine Vorlage
+      per soffice in PDF wandelt; die Vorlage lädt nur hoch, wer das Recht „Vorlagen anlegen“ hat. Die
+      Lücken setzen voraus, dass ein Programm einen xmlTextReader, einen Parser-Kontext oder einen
+      xmlBuffer nach einem Fehler, Schließen oder Zurücksetzen wiederverwendet. Dass soffice das beim
+      Wandeln nie tut, ist nicht belegt; deshalb gilt die schlimmste Folge, bei CVE-2026-137073 Code
+      über einen präparierten Heap. Das ist Code der Vorlagen-Autorin, der als uid 1000 im Lauf einer
+      anderen Person läuft: fill_template und run_code teilen sich die Sandbox eines Laufs, dieser Code
+      kann also die Ausgaben in /workspace/out verändern, bevor OPAA sie prüft und anhängt. Er hat
+      keinen Ausgang und findet keine Geheimnisse, die Prüfungen der Anhänge gelten unverändert. Ein
+      Netz nach außen gibt es nicht; unter Compose erreichen sich gleichzeitige Sandboxen, aber kein
+      Prozess des Images öffnet von sich aus Verbindungen, über die fremdes XML hereinkäme.
+      Vertrauensgrenze ist das Recht „Vorlagen anlegen“. Debian trixie hat keinen Fix (Stand
+      29.11.2026). Neu zu bewerten, sobald Debian einen Fix liefert (dann neu bauen, Eintrag entfällt),
+      das Paket in einem Image außerhalb der Sandbox auftaucht (der purl gilt in jedem Debian-Image;
+      heute ist das außer der Sandbox nur das Backend auf distroless, das keines dieser Pakete trägt),
+      die Sandbox Ausgang oder Geheimnisse erhält oder die Härtung entfällt, oder sobald Vorlagen von
+      Personen ohne Vorlagenrecht eingebracht werden können.
+    expired_at: 2027-02-15
+  - id: CVE-2026-137075
+    purls:
+      - pkg:deb/debian/libxml2
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter Kubernetes
+      das OpenSandbox-Chart). Debian-Paket libxml2 als Abhängigkeit von LibreOffice; Skripte von
+      run_code nutzen das libxml2 der Python-Wheels. Erreicht wird es, wenn fill_template eine Vorlage
+      per soffice in PDF wandelt; die Vorlage lädt nur hoch, wer das Recht „Vorlagen anlegen“ hat. Die
+      Lücken setzen voraus, dass ein Programm einen xmlTextReader, einen Parser-Kontext oder einen
+      xmlBuffer nach einem Fehler, Schließen oder Zurücksetzen wiederverwendet. Dass soffice das beim
+      Wandeln nie tut, ist nicht belegt; deshalb gilt die schlimmste Folge, bei CVE-2026-137073 Code
+      über einen präparierten Heap. Das ist Code der Vorlagen-Autorin, der als uid 1000 im Lauf einer
+      anderen Person läuft: fill_template und run_code teilen sich die Sandbox eines Laufs, dieser Code
+      kann also die Ausgaben in /workspace/out verändern, bevor OPAA sie prüft und anhängt. Er hat
+      keinen Ausgang und findet keine Geheimnisse, die Prüfungen der Anhänge gelten unverändert. Ein
+      Netz nach außen gibt es nicht; unter Compose erreichen sich gleichzeitige Sandboxen, aber kein
+      Prozess des Images öffnet von sich aus Verbindungen, über die fremdes XML hereinkäme.
+      Vertrauensgrenze ist das Recht „Vorlagen anlegen“. Debian trixie hat keinen Fix (Stand
+      29.11.2026). Neu zu bewerten, sobald Debian einen Fix liefert (dann neu bauen, Eintrag entfällt),
+      das Paket in einem Image außerhalb der Sandbox auftaucht (der purl gilt in jedem Debian-Image;
+      heute ist das außer der Sandbox nur das Backend auf distroless, das keines dieser Pakete trägt),
+      die Sandbox Ausgang oder Geheimnisse erhält oder die Härtung entfällt, oder sobald Vorlagen von
+      Personen ohne Vorlagenrecht eingebracht werden können.
+    expired_at: 2027-02-15
+  - id: CVE-2026-137082
+    purls:
+      - pkg:deb/debian/libxml2
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter Kubernetes
+      das OpenSandbox-Chart). Debian-Paket libxml2 als Abhängigkeit von LibreOffice; Skripte von
+      run_code nutzen das libxml2 der Python-Wheels. Erreicht wird es, wenn fill_template eine Vorlage
+      per soffice in PDF wandelt; die Vorlage lädt nur hoch, wer das Recht „Vorlagen anlegen“ hat. Die
+      Lücken setzen voraus, dass ein Programm einen xmlTextReader, einen Parser-Kontext oder einen
+      xmlBuffer nach einem Fehler, Schließen oder Zurücksetzen wiederverwendet. Dass soffice das beim
+      Wandeln nie tut, ist nicht belegt; deshalb gilt die schlimmste Folge, bei CVE-2026-137073 Code
+      über einen präparierten Heap. Das ist Code der Vorlagen-Autorin, der als uid 1000 im Lauf einer
+      anderen Person läuft: fill_template und run_code teilen sich die Sandbox eines Laufs, dieser Code
+      kann also die Ausgaben in /workspace/out verändern, bevor OPAA sie prüft und anhängt. Er hat
+      keinen Ausgang und findet keine Geheimnisse, die Prüfungen der Anhänge gelten unverändert. Ein
+      Netz nach außen gibt es nicht; unter Compose erreichen sich gleichzeitige Sandboxen, aber kein
+      Prozess des Images öffnet von sich aus Verbindungen, über die fremdes XML hereinkäme.
+      Vertrauensgrenze ist das Recht „Vorlagen anlegen“. Debian trixie hat keinen Fix (Stand
+      29.11.2026). Neu zu bewerten, sobald Debian einen Fix liefert (dann neu bauen, Eintrag entfällt),
+      das Paket in einem Image außerhalb der Sandbox auftaucht (der purl gilt in jedem Debian-Image;
+      heute ist das außer der Sandbox nur das Backend auf distroless, das keines dieser Pakete trägt),
+      die Sandbox Ausgang oder Geheimnisse erhält oder die Härtung entfällt, oder sobald Vorlagen von
+      Personen ohne Vorlagenrecht eingebracht werden können.
+    expired_at: 2027-02-15
+  - id: CVE-2026-40558
+    purls:
+      - pkg:deb/debian/perl-base
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter Kubernetes
+      das OpenSandbox-Chart). perl-base gehört zum Debian-Grundsystem und läuft nur in den
+      Paket-Skripten beim Bau des Images; zur Laufzeit startet kein Prozess Perl. Die Lücke liegt in
+      Net::FTP (libnet), das nicht in perl-base liegt, sondern in perl-modules-5.40, und das ist nicht
+      installiert; Trivy meldet perl-base über die gemeinsame Version des Quellpakets perl. Ein Netz
+      nach außen gibt es nicht; unter Compose erreichen sich gleichzeitige Sandboxen, aber kein Prozess
+      des Images öffnet von sich aus FTP-Verbindungen. Ein Skript, das selbst einen FTP-Client
+      mitbringt, gewinnt nichts über run_code hinaus. Debian trixie hat keinen Fix (Stand 29.11.2026).
+      Neu zu bewerten, sobald Debian einen Fix liefert (dann neu bauen, Eintrag entfällt), das Paket in
+      einem Image außerhalb der Sandbox auftaucht (der purl gilt in jedem Debian-Image; heute ist das
+      außer der Sandbox nur das Backend auf distroless, das keines dieser Pakete trägt), die Sandbox
+      Ausgang oder Geheimnisse erhält oder die Härtung entfällt, oder sobald perl-modules-5.40 oder ein
+      Perl-FTP-Client ins Image gelangt.
+    expired_at: 2027-02-15
+  - id: TEMP-0000000-402D17
+    purls:
+      - pkg:deb/debian/libseccomp2
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter Kubernetes
+      das OpenSandbox-Chart). libseccomp2 kommt mit dem Debian-Grundsystem als Abhängigkeit von apt, das
+      sie für seine optionale Sandbox der Download-Methoden einbindet; apt läuft nur beim Bau des
+      Images, zur Laufzeit lädt kein Prozess die Bibliothek. Den Seccomp-Filter einer Sandbox setzt
+      nicht diese Bibliothek, sondern die Container-Laufzeit des Hosts mit dessen libseccomp;
+      sandbox/config.toml setzt kein eigenes Profil. Die gemeldeten Lücken (falsch übersetzte Regeln,
+      die einen Filter schwächen oder umgehen, Speicherfehler und Endlosschleife bei übergroßen oder
+      präparierten Regeln) treffen nur einen Prozess, der mit dieser Bibliothek selbst einen Filter
+      baut. Ein Skript, das das über ctypes tut, schwächt oder bricht nur seinen eigenen, zusätzlichen
+      Filter; Filter lassen sich nur hinzufügen, den der Laufzeit lockert es nicht, und es gewinnt
+      nichts über run_code hinaus. Ein Netz nach außen gibt es nicht; unter Compose erreichen sich
+      gleichzeitige Sandboxen, aber kein Prozess des Images öffnet von sich aus Verbindungen oder nimmt
+      Seccomp-Regeln von außen an. TEMP-0000000-… sind Platzhalter des Debian-Trackers für Lücken ohne
+      CVE, hier Advisories von libseccomp; erhält eine davon eine CVE, meldet Trivy sie unter der neuen
+      Kennung wieder. Debian trixie hat keinen Fix (Stand 29.11.2026). Neu zu bewerten, sobald Debian
+      einen Fix liefert (dann neu bauen, Eintrag entfällt), das Paket in einem Image außerhalb der
+      Sandbox auftaucht (der purl gilt in jedem Debian-Image; heute ist das außer der Sandbox nur das
+      Backend auf distroless, das keines dieser Pakete trägt), die Sandbox Ausgang oder Geheimnisse
+      erhält oder die Härtung entfällt, oder sobald ein Prozess des Images zur Laufzeit Seccomp-Filter
+      mit dieser Bibliothek baut oder die Sandbox ihren Filter nicht mehr von der Container-Laufzeit
+      erhält.
+    expired_at: 2027-02-15
+  - id: TEMP-0000000-414660
+    purls:
+      - pkg:deb/debian/libseccomp2
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter Kubernetes
+      das OpenSandbox-Chart). libseccomp2 kommt mit dem Debian-Grundsystem als Abhängigkeit von apt, das
+      sie für seine optionale Sandbox der Download-Methoden einbindet; apt läuft nur beim Bau des
+      Images, zur Laufzeit lädt kein Prozess die Bibliothek. Den Seccomp-Filter einer Sandbox setzt
+      nicht diese Bibliothek, sondern die Container-Laufzeit des Hosts mit dessen libseccomp;
+      sandbox/config.toml setzt kein eigenes Profil. Die gemeldeten Lücken (falsch übersetzte Regeln,
+      die einen Filter schwächen oder umgehen, Speicherfehler und Endlosschleife bei übergroßen oder
+      präparierten Regeln) treffen nur einen Prozess, der mit dieser Bibliothek selbst einen Filter
+      baut. Ein Skript, das das über ctypes tut, schwächt oder bricht nur seinen eigenen, zusätzlichen
+      Filter; Filter lassen sich nur hinzufügen, den der Laufzeit lockert es nicht, und es gewinnt
+      nichts über run_code hinaus. Ein Netz nach außen gibt es nicht; unter Compose erreichen sich
+      gleichzeitige Sandboxen, aber kein Prozess des Images öffnet von sich aus Verbindungen oder nimmt
+      Seccomp-Regeln von außen an. TEMP-0000000-… sind Platzhalter des Debian-Trackers für Lücken ohne
+      CVE, hier Advisories von libseccomp; erhält eine davon eine CVE, meldet Trivy sie unter der neuen
+      Kennung wieder. Debian trixie hat keinen Fix (Stand 29.11.2026). Neu zu bewerten, sobald Debian
+      einen Fix liefert (dann neu bauen, Eintrag entfällt), das Paket in einem Image außerhalb der
+      Sandbox auftaucht (der purl gilt in jedem Debian-Image; heute ist das außer der Sandbox nur das
+      Backend auf distroless, das keines dieser Pakete trägt), die Sandbox Ausgang oder Geheimnisse
+      erhält oder die Härtung entfällt, oder sobald ein Prozess des Images zur Laufzeit Seccomp-Filter
+      mit dieser Bibliothek baut oder die Sandbox ihren Filter nicht mehr von der Container-Laufzeit
+      erhält.
+    expired_at: 2027-02-15
+  - id: TEMP-0000000-43231F
+    purls:
+      - pkg:deb/debian/libseccomp2
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter Kubernetes
+      das OpenSandbox-Chart). libseccomp2 kommt mit dem Debian-Grundsystem als Abhängigkeit von apt, das
+      sie für seine optionale Sandbox der Download-Methoden einbindet; apt läuft nur beim Bau des
+      Images, zur Laufzeit lädt kein Prozess die Bibliothek. Den Seccomp-Filter einer Sandbox setzt
+      nicht diese Bibliothek, sondern die Container-Laufzeit des Hosts mit dessen libseccomp;
+      sandbox/config.toml setzt kein eigenes Profil. Die gemeldeten Lücken (falsch übersetzte Regeln,
+      die einen Filter schwächen oder umgehen, Speicherfehler und Endlosschleife bei übergroßen oder
+      präparierten Regeln) treffen nur einen Prozess, der mit dieser Bibliothek selbst einen Filter
+      baut. Ein Skript, das das über ctypes tut, schwächt oder bricht nur seinen eigenen, zusätzlichen
+      Filter; Filter lassen sich nur hinzufügen, den der Laufzeit lockert es nicht, und es gewinnt
+      nichts über run_code hinaus. Ein Netz nach außen gibt es nicht; unter Compose erreichen sich
+      gleichzeitige Sandboxen, aber kein Prozess des Images öffnet von sich aus Verbindungen oder nimmt
+      Seccomp-Regeln von außen an. TEMP-0000000-… sind Platzhalter des Debian-Trackers für Lücken ohne
+      CVE, hier Advisories von libseccomp; erhält eine davon eine CVE, meldet Trivy sie unter der neuen
+      Kennung wieder. Debian trixie hat keinen Fix (Stand 29.11.2026). Neu zu bewerten, sobald Debian
+      einen Fix liefert (dann neu bauen, Eintrag entfällt), das Paket in einem Image außerhalb der
+      Sandbox auftaucht (der purl gilt in jedem Debian-Image; heute ist das außer der Sandbox nur das
+      Backend auf distroless, das keines dieser Pakete trägt), die Sandbox Ausgang oder Geheimnisse
+      erhält oder die Härtung entfällt, oder sobald ein Prozess des Images zur Laufzeit Seccomp-Filter
+      mit dieser Bibliothek baut oder die Sandbox ihren Filter nicht mehr von der Container-Laufzeit
+      erhält.
+    expired_at: 2027-02-15
+  - id: TEMP-0000000-AE2C66
+    purls:
+      - pkg:deb/debian/libseccomp2
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter Kubernetes
+      das OpenSandbox-Chart). libseccomp2 kommt mit dem Debian-Grundsystem als Abhängigkeit von apt, das
+      sie für seine optionale Sandbox der Download-Methoden einbindet; apt läuft nur beim Bau des
+      Images, zur Laufzeit lädt kein Prozess die Bibliothek. Den Seccomp-Filter einer Sandbox setzt
+      nicht diese Bibliothek, sondern die Container-Laufzeit des Hosts mit dessen libseccomp;
+      sandbox/config.toml setzt kein eigenes Profil. Die gemeldeten Lücken (falsch übersetzte Regeln,
+      die einen Filter schwächen oder umgehen, Speicherfehler und Endlosschleife bei übergroßen oder
+      präparierten Regeln) treffen nur einen Prozess, der mit dieser Bibliothek selbst einen Filter
+      baut. Ein Skript, das das über ctypes tut, schwächt oder bricht nur seinen eigenen, zusätzlichen
+      Filter; Filter lassen sich nur hinzufügen, den der Laufzeit lockert es nicht, und es gewinnt
+      nichts über run_code hinaus. Ein Netz nach außen gibt es nicht; unter Compose erreichen sich
+      gleichzeitige Sandboxen, aber kein Prozess des Images öffnet von sich aus Verbindungen oder nimmt
+      Seccomp-Regeln von außen an. TEMP-0000000-… sind Platzhalter des Debian-Trackers für Lücken ohne
+      CVE, hier Advisories von libseccomp; erhält eine davon eine CVE, meldet Trivy sie unter der neuen
+      Kennung wieder. Debian trixie hat keinen Fix (Stand 29.11.2026). Neu zu bewerten, sobald Debian
+      einen Fix liefert (dann neu bauen, Eintrag entfällt), das Paket in einem Image außerhalb der
+      Sandbox auftaucht (der purl gilt in jedem Debian-Image; heute ist das außer der Sandbox nur das
+      Backend auf distroless, das keines dieser Pakete trägt), die Sandbox Ausgang oder Geheimnisse
+      erhält oder die Härtung entfällt, oder sobald ein Prozess des Images zur Laufzeit Seccomp-Filter
+      mit dieser Bibliothek baut oder die Sandbox ihren Filter nicht mehr von der Container-Laufzeit
+      erhält.
+    expired_at: 2027-02-15
+  - id: TEMP-0000000-ED49F3
+    purls:
+      - pkg:deb/debian/libseccomp2
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter Kubernetes
+      das OpenSandbox-Chart). libseccomp2 kommt mit dem Debian-Grundsystem als Abhängigkeit von apt, das
+      sie für seine optionale Sandbox der Download-Methoden einbindet; apt läuft nur beim Bau des
+      Images, zur Laufzeit lädt kein Prozess die Bibliothek. Den Seccomp-Filter einer Sandbox setzt
+      nicht diese Bibliothek, sondern die Container-Laufzeit des Hosts mit dessen libseccomp;
+      sandbox/config.toml setzt kein eigenes Profil. Die gemeldeten Lücken (falsch übersetzte Regeln,
+      die einen Filter schwächen oder umgehen, Speicherfehler und Endlosschleife bei übergroßen oder
+      präparierten Regeln) treffen nur einen Prozess, der mit dieser Bibliothek selbst einen Filter
+      baut. Ein Skript, das das über ctypes tut, schwächt oder bricht nur seinen eigenen, zusätzlichen
+      Filter; Filter lassen sich nur hinzufügen, den der Laufzeit lockert es nicht, und es gewinnt
+      nichts über run_code hinaus. Ein Netz nach außen gibt es nicht; unter Compose erreichen sich
+      gleichzeitige Sandboxen, aber kein Prozess des Images öffnet von sich aus Verbindungen oder nimmt
+      Seccomp-Regeln von außen an. TEMP-0000000-… sind Platzhalter des Debian-Trackers für Lücken ohne
+      CVE, hier Advisories von libseccomp; erhält eine davon eine CVE, meldet Trivy sie unter der neuen
+      Kennung wieder. Debian trixie hat keinen Fix (Stand 29.11.2026). Neu zu bewerten, sobald Debian
+      einen Fix liefert (dann neu bauen, Eintrag entfällt), das Paket in einem Image außerhalb der
+      Sandbox auftaucht (der purl gilt in jedem Debian-Image; heute ist das außer der Sandbox nur das
+      Backend auf distroless, das keines dieser Pakete trägt), die Sandbox Ausgang oder Geheimnisse
+      erhält oder die Härtung entfällt, oder sobald ein Prozess des Images zur Laufzeit Seccomp-Filter
+      mit dieser Bibliothek baut oder die Sandbox ihren Filter nicht mehr von der Container-Laufzeit
+      erhält.
+    expired_at: 2027-02-15
+  - id: TEMP-0000000-F88C7E
+    purls:
+      - pkg:deb/debian/libseccomp2
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter Kubernetes
+      das OpenSandbox-Chart). libseccomp2 kommt mit dem Debian-Grundsystem als Abhängigkeit von apt, das
+      sie für seine optionale Sandbox der Download-Methoden einbindet; apt läuft nur beim Bau des
+      Images, zur Laufzeit lädt kein Prozess die Bibliothek. Den Seccomp-Filter einer Sandbox setzt
+      nicht diese Bibliothek, sondern die Container-Laufzeit des Hosts mit dessen libseccomp;
+      sandbox/config.toml setzt kein eigenes Profil. Die gemeldeten Lücken (falsch übersetzte Regeln,
+      die einen Filter schwächen oder umgehen, Speicherfehler und Endlosschleife bei übergroßen oder
+      präparierten Regeln) treffen nur einen Prozess, der mit dieser Bibliothek selbst einen Filter
+      baut. Ein Skript, das das über ctypes tut, schwächt oder bricht nur seinen eigenen, zusätzlichen
+      Filter; Filter lassen sich nur hinzufügen, den der Laufzeit lockert es nicht, und es gewinnt
+      nichts über run_code hinaus. Ein Netz nach außen gibt es nicht; unter Compose erreichen sich
+      gleichzeitige Sandboxen, aber kein Prozess des Images öffnet von sich aus Verbindungen oder nimmt
+      Seccomp-Regeln von außen an. TEMP-0000000-… sind Platzhalter des Debian-Trackers für Lücken ohne
+      CVE, hier Advisories von libseccomp; erhält eine davon eine CVE, meldet Trivy sie unter der neuen
+      Kennung wieder. Debian trixie hat keinen Fix (Stand 29.11.2026). Neu zu bewerten, sobald Debian
+      einen Fix liefert (dann neu bauen, Eintrag entfällt), das Paket in einem Image außerhalb der
+      Sandbox auftaucht (der purl gilt in jedem Debian-Image; heute ist das außer der Sandbox nur das
+      Backend auf distroless, das keines dieser Pakete trägt), die Sandbox Ausgang oder Geheimnisse
+      erhält oder die Härtung entfällt, oder sobald ein Prozess des Images zur Laufzeit Seccomp-Filter
+      mit dieser Bibliothek baut oder die Sandbox ihren Filter nicht mehr von der Container-Laufzeit
+      erhält.
+    expired_at: 2027-02-15
+  - id: TEMP-0000000-FCA4C0
+    purls:
+      - pkg:deb/debian/libseccomp2
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter Kubernetes
+      das OpenSandbox-Chart). libseccomp2 kommt mit dem Debian-Grundsystem als Abhängigkeit von apt, das
+      sie für seine optionale Sandbox der Download-Methoden einbindet; apt läuft nur beim Bau des
+      Images, zur Laufzeit lädt kein Prozess die Bibliothek. Den Seccomp-Filter einer Sandbox setzt
+      nicht diese Bibliothek, sondern die Container-Laufzeit des Hosts mit dessen libseccomp;
+      sandbox/config.toml setzt kein eigenes Profil. Die gemeldeten Lücken (falsch übersetzte Regeln,
+      die einen Filter schwächen oder umgehen, Speicherfehler und Endlosschleife bei übergroßen oder
+      präparierten Regeln) treffen nur einen Prozess, der mit dieser Bibliothek selbst einen Filter
+      baut. Ein Skript, das das über ctypes tut, schwächt oder bricht nur seinen eigenen, zusätzlichen
+      Filter; Filter lassen sich nur hinzufügen, den der Laufzeit lockert es nicht, und es gewinnt
+      nichts über run_code hinaus. Ein Netz nach außen gibt es nicht; unter Compose erreichen sich
+      gleichzeitige Sandboxen, aber kein Prozess des Images öffnet von sich aus Verbindungen oder nimmt
+      Seccomp-Regeln von außen an. TEMP-0000000-… sind Platzhalter des Debian-Trackers für Lücken ohne
+      CVE, hier Advisories von libseccomp; erhält eine davon eine CVE, meldet Trivy sie unter der neuen
+      Kennung wieder. Debian trixie hat keinen Fix (Stand 29.11.2026). Neu zu bewerten, sobald Debian
+      einen Fix liefert (dann neu bauen, Eintrag entfällt), das Paket in einem Image außerhalb der
+      Sandbox auftaucht (der purl gilt in jedem Debian-Image; heute ist das außer der Sandbox nur das
+      Backend auf distroless, das keines dieser Pakete trägt), die Sandbox Ausgang oder Geheimnisse
+      erhält oder die Härtung entfällt, oder sobald ein Prozess des Images zur Laufzeit Seccomp-Filter
+      mit dieser Bibliothek baut oder die Sandbox ihren Filter nicht mehr von der Container-Laufzeit
+      erhält.
     expired_at: 2027-02-15
