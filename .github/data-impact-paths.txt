@@ -25,6 +25,10 @@ backend/src/main/java/io/opaa/permission/**/*.java
 # Who may call which endpoint and how a caller signs in
 backend/src/main/java/io/opaa/auth/ApiAuthorizationRules.java
 backend/src/main/java/**/*SecurityConfig.java
+backend/src/main/java/io/opaa/auth/SecurityCorsConfig.java
+backend/src/main/java/io/opaa/auth/OidcProviderRegistry.java
+backend/src/main/java/io/opaa/account/LocalIssuerAuthenticationManagerResolver.java
+backend/src/main/java/io/opaa/externalaccess/security/**/*.java
 # Which objects count as personal: the log names them neutrally, the SIEM export without id or name
 backend/src/main/java/**/*AuditObjects.java
 

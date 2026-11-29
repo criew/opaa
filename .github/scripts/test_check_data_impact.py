@@ -2,9 +2,10 @@
 fails, the label or a ticked "Keine Wirkung" passes, a ticked impact without label fails, unmatched
 paths pass. For the real path list: every pattern matches a tracked file, every backend file with an
 outgoing client, a model call, a system prompt or a retention period matches a pattern, the absence
-recheck, the API authorization rules and every security configuration match a pattern, and the
-Renovate exception of data-impact.yml names the account of gitAuthor in renovate.json5. For the real
-PR template: every impact box, the AI classification included, needs the label."""
+recheck, the API authorization rules and every file declaring a SecurityFilterChain match a
+pattern, and the Renovate exception of data-impact.yml names the account of gitAuthor in
+renovate.json5. For the real PR template: every impact box, the AI classification included, needs
+the label."""
 
 import json
 import os
@@ -32,6 +33,8 @@ PROMPT = re.compile(
 RETENTION = re.compile(
     r"static\s+final\s+(Duration|Period)\s+\w*(RETENTION|DELET|KEEP|PURGE|CLEANUP|ARCHIV)\w*\s*="
 )
+# A security filter chain declared or returned: it decides who may call what and how they sign in.
+FILTER_CHAIN = re.compile(r"\bSecurityFilterChain\s+\w+\s*[(=;]")
 RETENTION_NAME = re.compile(r"Retention|Cleanup|Purge")
 COMMENT_LINE = re.compile(r"\s*(//|/?\*)")
 
@@ -169,6 +172,14 @@ def tracked(*pathspecs: str) -> set[str]:
     return set(git(REPO_ROOT, "ls-files", "--", *pathspecs).split())
 
 
+def code(path: str) -> str:
+    return "\n".join(
+        line
+        for line in (REPO_ROOT / path).read_text(encoding="utf-8").splitlines()
+        if not COMMENT_LINE.match(line)
+    )
+
+
 def marker(path: str) -> str | None:
     if path.startswith("backend/src/main/resources/") and "prompt" in path.lower():
         return "prompt resource"
@@ -176,17 +187,13 @@ def marker(path: str) -> str | None:
         return None
     if RETENTION_NAME.search(Path(path).name):
         return "retention class"
-    code = "\n".join(
-        line
-        for line in (REPO_ROOT / path).read_text(encoding="utf-8").splitlines()
-        if not COMMENT_LINE.match(line)
-    )
+    text = code(path)
     for name, pattern in (
         ("data flow", FLOW),
         ("prompt", PROMPT),
         ("retention", RETENTION),
     ):
-        found = pattern.search(code)
+        found = pattern.search(text)
         if found:
             return f"{name}: {found.group(0).strip()}"
     return None
@@ -214,16 +221,16 @@ def test_every_data_flow_prompt_and_retention_file_is_covered() -> None:
 def test_absence_recheck_and_security_configuration_are_covered() -> None:
     covered = tracked(*(f":(glob){p}" for p in patterns()))
     main = tracked(":(glob)backend/src/main/java/**/*.java")
-    required = {
+    chains = {path for path in main if FILTER_CHAIN.search(code(path))}
+    assert any(path.endswith("/OidcSecurityConfig.java") for path in chains)
+    required = chains | {
         path
         for path in main
         if "/io/opaa/query/absence/" in path
-        or Path(path).name == "ApiAuthorizationRules.java"
-        or Path(path).name.endswith("SecurityConfig.java")
+        or path == "backend/src/main/java/io/opaa/auth/ApiAuthorizationRules.java"
     }
     assert "backend/src/main/java/io/opaa/query/absence/AbsenceRecheck.java" in required
     assert "backend/src/main/java/io/opaa/auth/ApiAuthorizationRules.java" in required
-    assert any(path.endswith("/OidcSecurityConfig.java") for path in required)
     missing = sorted(required - covered)
     assert missing == [], f"add a pattern to {PATHS.name} for: {missing}"
 
@@ -239,6 +246,8 @@ def test_marker_detects_flow_prompt_and_retention() -> None:
     assert not FLOW.search("private final RestClient client;")
     assert PROMPT.search('static final String SYSTEM_PROMPT = """')
     assert not PROMPT.search("ConnectionLogActor.system()")
+    assert FILTER_CHAIN.search("  SecurityFilterChain apiChain(HttpSecurity http)")
+    assert not FILTER_CHAIN.search("import org.springframework.security.web.SecurityFilterChain;")
     assert RETENTION.search("static final Duration RETENTION = Duration.ofDays(14);")
     assert not RETENTION.search(
         "static final Duration HANDOVER_TTL = Duration.ofHours(1);"
