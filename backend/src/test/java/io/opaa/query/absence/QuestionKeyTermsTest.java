@@ -117,4 +117,30 @@ class QuestionKeyTermsTest {
     assertThat(terms.isEmpty()).isTrue();
     assertThat(terms.matches("Irgendein Text")).isFalse();
   }
+
+  @Test
+  void anIdentifierMatchesInAnySpellingTheSearchReadsAsTheSame() {
+    QuestionKeyTerms terms = QuestionKeyTerms.of("Was kostet Tarifstelle AB08?");
+
+    assertThat(terms.matches("Tarifstelle AB-08: 12 Euro")).isTrue();
+    assertThat(terms.matches("Tarifstelle AB-081: 40 Euro")).isFalse();
+  }
+
+  @Test
+  void aSpacedCodeIsReadAsAnIdentifierAndSearched() {
+    QuestionKeyTerms terms = QuestionKeyTerms.of("Was kostet AB 08?");
+
+    assertThat(terms.identifiers()).contains("AB 08");
+    assertThat(terms.searchQuery()).contains("AB 08");
+    assertThat(terms.matches("Tarifstelle AB-08: 12 Euro")).isTrue();
+    assertThat(terms.matches("Tarifstelle AB-07: 12 Euro")).isFalse();
+  }
+
+  @Test
+  void everyParagraphOfAnEnumerationCounts() {
+    QuestionKeyTerms terms = QuestionKeyTerms.of("Was regeln §§ 34, 35 BauGB?");
+
+    assertThat(terms.matches("Nach § 35 BauGB gilt im Außenbereich")).isTrue();
+    assertThat(terms.matches("Nach § 36 BauGB gilt")).isFalse();
+  }
 }

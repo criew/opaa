@@ -208,6 +208,14 @@ public final class FullTextIdentifiers {
   private FullTextIdentifiers() {}
 
   /**
+   * Whether {@code lexeme} came from a technical field name ({@code BELEG_NR}, {@code
+   * ZahlungsDatenKV}, {@code ELSTER}) rather than from a reference, file number, address or code.
+   */
+  public static boolean isFieldName(String lexeme) {
+    return lexeme.startsWith(FIELD_NAME_PREFIX);
+  }
+
+  /**
    * The lexemes of one text, split by how much they say. {@code wordForms} maps those lexemes of
    * {@code all} that came only from an {@link #UPPERCASE_WORD} - a word, not a structure - to the
    * word as first written; the query path weighs them by how common they are in the search scope.

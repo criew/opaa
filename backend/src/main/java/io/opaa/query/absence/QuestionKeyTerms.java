@@ -1,6 +1,8 @@
 package io.opaa.query.absence;
 
+import io.opaa.indexing.chunk.FullTextIdentifiers;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -13,12 +15,23 @@ import java.util.regex.Pattern;
  * 34}, uppercase names of six letters or more) and content words outside a fixed filler list. A
  * passage {@link #matches} with one identifier or, without any, at least two content words (all
  * when fewer); content words of five or more characters match by stem, everything else only as a
- * whole token.
+ * whole token. Identifiers also match through the lexemes of {@link FullTextIdentifiers}, the same
+ * the search builds, so every spelling the search finds ({@code AB08}, {@code AB-08}, {@code AB
+ * 08}) counts; an identifier only those lexemes see is added in the question's own spelling.
+ *
+ * @param lexemes the question's {@link FullTextIdentifiers} lexemes, without field names
  */
-public record QuestionKeyTerms(List<String> identifiers, List<String> words) {
+public record QuestionKeyTerms(List<String> identifiers, List<String> words, List<String> lexemes) {
 
   static final int MAX_IDENTIFIERS = 6;
   static final int MAX_WORDS = 8;
+
+  /** Most whitespace-separated tokens a span spelling one lexeme may take ({@code §§ 34, 35}). */
+  static final int MAX_SPAN_TOKENS = 4;
+
+  private static final Pattern WHITESPACE = Pattern.compile("[\\s\\p{Z}]+");
+
+  private static final Pattern TRAILING_PUNCTUATION = Pattern.compile("[?!.,;:)\"'»«]+$");
 
   /** Longest question read; a real question stays far below, a longer one is cut. */
   static final int MAX_QUESTION_CHARS = 4000;
@@ -189,7 +202,7 @@ public record QuestionKeyTerms(List<String> identifiers, List<String> words) {
   /** The key terms of {@code question}; empty lists for a question without any. */
   public static QuestionKeyTerms of(String question) {
     if (question == null || question.isBlank()) {
-      return new QuestionKeyTerms(List.of(), List.of());
+      return new QuestionKeyTerms(List.of(), List.of(), List.of());
     }
     if (question.length() > MAX_QUESTION_CHARS) {
       question = question.substring(0, MAX_QUESTION_CHARS);
@@ -225,14 +238,62 @@ public record QuestionKeyTerms(List<String> identifiers, List<String> words) {
         words.add(lower);
       }
     }
+    List<String> lexemes = structuralLexemes(question);
+    addSpansOfUnseenLexemes(question, lexemes, identifiers);
     return new QuestionKeyTerms(
         identifiers.stream().limit(MAX_IDENTIFIERS).toList(),
-        words.stream().limit(MAX_WORDS).toList());
+        words.stream().limit(MAX_WORDS).toList(),
+        lexemes);
+  }
+
+  /** The lexemes of {@code text} that name a reference, file number, address or code. */
+  private static List<String> structuralLexemes(String text) {
+    return FullTextIdentifiers.extract(text).stream()
+        .filter(lexeme -> !FullTextIdentifiers.isFieldName(lexeme))
+        .toList();
+  }
+
+  /**
+   * Adds, for every lexeme of the question that none of {@code identifiers} spells, the shortest
+   * run of the question's tokens that does, so the recheck search finds it as well.
+   */
+  private static void addSpansOfUnseenLexemes(
+      String question, List<String> lexemes, Set<String> identifiers) {
+    Set<String> covered = new HashSet<>(FullTextIdentifiers.extract(String.join(" ", identifiers)));
+    if (covered.containsAll(lexemes)) {
+      return;
+    }
+    String[] tokens = WHITESPACE.split(question.strip());
+    for (String lexeme : lexemes) {
+      if (covered.contains(lexeme)) {
+        continue;
+      }
+      String span = spanOf(tokens, lexeme);
+      if (span != null) {
+        identifiers.add(span);
+        covered.addAll(FullTextIdentifiers.extract(span));
+      }
+    }
+  }
+
+  private static String spanOf(String[] tokens, String lexeme) {
+    for (int length = 1; length <= MAX_SPAN_TOKENS; length++) {
+      for (int start = 0; start + length <= tokens.length; start++) {
+        String span =
+            TRAILING_PUNCTUATION
+                .matcher(String.join(" ", List.of(tokens).subList(start, start + length)))
+                .replaceAll("");
+        if (FullTextIdentifiers.extract(span).contains(lexeme)) {
+          return span;
+        }
+      }
+    }
+    return null;
   }
 
   /** Whether the question carries nothing to search for. */
   public boolean isEmpty() {
-    return identifiers.isEmpty() && words.isEmpty();
+    return identifiers.isEmpty() && words.isEmpty() && lexemes.isEmpty();
   }
 
   /** The key terms as one search query, identifiers first. */
@@ -248,9 +309,8 @@ public record QuestionKeyTerms(List<String> identifiers, List<String> words) {
       return false;
     }
     String normalized = normalize(text);
-    if (!identifiers.isEmpty()) {
-      return identifiers.stream()
-          .anyMatch(identifier -> containsToken(normalized, normalize(identifier)));
+    if (!identifiers.isEmpty() || !lexemes.isEmpty()) {
+      return namesAnIdentifier(text, normalized);
     }
     long found = words.stream().filter(word -> containsWord(normalized, word)).count();
     return found >= Math.min(2, words.size());
@@ -262,9 +322,20 @@ public record QuestionKeyTerms(List<String> identifiers, List<String> words) {
       return false;
     }
     String normalized = normalize(sentence);
-    return identifiers.stream()
-            .anyMatch(identifier -> containsToken(normalized, normalize(identifier)))
+    return namesAnIdentifier(sentence, normalized)
         || words.stream().anyMatch(word -> containsWord(normalized, word));
+  }
+
+  private boolean namesAnIdentifier(String text, String normalized) {
+    if (identifiers.stream()
+        .anyMatch(identifier -> containsToken(normalized, normalize(identifier)))) {
+      return true;
+    }
+    if (lexemes.isEmpty()) {
+      return false;
+    }
+    Set<String> found = new HashSet<>(FullTextIdentifiers.extract(text));
+    return lexemes.stream().anyMatch(found::contains);
   }
 
   private static boolean isIdentifier(String token) {
