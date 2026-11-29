@@ -184,10 +184,11 @@ public class AbsenceRecheck {
     Map<String, Set<Integer>> attributed = new HashMap<>();
     subQueriesByDocument.forEach(
         (document, queries) -> attributed.put(document, new LinkedHashSet<>(queries)));
+    List<QuestionKeyTerms> terms = searchQueries.stream().map(QuestionKeyTerms::of).toList();
     for (Document passage : passages) {
       Set<Integer> queries = new LinkedHashSet<>();
       for (int i = 1; i <= searchQueries.size(); i++) {
-        if (QuestionKeyTerms.of(searchQueries.get(i - 1)).mentionedIn(passage.getText())) {
+        if (terms.get(i - 1).mentionedIn(passage.getText())) {
           queries.add(i);
         }
       }
