@@ -280,7 +280,8 @@ Last (rund 80 Anfragen je Sekunde) und dem Service `<Cluster>-rw`, je zwei Läuf
   Ausfall länger, zählt das Dokument im Lauf als fehlgeschlagen und wird beim nächsten Lauf erneut
   gelesen, ein Upload steht auf „Fehlgeschlagen“ und wird neu hochgeladen. Abschnitte, die ein
   gescheiterter Versuch schon geschrieben hatte, ersetzt der nächste Versuch oder die nächste
-  Verarbeitung desselben Dokuments. Wie oft das geschieht, zählt `opaa_indexing_write_repeats_total`
+  Verarbeitung desselben Dokuments. Wie oft Schreibvorgänge wiederholt werden oder endgültig
+  scheitern, zählt `opaa_indexing_write_repeats_total`
   (Panel „Schreibwiederholungen nach Verbindungsabriss“ im Dashboard Betrieb & Bereitschaft);
   `exhausted` außerhalb einer Umschaltung deutet auf eine instabile Verbindung zur Datenbank.
 - **Asynchrone Replikation:** Fällt der Primärserver aus, fehlen dem neuen die Transaktionen, die
