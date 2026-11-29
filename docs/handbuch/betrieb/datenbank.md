@@ -104,6 +104,29 @@ PostgreSQL in diesem Fall verloren ginge:
     Install pgvector 0.8.0 or later on the database server - e.g. the image pgvector/pgvector or the package postgresql-<version>-pgvector - and start opaa again. See docs/handbuch/betrieb/datenbank.md, section "Voraussetzungen einer eigenen PostgreSQL".
 ```
 
+## Verschlüsselte Verbindung
+
+Liegt die Datenbank außerhalb des Compose-Stapels oder des Clusters, soll sich opaa mit TLS
+verbinden und das Zertifikat des Servers prüfen; von sich aus tut es das nicht. Sonst kann jemand
+im Netz dazwischen die Verbindung übernehmen und Inhalte mitlesen oder verändern. Unter Kubernetes setzt das `database.sslMode: verify-full`
+([Kubernetes](kubernetes.md#datenbank)). Unter Docker Compose und mit einer eigenen
+Verbindungs-URL gehören die Parameter selbst in `OPAA_DB_URL`, nach `prepareThreshold=0`:
+
+```text
+OPAA_DB_URL=jdbc:postgresql://postgres.example.org:5432/opaa?prepareThreshold=0&sslmode=verify-full&sslfactory=org.postgresql.ssl.DefaultJavaSSLFactory
+```
+
+- **`sslmode=verify-full`** prüft Zertifikat und Hostname, `verify-ca` nur das Zertifikat. Ohne
+  `sslmode` gilt die Vorgabe des Treibers, `prefer`: verschlüsselt, wenn der Server es anbietet,
+  aber ungeprüft.
+- **`sslfactory=org.postgresql.ssl.DefaultJavaSSLFactory`** lässt den Treiber das Zertifikat gegen
+  den Truststore der Java-Laufzeit prüfen. Ohne den Wert sucht er die Datei
+  `~/.postgresql/root.crt`, die das Image nicht mitbringt, und die Verbindung scheitert.
+- **Eine hauseigene Zertifizierungsstelle** der Datenbank kommt in diesen Truststore: unter
+  Docker Compose wie unter [Eigene interne CA ergänzen](docker-compose.md#eigene-interne-ca-ergänzen),
+  unter Kubernetes über
+  [Eigene Zertifizierungsstelle](kubernetes.md#eigene-zertifizierungsstelle).
+
 ## Eigenes Datenbankschema
 
 Ohne weitere Angabe legt opaa alles im Schema `public` an. Mit `OPAA_DB_SCHEMA` lässt sich ein
@@ -196,11 +219,14 @@ Umschaltung auf den neuen Primärserver zeigt.
 | Anbindung | Adresse | Wann |
 |---|---|---|
 | Adresse des Primärservers | ein Name oder eine IP, die der Datenbankbetrieb dem Primärserver nachführt: bei CloudNativePG der Service `<Cluster>-rw`, bei Patroni etwa eine virtuelle IP oder ein Load Balancer, der nur den Primärserver anspricht | die Vorgabe; `database.host` bzw. `OPAA_DB_URL` bleiben, wie sie sind |
-| Verbindungs-URL mit mehreren Hosts | `jdbc:postgresql://db-1:5432,db-2:5432/opaa?targetServerType=primary&connectTimeout=2&prepareThreshold=0` in `OPAA_DB_URL` | wenn es keine solche Adresse gibt; der Treiber probiert die Hosts der Reihe nach und bleibt bei dem, der Schreibzugriffe annimmt |
+| Verbindungs-URL mit mehreren Hosts | `jdbc:postgresql://db-1:5432,db-2:5432/opaa?targetServerType=primary&connectTimeout=2&prepareThreshold=0&sslmode=verify-full&sslfactory=org.postgresql.ssl.DefaultJavaSSLFactory` in `OPAA_DB_URL` | wenn es keine solche Adresse gibt; der Treiber probiert die Hosts der Reihe nach und bleibt bei dem, der Schreibzugriffe annimmt |
 
 - **Ohne `targetServerType=primary`** nimmt der Treiber den ersten Host, der antwortet, auch eine
   Replik; jede schreibende Anfrage scheitert dann. Der Wert gehört in jede URL mit mehreren Hosts,
   `prepareThreshold=0` ebenso wie in jede andere.
+- **`sslmode` und `sslfactory`** stehen in der eigenen URL selbst, wie unter
+  [Verschlüsselte Verbindung](#verschlüsselte-verbindung) beschrieben; ohne die beiden Werte
+  verbindet der Treiber, ohne das Zertifikat des Servers zu prüfen.
 - **`connectTimeout`** begrenzt, wie lange der Treiber auf einen Host wartet, bevor er den nächsten
   probiert; ohne den Wert wartet er zehn Sekunden. Ein alter Primärserver, der während einer
   geplanten Umschaltung keine Verbindung annimmt, verlängerte die längste Lücke ohne Antwort damit

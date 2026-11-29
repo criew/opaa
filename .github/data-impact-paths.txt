@@ -22,6 +22,13 @@ opaa-api/src/main/java/io/opaa/api/types/Capability.java
 opaa-api/src/main/java/io/opaa/api/types/CatalogVisibility.java
 backend/src/main/java/io/opaa/audit/**/*.java
 backend/src/main/java/io/opaa/permission/**/*.java
+# Who may call which endpoint and how a caller signs in
+backend/src/main/java/io/opaa/auth/ApiAuthorizationRules.java
+backend/src/main/java/**/*SecurityConfig.java
+backend/src/main/java/io/opaa/auth/SecurityCorsConfig.java
+backend/src/main/java/io/opaa/auth/OidcProviderRegistry.java
+backend/src/main/java/io/opaa/account/LocalIssuerAuthenticationManagerResolver.java
+backend/src/main/java/io/opaa/externalaccess/security/**/*.java
 # Which objects count as personal: the log names them neutrally, the SIEM export without id or name
 backend/src/main/java/**/*AuditObjects.java
 
@@ -118,6 +125,8 @@ backend/src/main/java/io/opaa/chat/ChatNoteExtraction.java
 backend/src/main/java/io/opaa/chat/ChatNoteExtractionService.java
 backend/src/main/java/io/opaa/query/sandbox/**/*.java
 backend/src/main/java/io/opaa/query/toolloop/**/*.java
+# Absence recheck: key terms of the question searched again, unseen passages go into a further answer
+backend/src/main/java/io/opaa/query/absence/**/*.java
 # Tool check of a chat model: fictional cases and their system prompt sent to the model endpoint
 backend/src/main/java/io/opaa/query/toolcheck/**/*.java
 backend/src/main/resources/io/opaa/query/toolcheck/**
