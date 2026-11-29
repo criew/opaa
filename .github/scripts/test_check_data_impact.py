@@ -1,7 +1,8 @@
 """Self-check for check_data_impact.sh: a matched path without label and without "Keine Wirkung"
 fails, the label or a ticked "Keine Wirkung" passes, a ticked impact without label fails, unmatched
 paths pass. For the real path list: every pattern matches a tracked file, every backend file with an
-outgoing client, a model call, a system prompt or a retention period matches a pattern, and the
+outgoing client, a model call, a system prompt or a retention period matches a pattern, the absence
+recheck, the API authorization rules and every security configuration match a pattern, and the
 Renovate exception of data-impact.yml names the account of gitAuthor in renovate.json5. For the real
 PR template: every impact box, the AI classification included, needs the label."""
 
@@ -207,6 +208,23 @@ def test_every_data_flow_prompt_and_retention_file_is_covered() -> None:
         for path in candidates - covered
         if (reason := marker(path)) is not None
     )
+    assert missing == [], f"add a pattern to {PATHS.name} for: {missing}"
+
+
+def test_absence_recheck_and_security_configuration_are_covered() -> None:
+    covered = tracked(*(f":(glob){p}" for p in patterns()))
+    main = tracked(":(glob)backend/src/main/java/**/*.java")
+    required = {
+        path
+        for path in main
+        if "/io/opaa/query/absence/" in path
+        or Path(path).name == "ApiAuthorizationRules.java"
+        or Path(path).name.endswith("SecurityConfig.java")
+    }
+    assert "backend/src/main/java/io/opaa/query/absence/AbsenceRecheck.java" in required
+    assert "backend/src/main/java/io/opaa/auth/ApiAuthorizationRules.java" in required
+    assert any(path.endswith("/OidcSecurityConfig.java") for path in required)
+    missing = sorted(required - covered)
     assert missing == [], f"add a pattern to {PATHS.name} for: {missing}"
 
 
