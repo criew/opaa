@@ -6,36 +6,23 @@ import InputAdornment from '@mui/material/InputAdornment'
 import Link from '@mui/material/Link'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
-import { alpha } from '@mui/material/styles'
 import CloseIcon from '@mui/icons-material/Close'
-import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
-import ReportProblemOutlinedIcon from '@mui/icons-material/ReportProblemOutlined'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import SearchIcon from '@mui/icons-material/Search'
 import visuallyHidden from '@mui/utils/visuallyHidden'
-import RecognizedTextNotice from '@/shared/ui/RecognizedTextNotice'
-import { isRecognizedText } from '@/shared/utils/recognizedText'
 import type { CitationIndex } from '@/shared/ui/markdown/citations'
-import {
-  citationRowId,
-  metadataFilterMatchLabel,
-  withTitleMetadataOnly,
-} from '@/shared/ui/markdown/citations'
-import type {
-  ChunkAnchor,
-  SourceBlockReason,
-  SourceFreeze,
-  SourceReference,
-  SourceTypeKey,
-} from '@/shared/api/types'
+import { citationRowId, withTitleMetadataOnly } from '@/shared/ui/markdown/citations'
+import type { SourceReference } from '@/shared/api/types'
 import { useFeatureEnabled } from '@/shared/session/useFeatureEnabled'
-import { downloadDocumentContent, hasOwnOriginal } from '@/features/library'
+import { downloadDocumentContent } from '@/features/library'
 import type { OpenableDocument } from '@/features/library'
 import { notify } from '@/shared/stores/notificationStore'
 import { downloadChatAttachment } from '../api/chatAttachmentApi'
-import { focusRingWidthPx, fontFamily, fontSize, iconSize } from '@/shared/theme/tokens'
-import { formatDate, formatDateTime } from '@/shared/utils/formatDate'
+import { fontSize, iconSize } from '@/shared/theme/tokens'
+import { formatDateTime } from '@/shared/utils/formatDate'
 import { errorMessage } from '@/shared/utils/errorMessage'
+import EvidenceDocRow from './EvidenceDocRow'
+import { evidenceDocs, type EvidenceDoc } from './evidenceDocs'
 
 interface SourceEvidenceDrawerProps {
   open: boolean
@@ -56,70 +43,8 @@ interface SourceEvidenceDrawerProps {
   uncoveredSubQueries?: string[]
 }
 
-interface EvidenceDoc {
-  fileName: string
-  numbers: number[]
-  cited: boolean
-  /** The row's index in {@link CitationIndex.docs}; undefined for an uncited source. */
-  docIndex?: number
-  /** The Fundorte of this row's footnotes ("S. 2–4 · Abschn. Fristsetzung"). */
-  locations: string[]
-  /** Where „Dokument öffnen“ jumps: the anchor of the row's first cited passage. */
-  anchor?: ChunkAnchor | null
-  /** SHA-256 of the original as indexed when the answer was given. */
-  contentSha256?: string | null
-  /** The row's first cited passage - where a Textfassung opens. */
-  chunkIndex?: number
-  /** False when the backend's deterministic check found at least one citation naming this
-   *  source that does not match the chunks actually retrieved for this answer. */
-  citationValid: boolean
-  /** Present when the source's library was not updated when the answer was given. */
-  freeze?: SourceFreeze | null
-  /** The source came from one of the caller's private libraries. */
-  privateSource: boolean
-  sourceEntryUrl?: string | null
-  /** Openable via GET /documents/{id}/content for every sourceType; undefined for a synthetic
-   *  entry. */
-  documentId?: string | null
-  /** The source is a file sent with a question of this chat, not a library document. */
-  attachment?: boolean
-  sourceType?: SourceTypeKey | null
-  /** The remote source URL for sourceType HTTP_DIRECTORY/RSS_FEED, mirroring
-   *  LibraryDocumentResponse.sourceUrl - handed to the opener, not shown in the row. */
-  sourceUrl?: string | null
-  /** "ohne Angabe" for a hit the Leerwert rule kept under an active filter. */
-  filterMatchLabel?: string
-  /** The source's passages were read by text recognition from a scan. */
-  recognizedText: boolean
-}
-
 function formatAnsweredAt(answeredAt: Date): string {
   return formatDateTime(answeredAt)
-}
-
-/** What happens to a source that is not updated, by the reason the backend reports. */
-const FREEZE_REASONS: Record<SourceBlockReason, string> = {
-  TYPE_LOCKED: 'die Quelle ist gesperrt und wird nicht mehr aktualisiert',
-  PROFILE_LOCKED: 'die Quelle ist gesperrt und wird nicht mehr aktualisiert',
-  PROFILE_REQUIRED:
-    'die Quelle ist gesperrt, bis sie einem Zugang zugeordnet ist, und wird nicht mehr aktualisiert',
-  NOT_CONNECTED: 'die Verbindung zur Quelle ist getrennt, der Inhalt wird nicht aktualisiert',
-  ACCESS_REMOVED: 'der Zugang der Quelle wurde entfernt, der Inhalt wird nicht aktualisiert',
-  OWNER_DEACTIVATED:
-    'das Konto der Besitzerin ist deaktiviert, der Inhalt wird nicht aktualisiert und nach Ablauf der Löschfrist gelöscht',
-  DORMANT: 'die Verbindung der Quelle ruht, der Inhalt wird nicht aktualisiert',
-  TARGET_OUTSIDE_PROFILE:
-    'die Adresse der Quelle liegt außerhalb ihres Zugangs, der Inhalt wird nicht aktualisiert',
-  EXPIRED: 'die Anmeldung an der Quelle ist abgelaufen, der Inhalt wird nicht aktualisiert',
-}
-
-/**
- * „Stand vom …“ for a source whose library was frozen when the answer was given: last successful
- * run, what happens to the content and who is in charge, all from the backend.
- */
-function freezeNotice(freeze: SourceFreeze): string {
-  const date = freeze.asOf ? formatDate(freeze.asOf) : 'unbekannt'
-  return `Stand vom ${date} – ${FREEZE_REASONS[freeze.block.reason]} (zuständig: ${freeze.block.responsible})`
 }
 
 /**
@@ -208,46 +133,7 @@ export default function SourceEvidenceDrawer({
     [metadataEnabled],
   )
 
-  const docs = useMemo((): EvidenceDoc[] => {
-    const cited: EvidenceDoc[] = citations.docs.map((doc, docIndex) => ({
-      fileName: doc.fileName,
-      numbers: doc.numbers,
-      cited: true,
-      docIndex,
-      locations: doc.locations,
-      anchor: doc.anchors[0] ?? null,
-      contentSha256: doc.source?.contentSha256,
-      chunkIndex: openingChunk(doc),
-      citationValid: doc.source?.citationValid !== false,
-      freeze: doc.source?.freeze ?? null,
-      privateSource: doc.source?.privateSource === true,
-      sourceEntryUrl: doc.source?.sourceEntryUrl,
-      documentId: doc.source?.documentId,
-      attachment: doc.source?.attachment === true,
-      sourceType: doc.source?.sourceType,
-      sourceUrl: doc.source?.sourceUrl,
-      filterMatchLabel: metadataFilterMatchLabel(shown(doc.source)),
-      recognizedText: readByTextRecognition(doc.source),
-    }))
-    const uncited: EvidenceDoc[] = citations.uncited.map((source) => ({
-      fileName: source.fileName,
-      numbers: [],
-      cited: false,
-      locations: [],
-      citationValid: source.citationValid !== false,
-      freeze: source.freeze ?? null,
-      privateSource: source.privateSource === true,
-      sourceEntryUrl: source.sourceEntryUrl,
-      documentId: source.documentId,
-      attachment: source.attachment === true,
-      sourceType: source.sourceType,
-      sourceUrl: source.sourceUrl,
-      filterMatchLabel: metadataFilterMatchLabel(shown(source)),
-      recognizedText: readByTextRecognition(source),
-    }))
-    // Never reordered by relevanceScore: a persisted message may carry a legacy raw score.
-    return [...cited, ...uncited]
-  }, [citations, shown])
+  const docs = useMemo(() => evidenceDocs(citations, shown), [citations, shown])
 
   const hasCited = citations.docs.length > 0
   const hasUncited = citations.uncited.length > 0
@@ -360,220 +246,21 @@ export default function SourceEvidenceDrawer({
               : 'Diese Antwort zitiert keinen Beleg.'}
           </Typography>
         ) : (
-          visibleDocs.map((doc) => {
-            const focused = doc.docIndex !== undefined && focusedDocIndexes.includes(doc.docIndex)
-            return (
-              <Box
-                // Two distinct documents may share a file name and each get their own row,
-                // so the file name alone is not a unique key.
-                key={doc.documentId ?? doc.fileName}
-                id={doc.docIndex !== undefined ? citationRowId(messageId, doc.docIndex) : undefined}
-                data-testid="evidence-doc"
-                data-file={doc.fileName}
-                data-cited={doc.cited ? 'true' : 'false'}
-                data-citation-valid={doc.citationValid ? 'true' : 'false'}
-                data-focused={focused ? 'true' : undefined}
-                aria-current={focused ? 'true' : undefined}
-                tabIndex={focused ? -1 : undefined}
-                sx={(theme) => ({
-                  // Full-bleed rows, so the mark of a footnote's Beleg spans the panel's width.
-                  mx: -2.5,
-                  px: 2.5,
-                  py: 1.25,
-                  borderBottom: 1,
-                  borderColor: 'divider',
-                  scrollMarginBlock: theme.spacing(2),
-                  ...(focused && {
-                    bgcolor: alpha(
-                      theme.palette.primary.main,
-                      theme.palette.mode === 'dark' ? 0.16 : 0.07,
-                    ),
-                    boxShadow: `inset 3px 0 0 ${theme.palette.primary.main}`,
-                  }),
-                  // Inset: the panel scrolls and would clip a ring outside the full-bleed row.
-                  '&:focus-visible': { outlineOffset: `-${focusRingWidthPx}px` },
-                })}
-              >
-                <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 1 }}>
-                  {doc.numbers.length > 0 && (
-                    <Typography
-                      component="span"
-                      sx={{
-                        flex: 'none',
-                        fontFamily: fontFamily.mono,
-                        fontSize: fontSize.label,
-                        fontWeight: 600,
-                        color: 'primary.main',
-                      }}
-                    >
-                      {doc.numbers.join('·')}
-                    </Typography>
-                  )}
-                  {/* An uncited row steps back by colour role, not opacity, so every text keeps
-                    its contrast (guidelines 2.3). */}
-                  <Typography
-                    component="span"
-                    noWrap
-                    sx={{
-                      fontSize: fontSize.text,
-                      fontWeight: 500,
-                      color: doc.cited ? 'text.primary' : 'text.secondary',
-                    }}
-                  >
-                    {doc.fileName}
-                  </Typography>
-                  {!doc.cited && (
-                    <Typography
-                      component="span"
-                      sx={{ fontSize: fontSize.label, color: 'text.secondary' }}
-                    >
-                      geprüft, nicht zitiert
-                    </Typography>
-                  )}
-                  {doc.privateSource && (
-                    <Box
-                      component="span"
-                      data-testid="source-private"
-                      title="Aus Ihrer privaten Bibliothek – nur Sie sehen diese Quelle"
-                      sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, flex: 'none' }}
-                    >
-                      <LockOutlinedIcon
-                        aria-hidden
-                        sx={{ fontSize: iconSize.xs, color: 'text.secondary' }}
-                      />
-                      <Typography
-                        component="span"
-                        sx={{ fontSize: fontSize.label, color: 'text.secondary' }}
-                      >
-                        Private Quelle
-                      </Typography>
-                    </Box>
-                  )}
-                  {!doc.citationValid && (
-                    // The signal colour is in the icon (error.main, above 3:1 in both schemes), the
-                    // text runs in text.secondary (design guidelines 2.3).
-                    <Box
-                      component="span"
-                      sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5 }}
-                    >
-                      <ReportProblemOutlinedIcon
-                        sx={{ fontSize: iconSize.xs, color: 'error.main' }}
-                      />
-                      <Typography
-                        component="span"
-                        sx={{ fontSize: fontSize.label, color: 'text.secondary' }}
-                      >
-                        Beleg nicht bestätigt
-                      </Typography>
-                    </Box>
-                  )}
-                </Box>
-                {/* Where in the document the cited passages sit. */}
-                {doc.locations.length > 0 && (
-                  <Typography
-                    component="span"
-                    data-testid="source-location"
-                    sx={{
-                      display: 'block',
-                      fontSize: fontSize.meta,
-                      color: 'text.secondary',
-                      mt: 0.25,
-                    }}
-                  >
-                    {doc.locations.join(' · ')}
-                  </Typography>
-                )}
-                {/* A passage read by text recognition may differ from the scanned original. */}
-                {doc.recognizedText && <RecognizedTextNotice />}
-                {/* The Leerwert mark of a hit kept under an active filter. */}
-                {doc.filterMatchLabel && (
-                  <Typography
-                    component="span"
-                    data-testid="source-filter-match"
-                    aria-label="Metadatenfilter: ohne Angabe im gefilterten Feld"
-                    sx={{
-                      display: 'block',
-                      fontSize: fontSize.label,
-                      color: 'text.secondary',
-                      mt: 0.25,
-                    }}
-                  >
-                    {doc.filterMatchLabel}
-                  </Typography>
-                )}
-                <Box
-                  sx={{
-                    display: 'flex',
-                    alignItems: 'baseline',
-                    gap: 1,
-                    flexWrap: 'wrap',
-                    mt: 0.25,
-                  }}
-                >
-                  {doc.freeze && (
-                    <Typography
-                      component="span"
-                      data-testid="source-frozen"
-                      sx={{ fontSize: fontSize.meta, color: 'warning.main', fontWeight: 600 }}
-                    >
-                      {freezeNotice(doc.freeze)}
-                    </Typography>
-                  )}
-                  {/* Every sourceType with a documentId opens via the content endpoint
-                    (LibraryDetailPage#handleOpenOriginal); a synthetic entry has none. */}
-                  {doc.attachment && (
-                    <Typography
-                      component="span"
-                      data-testid="source-attachment"
-                      sx={{ fontSize: fontSize.meta, color: 'text.secondary', fontWeight: 600 }}
-                    >
-                      Anhang
-                    </Typography>
-                  )}
-                  {doc.documentId && doc.attachment && (
-                    <Link
-                      component="button"
-                      type="button"
-                      underline="hover"
-                      disabled={downloading === doc.documentId}
-                      onClick={() => void handleDownloadOriginal(doc)}
-                      sx={{ fontSize: fontSize.meta }}
-                    >
-                      Herunterladen
-                    </Link>
-                  )}
-                  {doc.documentId && !doc.attachment && (
-                    <Link
-                      component="button"
-                      type="button"
-                      underline="hover"
-                      onClick={() => void handleOpenLocalOriginal(doc)}
-                      sx={{ fontSize: fontSize.meta }}
-                    >
-                      Dokument öffnen
-                    </Link>
-                  )}
-                  {/* a page at the source (Confluence) has no file of its own to download */}
-                  {/* an entry from before the source type was recorded may be such a page */}
-                  {doc.documentId &&
-                    !doc.attachment &&
-                    doc.sourceType &&
-                    hasOwnOriginal(doc.sourceType) && (
-                      <Link
-                        component="button"
-                        type="button"
-                        underline="hover"
-                        disabled={downloading === doc.documentId}
-                        onClick={() => void handleDownloadOriginal(doc)}
-                        sx={{ fontSize: fontSize.meta }}
-                      >
-                        Herunterladen
-                      </Link>
-                    )}
-                </Box>
-              </Box>
-            )
-          })
+          visibleDocs.map((doc) => (
+            <EvidenceDocRow
+              // Two distinct documents may share a file name and each get their own row,
+              // so the file name alone is not a unique key.
+              key={doc.documentId ?? doc.fileName}
+              doc={doc}
+              rowId={
+                doc.docIndex !== undefined ? citationRowId(messageId, doc.docIndex) : undefined
+              }
+              focused={doc.docIndex !== undefined && focusedDocIndexes.includes(doc.docIndex)}
+              downloading={downloading}
+              onOpen={() => void handleOpenLocalOriginal(doc)}
+              onDownload={() => void handleDownloadOriginal(doc)}
+            />
+          ))
         )}
         {/* Disclosure pattern: a fixed name, only aria-expanded (and the chevron) change. A search
           already covers the uncited rows, so the disclosure steps aside while one is active. */}
@@ -618,22 +305,4 @@ export default function SourceEvidenceDrawer({
       </Box>
     </Drawer>
   )
-}
-
-/** Whether any retrieved passage of `source` carries an anchor from text recognition. */
-function readByTextRecognition(source: SourceReference | undefined): boolean {
-  return (source?.chunkLocations ?? []).some((location) => isRecognizedText(location.anchor))
-}
-
-/**
- * The passage a Textfassung opens at: the one whose anchor the row carries, so passage and anchor
- * belong to the same footnote; without an anchor, the row's first cited passage.
- */
-function openingChunk(doc: CitationIndex['docs'][number]): number | undefined {
-  const anchor = doc.anchors[0]
-  if (anchor) {
-    const located = doc.source?.chunkLocations?.find((entry) => entry.anchor === anchor)
-    if (located) return located.chunkIndex
-  }
-  return doc.chunkIndexes[0]
 }

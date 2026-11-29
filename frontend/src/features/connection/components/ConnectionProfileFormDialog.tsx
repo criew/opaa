@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react'
 import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
-import Checkbox from '@mui/material/Checkbox'
-import FormControlLabel from '@mui/material/FormControlLabel'
 import MenuItem from '@mui/material/MenuItem'
 import Stack from '@mui/material/Stack'
 import FormField from '@/shared/ui/form/FormField'
@@ -13,10 +11,7 @@ import type {
   ConnectionProfileImpactResponse,
   ConnectionProfileResponse,
   ConnectionProfileUpdateRequest,
-  ProfileDefaultKey,
-  ProfileDefaultKind,
   SourceTypeDescriptor,
-  SourceTypeSignIn,
 } from '@/shared/api/types'
 import {
   changeRejected,
@@ -28,137 +23,29 @@ import {
 } from '../api/connectionProfileApi'
 import { confirmAction } from '@/shared/stores/confirmStore'
 import { AUTH_METHOD_LABELS, OWNERSHIP_LABELS, admitsProfiles } from './connectionProfileLabels'
+import {
+  addressHint,
+  blankToNull,
+  connectorDefaults,
+  draftFrom,
+  ENDPOINT_FIELDS,
+  endpointError,
+  ownershipsFor,
+  SECRET_ENDPOINTS,
+  WITH_REGISTRATION,
+  WITH_SCOPES,
+  type Draft,
+} from './connectionProfileDraft'
 import ProfileChangePreview from './ProfileChangePreview'
+import ProfileDefaultsFields from './ProfileDefaultsFields'
+import ProfileRedirectNotice from './ProfileRedirectNotice'
+import ProfileRegistrationFields from './ProfileRegistrationFields'
 import ServiceAccountKeyField from './ServiceAccountKeyField'
 import SourceTypeSelect from './SourceTypeSelect'
 import { reachesLibraries as changeReachesLibraries } from './profileChange'
 import FormDialog from '@/shared/ui/dialog/FormDialog'
 import LoadingState from '@/shared/ui/states/LoadingState'
 import { errorMessage } from '@/shared/utils/errorMessage'
-
-const WITH_REGISTRATION: ConnectionAuthMethod[] = [
-  'OAUTH',
-  'CLIENT_CREDENTIALS',
-  'SERVICE_ACCOUNT_KEY',
-]
-const WITH_SCOPES: ConnectionAuthMethod[] = ['OAUTH', 'CLIENT_CREDENTIALS']
-
-interface Draft {
-  name: string
-  serverUrl: string
-  authMethod: ConnectionAuthMethod | ''
-  ownership: ConnectionOwnership
-  clientId: string
-  tenant: string
-  scopes: string
-  authorizationEndpoint: string
-  tokenEndpoint: string
-  revocationEndpoint: string
-  clientSecretExpiresOn: string
-  /** One entry per declared profile default; an empty string sets nothing. */
-  defaults: Record<string, string>
-}
-
-function draftFrom(profile: ConnectionProfileResponse | null): Draft {
-  return {
-    name: profile?.name ?? '',
-    serverUrl: profile?.serverUrl ?? '',
-    authMethod: profile?.authMethod ?? '',
-    ownership: profile?.ownership ?? 'LIBRARY',
-    clientId: profile?.clientId ?? '',
-    tenant: profile?.tenant ?? '',
-    scopes: profile?.scopes ?? '',
-    authorizationEndpoint: profile?.authorizationEndpoint ?? '',
-    tokenEndpoint: profile?.tokenEndpoint ?? '',
-    revocationEndpoint: profile?.revocationEndpoint ?? '',
-    clientSecretExpiresOn: profile?.clientSecretExpiresOn ?? '',
-    defaults: Object.fromEntries(
-      Object.entries(profile?.connectorSettings ?? {}).map(([key, value]) => [
-        key,
-        value === null || value === undefined ? '' : String(value),
-      ]),
-    ),
-  }
-}
-
-function blankToNull(value: string): string | null {
-  const trimmed = value.trim()
-  return trimmed === '' ? null : trimmed
-}
-
-/** The declared defaults the draft sets, typed by kind; `null` when it sets none. */
-function connectorDefaults(
-  keys: ProfileDefaultKey[],
-  values: Record<string, string>,
-): Record<string, string | boolean> | null {
-  const result: Record<string, string | boolean> = {}
-  for (const key of keys) {
-    const value = (values[key.key] ?? '').trim()
-    if (value === '') continue
-    result[key.key] = key.kind === 'BOOLEAN' ? value === 'true' : value
-  }
-  return Object.keys(result).length === 0 ? null : result
-}
-
-/** The ownerships a profile choosing `signIn` may take; all of them while it is unknown. */
-function ownershipsFor(signIn: SourceTypeSignIn | undefined): ConnectionOwnership[] {
-  if (!signIn) return Object.keys(OWNERSHIP_LABELS) as ConnectionOwnership[]
-  const allowed: ConnectionOwnership[] = [...signIn.ownerships]
-  if (allowed.includes('LIBRARY') && allowed.includes('PERSON')) allowed.push('BOTH')
-  return allowed
-}
-
-function addressHint(schemes: string[]): string {
-  return `Beginnt mit ${schemes.map((scheme) => `${scheme}://`).join(' oder ')}. Das einzige Ziel der Zugangsdaten. Eine Änderung verwirft alle Geheimnisse des Zugangs.`
-}
-
-/** The endpoint fields a sign-in leaves to the profile, in the order of the form. */
-const ENDPOINT_FIELDS = [
-  {
-    key: 'authorizationEndpoint',
-    flag: 'authorization',
-    label: 'Autorisierungs-Endpunkt',
-    hint: 'Wohin opaa die Person zur Zustimmung schickt.',
-  },
-  {
-    key: 'tokenEndpoint',
-    flag: 'token',
-    label: 'Token-Endpunkt',
-    hint: 'Wo opaa Code und Refresh-Token gegen ein Zugriffstoken tauscht.',
-  },
-  {
-    key: 'revocationEndpoint',
-    flag: 'revocation',
-    label: 'Widerrufs-Endpunkt',
-    hint: 'Wo opaa ein Token beim Trennen widerruft (RFC 7009).',
-  },
-] as const
-
-/**
- * Why an entered endpoint cannot be saved; `null` while it can (or is still empty). The server
- * takes only https:// for every endpoint a profile names.
- */
-function endpointError(field: (typeof ENDPOINT_FIELDS)[number], value: string): string | null {
-  const entered = value.trim()
-  if (entered === '' || /^https:\/\//i.test(entered)) return null
-  return field.key === 'authorizationEndpoint'
-    ? `Der ${field.label} muss mit https:// beginnen: Dort meldet sich die Person an, und über http:// ließe sich die Seite unterwegs austauschen.`
-    : `Der ${field.label} muss mit https:// beginnen: Er erhält Tokens und das Client-Secret, die über http:// unverschlüsselt übertragen würden.`
-}
-
-/** The endpoints the client secret is sent to: a stored one never follows them to a new address. */
-const SECRET_ENDPOINTS = ['tokenEndpoint', 'revocationEndpoint'] as const
-
-const SECRET_ENDPOINT_LABELS = {
-  tokenEndpoint: 'Token-Endpunkt',
-  revocationEndpoint: 'Widerrufs-Endpunkt',
-} as const
-
-/** Why the stored secret is not kept: the endpoints that move. */
-function secretHint(moved: ReadonlyArray<(typeof SECRET_ENDPOINTS)[number]>): string {
-  const named = `Der ${moved.map((key) => SECRET_ENDPOINT_LABELS[key]).join(' und der ')}`
-  return `${named} ${moved.length > 1 ? 'ändern' : 'ändert'} sich. Das hinterlegte Secret wird nicht an eine neue Adresse gesendet: Bitte das Secret für den neuen Endpunkt eingeben.`
-}
 
 interface ConnectionProfileFormDialogProps {
   open: boolean
@@ -517,57 +404,18 @@ export default function ConnectionProfileFormDialog({
               />
             )}
             {usesRegistration && !usesKey && (
-              <>
-                <FormField
-                  label="Client-ID"
-                  required
-                  size="small"
-                  value={draft.clientId}
-                  onChange={(e) => setDraft({ ...draft, clientId: e.target.value })}
-                />
-                <FormField
-                  label="Client-Secret"
-                  type="password"
-                  size="small"
-                  autoComplete="new-password"
-                  required={secretMustFollow && !withoutSecret}
-                  disabled={sendsNoSecret}
-                  value={sendsNoSecret ? '' : secret}
-                  onChange={(e) => setSecret(e.target.value)}
-                  helperText={
-                    secretMustFollow
-                      ? secretHint(movedSecretEndpoints)
-                      : profile?.clientSecretSet
-                        ? 'Ein Secret ist hinterlegt. Leer lassen, um es zu behalten.'
-                        : 'Wird verschlüsselt gespeichert und nie wieder angezeigt.'
-                  }
-                />
-                {secretMustFollow && (
-                  <FormControlLabel
-                    control={
-                      <Checkbox
-                        checked={withoutSecret}
-                        onChange={(e) => setWithoutSecret(e.target.checked)}
-                      />
-                    }
-                    label="Ohne Client-Secret speichern (öffentlicher Client)"
-                  />
-                )}
-                <FormField
-                  label="Ablaufdatum des Secrets"
-                  type="date"
-                  size="small"
-                  value={draft.clientSecretExpiresOn}
-                  onChange={(e) => setDraft({ ...draft, clientSecretExpiresOn: e.target.value })}
-                  helperText="opaa warnt 14 Tage vorher."
-                />
-                <FormField
-                  label="Mandant"
-                  size="small"
-                  value={draft.tenant}
-                  onChange={(e) => setDraft({ ...draft, tenant: e.target.value })}
-                />
-              </>
+              <ProfileRegistrationFields
+                draft={draft}
+                onDraft={setDraft}
+                secret={secret}
+                onSecret={setSecret}
+                secretMustFollow={secretMustFollow}
+                movedSecretEndpoints={movedSecretEndpoints}
+                withoutSecret={withoutSecret}
+                onWithoutSecret={setWithoutSecret}
+                sendsNoSecret={sendsNoSecret}
+                clientSecretSet={profile?.clientSecretSet}
+              />
             )}
             {usesScopes && (
               <FormField
@@ -603,51 +451,17 @@ export default function ConnectionProfileFormDialog({
                 />
               )
             })}
-            {method === 'OAUTH' && redirect === 'failed' && (
-              <Alert severity="warning" data-testid="connection-profile-redirect-uri">
-                Die Rücksprungadresse ließ sich nicht laden. Sie lautet
-                {' {OPAA_PUBLIC_BASE_URL}/connections/callback'}.
-              </Alert>
-            )}
-            {method === 'OAUTH' && redirect !== undefined && redirect !== 'failed' && (
-              <>
-                {redirect.uri ? (
-                  <Typography
-                    variant="body2"
-                    sx={{ color: 'text.secondary', wordBreak: 'break-all' }}
-                    data-testid="connection-profile-redirect-uri"
-                  >
-                    Rücksprungadresse für die App-Registrierung beim Anbieter: {redirect.uri}
-                  </Typography>
-                ) : (
-                  <Alert severity="warning" data-testid="connection-profile-redirect-uri">
-                    Die öffentliche Adresse von opaa (OPAA_PUBLIC_BASE_URL) ist nicht gesetzt. Ohne
-                    sie gibt es keine Rücksprungadresse, und über diesen Zugang lässt sich kein
-                    Konto beim Anbieter verbinden. Zuständig ist der Betrieb der Installation.
-                  </Alert>
-                )}
-              </>
+            {method === 'OAUTH' && redirect !== undefined && (
+              <ProfileRedirectNotice redirect={redirect} />
             )}
             {defaultKeys.length > 0 && (
-              <>
-                <Typography variant="subtitle2" component="h3">
-                  Vorgaben für jede Bibliothek
-                </Typography>
-                <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-                  Optional. Eine Vorgabe gilt für jede Bibliothek auf diesem Zugang und ersetzt
-                  deren eigene Einstellung.
-                </Typography>
-                {defaultKeys.map((key) => (
-                  <DefaultField
-                    key={key.key}
-                    defaultKey={key}
-                    value={draft.defaults[key.key] ?? ''}
-                    onChange={(value) =>
-                      setDraft({ ...draft, defaults: { ...draft.defaults, [key.key]: value } })
-                    }
-                  />
-                ))}
-              </>
+              <ProfileDefaultsFields
+                defaultKeys={defaultKeys}
+                values={draft.defaults}
+                onChange={(key, value) =>
+                  setDraft({ ...draft, defaults: { ...draft.defaults, [key]: value } })
+                }
+              />
             )}
           </>
         )}
@@ -660,66 +474,5 @@ export default function ConnectionProfileFormDialog({
         )}
       </Stack>
     </FormDialog>
-  )
-}
-
-interface DefaultFieldProps {
-  defaultKey: ProfileDefaultKey
-  /** The value as text; `''` sets nothing, a yes/no is `'true'` or `'false'`. */
-  value: string
-  onChange: (value: string) => void
-}
-
-/** The options of a default chosen from a list: yes/no or the declared choices. */
-function optionsOf(defaultKey: ProfileDefaultKey): Array<{ value: string; label: string }> | null {
-  const kind: ProfileDefaultKind = defaultKey.kind
-  switch (kind) {
-    case 'TEXT':
-      return null
-    case 'BOOLEAN':
-      return [
-        { value: 'true', label: 'Ja' },
-        { value: 'false', label: 'Nein' },
-      ]
-    case 'CHOICE':
-      return defaultKey.choices.map((choice) => ({ value: choice, label: choice }))
-    default: {
-      const unknown: never = kind
-      throw new Error(`Unknown profile default kind ${String(unknown)}`)
-    }
-  }
-}
-
-/** One field per declared default: text, yes/no or a choice, each with "Keine Vorgabe". */
-function DefaultField({ defaultKey, value, onChange }: DefaultFieldProps) {
-  const options = optionsOf(defaultKey)
-  if (options === null) {
-    return (
-      <FormField
-        label={defaultKey.label}
-        size="small"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        helperText="Leer lassen, um nichts vorzugeben."
-      />
-    )
-  }
-  return (
-    <FormField
-      select
-      label={defaultKey.label}
-      size="small"
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-    >
-      <MenuItem value="">
-        <em>Keine Vorgabe</em>
-      </MenuItem>
-      {options.map((option) => (
-        <MenuItem key={option.value} value={option.value}>
-          {option.label}
-        </MenuItem>
-      ))}
-    </FormField>
   )
 }

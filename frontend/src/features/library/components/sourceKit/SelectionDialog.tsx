@@ -1,15 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Box from '@mui/material/Box'
-import Button from '@mui/material/Button'
 import Checkbox from '@mui/material/Checkbox'
-import IconButton from '@mui/material/IconButton'
 import TextField from '@mui/material/TextField'
-import Tooltip from '@mui/material/Tooltip'
 import Typography from '@mui/material/Typography'
-import ChevronRightIcon from '@mui/icons-material/ChevronRight'
-import CloseIcon from '@mui/icons-material/Close'
 import { confirmAction } from '@/shared/stores/confirmStore'
-import { fieldWidth, fontFamily, fontSize } from '@/shared/theme/tokens'
+import { fontSize } from '@/shared/theme/tokens'
 import { incompleteNote } from './incompleteNote'
 import { plainMessage } from '../sourceCore/plainMessage'
 import PathLabel from '../sourceCore/PathLabel'
@@ -26,6 +21,11 @@ import {
   type SelectionSource,
 } from './selection'
 import FormDialog from '@/shared/ui/dialog/FormDialog'
+import SelectionBreadcrumb from './SelectionBreadcrumb'
+import SelectionEntryRow from './SelectionEntryRow'
+import SelectionManualEntry from './SelectionManualEntry'
+import SelectionReview from './SelectionReview'
+import { crumbOf } from './selectionParts'
 import EmptyState from '@/shared/ui/states/EmptyState'
 import LoadError from '@/shared/ui/states/LoadError'
 import LoadingState from '@/shared/ui/states/LoadingState'
@@ -59,20 +59,6 @@ interface SelectionDialogProps {
   /** Opens with the field for typing an object by hand, e.g. after a refused listing. */
   startManual?: boolean
 }
-
-/** The level an entry opens; a placeholder name stays marked, so it is never stored. */
-function crumbOf(entry: { key: string; name: string; placeholder?: boolean }): Crumb {
-  return entry.placeholder
-    ? { key: entry.key, name: entry.name, placeholder: true }
-    : { key: entry.key, name: entry.name }
-}
-
-const ellipsis = {
-  overflow: 'hidden',
-  textOverflow: 'ellipsis',
-  whiteSpace: 'nowrap',
-  minWidth: 0,
-} as const
 
 /**
  * The one selection dialog of every source, like a file picker: breadcrumb, search within the
@@ -270,53 +256,11 @@ function SelectionDialogBody({
   }
 
   const body = reviewing ? (
-    <Box>
-      {draft.length === 0 ? (
-        <Typography sx={{ fontSize: fontSize.text, color: 'text.secondary', py: 2 }}>
-          {source.emptyMeans ?? `Noch keine ${source.noun[1]} ausgewählt.`}
-        </Typography>
-      ) : (
-        <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0 }} aria-label="Ausgewählt">
-          {draft.map((item) => (
-            <Box
-              component="li"
-              key={item.key}
-              sx={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 1,
-                py: 0.5,
-                borderBottom: 1,
-                borderColor: 'divider',
-              }}
-            >
-              <Tooltip disableInteractive title={pathLabel(item)} placement="bottom-start">
-                <Typography
-                  sx={{ ...ellipsis, flex: 1, fontSize: fontSize.text, color: 'text.primary' }}
-                >
-                  {item.name}
-                  {item.trail.length > 0 && (
-                    <Box component="span" sx={{ color: 'text.secondary' }}>
-                      {' · in '}
-                      {item.trail.map((crumb) => crumb.name).join(' / ')}
-                    </Box>
-                  )}
-                </Typography>
-              </Tooltip>
-              <Tooltip disableInteractive title="Entfernen">
-                <IconButton
-                  size="small"
-                  aria-label={`„${item.name}“ entfernen`}
-                  onClick={() => setDraft((prev) => prev.filter((other) => other.key !== item.key))}
-                >
-                  <CloseIcon fontSize="small" />
-                </IconButton>
-              </Tooltip>
-            </Box>
-          ))}
-        </Box>
-      )}
-    </Box>
+    <SelectionReview
+      draft={draft}
+      emptyText={source.emptyMeans ?? `Noch keine ${source.noun[1]} ausgewählt.`}
+      onRemove={(key) => setDraft((prev) => prev.filter((other) => other.key !== key))}
+    />
   ) : (
     <Box>
       {current?.result && incompleteNote(current.result) && (
@@ -434,85 +378,19 @@ function SelectionDialogBody({
           )}
           {entries.slice(0, shown).map((entry) => {
             const { checked, mixed } = rowState(entry.key)
-            const covered = coveringParent !== undefined
             return (
-              <Box
+              <SelectionEntryRow
                 key={entry.key}
-                sx={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 0.5,
-                  minHeight: 40,
-                  borderBottom: 1,
-                  borderColor: 'divider',
-                  '&:hover': { bgcolor: 'action.hover' },
+                entry={entry}
+                checked={checked}
+                mixed={mixed}
+                covered={coveringParent !== undefined}
+                onToggle={() => {
+                  setDraft((prev) => toggle(prev, entry, level))
+                  setApplyError(null)
                 }}
-              >
-                {entry.selectable ? (
-                  <Checkbox
-                    size="small"
-                    checked={checked || covered}
-                    indeterminate={!checked && !covered && mixed}
-                    disabled={covered || (Boolean(entry.blocked) && !checked)}
-                    title={entry.blocked}
-                    onChange={() => {
-                      setDraft((prev) => toggle(prev, entry, level))
-                      setApplyError(null)
-                    }}
-                    slotProps={{
-                      input: {
-                        'aria-label': entry.name,
-                        ...(!checked && !covered && mixed
-                          ? { 'aria-checked': 'mixed' as const }
-                          : {}),
-                      },
-                    }}
-                  />
-                ) : (
-                  <Box sx={{ width: 38, flexShrink: 0 }} />
-                )}
-                <Box sx={{ flex: 1, minWidth: 0, py: entry.blocked ? 0.5 : 0 }}>
-                  <Typography
-                    component={entry.openable && !entry.selectable ? 'button' : 'span'}
-                    {...(entry.openable && !entry.selectable ? { type: 'button' } : {})}
-                    aria-label={
-                      entry.openable && !entry.selectable ? `„${entry.name}“ öffnen` : undefined
-                    }
-                    onClick={
-                      entry.openable && !entry.selectable
-                        ? () => openLevel([...level, crumbOf(entry)])
-                        : undefined
-                    }
-                    sx={{
-                      ...ellipsis,
-                      display: 'block',
-                      width: '100%',
-                      fontSize: fontSize.text,
-                      textAlign: 'left',
-                      border: 0,
-                      bgcolor: 'transparent',
-                      color: 'text.primary',
-                      p: 0,
-                      font: 'inherit',
-                      cursor: entry.openable && !entry.selectable ? 'pointer' : 'default',
-                    }}
-                  >
-                    <PathLabel path={entry.name} />
-                  </Typography>
-                </Box>
-                {/* One tab stop per entry: where the name opens, the chevron is a pointer target. */}
-                {entry.openable && (
-                  <Tooltip disableInteractive title="Öffnen">
-                    <IconButton
-                      aria-label={`„${entry.name}“ öffnen`}
-                      {...(!entry.selectable ? { tabIndex: -1, 'aria-hidden': true } : {})}
-                      onClick={() => openLevel([...level, crumbOf(entry)])}
-                    >
-                      <ChevronRightIcon />
-                    </IconButton>
-                  </Tooltip>
-                )}
-              </Box>
+                onOpen={() => openLevel([...level, crumbOf(entry)])}
+              />
             )
           })}
           {entries.length > shown && (
@@ -526,48 +404,15 @@ function SelectionDialogBody({
         </Box>
       )}
       {source.manual && (source.manual.kind === 'add' || level.length === 0) && (
-        <Box sx={{ mt: 2 }}>
-          {!manualOpen ? (
-            <TextAction onClick={() => setManualOpen(true)}>Von Hand eintragen …</TextAction>
-          ) : (
-            <Box>
-              <Typography
-                component="label"
-                htmlFor="selection-manual"
-                sx={{
-                  display: 'block',
-                  fontSize: fontSize.meta,
-                  color: 'text.secondary',
-                  mb: '5px',
-                }}
-              >
-                {source.manual.label}
-              </Typography>
-              <Box sx={{ display: 'flex', gap: 1, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-                <TextField
-                  id="selection-manual"
-                  size="small"
-                  value={manualText}
-                  placeholder={source.manual.placeholder}
-                  onChange={(e) => setManualText(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      e.preventDefault()
-                      void addManual()
-                    }
-                  }}
-                  error={manualError !== null}
-                  helperText={manualError}
-                  sx={{ flex: '1 1 220px' }}
-                  slotProps={{ htmlInput: { sx: { fontFamily: fontFamily.mono } } }}
-                />
-                <Button variant="outlined" onClick={() => void addManual()}>
-                  {source.manual.kind === 'open' ? 'Öffnen' : 'Hinzufügen'}
-                </Button>
-              </Box>
-            </Box>
-          )}
-        </Box>
+        <SelectionManualEntry
+          manual={source.manual}
+          open={manualOpen}
+          onOpen={() => setManualOpen(true)}
+          text={manualText}
+          onText={setManualText}
+          error={manualError}
+          onAdd={() => void addManual()}
+        />
       )}
     </Box>
   )
@@ -579,52 +424,7 @@ function SelectionDialogBody({
           Ausgewählt über alle Ebenen
         </Typography>
       ) : (
-        <Box
-          component="nav"
-          aria-label="Ebenen"
-          sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 0.5, mb: 1 }}
-        >
-          {[{ key: '', name: source.rootLabel }, ...level].map((crumb, i, all) => {
-            const last = i === all.length - 1
-            return (
-              <Box
-                key={crumb.key || 'root'}
-                sx={{ display: 'flex', alignItems: 'center', minWidth: 0, maxWidth: '100%' }}
-              >
-                {i > 0 && (
-                  <Typography aria-hidden sx={{ color: 'text.secondary', px: 0.5 }}>
-                    /
-                  </Typography>
-                )}
-                <Tooltip disableInteractive title={crumb.name} enterDelay={600}>
-                  {last ? (
-                    <Typography
-                      aria-current="location"
-                      sx={{
-                        ...ellipsis,
-                        fontSize: fontSize.text,
-                        fontWeight: 600,
-                        maxWidth: { xs: fieldWidth.short, sm: fieldWidth.medium },
-                      }}
-                    >
-                      {crumb.name}
-                    </Typography>
-                  ) : (
-                    <Button
-                      size="small"
-                      onClick={() => openLevel(level.slice(0, i))}
-                      sx={{ minWidth: 0, px: 0.5, maxWidth: fieldWidth.short }}
-                    >
-                      <Box component="span" sx={ellipsis}>
-                        {crumb.name}
-                      </Box>
-                    </Button>
-                  )}
-                </Tooltip>
-              </Box>
-            )
-          })}
-        </Box>
+        <SelectionBreadcrumb rootLabel={source.rootLabel} level={level} onOpenLevel={openLevel} />
       )}
       {!reviewing && showSearch && (
         <TextField

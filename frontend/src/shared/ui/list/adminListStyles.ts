@@ -46,3 +46,10 @@ export const definitionListSx = {
   '& dt': { fontSize: fontSize.meta, color: 'text.secondary', pt: '1px' },
   '& dd': { m: 0, fontSize: fontSize.text, minWidth: 0, overflowWrap: 'anywhere' },
 } as const
+
+/** One line, cut off with an ellipsis. */
+export const ellipsisSx = {
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
+  whiteSpace: 'nowrap',
+} as const
