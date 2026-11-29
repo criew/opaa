@@ -1,6 +1,9 @@
 package io.opaa.query.absence;
 
+import io.opaa.indexing.chunk.FullTextIdentifiers;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -13,12 +16,28 @@ import java.util.regex.Pattern;
  * 34}, uppercase names of six letters or more) and content words outside a fixed filler list. A
  * passage {@link #matches} with one identifier or, without any, at least two content words (all
  * when fewer); content words of five or more characters match by stem, everything else only as a
- * whole token.
+ * whole token. A passage also matches when it shares a lexeme of {@link FullTextIdentifiers} with
+ * the question, the lexemes the search builds, so every spelling the search finds ({@code AB08},
+ * {@code AB-08}, {@code AB 08}) counts. A lexeme no identifier spells joins the search in the
+ * question's own spelling ({@code spellings}), never the matching by token.
+ *
+ * @param lexemes the question's {@link FullTextIdentifiers} lexemes, without field names
+ * @param spellings runs of the question that spell lexemes none of {@code identifiers} spells
  */
-public record QuestionKeyTerms(List<String> identifiers, List<String> words) {
+public record QuestionKeyTerms(
+    List<String> identifiers, List<String> words, List<String> lexemes, List<String> spellings) {
 
   static final int MAX_IDENTIFIERS = 6;
   static final int MAX_WORDS = 8;
+
+  /** Most whitespace-separated tokens one spelling may take ({@code §§ 1, 2, 3, 4 BauGB}). */
+  static final int MAX_SPELLING_TOKENS = 8;
+
+  private static final Pattern WHITESPACE = Pattern.compile("[\\s\\p{Z}]+");
+
+  private static final Pattern DIGIT_OR_AT = Pattern.compile("[\\p{N}@]");
+
+  private static final Pattern TRAILING_PUNCTUATION = Pattern.compile("[?!.,;:)\"'»«]+$");
 
   /** Longest question read; a real question stays far below, a longer one is cut. */
   static final int MAX_QUESTION_CHARS = 4000;
@@ -189,7 +208,7 @@ public record QuestionKeyTerms(List<String> identifiers, List<String> words) {
   /** The key terms of {@code question}; empty lists for a question without any. */
   public static QuestionKeyTerms of(String question) {
     if (question == null || question.isBlank()) {
-      return new QuestionKeyTerms(List.of(), List.of());
+      return new QuestionKeyTerms(List.of(), List.of(), List.of(), List.of());
     }
     if (question.length() > MAX_QUESTION_CHARS) {
       question = question.substring(0, MAX_QUESTION_CHARS);
@@ -225,19 +244,95 @@ public record QuestionKeyTerms(List<String> identifiers, List<String> words) {
         words.add(lower);
       }
     }
+    List<String> kept = identifiers.stream().limit(MAX_IDENTIFIERS).toList();
+    List<String> lexemes = structuralLexemes(question);
     return new QuestionKeyTerms(
-        identifiers.stream().limit(MAX_IDENTIFIERS).toList(),
-        words.stream().limit(MAX_WORDS).toList());
+        kept,
+        words.stream().limit(MAX_WORDS).toList(),
+        lexemes,
+        spellingsOfUnseenLexemes(question, lexemes, kept));
+  }
+
+  /** The lexemes of {@code text} that name a reference, file number, address or code. */
+  private static List<String> structuralLexemes(String text) {
+    return FullTextIdentifiers.extract(text).stream()
+        .filter(lexeme -> !FullTextIdentifiers.isFieldName(lexeme))
+        .toList();
+  }
+
+  /**
+   * Runs of the question's tokens, left to right, each starting at the latest token and ending at
+   * the earliest that still spell the most lexemes none of {@code identifiers} or an earlier run
+   * spells. Only runs with a digit or an {@code @} are read, so ordinary words cost nothing.
+   */
+  private static List<String> spellingsOfUnseenLexemes(
+      String question, List<String> lexemes, List<String> identifiers) {
+    Set<String> unseen = new LinkedHashSet<>(lexemes);
+    unseen.removeAll(FullTextIdentifiers.extract(String.join(" ", identifiers)));
+    List<String> spellings = new ArrayList<>();
+    List<String> tokens = Arrays.asList(WHITESPACE.split(question.strip()));
+    int start = 0;
+    while (!unseen.isEmpty() && start < tokens.size() && spellings.size() < MAX_IDENTIFIERS) {
+      Run run = bestRun(tokens, start, unseen);
+      if (run == null) {
+        start++;
+        continue;
+      }
+      int trimmed = run.start();
+      while (trimmed + 1 < run.end()
+          && spelled(tokens, trimmed + 1, run.end(), unseen).containsAll(run.lexemes())) {
+        trimmed++;
+      }
+      if (trimmed > run.start()) {
+        run = bestRun(tokens, trimmed, unseen);
+      }
+      spellings.add(run.spelling());
+      run.lexemes().forEach(unseen::remove);
+      start = run.end();
+    }
+    return List.copyOf(spellings);
+  }
+
+  /** The tokens {@code start} to {@code end}, without trailing punctuation, and what they spell. */
+  private record Run(int start, int end, String spelling, List<String> lexemes) {}
+
+  /** The shortest run from {@code start} spelling the most {@code unseen} lexemes, or none. */
+  private static Run bestRun(List<String> tokens, int start, Set<String> unseen) {
+    Run best = null;
+    for (int end = start + 1; end <= start + MAX_SPELLING_TOKENS && end <= tokens.size(); end++) {
+      List<String> spelled = spelled(tokens, start, end, unseen);
+      if (!spelled.isEmpty() && (best == null || spelled.size() > best.lexemes().size())) {
+        best = new Run(start, end, spelling(tokens, start, end), spelled);
+      }
+    }
+    return best;
+  }
+
+  private static List<String> spelled(List<String> tokens, int start, int end, Set<String> unseen) {
+    String run = String.join(" ", tokens.subList(start, end));
+    if (!DIGIT_OR_AT.matcher(run).find()) {
+      return List.of();
+    }
+    return FullTextIdentifiers.extract(spelling(tokens, start, end)).stream()
+        .filter(unseen::contains)
+        .toList();
+  }
+
+  private static String spelling(List<String> tokens, int start, int end) {
+    return TRAILING_PUNCTUATION
+        .matcher(String.join(" ", tokens.subList(start, end)))
+        .replaceAll("");
   }
 
   /** Whether the question carries nothing to search for. */
   public boolean isEmpty() {
-    return identifiers.isEmpty() && words.isEmpty();
+    return identifiers.isEmpty() && words.isEmpty() && lexemes.isEmpty();
   }
 
   /** The key terms as one search query, identifiers first. */
   public String searchQuery() {
     List<String> terms = new ArrayList<>(identifiers);
+    terms.addAll(spellings);
     terms.addAll(words);
     return String.join(" ", terms);
   }
@@ -248,12 +343,14 @@ public record QuestionKeyTerms(List<String> identifiers, List<String> words) {
       return false;
     }
     String normalized = normalize(text);
+    if (sharesALexeme(text)) {
+      return true;
+    }
     if (!identifiers.isEmpty()) {
-      return identifiers.stream()
-          .anyMatch(identifier -> containsToken(normalized, normalize(identifier)));
+      return namesAnIdentifier(normalized);
     }
     long found = words.stream().filter(word -> containsWord(normalized, word)).count();
-    return found >= Math.min(2, words.size());
+    return !words.isEmpty() && found >= Math.min(2, words.size());
   }
 
   /** Whether {@code sentence} names any of the key terms at all: one identifier or one word. */
@@ -262,9 +359,22 @@ public record QuestionKeyTerms(List<String> identifiers, List<String> words) {
       return false;
     }
     String normalized = normalize(sentence);
+    return namesAnIdentifier(normalized)
+        || words.stream().anyMatch(word -> containsWord(normalized, word))
+        || sharesALexeme(sentence);
+  }
+
+  private boolean namesAnIdentifier(String normalized) {
     return identifiers.stream()
-            .anyMatch(identifier -> containsToken(normalized, normalize(identifier)))
-        || words.stream().anyMatch(word -> containsWord(normalized, word));
+        .anyMatch(identifier -> containsToken(normalized, normalize(identifier)));
+  }
+
+  private boolean sharesALexeme(String text) {
+    if (lexemes.isEmpty()) {
+      return false;
+    }
+    Set<String> found = new HashSet<>(FullTextIdentifiers.extract(text));
+    return lexemes.stream().anyMatch(found::contains);
   }
 
   private static boolean isIdentifier(String token) {

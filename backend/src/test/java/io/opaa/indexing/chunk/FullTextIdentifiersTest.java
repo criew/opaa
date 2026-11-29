@@ -615,4 +615,11 @@ class FullTextIdentifiersTest {
         .filter(lexeme -> lexeme.startsWith("xkz"))
         .toList();
   }
+
+  @Test
+  void onlyLexemesOfFieldNamesCountAsFieldNames() {
+    assertThat(FullTextIdentifiers.extract("BELEG_NR nach § 34 für AB-08"))
+        .filteredOn(FullTextIdentifiers::isFieldName)
+        .containsExactly("xfldbelegnr");
+  }
 }
