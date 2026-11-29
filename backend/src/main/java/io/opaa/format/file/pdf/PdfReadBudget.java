@@ -22,6 +22,7 @@ import javax.imageio.ImageReader;
 import javax.imageio.ImageTypeSpecifier;
 import javax.imageio.stream.ImageInputStream;
 import javax.imageio.stream.MemoryCacheImageInputStream;
+import org.apache.pdfbox.contentstream.operator.Operator;
 import org.apache.pdfbox.cos.COSArray;
 import org.apache.pdfbox.cos.COSBase;
 import org.apache.pdfbox.cos.COSDictionary;
@@ -37,7 +38,8 @@ import org.apache.pdfbox.pdmodel.common.PDStream;
  * operators (array elements count), decoded content bytes (forms per {@code Do}), wall-clock time,
  * per-stream decode size (measured before PDFBox), glyphs per page ({@link #MAX_PAGE_GLYPHS}),
  * failed operators and loaded objects; images via {@link #requireImage}. Not thread-safe: one
- * budget per read or rendered page.
+ * budget per read or rendered page; the pages of one rendering share their failed operators ({@link
+ * #forPage}).
  */
 final class PdfReadBudget {
 
@@ -83,7 +85,6 @@ final class PdfReadBudget {
   private final long maxStreamBytes;
   private final long maxSeconds;
   private final long maxObjects;
-  private final long maxBrokenOperators;
   private final long maxNanos;
   private long deadline;
   private final Map<COSStream, Long> decodedLengths = new IdentityHashMap<>();
@@ -92,7 +93,7 @@ final class PdfReadBudget {
       Collections.newSetFromMap(new IdentityHashMap<>());
   private long usedCharacters;
   private long operators;
-  private long brokenOperators;
+  private final PdfBrokenOperators brokenOperators;
   private long contentBytes;
   private long objects;
 
@@ -104,13 +105,31 @@ final class PdfReadBudget {
       long maxSeconds,
       long maxObjects,
       long maxBrokenOperators) {
+    this(
+        maxCharacters,
+        maxOperators,
+        maxContentBytes,
+        maxStreamBytes,
+        maxSeconds,
+        maxObjects,
+        new PdfBrokenOperators(maxBrokenOperators));
+  }
+
+  private PdfReadBudget(
+      long maxCharacters,
+      long maxOperators,
+      long maxContentBytes,
+      long maxStreamBytes,
+      long maxSeconds,
+      long maxObjects,
+      PdfBrokenOperators brokenOperators) {
     this.maxCharacters = maxCharacters;
     this.maxOperators = maxOperators;
     this.maxContentBytes = maxContentBytes;
     this.maxStreamBytes = maxStreamBytes;
     this.maxSeconds = maxSeconds;
     this.maxObjects = maxObjects;
-    this.maxBrokenOperators = maxBrokenOperators;
+    this.brokenOperators = brokenOperators;
     // capped so the difference in requireTime() cannot overflow
     this.maxNanos = Math.min(TimeUnit.SECONDS.toNanos(maxSeconds), Long.MAX_VALUE / 4);
     this.deadline = System.nanoTime() + maxNanos;
@@ -136,6 +155,22 @@ final class PdfReadBudget {
         Long.MAX_VALUE,
         Long.MAX_VALUE,
         Long.MAX_VALUE);
+  }
+
+  /**
+   * A fresh budget with the same limits for one page of a rendering; its failed operators count
+   * together with this budget's, so their limit and {@link #reportBrokenOperators} cover the whole
+   * document.
+   */
+  PdfReadBudget forPage() {
+    return new PdfReadBudget(
+        maxCharacters,
+        maxOperators,
+        maxContentBytes,
+        maxStreamBytes,
+        maxSeconds,
+        maxObjects,
+        brokenOperators);
   }
 
   /** Throws when {@code pageGlyphs} more characters would exceed the budget. */
@@ -188,16 +223,20 @@ final class PdfReadBudget {
 
   /**
    * Counts one operator PDFBox failed to process, in the pass that met it: a page read in two
-   * passes counts each of its broken operators twice. Throws once the document's count, over all
-   * pages and passes, exceeds its limit.
+   * passes counts each of its broken operators twice. Replaces {@code
+   * PDFStreamEngine#operatorException}: throws once the document's count, over all pages and
+   * passes, exceeds its limit, rethrows {@code e} where PDFBox would, and skips the operator
+   * without logging it otherwise ({@link PdfBrokenOperators}).
    */
-  void countBrokenOperator() {
-    if (++brokenOperators > maxBrokenOperators) {
-      throw new ParserLimitExceededException(
-          "PDF content exceeds the configured limit of "
-              + maxBrokenOperators
-              + " broken operators");
-    }
+  void operatorFailed(Operator operator, IOException e) throws IOException {
+    brokenOperators.failed(operator, e);
+  }
+
+  /**
+   * Logs once how many operators failed; to be called when the document's read or rendering ends.
+   */
+  void reportBrokenOperators() {
+    brokenOperators.report();
   }
 
   /**

@@ -236,8 +236,7 @@ final class PdfPageRenderer {
     @Override
     protected void operatorException(Operator operator, List<COSBase> operands, IOException e)
         throws IOException {
-      budget.countBrokenOperator();
-      super.operatorException(operator, operands, e);
+      budget.operatorFailed(operator, e);
     }
 
     @Override

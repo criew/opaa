@@ -13,7 +13,8 @@ import org.apache.pdfbox.pdmodel.PDDocument;
  * Page count and page images of a PDF for text recognition, read under the same limits as {@link
  * PdfDocumentFormat}. An image exists only in memory for the call that sends it; nothing is written
  * to disk. Each page is rendered under a read budget of its own and the limits of {@link
- * PdfPageRenderer}, so its raster, its images and its rendering time stay bounded.
+ * PdfPageRenderer}, so its raster, its images and its rendering time stay bounded; only the broken
+ * operators count over the whole document, as when its text is read.
  */
 public final class PdfPages {
 
@@ -74,17 +75,20 @@ public final class PdfPages {
       for (int index = 0; index < pages; index++) {
         // PDFBox resolves objects as it renders, charged to the loading budget
         loading.restartClock();
-        byte[] png = renderPage(renderer, index);
+        byte[] png = renderPage(renderer, index, loading.forPage());
         consumer.accept(index + 1, png);
       }
+    } finally {
+      loading.reportBrokenOperators();
     }
   }
 
-  /** Page {@code index} as PNG, under a budget that starts with this page. */
-  private byte[] renderPage(PdfPageRenderer renderer, int index) throws IOException {
+  /** Page {@code index} as PNG, under {@code budget}, which starts with this page. */
+  private static byte[] renderPage(PdfPageRenderer renderer, int index, PdfReadBudget budget)
+      throws IOException {
     BufferedImage image;
     try {
-      image = renderer.render(index, RENDER_DPI, PdfReadBudget.of(limits));
+      image = renderer.render(index, RENDER_DPI, budget);
     } catch (ParserLimitExceededException | StackOverflowError e) {
       throw new PageOverLimitException(index + 1, e);
     } catch (RuntimeException e) {

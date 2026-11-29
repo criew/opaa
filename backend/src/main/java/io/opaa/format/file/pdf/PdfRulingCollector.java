@@ -98,12 +98,11 @@ final class PdfRulingCollector extends PDFGraphicsStreamEngine {
     super.processOperator(operator, operands);
   }
 
-  /** Counts an operator PDFBox failed on against the budget before PDFBox handles the failure. */
+  /** Counts an operator PDFBox failed on against the budget, which handles it in PDFBox's place. */
   @Override
   protected void operatorException(Operator operator, List<COSBase> operands, IOException e)
       throws IOException {
-    budget.countBrokenOperator();
-    super.operatorException(operator, operands, e);
+    budget.operatorFailed(operator, e);
   }
 
   @Override
