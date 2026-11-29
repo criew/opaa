@@ -206,11 +206,13 @@ steht im Protokoll ({{faktenblatt:protokollereignisse#agent-settings-changed}}).
   aus der Systemverwaltung, die die Agenten eingeschaltet hat, und lässt sich wie jeder Agent
   ändern, einschränken oder löschen; ein gelöschter kommt nicht zurück.
 - **Was ein Agent liest:** nie mehr als die Person, die ihn aufruft.
-- **Entwurfscharakter:** Jede Antwort eines Agenten und jede Datei daraus trägt „KI-generierter
-  Entwurf, nicht geprüft“ mit dem Fassungsstempel: Agent und Fassung, durchsuchbare Bibliotheken,
-  Vorlagen und Modell. Den Stempel sieht nur die Person an ihrer Antwort und in ihrer
-  Selbstauskunft. Eine Datei zeigt in der Fußzeile die Kennzeichnung mit Agent und Fassung und
-  nimmt den vollständigen Stempel in ihren Dokumenteigenschaften beim Weitergeben mit ([Agentenergebnis prüfen](../../handbuch/benutzer/agentenergebnis-pruefen.md)).
+- **Entwurfscharakter:** Jede Antwort eines Agenten trägt „KI-generierter Entwurf, nicht geprüft“
+  mit dem Fassungsstempel: Agent und Fassung, durchsuchbare Bibliotheken, Vorlagen und Modell. Den
+  Stempel sieht nur die Person an ihrer Antwort und in ihrer Selbstauskunft. Eine Datei nach
+  Vorlage zeigt in der Fußzeile die kurze Zeile mit dem Agenten und nimmt den vollständigen Stempel
+  in ihren Dokumenteigenschaften beim Weitergeben mit; Dateien, die ein Agent mit eigenem Code
+  erzeugt, tragen ihn nur an der Antwort, an der sie hängen
+  ([Agentenergebnis prüfen](../../handbuch/benutzer/agentenergebnis-pruefen.md)).
 - **Keine Nutzungserhebung je Person:** Die Nutzung je Person, je Space und je angelegtem Agenten
   wird nicht erhoben; die Betriebsmetriken zählen Agentenläufe nur installationsweit: Ergebnis,
   Laufdauer und nicht belegbare Quellenangaben, getrennt nach mitgeliefertem und angelegten

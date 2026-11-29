@@ -174,13 +174,15 @@ aiFunctions:
     interactsWithPersons: true
     assessesPersons: false
     labelling: >-
-      Wie die Chat-Antwort; zusätzlich nennt die Frage den gewählten Agenten, die Antwort zeigt die
-      Schritte des Laufs und trägt die Entwurfskennzeichnung „KI-generierter Entwurf, nicht
-      geprüft“ mit dem Fassungsstempel (Agent und Fassung, durchsuchbare Bibliotheken, ausgefüllte
-      Vorlagen, Modell); eine kopierte oder exportierte Antwort trägt die Kennzeichnung mit Agent
-      und Fassung. Eine Ergebnisdatei zeigt die Kennzeichnung mit Agent und Fassung in jeder
-      Fußzeile; den vollständigen Stempel mit Bibliotheken und Modell trägt sie nur in ihren
-      Dokumenteigenschaften
+      Wie die Chat-Antwort; zusätzlich nennt die Frage den gewählten Agenten, und die Antwort zeigt
+      die Schritte des Laufs und den Fassungsstempel (Agent und Fassung, durchsuchbare
+      Bibliotheken, ausgefüllte Vorlagen, Modell). Sichtbar steht an der Antwort „Entwurf“ mit der
+      Fassung; aufgeklappt und als zugängliche Bezeichnung lautet die Kennzeichnung „KI-generierter
+      Entwurf, nicht geprüft“. Eine kopierte oder exportierte Antwort trägt diese Kennzeichnung mit
+      Agent und Fassung. Eine Datei nach Vorlage zeigt sie mit Agent und Fassung in jeder
+      Fußzeile und trägt den vollständigen Stempel mit Bibliotheken und Modell in ihren
+      Dokumenteigenschaften; Dateien, die der Agent mit eigenem Code erzeugt, tragen den Stempel
+      nur an der Antwort, an der sie hängen
     prompts: [agent-run, agent-research]
   - id: speech-transcription
     purpose: Wandelt eine Sprachaufnahme der Person in Text für die Eingabe um (Diktat)

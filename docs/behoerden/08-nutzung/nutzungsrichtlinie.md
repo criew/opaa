@@ -72,10 +72,10 @@ sind Sie verantwortlich.
 - „Beleg nicht bestätigt“: Erst im Original prüfen, dann verwenden.
 - Keine Fußnote: Die Aussage ist nicht belegt.
 - „Stand vom …“: Die Quelle war beim Antworten nicht aktuell.
-- „In den Dokumenten nicht enthalten“: [Name der Installation] sucht nach einer solchen Antwort
-  in der Voreinstellung noch einmal selbst und antwortet neu, wenn es passende Stellen findet.
-  Bleibt die Fehlanzeige stehen, tragen die durchsuchten Bibliotheken nichts dazu bei; das heißt
-  nicht, dass es das Gefragte nicht gibt
+- Sagt eine Antwort, etwas sei nicht enthalten: [Name der Installation] sucht danach, sofern nicht
+  abgeschaltet, noch einmal selbst und antwortet neu, wenn es passende Stellen findet. Bleibt die
+  Fehlanzeige stehen, hat die Suche nichts Passendes gefunden; das heißt nicht, dass es in den
+  Bibliotheken nicht vorkommt. Im Zweifel selbst nachsehen
   ([Wie die Suche arbeitet](../../handbuch/referenz/wie-die-suche-arbeitet.md#die-antwort)).
 - Eine Antwort ersetzt keine Rechtsprüfung, keine Mitzeichnung und keine Entscheidung. [Weitere
   Regeln, etwa zu Bescheiden oder Auskünften an Bürgerinnen und Bürger.]
