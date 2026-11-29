@@ -74,8 +74,8 @@ sind Sie verantwortlich.
 - „Stand vom …“: Die Quelle war beim Antworten nicht aktuell.
 - Sagt eine Antwort, etwas sei nicht enthalten: [Name der Installation] sucht danach, sofern nicht
   abgeschaltet, noch einmal selbst und antwortet neu, wenn es passende Stellen findet. Bleibt die
-  Fehlanzeige stehen, hat die Suche nichts Passendes gefunden; das heißt nicht, dass es in den
-  Bibliotheken nicht vorkommt. Im Zweifel selbst nachsehen
+  Fehlanzeige stehen, ist das kein Beleg dafür, dass es in den Bibliotheken nicht vorkommt; im
+  Zweifel selbst nachsehen
   ([Wie die Suche arbeitet](../../handbuch/referenz/wie-die-suche-arbeitet.md#die-antwort)).
 - Eine Antwort ersetzt keine Rechtsprüfung, keine Mitzeichnung und keine Entscheidung. [Weitere
   Regeln, etwa zu Bescheiden oder Auskünften an Bürgerinnen und Bürger.]
