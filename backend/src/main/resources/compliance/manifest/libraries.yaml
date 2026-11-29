@@ -341,7 +341,6 @@ nonPersonalTables:
     - tool_capability_basis
     - tool_capability_assessed_at
     - tool_capability_measurement_run
-  llm_model_seed_marker: [id, seeded_at]
   llm_tool_checks:
     - id
     - model_id

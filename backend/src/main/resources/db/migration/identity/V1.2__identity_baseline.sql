@@ -94,15 +94,6 @@ CREATE TABLE audit_actor_pseudonyms (
     created_at timestamp with time zone DEFAULT now() NOT NULL
 );
 
-CREATE TABLE audit_incident_scope_case_counts (
-    organization_id uuid NOT NULL,
-    case_year integer NOT NULL,
-    purpose character varying(40) NOT NULL,
-    case_count integer NOT NULL,
-    CONSTRAINT chk_audit_incident_scope_case_counts_count CHECK ((case_count > 0)),
-    CONSTRAINT chk_audit_incident_scope_case_counts_purpose CHECK ((purpose IN ('SECURITY_INCIDENT', 'UNAUTHORIZED_ACCESS_SUSPICION', 'DATA_BREACH_INVESTIGATION', 'EXTERNAL_AUDIT_OR_INSPECTION')))
-);
-
 CREATE TABLE audit_incident_scope_grants (
     id uuid NOT NULL,
     organization_id uuid NOT NULL,
@@ -372,12 +363,6 @@ CREATE TABLE oidc_provider_removals (
     removed_at timestamp with time zone NOT NULL
 );
 
-CREATE TABLE oidc_provider_seed_marker (
-    id integer NOT NULL,
-    seeded_at timestamp with time zone NOT NULL,
-    CONSTRAINT chk_oidc_provider_seed_marker_singleton CHECK ((id = 1))
-);
-
 CREATE TABLE oidc_providers (
     id uuid NOT NULL,
     display_name character varying(120) NOT NULL,
@@ -463,9 +448,6 @@ ALTER TABLE ONLY admin_review_reminders
 ALTER TABLE ONLY audit_actor_pseudonyms
     ADD CONSTRAINT audit_actor_pseudonyms_pkey PRIMARY KEY (pseudonym_id);
 
-ALTER TABLE ONLY audit_incident_scope_case_counts
-    ADD CONSTRAINT audit_incident_scope_case_counts_pkey PRIMARY KEY (organization_id, case_year, purpose);
-
 ALTER TABLE ONLY audit_incident_scope_grants
     ADD CONSTRAINT audit_incident_scope_grants_pkey PRIMARY KEY (id);
 
@@ -513,9 +495,6 @@ ALTER TABLE ONLY notifications
 
 ALTER TABLE ONLY oidc_provider_removals
     ADD CONSTRAINT oidc_provider_removals_pkey PRIMARY KEY (issuer_uri_normalized);
-
-ALTER TABLE ONLY oidc_provider_seed_marker
-    ADD CONSTRAINT oidc_provider_seed_marker_pkey PRIMARY KEY (id);
 
 ALTER TABLE ONLY oidc_providers
     ADD CONSTRAINT oidc_providers_pkey PRIMARY KEY (id);
@@ -616,9 +595,6 @@ ALTER TABLE ONLY audit_actor_pseudonyms
 
 ALTER TABLE ONLY audit_actor_pseudonyms
     ADD CONSTRAINT fk_audit_actor_pseudonyms_user_organization FOREIGN KEY (user_id, organization_id) REFERENCES users(id, organization_id) ON DELETE CASCADE;
-
-ALTER TABLE ONLY audit_incident_scope_case_counts
-    ADD CONSTRAINT fk_audit_incident_scope_case_counts_organization FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY audit_incident_scope_grants
     ADD CONSTRAINT fk_audit_incident_scope_grants_approver_organization FOREIGN KEY (approved_by_user_id, organization_id) REFERENCES users(id, organization_id) ON DELETE SET NULL (approved_by_user_id);
