@@ -7553,7 +7553,14 @@ Vorbereitung des Datenbankverwalters übernimmt der Cluster bei seiner Anlage:</
 <p>Das Passwort gehört als <code>OPAA_DB_PASSWORD</code> in das Secret von opaa. Eine Verbindungs-URL mit mehreren
 Hosts setzt <code>OPAA_DB_URL</code> in <code>backend.extraEnv</code>; sie gilt dann für die Pods, den Migrations-Job und
 den wartenden Init-Container und ersetzt den URL aus <code>database.host</code>, <code>database.port</code>,
-<code>database.name</code> und <code>database.sslMode</code>.</p>
+<code>database.name</code> und <code>database.sslMode</code>. <code>sslmode</code> und <code>sslfactory</code> stehen deshalb in der URL
+selbst
+(<a href="datenbank.html#verschlüsselte-verbindung">Verschlüsselte Verbindung</a>):</p>
+<div class="highlight"><pre><span></span><code><span class="nt">backend</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">extraEnv</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">OPAA_DB_URL</span>
+<span class="w">      </span><span class="nt">value</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">jdbc:postgresql://db-1:5432,db-2:5432/opaa?targetServerType=primary&amp;connectTimeout=2&amp;prepareThreshold=0&amp;sslmode=verify-full&amp;sslfactory=org.postgresql.ssl.DefaultJavaSSLFactory</span>
+</code></pre></div>
 <p><strong>Erprobungsdatenbank.</strong> <code>evaluationDatabase.enabled</code> startet ein StatefulSet mit dem Image
 <code>pgvector/pgvector</code> und einem eigenen Volume. Konto, Datenbankname und Passwort kommen aus
 <code>database.username</code>, <code>database.name</code> und dem Secret. Sie ist für Erprobungen gedacht:</p>

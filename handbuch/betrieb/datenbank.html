@@ -3252,6 +3252,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#verschlüsselte-verbindung" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verschlüsselte Verbindung
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#eigenes-datenbankschema" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4377,6 +4388,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#verschlüsselte-verbindung" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verschlüsselte Verbindung
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#eigenes-datenbankschema" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4591,6 +4613,26 @@ PostgreSQL in diesem Fall verloren ginge:</p>
     Action:
     Install pgvector 0.8.0 or later on the database server - e.g. the image pgvector/pgvector or the package postgresql-&lt;version&gt;-pgvector - and start opaa again. See docs/handbuch/betrieb/datenbank.md, section "Voraussetzungen einer eigenen PostgreSQL".
 </code></pre></div>
+<h2 id="verschlüsselte-verbindung">Verschlüsselte Verbindung<a class="headerlink" href="#verschlüsselte-verbindung" title="Permanent link">&para;</a></h2>
+<p>Liegt die Datenbank außerhalb des Compose-Stapels oder des Clusters, soll sich opaa mit TLS
+verbinden und das Zertifikat des Servers prüfen; von sich aus tut es das nicht. Sonst kann jemand
+im Netz dazwischen die Verbindung übernehmen und Inhalte mitlesen oder verändern. Unter Kubernetes setzt das <code>database.sslMode: verify-full</code>
+(<a href="kubernetes.html#datenbank">Kubernetes</a>). Unter Docker Compose und mit einer eigenen
+Verbindungs-URL gehören die Parameter selbst in <code>OPAA_DB_URL</code>, nach <code>prepareThreshold=0</code>:</p>
+<div class="highlight"><pre><span></span><code>OPAA_DB_URL=jdbc:postgresql://postgres.example.org:5432/opaa?prepareThreshold=0&amp;sslmode=verify-full&amp;sslfactory=org.postgresql.ssl.DefaultJavaSSLFactory
+</code></pre></div>
+<ul>
+<li><strong><code>sslmode=verify-full</code></strong> prüft Zertifikat und Hostname, <code>verify-ca</code> nur das Zertifikat. Ohne
+  <code>sslmode</code> gilt die Vorgabe des Treibers, <code>prefer</code>: verschlüsselt, wenn der Server es anbietet,
+  aber ungeprüft.</li>
+<li><strong><code>sslfactory=org.postgresql.ssl.DefaultJavaSSLFactory</code></strong> lässt den Treiber das Zertifikat gegen
+  den Truststore der Java-Laufzeit prüfen. Ohne den Wert sucht er die Datei
+  <code>~/.postgresql/root.crt</code>, die das Image nicht mitbringt, und die Verbindung scheitert.</li>
+<li><strong>Eine hauseigene Zertifizierungsstelle</strong> der Datenbank kommt in diesen Truststore: unter
+  Docker Compose wie unter <a href="docker-compose.html#eigene-interne-ca-ergänzen">Eigene interne CA ergänzen</a>,
+  unter Kubernetes über
+  <a href="kubernetes.html#eigene-zertifizierungsstelle">Eigene Zertifizierungsstelle</a>.</li>
+</ul>
 <h2 id="eigenes-datenbankschema">Eigenes Datenbankschema<a class="headerlink" href="#eigenes-datenbankschema" title="Permanent link">&para;</a></h2>
 <p>Ohne weitere Angabe legt opaa alles im Schema <code>public</code> an. Mit <code>OPAA_DB_SCHEMA</code> lässt sich ein
 anderes Schema wählen, etwa um opaa neben anderen Anwendungen in einer gemeinsam genutzten Datenbank
@@ -4681,7 +4723,7 @@ Umschaltung auf den neuen Primärserver zeigt.</p>
 </tr>
 <tr>
 <td>Verbindungs-URL mit mehreren Hosts</td>
-<td><code>jdbc:postgresql://db-1:5432,db-2:5432/opaa?targetServerType=primary&amp;connectTimeout=2&amp;prepareThreshold=0</code> in <code>OPAA_DB_URL</code></td>
+<td><code>jdbc:postgresql://db-1:5432,db-2:5432/opaa?targetServerType=primary&amp;connectTimeout=2&amp;prepareThreshold=0&amp;sslmode=verify-full&amp;sslfactory=org.postgresql.ssl.DefaultJavaSSLFactory</code> in <code>OPAA_DB_URL</code></td>
 <td>wenn es keine solche Adresse gibt; der Treiber probiert die Hosts der Reihe nach und bleibt bei dem, der Schreibzugriffe annimmt</td>
 </tr>
 </tbody>
@@ -4690,6 +4732,9 @@ Umschaltung auf den neuen Primärserver zeigt.</p>
 <li><strong>Ohne <code>targetServerType=primary</code></strong> nimmt der Treiber den ersten Host, der antwortet, auch eine
   Replik; jede schreibende Anfrage scheitert dann. Der Wert gehört in jede URL mit mehreren Hosts,
   <code>prepareThreshold=0</code> ebenso wie in jede andere.</li>
+<li><strong><code>sslmode</code> und <code>sslfactory</code></strong> stehen in der eigenen URL selbst, wie unter
+  <a href="#verschlüsselte-verbindung">Verschlüsselte Verbindung</a> beschrieben; ohne die beiden Werte
+  verbindet der Treiber, ohne das Zertifikat des Servers zu prüfen.</li>
 <li><strong><code>connectTimeout</code></strong> begrenzt, wie lange der Treiber auf einen Host wartet, bevor er den nächsten
   probiert; ohne den Wert wartet er zehn Sekunden. Ein alter Primärserver, der während einer
   geplanten Umschaltung keine Verbindung annimmt, verlängerte die längste Lücke ohne Antwort damit
