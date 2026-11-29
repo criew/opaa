@@ -301,12 +301,6 @@ CREATE TABLE library_metadata_schema_changes (
     CONSTRAINT chk_library_metadata_schema_changes_target CHECK (((target_value_id IS NULL) OR (((change_kind)::text = 'VALUE_REMAP'::text) AND (target_value_id <> value_id))))
 );
 
-CREATE TABLE llm_model_seed_marker (
-    id integer NOT NULL,
-    seeded_at timestamp with time zone NOT NULL,
-    CONSTRAINT chk_llm_model_seed_marker_singleton CHECK ((id = 1))
-);
-
 CREATE TABLE llm_models (
     id uuid NOT NULL,
     display_name character varying(120) NOT NULL,
@@ -468,9 +462,6 @@ ALTER TABLE ONLY library_metadata_fields
 
 ALTER TABLE ONLY library_metadata_schema_changes
     ADD CONSTRAINT library_metadata_schema_changes_pkey PRIMARY KEY (id);
-
-ALTER TABLE ONLY llm_model_seed_marker
-    ADD CONSTRAINT llm_model_seed_marker_pkey PRIMARY KEY (id);
 
 ALTER TABLE ONLY llm_models
     ADD CONSTRAINT llm_models_pkey PRIMARY KEY (id);

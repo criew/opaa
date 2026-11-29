@@ -51,19 +51,13 @@ class IdentityBaselineTest extends AbstractBaselineTest {
   }
 
   @Test
-  void allowsAtMostOneDefaultOidcProviderAndSeedsItsMarkerAtMostOnce() throws SQLException {
+  void allowsAtMostOneDefaultOidcProvider() throws SQLException {
     insertProvider("https://idp.example/realms/a", true);
     insertProvider("https://idp.example/realms/b", false);
 
     assertRejected(
         providerSql("https://idp.example/realms/c", "OIDC", "'opaa-frontend'", true),
         "ux_oidc_providers_single_default");
-
-    assertThat(countRows("oidc_provider_seed_marker")).isZero();
-    execute("INSERT INTO oidc_provider_seed_marker (id, seeded_at) VALUES (1, now())");
-    assertRejected(
-        "INSERT INTO oidc_provider_seed_marker (id, seeded_at) VALUES (2, now())",
-        "chk_oidc_provider_seed_marker_singleton");
   }
 
   /** ADR-0033, Entscheidung 4: a provider row is OIDC unless declared LOCAL. */

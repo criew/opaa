@@ -549,16 +549,6 @@ class KnowledgeBaselineTest extends AbstractBaselineTest {
     assertThat(longOf("SELECT nextval('embedding_generation_seq')")).isEqualTo(2);
   }
 
-  @Test
-  void llmModelSeedMarkerStartsEmptyAndAcceptsExactlyOneRow() throws SQLException {
-    assertThat(countRows("llm_model_seed_marker")).isZero();
-    execute("INSERT INTO llm_model_seed_marker (id, seeded_at) VALUES (1, now())");
-
-    assertRejected(
-        "INSERT INTO llm_model_seed_marker (id, seeded_at) VALUES (2, now())",
-        "chk_llm_model_seed_marker_singleton");
-  }
-
   // ---------------------------------------------------------------------------------------------
   // Helpers
   // ---------------------------------------------------------------------------------------------
