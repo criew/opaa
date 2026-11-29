@@ -907,7 +907,16 @@ database:
 Das Passwort gehört als `OPAA_DB_PASSWORD` in das Secret von opaa. Eine Verbindungs-URL mit mehreren
 Hosts setzt `OPAA_DB_URL` in `backend.extraEnv`; sie gilt dann für die Pods, den Migrations-Job und
 den wartenden Init-Container und ersetzt den URL aus `database.host`, `database.port`,
-`database.name` und `database.sslMode`.
+`database.name` und `database.sslMode`. `sslmode` und `sslfactory` stehen deshalb in der URL
+selbst
+([Verschlüsselte Verbindung](datenbank.md#verschlüsselte-verbindung)):
+
+```yaml
+backend:
+  extraEnv:
+    - name: OPAA_DB_URL
+      value: jdbc:postgresql://db-1:5432,db-2:5432/opaa?targetServerType=primary&connectTimeout=2&prepareThreshold=0&sslmode=verify-full&sslfactory=org.postgresql.ssl.DefaultJavaSSLFactory
+```
 
 **Erprobungsdatenbank.** `evaluationDatabase.enabled` startet ein StatefulSet mit dem Image
 `pgvector/pgvector` und einem eigenen Volume. Konto, Datenbankname und Passwort kommen aus
