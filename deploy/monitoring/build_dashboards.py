@@ -758,7 +758,7 @@ class Builder:
                     "ihre Zahl. Ein hoher Anteil replaced heißt, die erste Auswahl der Suche verfehlt Stellen mit den "
                     "Kennungen der Frage.",
                     [(f'sum by (mode, step) (increase(opaa_query_absence_recheck_total{{{SEL}, step!="detected"}}[$__interval])) '
-                      f'/ ignoring(step) group_left (sum by (mode) (increase(opaa_query_absence_recheck_total{{{SEL}, step="detected"}}[$__interval])) > 0)',
+                      f'/ ignoring(step) group_left() (sum by (mode) (increase(opaa_query_absence_recheck_total{{{SEL}, step="detected"}}[$__interval])) > 0)',
                       "{{mode}} {{step}}")],
                     self.gp(0, 27, 24, 7), unit="percentunit", max_=1, interval="1h", fill=0),
         ]
