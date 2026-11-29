@@ -2,7 +2,7 @@
 
 ## Status
 
-Akzeptiert · zuletzt geändert 2026-11-28 · stützt sich auf [ADR-0042](0042-kubernetes-lieferung-mit-helm.md),
+Akzeptiert · zuletzt geändert 2026-11-29 · stützt sich auf [ADR-0042](0042-kubernetes-lieferung-mit-helm.md),
 [ADR-0053](0053-mehrinstanzbetrieb-aktiv-aktiv.md) und [ADR-0075](0075-ein-datenspeicher-fuer-metadaten-und-abschnitte.md) · Konzept aus Epic #1439
 
 ## Kontext
@@ -151,7 +151,7 @@ flowchart LR
 
 | Thema | Aufbau |
 |---|---|
-| Komponenten | API-Instanzen für Anfragen und Verwaltung, Worker-Instanzen für Indexierung und geplante Läufe (#3808); eine PostgreSQL für Metadaten, Vektoren und Volltext mit Replikation und automatischer Umschaltung (ADR-0075, Entscheidung 1); Objektspeicher mit Replikation |
+| Komponenten | API-Instanzen für Anfragen und Verwaltung, Worker-Instanzen für Indexierung und geplante Läufe, sobald Rollen je Instanz umgesetzt sind (#3808, zurückgestellt); eine PostgreSQL für Metadaten, Vektoren und Volltext mit Replikation und automatischer Umschaltung (ADR-0075, Entscheidung 1); Objektspeicher mit Replikation |
 | Netzbereiche | DMZ mit Proxy des Hauses; Anwendungsbereich nur mit Eingang aus der DMZ; Indexierungsbereich mit Ausgang zu Quellen und Anbietern, ohne Eingang von außen; Datenbereich nur aus Anwendung und Indexierung; Modellbereich (GPU) nur aus Anwendung und Indexierung; Betriebsbereich für Monitoring und Sicherheitsmonitoring ([ADR-0055](0055-ausleitung-an-ein-sicherheitsmonitoring.md), [ADR-0071](0071-betriebsbeobachtung.md)) |
 | Speicher | eine Datenbank für alle Daten (ADR-0075); als erste Ausbaustufe liest die Suche von einer Lesereplik, sobald die Messung aus #3492 sie begründet; eine eigene Datenbank für die Abschnitte bräuchte ein eigenes ADR (ADR-0075, Entscheidungen 4 und 5); Datenhaltung je Organisation folgt #1442, getrennte Daten heißen eigene Installation |
 | Skalierung | API und Worker unabhängig; Lesezugriffe der Suche auf die Lesereplik nach ADR-0075, Stufe 1 |
@@ -165,11 +165,11 @@ flowchart LR
 | Helm, mehrere Instanzen, Objektspeicher | wie „mittel“ | #2346, #1292, #1440 | erledigt |
 | Ausleitung an ein Sicherheitsmonitoring, Betriebsbeobachtung | Syslog-Ausleitung, Metriken und Dashboards | ADR-0055, ADR-0071 | erledigt |
 | Metadaten, Vektoren und Volltext in einer Datenbank, über eine Verbindung | eine `spring.datasource` (`backend/src/main/resources/application.yml`); `vector_store` legt `InstallationService` an, `VectorStoreWriter#writeEmbeddedChunks` schreibt Vektoren und `chunk_full_text` in einer Transaktion; Handbuch nennt Millionen Vektoren als Grenze ([Vektorspeicher](../handbuch/betrieb/datenbank.md#vektorspeicher-pgvector)) | ADR-0075 | entschieden: keine Trennung; Lesereplik für die Suche als Stufe 1, nach Messung (#3492) |
-| Jede Instanz macht alles, keine Rollen | `DatabaseMigrationMode.Mode` kennt nur `SERVE`, `MIGRATE`, `AWAIT_MIGRATION`; Läufe im Executor der annehmenden Instanz (`IndexingConfiguration#indexingTaskExecutor`) | #3808, ADR-0053 „Offen“, #106 | offen |
+| Jede Instanz macht alles, keine Rollen | `DatabaseMigrationMode.Mode` kennt nur `SERVE`, `MIGRATE`, `AWAIT_MIGRATION`; Läufe im Executor der annehmenden Instanz (`IndexingConfiguration#indexingTaskExecutor`) | #3808, ADR-0053 „Offen“, #106 | zurückgestellt: für die heute vorgesehenen Installationen nicht nötig; „groß“ läuft bis dahin mit gleichrangigen Instanzen wie „mittel“ |
 | Verhalten bei Umschaltung der Datenbank | Geplante Umschaltung, Ausfall des Primärservers und Räumen seines Knotens unter Last gemessen (`deploy/helm/ci/failover-test.sh`); Anbindung über den Service des Operators oder eine URL mit mehreren Hosts und das gemessene Verhalten im Handbuch ([Replizierte Datenbank](../handbuch/betrieb/datenbank.md#replizierte-datenbank)) | #3807 | erledigt |
 | Schreibvorgang im Ausfall des Primärservers scheitert endgültig | Upload und Dokument, deren Schreibvorgang in den Ausfall fällt, werden nach dem Wiederanschluss unter Besitz wiederholt (`ConnectionLossRetry`, ADR-0053, Entscheidung 8; [Was während einer Umschaltung geschieht](../handbuch/betrieb/datenbank.md#was-während-einer-umschaltung-geschieht)) | #3916 | erledigt |
 | Eine Organisation je Installation | genau eine Organisation, Datenmodell vorbereitet ([Eine Organisation](../handbuch/betrieb/README.md#eine-organisation)); Modelle, Anbieter und Ausgangsproxy sind installationsweit | #1442, ADR-0014, Entscheidung 15 | offen, Epic geparkt |
-| Ein Ausgangsweg für alle Ziele | genau ein [Ausgangsproxy](../handbuch/betrieb/netz-und-sicherheit.md#ausgangsproxy) je Installation; ohne Rollen tragen alle Instanzen alle Ausgangsregeln | #3808 | offen |
+| Ein Ausgangsweg für alle Ziele | genau ein [Ausgangsproxy](../handbuch/betrieb/netz-und-sicherheit.md#ausgangsproxy) je Installation; ohne Rollen tragen alle Instanzen alle Ausgangsregeln | #3808 | zurückgestellt mit den Rollen je Instanz |
 | Keine belegte Größenplanung | Klasse L ohne Messung | #3492 | offen |
 
 ### 5. Kein Blau-Grün mit zweiter Datenbank
@@ -184,8 +184,8 @@ Update mit anderem Namen und braucht dieselben Regeln.
 ### 6. Fortschreibung
 
 Wird ein Hindernis erledigt, steht in seiner Zeile „erledigt“ mit dem Verweis auf den liefernden
-Vorgang; ein neu erkanntes Hindernis kommt mit Beleg in die Tabelle seiner Architektur. Entscheidet
-#3808 anders als hier skizziert oder schreibt ADR-0075 eine Ausbaustufe fort, ändern sich Skizze und
+Vorgang; ein neu erkanntes Hindernis kommt mit Beleg in die Tabelle seiner Architektur. Werden die
+Rollen je Instanz (#3808) aufgenommen oder schreibt ADR-0075 eine Ausbaustufe fort, ändern sich Skizze und
 Tabelle von „groß“ im selben PR.
 
 ## Konsequenzen
@@ -198,8 +198,9 @@ Zielbild.
 Größenordnungen sind bis zum Sizing (#3492) nur Richtwerte und dürfen nicht als Zusage gelesen
 werden.
 
-**Restrisiken:** „Groß“ hängt an Entscheidungen, die noch ausstehen (#3808, #1442). Fallen sie gegen
-Rollen bzw. Mandanten aus, bleibt „groß“ ein „mittel“ mit replizierter Datenbank und mehr Instanzen.
+**Restrisiken:** Rollen je Instanz sind zurückgestellt (#3808), Mandanten geparkt (#1442). Bis dahin
+ist „groß“ ein „mittel“ mit replizierter Datenbank, mehr Instanzen und getrennten Netzbereichen ohne
+eigenen Indexierungsbereich.
 Die Grenze von pgvector gilt auch hier, solange alle Abschnitte in einer Datenbank liegen (ADR-0075).
 
 ## Verworfene Alternativen
