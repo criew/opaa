@@ -15,8 +15,8 @@ für `v0.1.0`), im Repository als Tag `inventur-20261130` verankert. Belege:
 [20260831](./20260831/report.md) für alles davor. Jeder
 Abschnitt nennt den Stichtag, mit dem er zuletzt bestätigt wurde.
 
-**Umsetzungsgrad Phase 1:** geschätzt rund 98 % (20261031: rund 90 %); offen sind das stabile
-Release `v0.1.0` und ein Barrierefreiheits-Audit gegen eine veröffentlichte Version. Phase 2 ist mit
+**Umsetzungsgrad Phase 1:** geschätzt rund 98 % (20261031: rund 90 %); gebaut laut Roadmap, offen
+ist das stabile Release `v0.1.0` selbst. Phase 2 ist mit
 Werkzeugschleife, Agenten, Sandbox und Dokumentvorlagen deutlich begonnen (alles hinter Schaltern).
 
 ## Was mit dem Produkt heute konkret möglich ist
@@ -102,7 +102,8 @@ Umschlüsselung; modellgestützte Extraktion vorhanden, aber ausgeschaltet und n
 **Belegstand und Fehlanzeigen:** Jede Antwort trägt einen deterministisch berechneten Belegstand in
 drei Stufen. Bevor eine Antwort „nichts gefunden“ meldet, prüft eine deterministische
 Nachprüfung die Fehlanzeige gegen den Suchbereich; Passagen tragen Fundort und „Teil x von n“,
-Tabellen ihre Titelzeile, Kennungen werden mit und ohne Trenner gefunden (ADR-0065).
+Tabellen ihre Titelzeile, Kennungen werden mit und ohne Trenner gefunden (Kennungsschutz nach
+ADR-0065).
 
 **Diagnose und Messbarkeit:** Administrationsseite „Suche & Indexierung“ mit Diagnose je Stufe,
 Chunk-Ansicht, Dauer je Stufe und „Sicht als (Person)“ unter Befugnis und Protokoll. Suchqualitäts-Benchmark mit
@@ -243,8 +244,7 @@ nachgehärtet; Sicherheitsinvarianten laufen als Architekturtests.
 
 **Benannte Grenzen:** Die Diagnosesperre einer Bibliothek schützt über Nachvollziehbarkeit, nicht
 gegen die Systemverwaltung. Unter Docker Compose können sich Sandboxen gegenseitig erreichen; das ist
-als Restrisiko dokumentiert (Kubernetes trennt sie). Das Anhalten der Chat-Löschung gesperrter
-Konten folgt dem Vier-Augen-Prinzip, gebunden an den gesehenen Antrag.
+als Restrisiko dokumentiert (Kubernetes trennt sie).
 
 ### H · Monitoring & Governance
 
@@ -321,14 +321,14 @@ Löschkonzept, Informationsmappe Personalrat, Dienstvereinbarung, Sicherheitsnac
 Einstufungshilfe KI-Verordnung, mit Platzhaltern aus den Faktenblättern und im Update-Paket.
 **Selbstauskunft** Stufe 1 als ZIP-Export eigener Daten, Auskunft über die Datenerhebung für die
 Personalvertretung, Löschung der Chats gesperrter Konten nach Frist (auch nach Sperre durch den
-Verzeichnisabgleich), **DSGVO-Kontolöschung Stufe 1**: Die Systemverwaltung entfernt den
+Verzeichnisabgleich; Anhalten der Löschung nur im Vier-Augen-Prinzip, gebunden an den gesehenen
+Antrag), **DSGVO-Kontolöschung Stufe 1**: Die Systemverwaltung entfernt den
 Personenbezug eines deaktivierten Kontos durch Anonymisierung. Agentenverzeichnis mit CSV-Export für
 die Personalvertretung.
 
-**Nicht gebaut:** Selbstantrag der Löschung durch die Person (Löschrecht Stufe 2).
-
-Textwerkzeuge einschließlich Leichter Sprache sind nach Phase 2 verschoben (Roadmap, D).
-**Nicht gebaut:** Barrierefreiheits-Audit einer veröffentlichten Version (#3006).
+**Nicht gebaut:** Selbstantrag der Löschung durch die Person (Löschrecht Stufe 2),
+Barrierefreiheits-Audit einer veröffentlichten Version (#3006); Textwerkzeuge einschließlich
+Leichter Sprache (laut Roadmap Phase 2).
 
 ## Technisches Fundament & Arbeitsweise
 

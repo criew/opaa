@@ -24,8 +24,8 @@ an Produktfunktionen.
 (Vormonat: rund 90 %).** Herleitung: Von der priorisierten Restliste des Vormonats sind Streaming,
 Konfidenz (als Belegstand), die Regelung des Anhaltens der Chat-Löschung und die erste Stufe des
 Löschrechts erledigt. Leichte Sprache und das Hardwareprofil für Reranking sind per Roadmap in
-Phase 2 verschoben (PR#3531, #3913). Offen sind das stabile Release `v0.1.0` selbst und ein
-Barrierefreiheits-Audit gegen eine veröffentlichte Version (#3006).
+Phase 2 verschoben (PR#3531, #3913); die Roadmap führt Phase 1 als gebaut. Offen ist das stabile
+Release `v0.1.0` selbst.
 
 **Was nach diesem Zeitraum neu möglich ist:**
 
@@ -60,7 +60,7 @@ Barrierefreiheits-Audit gegen eine veröffentlichte Version (#3006).
   Passagenkopf mit Fundort und „Teil x von n“ (#3892), Titelzeile von Tabellen (#3893),
   deterministische Fehlanzeige-Nachprüfung gegen den Suchbereich (#3894, #3934), Kennungen mit und
   ohne Trenner (#3895), neue Eval-Domäne Antwortqualität (#3890, PR#3903).
-- Suchprotokoll mit Dauer je Stufe (#2671); ADR-0065 hält die hybride Suche fest (#3528).
+- Suchprotokoll mit Dauer je Stufe (#2671); ADR-0065 hält die hybride Suche fest (PR#3528).
 
 ## 2 · Wissensquellen & Indizierung (B)
 
@@ -151,21 +151,21 @@ Barrierefreiheits-Audit gegen eine veröffentlichte Version (#3006).
 - **DSGVO-Kontolöschung Stufe 1:** Personenbezug eines deaktivierten Kontos wird durch
   Anonymisierung entfernt (#3590).
 - Fakten-Manifest und Behördenunterlagen laufend an neue Funktionen angeglichen: Installationsmodus,
-  Agenten, Sandbox, Betriebsmetriken, Entwurfsstempel, Fehlanzeige-Nachprüfung (#3507, #3650, #3763,
+  Agenten, Sandbox, Betriebsmetriken, Entwurfsstempel, Fehlanzeige-Nachprüfung (#3507, #3650, PR#3763,
   #3820, #3858, #3930). Der Rundgang ist in der Dienstvereinbarung berücksichtigt (#3628).
 
 ## 11 · Technisches Fundament und Arbeitsweise (T1–T3, V, P)
 
-- **Vereinfachung vor 0.1.0:** Backend netto rund 8.600 Zeilen weniger (#3920, #3922), Frontend
-  rund 3.800 (#3919, PR#3926); Paketzyklen auch im Quelltext geprüft (#3685); CI-Laufzeit mit fünf
+- **Vereinfachung vor 0.1.0:** Backend netto rund 9.700 Zeilen weniger (#3920, #3922), Frontend
+  netto rund 2.500 (#3919; Abbau rund 3.800, Zerlegung großer Dateien rund 1.300 dazu); Paketzyklen auch im Quelltext geprüft (#3685); CI-Laufzeit mit fünf
   Backend-Shards verkürzt (#3691).
 - **Doku-Schnitt** (Epic #3512): im Repo nur noch Code, ADR und Handbuch, Spezifikationen leben im
   Epic; `docs/features/` ist in ADR-0065 bis ADR-0068 und das Handbuch aufgelöst; die Roadmap ersetzt
   die Konzepte (PR#3531, #3516).
 - **Tests:** E2E für Agenten, Texterkennung und alle Schritte des Installationsassistenten (#3680,
   #3606, #3780); Mock-Profile für Rolle und Anmeldezustand (#3732).
-- **Projekt als Produkt:** Webauftritt und Handbuch-Website auf opaa.io (#3478, #3539, #3550),
-  Handbuch nach Zielgruppen neu geschnitten mit Schnellstart (#3564). ADRs: 74 gepflegt, 12 davon im
+- **Projekt als Produkt:** Webauftritt und Handbuch-Website auf opaa.io (#3478, PR#3539, #3550),
+  Handbuch nach Zielgruppen neu geschnitten mit Schnellstart (PR#3564). ADRs: 74 gepflegt, 12 davon im
   Zeitraum neu (ADR-0065 bis ADR-0076).
 
 ## 12 · Lücken und bewusste Schnitte
@@ -198,19 +198,24 @@ Barrierefreiheits-Audit gegen eine veröffentlichte Version (#3006).
 
 ## 13 · Offen für Phase 1 — priorisierte Restliste
 
-Gegen die Phase-1-Definition der [Vision](../../VISION.md), nach Gewicht:
+Gegen die Phase-1-Definition der [Vision](../../VISION.md). Die [Roadmap](../../ROADMAP.md) führt
+Phase 1 seit dem 28.11.2026 als gebaut (#3913); offen ist nur noch:
 
 1. **Stabiles Release `v0.1.0`** — Code, Baselines und Upgrade-Notiz liegen vor, Tag und
    Publish-Lauf stehen aus
-2. **Barrierefreiheits-Audit einer veröffentlichten Version** (#3006), sinnvoll gegen `v0.1.0`
-3. **Erprobung auf einem produktiven Cluster** im Repository belegen — bisher kind und k3d,
-   Failover auf Mehrknoten-kind (#3807)
 
-Erledigt gegenüber der Restliste des Vormonats: Streaming (1, #3490), Konfidenz als Belegstand
-(2, #3491), Regelung des Anhaltens der Chat-Löschung (6, #3488), erste Stufe des Löschrechts
-(5, #3590). In Phase 2 verschoben: Textwerkzeuge mit Leichter Sprache (3), Hardwareprofil für
-Reranking (4, Epic #3492), Selbstantrag der Löschung (Rest von 5), Sitzungsverwaltung (9),
-Antwort-Bewertung (10) und Modell-Obergrenzen (11). Mandantenfähigkeit (8, Epic #1442) bleibt geparkt.
+Abgleich mit der Restliste des Vormonats:
+
+- **Erledigt:** Streaming (1, #3490), Konfidenz als Belegstand (2, #3491), erste Stufe des
+  Löschrechts (5, #3590), Regelung des Anhaltens der Chat-Löschung (6, #3488).
+- **Teilweise:** Punkt 7 — `v0.1.0` ist vorbereitet (oben); Failover auf einem Mehrknoten-Cluster
+  erprobt (#3807), eine Erprobung auf einem produktiven Cluster ist im Repository nicht belegt;
+  getrennte Dienste für große Installationen sind verworfen (#1439, ADR-0075).
+- **Nach Phase 2 verschoben:** Textwerkzeuge mit Leichter Sprache (3), Hardwareprofil für Reranking
+  (4, Epic #3492), Selbstantrag der Löschung und Selbstauskunft für Protokolldaten über die eigene
+  Person hinaus (Rest von 5), Sitzungsverwaltung (9), Antwort-Bewertung (10), Modell-Obergrenzen
+  (11) und das Barrierefreiheits-Audit einer veröffentlichten Version (#3006).
+- **Phase 4:** Mandantenfähigkeit mit mehreren Organisationen (8, Epic #1442).
 
 **Phase 2:** deutlicher Fortschritt. Werkzeugschleife, Agent als Paket, Sandbox und Dokumentvorlagen
 sind gebaut (Epic #1747), alles hinter Schaltern und ab Werk aus. Offen sind u. a. Skills als
