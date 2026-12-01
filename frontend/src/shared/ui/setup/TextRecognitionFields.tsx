@@ -160,7 +160,6 @@ export default function TextRecognitionFields({
         id={`${id}-api-key`}
         label={API_KEY_LABEL}
         optional
-        autoComplete="off"
         value={value.apiKey}
         onChange={(apiKey) => onChange({ apiKey })}
         stored={apiKeyStored}

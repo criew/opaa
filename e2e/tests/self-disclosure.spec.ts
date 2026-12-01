@@ -369,12 +369,10 @@ ${BODY}
 
     await page.reload()
     await page.getByRole('button', { name: /^Benachrichtigungen,/ }).click()
-    const menu = page.getByRole('menu')
+    const panel = page.getByRole('dialog', { name: 'Benachrichtigungen' })
+    await expect(panel.getByText(/Selbstauskunft gestartet/).first()).toBeVisible()
     await expect(
-      menu.getByRole('menuitem', { name: /Selbstauskunft gestartet/ }).first(),
-    ).toBeVisible()
-    await expect(
-      menu
+      panel
         .getByText(/wurde eine Selbstauskunft Ihrer Daten gestartet\. Falls Sie das nicht waren/)
         .first(),
     ).toBeVisible()

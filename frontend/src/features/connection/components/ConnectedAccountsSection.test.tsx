@@ -10,7 +10,6 @@ import type {
   ConnectedAccountConnectRequest,
   ConnectedAccountsOverview,
 } from '@/shared/api/types'
-import { mockSourceTypes } from '@/features/library/mocks/libraryFixtures'
 import ConnectedAccountsSection from './ConnectedAccountsSection'
 
 vi.mock('@/shared/api/leaveApp', () => ({ leaveFor: vi.fn() }))
@@ -153,64 +152,26 @@ describe('ConnectedAccountsSection', () => {
 
   it('explains connected accounts neutrally when there is none, and answers "Warum fehlt mein Zugang?"', async () => {
     serve({ accounts: [], connectable: [], missingAccess: MISSING })
-    // an installation without a connector for personal accounts, such as one without OneDrive
-    server.use(
-      http.get('/api/v1/source-types', () =>
-        HttpResponse.json(
-          mockSourceTypes.filter((type) =>
-            type.signIns.every((signIn) => !signIn.ownerships.includes('PERSON')),
-          ),
-        ),
-      ),
-    )
     renderSection()
 
     expect(await screen.findByText(/Sie haben kein Konto verbunden/)).toBeInTheDocument()
     expect(screen.getByText(/alles andere in opaa funktioniert ohne/)).toBeInTheDocument()
-    expect(await screen.findByText(/noch keine Quellart verbundene Konten an/)).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Warum fehlt mein Zugang?' })).toBeInTheDocument()
     expect(screen.getByText(MISSING.text)).toBeInTheDocument()
     expect(screen.getByText('Zuständig: Systemverwaltung')).toBeInTheDocument()
   })
 
-  it('does not claim a missing connector once a source type offers personal accounts', async () => {
-    serve({ accounts: [], connectable: [], missingAccess: MISSING })
-    server.use(
-      http.get('/api/v1/source-types', () =>
-        HttpResponse.json([
-          {
-            type: 'NEXTCLOUD',
-            displayName: 'Nextcloud',
-            indexingRun: true,
-            uploads: false,
-            pushIntake: false,
-            browsable: false,
-            profileSupport: 'OPTIONAL',
-            profileRequired: false,
-            signIns: [
-              {
-                method: 'PERSONAL_SECRET',
-                ownerships: ['LIBRARY', 'PERSON'],
-                secretForm: 'USERNAME_AND_PASSWORD',
-              },
-            ],
-            profileDefaults: [],
-            serverAddress: { schemes: ['https'] },
-            creatable: true,
-            creatableWithOwnAddress: true,
-            locked: false,
-          },
-        ]),
-      ),
-    )
+  // regression guard for #3955: what the person cannot connect is not shown, instead of saying that nothing is offered.
+  it('leaves "Weitere Zugänge" out while there is nothing to connect', async () => {
+    serve({ accounts: [account({})], connectable: [], missingAccess: MISSING })
     renderSection()
 
     expect(
-      await screen.findByText(
-        'Derzeit gibt es keinen weiteren Zugang, auf dem Sie ein Konto verbinden können.',
-      ),
+      await screen.findByRole('heading', { name: 'Warum fehlt mein Zugang?' }),
     ).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Weitere Zugänge' })).not.toBeInTheDocument()
     expect(screen.queryByText(/noch keine Quellart/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/keinen weiteren Zugang/)).not.toBeInTheDocument()
   })
 
   it('names the source type of every account and of every profile to connect', async () => {

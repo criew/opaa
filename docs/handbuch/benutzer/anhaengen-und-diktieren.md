@@ -45,4 +45,5 @@ in das Feld „Begriff“ ein und wählen „Hinzufügen“, etwa „Referat Z 4
 Bearbeiten und Entfernen stehen im Menü „⋯“ der Zeile; jede Änderung gilt sofort. Ein Begriff
 enthält kein Komma, und alle zusammen fassen höchstens die unter dem Feld genannte Zeichenzahl.
 Die Liste sehen nur Sie; sie geht bei jedem Diktat mit und wird mit Ihrem Konto gelöscht. Ihre
-Systemverwaltung kann zusätzlich eine Liste für alle pflegen.
+Systemverwaltung kann zusätzlich eine Liste für alle pflegen. Den Reiter gibt es, solange das
+Diktat nutzbar ist, und darüber hinaus nur, solange Sie noch eine Liste haben.

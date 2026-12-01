@@ -193,7 +193,6 @@ export default function RealtimeTranscriptionFields({
               id={`${idPrefix}-key`}
               label={REALTIME_TEXTS.keyLabel}
               optional
-              autoComplete="off"
               value={liveKey}
               onChange={onLiveKeyChange}
               stored={liveKeyStored}

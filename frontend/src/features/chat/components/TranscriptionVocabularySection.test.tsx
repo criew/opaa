@@ -4,7 +4,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { http, HttpResponse } from 'msw'
 import { renderWithProviders, waitForDialogClosed } from '@/test/test-utils'
 import { server } from '@/test/server'
-import { mockTranscriptionVocabulary } from '../mocks/transcriptionHandlers'
+import {
+  mockTranscriptionAvailability,
+  mockTranscriptionVocabulary,
+} from '../mocks/transcriptionHandlers'
 import TranscriptionVocabularySection from './TranscriptionVocabularySection'
 import { vocabularyTermError, vocabularyTerms } from './vocabularyTerms'
 
@@ -25,6 +28,16 @@ describe('TranscriptionVocabularySection', () => {
 
   afterEach(() => {
     mockTranscriptionVocabulary.value = ''
+    mockTranscriptionAvailability.available = true
+  })
+
+  // the tab decides whether there is a list to show (useVocabularyOffered); in it the list stays usable
+  it('keeps an existing list usable while dictation is not usable', async () => {
+    mockTranscriptionAvailability.available = false
+    renderWithProviders(<TranscriptionVocabularySection />)
+
+    expect(await screen.findByText('Referat Z 4')).toBeInTheDocument()
+    expect(screen.getByLabelText('Begriff')).toBeEnabled()
   })
 
   it('is not shown while the operation has switched off speech input', () => {

@@ -21,11 +21,15 @@ import { TextAction } from '@/shared/ui/DetailSection'
 import ValueRow from '@/shared/ui/ValueRow'
 import { contentWidth, fontSize } from '@/shared/theme/tokens'
 import AreaTabs from '@/shared/ui/AreaTabs'
-import { OwnExternalAccessTokensSection } from '@/features/external-access'
+import { OwnExternalAccessTokensSection, useOwnTokensOffered } from '@/features/external-access'
 import { MyGroupsSection } from '@/features/group'
-import { ConnectedAccountsSection } from '@/features/connection'
+import { ConnectedAccountsSection, useConnectedAccountsOffered } from '@/features/connection'
 import { MyDataSection } from '@/features/compliance'
-import { MyChatAttachmentsSection, TranscriptionVocabularySection } from '@/features/chat'
+import {
+  MyChatAttachmentsSection,
+  TranscriptionVocabularySection,
+  useVocabularyOffered,
+} from '@/features/chat'
 
 export type SettingsTab =
   'general' | 'speech' | 'groups' | 'tokens' | 'accounts' | 'uploads' | 'data'
@@ -40,21 +44,23 @@ const tabs: Array<{ value: SettingsTab; label: string }> = [
   { value: 'data', label: 'Meine Daten' },
 ]
 
+/** Per conditional tab whether it is offered; `undefined` while that is still being found out. */
+type TabOffer = Partial<Record<SettingsTab, boolean | undefined>>
+
 /**
- * The tabs the installation offers: switched off (ADR-0044), the access tokens, the chat
- * attachments and speech input have none.
+ * The tabs the installation and the person's rights offer: what she cannot use is left out
+ * instead of explained. A tab still being found out stays only when it is the requested one, so
+ * a direct address is not sent away before the answer.
  */
 function offeredTabs(
-  externalAccess: boolean,
-  chatUpload: boolean,
-  speechInput: boolean,
+  offer: TabOffer,
+  requested: string | undefined,
 ): Array<{ value: SettingsTab; label: string }> {
-  return tabs.filter(
-    (entry) =>
-      (externalAccess || entry.value !== 'tokens') &&
-      (chatUpload || entry.value !== 'uploads') &&
-      (speechInput || entry.value !== 'speech'),
-  )
+  return tabs.filter((entry) => {
+    if (!(entry.value in offer)) return true
+    const offered = offer[entry.value]
+    return offered === true || (offered === undefined && entry.value === requested)
+  })
 }
 
 function isSettingsTab(
@@ -66,7 +72,8 @@ function isSettingsTab(
 
 /**
  * The personal settings with further areas as routes. `/settings` shows „Allgemein“; a mistyped
- * area is not read that way. With external access off, the access-token area does not exist.
+ * area is not read that way. An area the installation or the person's rights do not offer does
+ * not exist.
  */
 export default function SettingsPage() {
   const { tab } = useParams()
@@ -76,9 +83,13 @@ export default function SettingsPage() {
   const user = useAuthStore((s) => s.user)
   const sessionKind = useAuthStore((s) => s.sessionKind)
   const offered = offeredTabs(
-    useFeatureEnabled('externalAccess'),
-    useFeatureEnabled('chatUpload'),
-    useFeatureEnabled('speechInput'),
+    {
+      tokens: useOwnTokensOffered(),
+      accounts: useConnectedAccountsOffered(),
+      uploads: useFeatureEnabled('chatUpload'),
+      speech: useVocabularyOffered(),
+    },
+    tab,
   )
   // ADR-0033, Entscheidung 11: the creation reason belongs to the person's own self-disclosure -
   // an account of an identity provider has none, and the block then stays away entirely.

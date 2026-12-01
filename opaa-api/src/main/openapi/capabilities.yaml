@@ -11,7 +11,8 @@ paths:
       summary: >
         The installation-wide capabilities ("Anlegerechte") the caller holds - what the interface
         needs to explain a missing right before the attempt instead of hiding the button
-        (ADR-0036, Entscheidung 5). A SYSTEM_ADMIN holds every one of them implicitly. Evaluated
+        (ADR-0036, Entscheidung 5); the personal settings are the exception and offer no
+        creation without the right. A SYSTEM_ADMIN holds every one of them implicitly. Evaluated
         per request from the database, so a withdrawal takes effect without a new sign-in.
       responses:
         "200":

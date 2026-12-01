@@ -71,24 +71,13 @@ export default function EvidenceDocRow({
             {doc.numbers.join('·')}
           </Typography>
         )}
-        {/* An uncited row steps back by colour role, not opacity, so every text keeps
-          its contrast (guidelines 2.3). */}
         <Typography
           component="span"
           noWrap
-          sx={{
-            fontSize: fontSize.text,
-            fontWeight: 500,
-            color: doc.cited ? 'text.primary' : 'text.secondary',
-          }}
+          sx={{ fontSize: fontSize.text, fontWeight: 500, color: 'text.primary' }}
         >
           {doc.fileName}
         </Typography>
-        {!doc.cited && (
-          <Typography component="span" sx={{ fontSize: fontSize.label, color: 'text.secondary' }}>
-            geprüft, nicht zitiert
-          </Typography>
-        )}
         {doc.privateSource && (
           <Box
             component="span"

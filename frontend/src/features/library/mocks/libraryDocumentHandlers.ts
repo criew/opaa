@@ -613,50 +613,85 @@ function quoteStart(text: string): string {
   return cut.slice(0, cut.lastIndexOf(' '))
 }
 
+/** One passage of a workbook, cut as the tabular format cuts it: context, header, rows. */
+function sheetPassage(chunkIndex: number, sheet: string, header: string, rows: string[]) {
+  const rowFrom = 2
+  const rowTo = rowFrom + rows.length - 1
+  return {
+    chunkIndex,
+    // trimmed at the end like every passage of the index: a last empty cell leaves a bare " |"
+    text: [`Blatt: ${sheet} · Tabelle: ${sheet}`, '', header, ...rows].join('\n').trimEnd(),
+    location: `Blatt ${sheet} · Zeilen ${rowFrom}–${rowTo}`,
+    anchor: { sheet, rowFrom, rowTo, quoteStart: quoteStart(rows[0]) },
+  }
+}
+
+/** The mocked „anlage-berechnung.xlsx“: two sheets, one passage each. */
+const BERECHNUNG_XLSX_PASSAGES = [
+  sheetPassage(0, 'Berechnung', 'Position | Menge | Einzelpreis | Summe', [
+    'Fassadenbegrünung | 1 | 12.400,00 | 12.400,00',
+    'Pflanzgefäße | 8 | 245,00 | 1.960,00',
+    'Bewässerung | 1 | 1.150,00 | 1.150,00',
+    'Planung | 1 | 900,00 | 900,00',
+    'Gesamt |  |  | 16.410,00',
+  ]),
+  sheetPassage(1, 'Förderung', 'Posten | Satz | Betrag', [
+    'Förderfähige Kosten |  | 16.410,00',
+    'Zuschuss | 50 % | 8.205,00',
+    'Eigenanteil |  | 8.205,00',
+    'Bewilligt am | 15.02.2026 | ',
+  ]),
+]
+
 function documentText(documentId: string, request: Request) {
   const url = new URL(request.url)
   const passages =
-    documentId === 'doc-slides'
-      ? INTRODUCTION_SLIDES.map((entry, chunkIndex) => ({
-          chunkIndex,
-          text: `${entry.title}\n\n${entry.text}`,
-          location: `Folie ${entry.slide}`,
-          anchor: {
-            slide: entry.slide,
-            quoteStart: quoteStart(entry.text),
-          },
-        }))
-      : OFFICE_DOCUMENT_IDS.includes(documentId)
-        ? officeDocumentPassages(documentId)
-        : SCAN_DOCUMENT_IDS.includes(documentId)
-          ? SCAN_PASSAGES.map((passage) => ({ ...passage, anchor: null }))
-          : [0, 1, 2].map((chunkIndex) => ({
-              chunkIndex,
-              text: `Abschnitt ${chunkIndex + 1} der Beispieldatei.`,
-              location: null,
-              anchor: null,
-            }))
+    documentId === 'document-posteingang-anhang-2'
+      ? BERECHNUNG_XLSX_PASSAGES
+      : documentId === 'doc-slides'
+        ? INTRODUCTION_SLIDES.map((entry, chunkIndex) => ({
+            chunkIndex,
+            text: `${entry.title}\n\n${entry.text}`,
+            location: `Folie ${entry.slide}`,
+            anchor: {
+              slide: entry.slide,
+              quoteStart: quoteStart(entry.text),
+            },
+          }))
+        : OFFICE_DOCUMENT_IDS.includes(documentId)
+          ? officeDocumentPassages(documentId)
+          : SCAN_DOCUMENT_IDS.includes(documentId)
+            ? SCAN_PASSAGES.map((passage) => ({ ...passage, anchor: null }))
+            : [0, 1, 2].map((chunkIndex) => ({
+                chunkIndex,
+                text: `Abschnitt ${chunkIndex + 1} der Beispieldatei.`,
+                location: null,
+                anchor: null,
+              }))
   const first = 0
   const last = passages.length - 1
   const from = Number(url.searchParams.get('from') ?? first)
   const to = Math.min(Number(url.searchParams.get('to') ?? from + 39), from + 39)
+  // one outline entry where a slide or a sheet begins, as the index reads it from the anchors
+  const sectionOf = (anchor: { slide?: number; sheet?: string } | null) =>
+    anchor?.sheet ?? (anchor?.slide != null ? `Folie ${anchor.slide}` : null)
   const sections =
     url.searchParams.get('sections') === 'true'
-      ? passages
-          .filter(
-            (passage, index) =>
-              passage.anchor?.slide != null &&
-              passage.anchor.slide !== passages[index - 1]?.anchor?.slide,
-          )
-          .map((passage) => ({
-            chunkIndex: passage.chunkIndex,
-            label: `Folie ${passage.anchor!.slide}`,
-            level: 1,
-          }))
+      ? passages.flatMap((passage, index) => {
+          const label = sectionOf(passage.anchor)
+          return label != null && label !== sectionOf(passages[index - 1]?.anchor ?? null)
+            ? [{ chunkIndex: passage.chunkIndex, label, level: 1 }]
+            : []
+        })
       : []
   return {
     documentId,
-    fileName: documentId === 'doc-slides' ? 'einfuehrung-opaa.pptx' : 'dokument',
+    fileName:
+      documentId === 'doc-slides'
+        ? 'einfuehrung-opaa.pptx'
+        : documentId === 'document-posteingang-anhang-2'
+          ? 'anlage-berechnung.xlsx'
+          : 'dokument',
     firstChunkIndex: first,
     lastChunkIndex: last,
     passages: passages.filter((passage) => passage.chunkIndex >= from && passage.chunkIndex <= to),

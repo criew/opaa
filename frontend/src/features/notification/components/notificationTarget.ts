@@ -5,14 +5,19 @@ import {
   CONNECTED_ACCOUNTS_ROUTE,
   CONNECTION_PROFILES_ROUTE,
   EXTERNAL_TOOLS_TOKENS_ROUTE,
+  agentRoute,
   connectionProfileRoute,
+  documentTemplateRoute,
+  promptLibraryRoute,
 } from '@/shared/routes'
 
 /** Where a notification leads when clicked; `null` keeps it a plain entry. */
 export function notificationTarget({
   type,
+  objectType,
   objectId,
-}: Pick<NotificationResponse, 'type' | 'objectId'>): string | null {
+}: Pick<NotificationResponse, 'type' | 'objectId'> &
+  Partial<Pick<NotificationResponse, 'objectType'>>): string | null {
   switch (type) {
     case 'CONNECTION_EXPIRED':
     case 'CONNECTION_ENDED':
@@ -30,11 +35,16 @@ export function notificationTarget({
     case 'SOURCE_CONNECTION_EXPIRED':
     case 'SOURCE_CONNECTION_ENDED':
       return objectId ? `/libraries/${objectId}?tab=quelle` : null
+    // the owner's asset, or the space when several of her assets came in at once
     case 'ASSET_ASSOCIATED_TO_MIXED_SPACE':
-    case 'GROUP_MEMBER_ADDED':
-    case 'GROUP_MEMBER_REMOVED':
+      return objectId ? assetTarget(objectType, objectId) : null
+    // the object is the library concerned
     case 'PRIVATE_LIBRARY_RELEASED':
     case 'SOURCE_FULL_SYNC_FORCED':
+      return objectId ? `/libraries/${objectId}` : null
+    // a plain member has no page of the group to go to
+    case 'GROUP_MEMBER_ADDED':
+    case 'GROUP_MEMBER_REMOVED':
       return null
     // a warning without a link, on purpose: it must not lead to the download
     case 'SELF_DISCLOSURE_STARTED':
@@ -52,5 +62,25 @@ export function notificationTarget({
       const unknown: never = type
       throw new Error(`Unknown notification type ${String(unknown)}`)
     }
+  }
+}
+
+function assetTarget(
+  objectType: NotificationResponse['objectType'] | undefined,
+  objectId: string,
+): string | null {
+  switch (objectType) {
+    case 'KNOWLEDGE_LIBRARY':
+      return `/libraries/${objectId}`
+    case 'PROMPT_LIBRARY':
+      return promptLibraryRoute(objectId)
+    case 'AGENT':
+      return agentRoute(objectId)
+    case 'DOCUMENT_TEMPLATE':
+      return documentTemplateRoute(objectId)
+    case 'SPACE':
+      return `/spaces/${objectId}`
+    default:
+      return null
   }
 }

@@ -38,8 +38,12 @@ interface SecretFieldProps {
   error?: string | null
   hint?: string
   optional?: boolean
-  /** `current-password` for the mask of a sign-in; a secret that is being set keeps the default. */
-  autoComplete?: 'new-password' | 'current-password' | 'one-time-code' | 'off'
+  /**
+   * `current-password` for the mask of a sign-in; a secret that is being set, a key or a token
+   * keeps the default. Never `off`: Chrome ignores it on a password input and fills the saved
+   * sign-in into the field and the one before it.
+   */
+  autoComplete?: 'new-password' | 'current-password' | 'one-time-code'
   disabled?: boolean
   inputRef?: Ref<HTMLInputElement>
   /** Reveals the entry from outside, e.g. after a generator filled the field. */
