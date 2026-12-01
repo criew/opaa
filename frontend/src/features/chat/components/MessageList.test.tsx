@@ -45,6 +45,17 @@ describe('MessageList', () => {
     expect(screen.getByText('Hi there')).toBeInTheDocument()
   })
 
+  it('holds back the context tips while an answer is being written', () => {
+    const messages: ChatMessage[] = [
+      { id: '1', role: 'user', content: 'Hello', timestamp: new Date() },
+    ]
+    const { rerender } = render(<MessageList messages={messages} isLoading={true} />)
+    expect(screen.getByTestId('message-list')).toHaveAttribute('data-tips-wait')
+
+    rerender(<MessageList messages={messages} isLoading={false} />)
+    expect(screen.getByTestId('message-list')).not.toHaveAttribute('data-tips-wait')
+  })
+
   it('shows loading indicator', () => {
     render(<MessageList messages={[]} isLoading={true} />)
     expect(screen.getByText('Denkt nach …')).toBeInTheDocument()

@@ -26,6 +26,7 @@ import { citationMarkColors, citationMarkSx } from './citationMark'
 import { fontFamily, fontSize, motion } from '../../theme/tokens'
 import { useLinkTargetsStore } from '../../linkTargets/linkTargetsStore'
 import { blockedImageText, isAllowedLinkTarget } from './linkPolicy'
+import { tourAnchor } from '../a11y/tourAnchor'
 import 'highlight.js/styles/github-dark.css'
 
 interface MarkdownRendererProps {
@@ -123,6 +124,7 @@ function renderCitationGroup(
             enterDelay={150}
           >
             <ButtonBase
+              {...tourAnchor('citation')}
               aria-haspopup="dialog"
               aria-label={
                 isRange

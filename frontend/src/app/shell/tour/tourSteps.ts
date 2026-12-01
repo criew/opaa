@@ -22,7 +22,7 @@ export interface TourAudience {
   present: ReadonlySet<TourAnchorName>
 }
 
-const AGAIN = 'Den Rundgang starten Sie jederzeit wieder über Ihr Profil.'
+const AGAIN = 'Rundgang und Tipps finden Sie jederzeit unter Profil → Einstellungen.'
 
 const SPACES_TEXT =
   'Im privaten Bereich arbeiten nur Sie. Ein Space ist der Arbeitsraum Ihres Teams mit seinen Dokumenten und Prompts. Wählen Sie hier, wo Sie fragen.'

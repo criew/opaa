@@ -106,8 +106,11 @@ describe('NotificationBell (#203)', () => {
     const bell = await screen.findByRole('button', { name })
     if (badgeText === null) {
       expect(bell).toHaveTextContent(/^$/)
+      expect(bell).not.toHaveAttribute('data-tip-trigger')
     } else {
       expect(bell).toHaveTextContent(badgeText)
+      // The tip "Neue Benachrichtigung" becomes relevant at the first unread one.
+      expect(bell).toHaveAttribute('data-tip-trigger', 'unread-notifications')
     }
   })
 

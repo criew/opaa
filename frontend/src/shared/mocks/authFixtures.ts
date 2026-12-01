@@ -4,6 +4,7 @@ import type {
   FeaturesConfig,
   LocalAccountsConfig,
   LocalTokenResponse,
+  Tip,
 } from '../session/types'
 
 /**
@@ -97,4 +98,12 @@ export function setMockQuickTourHintDone(done: boolean | undefined) {
 
 export function resetMockQuickTourHint() {
   mockQuickTourHintDone = false
+  mockTips = { enabled: true, seen: [] }
+}
+
+/** The context tips as the mocked GET /api/v1/auth/me reports them: on, none seen. */
+export let mockTips: { enabled: boolean; seen: Tip[] } = { enabled: true, seen: [] }
+
+export function setMockTips(tips: { enabled: boolean; seen: Tip[] }) {
+  mockTips = tips
 }

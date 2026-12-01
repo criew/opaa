@@ -14,6 +14,7 @@ import { getNotifications, markNotificationRead } from '../api/notificationApi'
 import { useAuthStore } from '@/shared/session/authStore'
 import { fontSize } from '@/shared/theme/tokens'
 import { formatDateTime } from '@/shared/utils/formatDate'
+import { tipTrigger } from '@/shared/ui/a11y/tourAnchor'
 
 /** Highest count the badge spells out; beyond it, it shows "99+". */
 const BADGE_MAX = 99
@@ -85,6 +86,7 @@ export default function NotificationBell() {
         }
         aria-haspopup="menu"
         aria-expanded={anchorEl ? 'true' : undefined}
+        {...(unreadCount > 0 ? tipTrigger('unread-notifications') : {})}
       >
         {unreadCount > 0 ? (
           <Badge badgeContent={unreadCount} max={BADGE_MAX} color="error">

@@ -61,6 +61,8 @@ describe('authStore', () => {
       systemRole: 'SYSTEM_ADMIN',
       // The quick tour's hint reads the marker from the user the store keeps.
       quickTourHintDone: false,
+      tipsEnabled: true,
+      seenTips: [],
     })
   })
 
