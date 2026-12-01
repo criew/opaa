@@ -200,7 +200,7 @@ test.describe.serial('Externe KI-Werkzeuge', () => {
     await adminApi.dispose()
   })
 
-  test('3. Die Auswahl umfasst nur freigegebene Bibliotheken, und ihr Leerzustand nennt die Ansprechstelle', async ({
+  test('3. Die Auswahl umfasst nur freigegebene Bibliotheken; ohne wählbare Bibliothek fehlt der Reiter', async ({
     formatPipelinesPage: personPage,
     outsiderPage,
   }) => {
@@ -214,20 +214,11 @@ test.describe.serial('Externe KI-Werkzeuge', () => {
     await expect(dialog.getByText('Freigabe bis', { exact: false }).first()).toBeVisible()
     await dialog.getByRole('button', { name: 'Abbrechen' }).click()
 
-    // Eine Person ganz ohne freigegebene Bibliothek bekommt keinen leeren Kasten, sondern den Grund
-    // und die Stelle, die ihn ändern kann.
-    await gotoOwnTokens(outsiderPage)
-    await outsiderPage.getByRole('button', { name: 'Token erzeugen' }).click()
-    await expect(
-      outsiderPage
-        .getByRole('dialog')
-        .getByText('Derzeit ist keine Bibliothek für externe KI-Werkzeuge wählbar', { exact: false }),
-    ).toBeVisible()
-    await expect(
-      outsiderPage.getByRole('dialog').getByText('sprechen Sie diese Verwaltung an', {
-        exact: false,
-      }),
-    ).toBeVisible()
+    // Eine Person ohne wählbare Bibliothek und ohne Token sieht den Reiter bei offenem Kanal gar
+    // nicht; die Adresse führt auf „Allgemein“. Den Leerzustand des Dialogs prüft der Unit-Test.
+    await outsiderPage.goto('/settings/tokens')
+    await expect(outsiderPage.getByRole('tab', { name: 'Allgemein', selected: true })).toBeVisible()
+    await expect(outsiderPage.getByRole('tab', { name: 'Zugangstokens' })).toHaveCount(0)
   })
 
   test('4. Der Tokenwert ist genau einmal zu sehen, danach nirgends mehr', async ({
