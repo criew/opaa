@@ -32,6 +32,12 @@ function renderShell(initialRoute = '/chat') {
         </Route>
         <Route element={<GlobalAreaLayout title="Administration" sections={ADMIN_SECTIONS} />}>
           <Route path="/admin/groups" element={<div>Gruppen-Inhalt</div>} />
+          {/* Mirrors App.tsx - the agent directory sits in the administration frame, not under /admin. */}
+          <Route path="/agent-directory" element={<div>Verzeichnis-Inhalt</div>} />
+          <Route
+            path="/agent-directory/agents/:agentId"
+            element={<div>Agent im Verzeichnis</div>}
+          />
         </Route>
       </Route>
     </Routes>,
@@ -145,6 +151,18 @@ describe('AppShell', () => {
     expect(screen.getByRole('navigation', { name: 'Globale Navigation' })).toBeInTheDocument()
     expect(screen.getByRole('navigation', { name: 'Administration' })).toBeInTheDocument()
     expect(screen.getByText('Gruppen-Inhalt')).toBeInTheDocument()
+    expect(screen.queryByRole('complementary', { name: 'Space-Bereich' })).not.toBeInTheDocument()
+  })
+
+  // regression guard for #3946: the directory rendered in the administration frame with the space
+  // column beside it, as its path is not under /admin.
+  it.each([
+    ['/agent-directory', 'Verzeichnis-Inhalt'],
+    ['/agent-directory/agents/agent-1', 'Agent im Verzeichnis'],
+  ])('drops the space column in the agent directory at %s', (route, content) => {
+    renderShell(route)
+
+    expect(screen.getByText(content)).toBeInTheDocument()
     expect(screen.queryByRole('complementary', { name: 'Space-Bereich' })).not.toBeInTheDocument()
   })
 
