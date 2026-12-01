@@ -1,19 +1,24 @@
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { renderWithProviders } from '@/test/test-utils'
+import { renderWithProviders, waitForDialogClosed } from '@/test/test-utils'
 import { mockTranscriptionVocabulary } from '../mocks/transcriptionHandlers'
 import TranscriptionVocabularySection from './TranscriptionVocabularySection'
+import { vocabularyTermError, vocabularyTerms } from './vocabularyTerms'
 
 const feature = vi.hoisted(() => ({ enabled: true }))
 vi.mock('@/shared/session/useFeatureEnabled', () => ({
   useFeatureEnabled: () => feature.enabled,
 }))
 
+function termRows() {
+  return screen.getAllByRole('row').slice(1)
+}
+
 describe('TranscriptionVocabularySection', () => {
   beforeEach(() => {
     feature.enabled = true
-    mockTranscriptionVocabulary.value = 'Referat Z 4'
+    mockTranscriptionVocabulary.value = 'Referat Z 4, AO'
   })
 
   afterEach(() => {
@@ -24,41 +29,111 @@ describe('TranscriptionVocabularySection', () => {
     feature.enabled = false
     renderWithProviders(<TranscriptionVocabularySection />)
 
-    expect(screen.queryByText('Spracheingabe')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Begriff')).not.toBeInTheDocument()
   })
 
-  it('loads and saves the own list', async () => {
+  it('shows the stored list as one row per term, with the used share of the cap', async () => {
+    renderWithProviders(<TranscriptionVocabularySection />)
+
+    expect(await screen.findByText('Referat Z 4')).toBeInTheDocument()
+    expect(screen.getByText('AO')).toBeInTheDocument()
+    expect(termRows()).toHaveLength(2)
+    expect(screen.getByText('15 von 500 Zeichen der Liste belegt.')).toBeInTheDocument()
+  })
+
+  it('adds a term with „Hinzufügen“ and with Enter, saving the comma-separated list', async () => {
     const user = userEvent.setup()
     renderWithProviders(<TranscriptionVocabularySection />)
 
-    const field = await screen.findByLabelText('Begriffsliste')
-    await waitFor(() => expect(field).toHaveValue('Referat Z 4'))
-    expect(screen.getByRole('button', { name: 'Speichern' })).toBeEnabled()
-    expect(screen.queryByRole('button', { name: 'Verwerfen' })).not.toBeInTheDocument()
-
-    await user.type(field, ', Az. 12-345')
-    await user.click(screen.getByRole('button', { name: 'Speichern' }))
-
-    await waitFor(() => expect(mockTranscriptionVocabulary.value).toBe('Referat Z 4, Az. 12-345'))
-    // saved: nothing is left to discard
+    const field = await screen.findByLabelText('Begriff')
+    await user.type(field, 'Grunderwerbsteuer')
+    await user.click(screen.getByRole('button', { name: 'Hinzufügen' }))
     await waitFor(() =>
-      expect(screen.queryByRole('button', { name: 'Verwerfen' })).not.toBeInTheDocument(),
+      expect(mockTranscriptionVocabulary.value).toBe('Referat Z 4, AO, Grunderwerbsteuer'),
     )
+    expect(field).toHaveValue('')
+
+    await user.type(field, 'BZSt{Enter}')
+    await waitFor(() =>
+      expect(mockTranscriptionVocabulary.value).toBe('Referat Z 4, AO, Grunderwerbsteuer, BZSt'),
+    )
+    expect(await screen.findByText('BZSt')).toBeInTheDocument()
   })
 
-  it('does not send a list over the cap', async () => {
+  it('names at the field why a term is refused, without saving', async () => {
     const user = userEvent.setup()
     renderWithProviders(<TranscriptionVocabularySection />)
 
-    const field = await screen.findByLabelText('Begriffsliste')
-    await waitFor(() => expect(field).toHaveValue('Referat Z 4'))
-    await user.clear(field)
-    await user.click(field)
-    await user.paste('x'.repeat(501))
-
-    expect(screen.getByText(/Höchstens 500 Zeichen/)).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Speichern' }))
-    expect(mockTranscriptionVocabulary.value).toBe('Referat Z 4')
+    const field = await screen.findByLabelText('Begriff')
+    await user.click(screen.getByRole('button', { name: 'Hinzufügen' }))
+    expect(screen.getByText('Bitte einen Begriff eingeben.')).toBeInTheDocument()
     expect(field).toBeInvalid()
+
+    await user.type(field, 'ao')
+    await user.click(screen.getByRole('button', { name: 'Hinzufügen' }))
+    expect(screen.getByText('Diesen Begriff enthält die Liste schon.')).toBeInTheDocument()
+
+    await user.clear(field)
+    await user.type(field, 'A, B')
+    await user.click(screen.getByRole('button', { name: 'Hinzufügen' }))
+    expect(screen.getByText(/Ein Begriff enthält kein Komma/)).toBeInTheDocument()
+    expect(mockTranscriptionVocabulary.value).toBe('Referat Z 4, AO')
+  })
+
+  it('edits a term in a dialog from the row menu', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<TranscriptionVocabularySection />)
+
+    await user.click(await screen.findByRole('button', { name: 'Weitere Aktionen für „AO“' }))
+    await user.click(screen.getByRole('menuitem', { name: 'Bearbeiten' }))
+    const dialog = await screen.findByRole('dialog', { name: '„AO“ bearbeiten' })
+    const field = within(dialog).getByLabelText('Begriff')
+    await user.clear(field)
+    await user.type(field, 'Abgabenordnung')
+    await user.click(within(dialog).getByRole('button', { name: 'Speichern' }))
+
+    await waitForDialogClosed()
+    expect(mockTranscriptionVocabulary.value).toBe('Referat Z 4, Abgabenordnung')
+  })
+
+  it('removes a term from the row menu', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<TranscriptionVocabularySection />)
+
+    await user.click(
+      await screen.findByRole('button', { name: 'Weitere Aktionen für „Referat Z 4“' }),
+    )
+    await user.click(screen.getByRole('menuitem', { name: 'Entfernen' }))
+
+    await waitFor(() => expect(mockTranscriptionVocabulary.value).toBe('AO'))
+    await waitFor(() => expect(screen.queryByText('Referat Z 4')).not.toBeInTheDocument())
+  })
+
+  it('says so when the list is empty', async () => {
+    mockTranscriptionVocabulary.value = ''
+    renderWithProviders(<TranscriptionVocabularySection />)
+
+    expect(await screen.findByText('Noch keine Begriffe.')).toBeInTheDocument()
+  })
+})
+
+describe('vocabularyTerms', () => {
+  it('reads the comma-separated list and keeps a sentence without commas as one term', () => {
+    expect(vocabularyTerms(' Referat Z 4 ,, AO ,')).toEqual(['Referat Z 4', 'AO'])
+    expect(vocabularyTerms('Der Bescheid nach AO')).toEqual(['Der Bescheid nach AO'])
+    expect(vocabularyTerms('')).toEqual([])
+  })
+
+  it('refuses a term that would make the list longer than 500 characters', () => {
+    const terms = ['x'.repeat(495)]
+    expect(vocabularyTermError(terms, 'abc')).toBeUndefined()
+    expect(vocabularyTermError(terms, 'abcd')).toMatch(/höchstens 500 Zeichen/)
+  })
+
+  it('lets a term keep its own spelling when edited', () => {
+    expect(vocabularyTermError(['AO', 'BZSt'], 'ao', 0)).toBeUndefined()
+    expect(vocabularyTermError(['AO', 'BZSt'], 'bzst', 0)).toBe(
+      'Diesen Begriff enthält die Liste schon.',
+    )
   })
 })

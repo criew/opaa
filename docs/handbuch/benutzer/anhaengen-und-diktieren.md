@@ -40,7 +40,8 @@ Funktion nicht eingeschaltet.
 ## Eigene Begriffe beibringen
 
 Namen, Aktenzeichen oder Abkürzungen aus Ihrem Referat erkennt die Spracheingabe besser, wenn sie
-sie kennt. Unter „Ihre Einstellungen“, Bereich „Allgemein“, Abschnitt „Spracheingabe“ tragen Sie
-sie in die „Begriffsliste“ ein, kommagetrennt oder als Beispielsatz, etwa „Referat Z 4,
-Grundsteuermessbescheid, Az. 12-345/26“. Die Liste sehen nur Sie; sie geht bei jedem Diktat mit und
-wird mit Ihrem Konto gelöscht. Ihre Systemverwaltung kann zusätzlich eine Liste für alle pflegen.
+sie kennt. Unter „Ihre Einstellungen“, Reiter „Spracheingabe“, tragen Sie je Begriff einen Eintrag
+in das Feld „Begriff“ ein und wählen „Hinzufügen“, etwa „Referat Z 4“ oder „Az. 12-345/26“.
+Bearbeiten und Entfernen stehen im Menü „⋯“ der Zeile; jede Änderung gilt sofort. Ein Begriff
+enthält kein Komma, und alle zusammen fassen höchstens die unter dem Feld genannte Zeichenzahl.
+Die Liste sehen nur Sie; sie geht bei jedem Diktat mit und wird mit Ihrem Konto gelöscht. Ihre Systemverwaltung kann zusätzlich eine Liste für alle pflegen.

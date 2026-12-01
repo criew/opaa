@@ -27,10 +27,12 @@ import { ConnectedAccountsSection } from '@/features/connection'
 import { MyDataSection } from '@/features/compliance'
 import { MyChatAttachmentsSection, TranscriptionVocabularySection } from '@/features/chat'
 
-export type SettingsTab = 'general' | 'groups' | 'tokens' | 'accounts' | 'uploads' | 'data'
+export type SettingsTab =
+  'general' | 'speech' | 'groups' | 'tokens' | 'accounts' | 'uploads' | 'data'
 
 const tabs: Array<{ value: SettingsTab; label: string }> = [
   { value: 'general', label: 'Allgemein' },
+  { value: 'speech', label: 'Spracheingabe' },
   { value: 'groups', label: 'Meine Gruppen' },
   { value: 'tokens', label: 'Zugangstokens' },
   { value: 'accounts', label: 'Verbundene Konten' },
@@ -39,16 +41,19 @@ const tabs: Array<{ value: SettingsTab; label: string }> = [
 ]
 
 /**
- * The tabs the installation offers: switched off (ADR-0044), the access tokens and the chat
- * attachments have none.
+ * The tabs the installation offers: switched off (ADR-0044), the access tokens, the chat
+ * attachments and speech input have none.
  */
 function offeredTabs(
   externalAccess: boolean,
   chatUpload: boolean,
+  speechInput: boolean,
 ): Array<{ value: SettingsTab; label: string }> {
   return tabs.filter(
     (entry) =>
-      (externalAccess || entry.value !== 'tokens') && (chatUpload || entry.value !== 'uploads'),
+      (externalAccess || entry.value !== 'tokens') &&
+      (chatUpload || entry.value !== 'uploads') &&
+      (speechInput || entry.value !== 'speech'),
   )
 }
 
@@ -70,7 +75,11 @@ export default function SettingsPage() {
   const navigate = useNavigate()
   const user = useAuthStore((s) => s.user)
   const sessionKind = useAuthStore((s) => s.sessionKind)
-  const offered = offeredTabs(useFeatureEnabled('externalAccess'), useFeatureEnabled('chatUpload'))
+  const offered = offeredTabs(
+    useFeatureEnabled('externalAccess'),
+    useFeatureEnabled('chatUpload'),
+    useFeatureEnabled('speechInput'),
+  )
   // ADR-0033, Entscheidung 11: the creation reason belongs to the person's own self-disclosure -
   // an account of an identity provider has none, and the block then stays away entirely.
   const createdReason = user?.createdReason?.trim() || null
@@ -105,7 +114,9 @@ export default function SettingsPage() {
           idPrefix="settings"
         >
           {(value) =>
-            value === 'tokens' ? (
+            value === 'speech' ? (
+              <TranscriptionVocabularySection />
+            ) : value === 'tokens' ? (
               <OwnExternalAccessTokensSection />
             ) : value === 'data' ? (
               <MyDataSection />
@@ -222,8 +233,6 @@ export default function SettingsPage() {
                     Dunkel
                   </ToggleButton>
                 </ToggleButtonGroup>
-
-                <TranscriptionVocabularySection />
               </>
             )
           }

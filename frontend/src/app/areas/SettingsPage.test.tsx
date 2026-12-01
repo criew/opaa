@@ -49,12 +49,7 @@ describe('SettingsPage', () => {
     expect(screen.getByText('b.wagner@example.de')).toBeInTheDocument()
     expect(screen.queryByText(/angemeldet/)).not.toBeInTheDocument()
     // Editing name, language or picture needs backend support that does not exist (Abgrenzung).
-    // The only text field there is the own vocabulary list of speech input.
-    expect(
-      screen
-        .queryAllByRole('textbox')
-        .filter((box) => box.id !== 'settings-transcription-vocabulary'),
-    ).toHaveLength(0)
+    expect(screen.queryAllByRole('textbox')).toHaveLength(0)
     expect(screen.queryByText('Bild ändern')).not.toBeInTheDocument()
   })
 
@@ -192,6 +187,41 @@ describe('SettingsPage', () => {
       ),
     ).toBeInTheDocument()
     expect(await screen.findByRole('button', { name: 'Daten herunterladen' })).toBeInTheDocument()
+  })
+
+  it('has the vocabulary of speech input as a tab of its own, not under „Allgemein“', async () => {
+    renderWithProviders(
+      <Routes>
+        <Route path="/settings/:tab" element={<SettingsPage />} />
+      </Routes>,
+      { withRouter: true, initialRoute: '/settings/speech' },
+    )
+
+    expect(screen.getByRole('tab', { name: 'Spracheingabe', selected: true })).toBeVisible()
+    expect(await screen.findByLabelText('Begriff')).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Spracheingabe' })).not.toBeInTheDocument()
+  })
+
+  it('offers no speech input tab while the operation has switched it off', async () => {
+    useAuthStore.setState({ features: { speechInput: false } })
+    try {
+      renderWithProviders(
+        <Routes>
+          <Route path="/settings" element={<SettingsPage />} />
+          <Route path="/settings/:tab" element={<SettingsPage />} />
+        </Routes>,
+        { withRouter: true, initialRoute: '/settings/speech' },
+      )
+
+      const tabs = await screen.findAllByRole('tab')
+      expect(tabs.map((tab) => tab.textContent)).not.toContain('Spracheingabe')
+      expect(screen.getByRole('tab', { name: 'Allgemein' })).toHaveAttribute(
+        'aria-selected',
+        'true',
+      )
+    } finally {
+      useAuthStore.setState({ features: {} })
+    }
   })
 
   describe('ohne externe KI-Werkzeuge (Feature-Flag aus)', () => {
