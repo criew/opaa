@@ -25,6 +25,8 @@ import { passageLabelSx } from './documentView/styles'
 import { anchorPlace, anchorQuote } from './documentView/findingText'
 import { passageBandSx } from './documentView/textMarks'
 import { backLabel } from './documentView/backLabel'
+import PassageTableView from './documentView/PassageTableView'
+import { passageTable } from '../utils/passageTable'
 import { lastAtOrBefore, readingLine, useUserScroll } from './documentView/readingPosition'
 import LoadError from '@/shared/ui/states/LoadError'
 import LoadingState from '@/shared/ui/states/LoadingState'
@@ -450,7 +452,7 @@ export default function DocumentTextVersionDialog({
                       },
                     ]}
                   >
-                    {passage.text}
+                    <PassageContent passage={passage} />
                   </Box>
                 </Box>
               ))}
@@ -548,6 +550,12 @@ function lastSectionAtOrBefore(
 function showSection(block: HTMLElement) {
   ;(block.parentElement ?? block).scrollIntoView?.({ block: 'start' })
   block.focus({ preventScroll: true })
+}
+
+/** A spreadsheet passage as its table, any other as the indexed text. */
+function PassageContent({ passage }: { passage: DocumentTextPassage }) {
+  const table = useMemo(() => passageTable(passage.text, passage.location), [passage])
+  return table ? <PassageTableView table={table} /> : passage.text
 }
 
 /** Outline level 1 is the dialog's h3, below the h2 title; deeper levels follow, up to h6. */

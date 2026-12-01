@@ -241,6 +241,67 @@ describe('DocumentTextVersionDialog', () => {
     expect(within(outline).getByRole('button', { name: 'Teil 2' })).toBeVisible()
   })
 
+  it('shows the rows of a workbook as a table and marks the cited rows as a whole', async () => {
+    const sheet = (chunkIndex: number, name: string, rows: string[], rowFrom: number) => ({
+      chunkIndex,
+      text: [`Blatt: ${name} · Tabelle: ${name}`, '', 'Position | Summe', ...rows].join('\n'),
+      location: `Blatt ${name} · Zeilen ${rowFrom}–${rowFrom + rows.length - 1}`,
+      anchor: { sheet: name, rowFrom, rowTo: rowFrom + rows.length - 1 },
+    })
+    server.use(
+      http.get(TEXT, () =>
+        HttpResponse.json({
+          documentId: 'doc-1',
+          fileName: 'berechnung.xlsx',
+          firstChunkIndex: 0,
+          lastChunkIndex: 1,
+          passages: [
+            sheet(0, 'Berechnung', ['Fassade | 12.400,00', 'Leuchten | 1.080,00'], 2),
+            sheet(1, 'Annahmen', ['Puffer | 5 %'], 2),
+          ],
+          sections: [
+            { chunkIndex: 0, label: 'Berechnung', level: 1 },
+            { chunkIndex: 1, label: 'Annahmen', level: 1 },
+          ],
+          sectionsTruncated: false,
+        } satisfies DocumentTextResponse),
+      ),
+    )
+    const user = userEvent.setup()
+    renderWithProviders(
+      <DocumentTextVersionDialog
+        preview={{
+          documentId: 'doc-1',
+          fileName: 'berechnung.xlsx',
+          chunkIndex: 1,
+          anchor: { sheet: 'Annahmen', rowFrom: 2, rowTo: 2 },
+        }}
+        onClose={vi.fn()}
+      />,
+    )
+
+    const cited = await screen.findByRole('region', { name: 'Fundstelle' })
+    expect(cited).toHaveAttribute('data-chunk-index', '1')
+    const table = within(cited).getByRole('table')
+    expect(
+      within(table)
+        .getAllByRole('columnheader')
+        .map((th) => th.textContent),
+    ).toEqual(['Position', 'Summe'])
+    expect(within(table).getByRole('row', { name: 'Puffer 5 %' })).toBeInTheDocument()
+    expect(cited).not.toHaveTextContent('|')
+    expect(cited).not.toHaveTextContent('Blatt:')
+    await waitFor(() => expect(cited).toHaveFocus())
+
+    // The sheets stay reachable through the outline, each with its own table.
+    await user.click(screen.getByRole('button', { name: 'Gliederung' }))
+    const outline = screen.getByRole('navigation', { name: 'Gliederung' })
+    await user.click(within(outline).getByRole('button', { name: 'Berechnung' }))
+    const first = document.querySelector<HTMLElement>('[data-chunk-index="0"]')!
+    await waitFor(() => expect(first).toHaveFocus())
+    expect(within(first).getAllByRole('row')).toHaveLength(3)
+  })
+
   it('says when nothing of the document is indexed', async () => {
     server.use(
       http.get(TEXT, () =>
