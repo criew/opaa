@@ -39,14 +39,16 @@ function Mark({ n, delayMs }: { n: number; delayMs: number }) {
 }
 
 /**
- * A fixed, inert copy of an answer with footnote marks for the first station: the tour needs no
- * sample chat, so it works on an empty installation. Hidden from assistive technology - the
- * station's sentence carries the meaning.
+ * A fixed, inert copy of an answer with footnote marks for the station about checking answers: the
+ * tour needs no sample chat, so it works on an empty installation. It carries the ring of a cutout,
+ * because it is what the station explains. Hidden from assistive technology - the station's
+ * sentence carries the meaning.
  */
 export default function AnswerMiniature() {
   return (
     <Box
       aria-hidden
+      data-testid="quick-tour-answer-sample"
       sx={{
         bgcolor: 'background.default',
         border: 1,
@@ -55,6 +57,8 @@ export default function AnswerMiniature() {
         px: 2,
         py: 1.5,
         userSelect: 'none',
+        outline: (theme) => `2px solid ${theme.palette.primary.main}`,
+        outlineOffset: '2px',
       }}
     >
       <Typography sx={{ fontSize: fontSize.text, lineHeight: 1.7, color: 'text.primary' }}>

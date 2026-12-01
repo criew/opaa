@@ -158,6 +158,9 @@ test.describe("Rundgang für neue Nutzer", () => {
     await expectNoSeriousA11yViolations(page, "Rundgang, Station „Fragen stellen“");
     await page.keyboard.press("ArrowRight");
     await expect(tourCard(page, "Antworten prüfen")).toBeVisible();
+    // The station rings the sample answer in its card, no element of the page.
+    await expect(page.getByTestId("quick-tour-cutout")).toHaveCount(0);
+    await expect(tourCard(page, "Antworten prüfen").getByTestId("quick-tour-answer-sample")).toBeVisible();
     await page.keyboard.press("ArrowLeft");
     await expect(tourCard(page, "Fragen stellen")).toBeVisible();
     await page.keyboard.press("Escape");
