@@ -80,9 +80,11 @@ describe('tourStepsFor', () => {
     expect(admin?.text.match(/\./g)).toHaveLength(1)
   })
 
-  it('points every station at its own element and shows the sample answer where answers are checked', () => {
+  it('points every station at its own element, the check of answers at the sample answer instead', () => {
     const steps = tourStepsFor({ isSystemAdmin: true, isWide: true, present: ALL_OPTIONAL })
-    expect(new Set(steps.map((step) => step.anchor)).size).toBe(steps.length)
+    const onPage = steps.filter((step) => step.anchor)
+    expect(new Set(onPage.map((step) => step.anchor)).size).toBe(onPage.length)
+    expect(steps.filter((step) => !step.anchor).map((step) => step.id)).toEqual(['check'])
     expect(steps.filter((step) => step.withAnswerSample).map((step) => step.id)).toEqual(['check'])
     for (const step of steps) {
       expect(step.title.length).toBeGreaterThan(0)

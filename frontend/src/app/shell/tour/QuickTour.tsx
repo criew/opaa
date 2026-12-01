@@ -44,7 +44,7 @@ export default function QuickTour() {
   const [cardPos, setCardPos] = useState<{ left: number; top: number } | null>(null)
 
   const measure = useCallback(() => {
-    const element = findTourAnchor(current.anchor)
+    const element = current.anchor ? findTourAnchor(current.anchor) : null
     element?.scrollIntoView?.({ block: 'nearest' })
     const next = element ? toCutout(element.getBoundingClientRect(), CUTOUT_PAD) : null
     setCutout((previous) => (sameRect(previous, next) ? previous : next))
