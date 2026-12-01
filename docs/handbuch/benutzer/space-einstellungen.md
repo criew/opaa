@@ -6,7 +6,7 @@
 **Wer:** *Administrator* oder Eigentümer des Space; archivieren und löschen der Eigentümer oder die Systemverwaltung
 {: .kopf }
 
-1. In der Seitenleiste am Space „⋯“ öffnen (erscheint beim Zeigen auf die Zeile), „Einstellungen“ wählen, Reiter „Stammdaten“.
+1. In der Seitenleiste am Space „⋯“ öffnen (erscheint beim Zeigen auf die Zeile; auf Touch-Geräten steht es immer da), „Einstellungen“ wählen, Reiter „Stammdaten“.
 2. Name und Beschreibung ändern.
 3. Bei Bedarf eine **Anweisung an das Modell** eintragen, etwa „Antworte knapp und nenne immer die
    Rechtsgrundlage.“ Sie gilt für jede Antwort im Space.

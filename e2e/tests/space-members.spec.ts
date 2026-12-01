@@ -175,7 +175,7 @@ test.describe.serial("Space-Anlage und Mitglieder (#2131)", () => {
 });
 
 /**
- * Ein einfaches Mitglied öffnet die Einstellungen über das Zahnrad und sieht alles
+ * Ein einfaches Mitglied öffnet die Einstellungen über „⋯“ › „Einstellungen“ und sieht alles
  * schreibgeschützt; im Reiter „Mitglieder" nur die Zählung je Rolle, keinen Namen.
  */
 test("Einstellungen lesend für ein Mitglied, Mitglieder nur als Zählung", async ({

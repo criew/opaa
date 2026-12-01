@@ -80,6 +80,31 @@ export default function SidebarSpaceList({
   const activeRow = rows.find((space) => space.id === activeSpaceId)
   const count = spaces.filter((space) => !space.archived).length
 
+  /** The initial in its small frame, accent on the active space. */
+  function renderInitial(space: SpaceListResponse, active: boolean) {
+    return (
+      <Box
+        aria-hidden
+        sx={{
+          width: 20,
+          height: 20,
+          flexShrink: 0,
+          borderRadius: '4px',
+          border: 1,
+          borderColor: active ? 'primary.main' : roles.borderStrong,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          fontSize: fontSize.label,
+          fontWeight: 600,
+          color: active ? 'primary.main' : 'text.secondary',
+        }}
+      >
+        {space.name.trim().charAt(0).toUpperCase()}
+      </Box>
+    )
+  }
+
   function renderRow(space: SpaceListResponse) {
     const active = space.id === activeSpaceId
     const items = spaceMenuItems(space, () => rename.start(space))
@@ -88,28 +113,41 @@ export default function SidebarSpaceList({
     if (renaming) {
       return (
         <ListItem key={space.id} disablePadding sx={{ mb: 0.25 }}>
-          <TextField
-            // Appears only after the person chose „Umbenennen“.
-            // eslint-disable-next-line jsx-a11y-x/no-autofocus
-            autoFocus
-            size="small"
-            fullWidth
-            value={rename.value}
-            slotProps={{
-              htmlInput: { 'aria-label': SPACE_NAME_FIELD_LABEL, maxLength: SPACE_NAME_MAX_LENGTH },
+          {/* The row's own box and padding, as the chat rows keep theirs around the field; not
+              the row's link, which must hold no input. */}
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 1,
+              width: '100%',
+              // the field is about as tall as the row's padded text, so the rows below stay put
+              py: 0,
+              px: 1,
+              border: 1,
+              borderColor: 'transparent',
+              borderRadius: '6px',
             }}
-            onChange={(event) => rename.setValue(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter') {
-                event.preventDefault()
-                rename.enter(space)
-              } else if (event.key === 'Escape') {
-                event.preventDefault()
-                rename.escape(space)
-              }
-            }}
-            onBlur={() => rename.blur(space)}
-          />
+          >
+            {renderInitial(space, active)}
+            <TextField
+              // Appears only after the person chose „Umbenennen“.
+              // eslint-disable-next-line jsx-a11y-x/no-autofocus
+              autoFocus
+              size="small"
+              fullWidth
+              value={rename.value}
+              slotProps={{
+                htmlInput: {
+                  'aria-label': SPACE_NAME_FIELD_LABEL,
+                  maxLength: SPACE_NAME_MAX_LENGTH,
+                },
+              }}
+              onChange={(event) => rename.setValue(event.target.value)}
+              onKeyDown={rename.keyDown(space)}
+              onBlur={() => rename.blur(space)}
+            />
+          </Box>
         </ListItem>
       )
     }
@@ -155,25 +193,7 @@ export default function SidebarSpaceList({
             '&:hover': { bgcolor: roles.bg1 },
           }}
         >
-          <Box
-            aria-hidden
-            sx={{
-              width: 20,
-              height: 20,
-              flexShrink: 0,
-              borderRadius: '4px',
-              border: 1,
-              borderColor: active ? 'primary.main' : roles.borderStrong,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontSize: fontSize.label,
-              fontWeight: 600,
-              color: active ? 'primary.main' : 'text.secondary',
-            }}
-          >
-            {space.name.trim().charAt(0).toUpperCase()}
-          </Box>
+          {renderInitial(space, active)}
           <ListItemText
             primary={space.name}
             slotProps={{

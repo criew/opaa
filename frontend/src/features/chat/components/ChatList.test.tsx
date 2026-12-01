@@ -1,16 +1,24 @@
+import type { ReactNode } from 'react'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { afterEach, describe, expect, it, vi, beforeEach } from 'vitest'
 import { answerConfirm, renderWithProviders } from '@/test/test-utils'
 import { server } from '@/test/server'
-import Drawer from '@mui/material/Drawer'
 import ChatList from './ChatList'
 import type { ChatSummary } from '@/shared/api/types'
 import { useChatListStore } from '../stores/chatListStore'
 import { useSpaceStore } from '@/features/space'
 import { useUiStore } from '@/shared/stores/uiStore'
 import { useNotificationStore } from '@/shared/stores/notificationStore'
+
+/** Stands in for the mobile drawer: MUI's modal closes on an Escape keydown bubbling to its root. */
+function EscapeClosing({ onClose, children }: { onClose: () => void; children: ReactNode }) {
+  return (
+    // eslint-disable-next-line jsx-a11y-x/no-static-element-interactions
+    <div onKeyDown={(event) => event.key === 'Escape' && onClose()}>{children}</div>
+  )
+}
 
 const mockNavigate = vi.fn()
 let currentPathname = '/spaces/space-personal'
@@ -170,9 +178,9 @@ describe('ChatList', () => {
     const user = userEvent.setup()
     const onClose = vi.fn()
     renderWithProviders(
-      <Drawer open onClose={onClose}>
+      <EscapeClosing onClose={onClose}>
         <ChatList spaceId="space-personal" />
-      </Drawer>,
+      </EscapeClosing>,
     )
     await screen.findByText('Architektur des Projekts')
 

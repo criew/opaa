@@ -6,7 +6,7 @@
 **Wer:** *Administrator* oder Eigentümer des Space
 {: .kopf }
 
-1. In der Seitenleiste am Space „⋯“ öffnen (erscheint beim Zeigen auf die Zeile), „Einstellungen“ wählen, Reiter „Mitglieder“.
+1. In der Seitenleiste am Space „⋯“ öffnen (erscheint beim Zeigen auf die Zeile; auf Touch-Geräten steht es immer da), „Einstellungen“ wählen, Reiter „Mitglieder“.
 2. Person oder Gruppe suchen, Rolle wählen, „Hinzufügen“.
 3. Rolle ändern über die Auswahl in der Zeile, entfernen über „⋯“.
 

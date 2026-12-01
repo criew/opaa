@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import type { SpaceListResponse } from '@/shared/api/types'
 import { spaceSettingsRoute } from '@/shared/routes'
 import { notify } from '@/shared/stores/notificationStore'
@@ -72,13 +72,21 @@ export function useSpaceRename() {
       if (element) triggers.current.set(spaceId, element)
       else triggers.current.delete(spaceId)
     },
-    enter(space: SpaceListResponse) {
-      refocusId.current = space.id
-      commit(space)
-    },
-    escape(space: SpaceListResponse) {
-      refocusId.current = space.id
-      setRenamingId(null)
+    /**
+     * Enter saves, Escape discards. Escape goes no further: a drawer around the column would
+     * otherwise close on it and take the focus along.
+     */
+    keyDown: (space: SpaceListResponse) => (event: KeyboardEvent) => {
+      if (event.key === 'Enter') {
+        event.preventDefault()
+        refocusId.current = space.id
+        commit(space)
+      } else if (event.key === 'Escape') {
+        event.preventDefault()
+        event.stopPropagation()
+        refocusId.current = space.id
+        setRenamingId(null)
+      }
     },
     blur: commit,
   }

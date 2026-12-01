@@ -117,6 +117,8 @@ export default function ChatListRow({
                 onRenameEnter()
               } else if (e.key === 'Escape') {
                 e.preventDefault()
+                // a drawer around the list would otherwise close on it and take the focus along
+                e.stopPropagation()
                 onRenameEscape()
               }
             }}

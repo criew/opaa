@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -6,10 +7,17 @@ import { renderWithProviders } from '@/test/test-utils'
 import { server } from '@/test/server'
 import { useUiStore } from '@/shared/stores/uiStore'
 import type { SpaceListResponse } from '@/shared/api/types'
-import Drawer from '@mui/material/Drawer'
 import SidebarSpaceList from './SidebarSpaceList'
 import { Route, Routes, useLocation } from 'react-router'
 import { SPACE_SEARCH_HANDOVER } from '@/features/space'
+
+/** Stands in for the mobile drawer: MUI's modal closes on an Escape keydown bubbling to its root. */
+function EscapeClosing({ onClose, children }: { onClose: () => void; children: ReactNode }) {
+  return (
+    // eslint-disable-next-line jsx-a11y-x/no-static-element-interactions
+    <div onKeyDown={(event) => event.key === 'Escape' && onClose()}>{children}</div>
+  )
+}
 
 function LocationProbe() {
   const { pathname, state } = useLocation()
@@ -200,9 +208,9 @@ describe('SidebarSpaceList', () => {
     const user = userEvent.setup()
     const onClose = vi.fn()
     renderWithProviders(
-      <Drawer open onClose={onClose}>
+      <EscapeClosing onClose={onClose}>
         <SidebarSpaceList spaces={SPACES} activeSpaceId="space-personal" isLoading={false} />
-      </Drawer>,
+      </EscapeClosing>,
       { withRouter: true },
     )
 

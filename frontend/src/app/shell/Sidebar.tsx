@@ -179,15 +179,7 @@ export default function Sidebar({ resizable = false }: { resizable?: boolean }) 
                 },
               }}
               onChange={(event) => rename.setValue(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter') {
-                  event.preventDefault()
-                  rename.enter(activeSpace)
-                } else if (event.key === 'Escape') {
-                  event.preventDefault()
-                  rename.escape(activeSpace)
-                }
-              }}
+              onKeyDown={rename.keyDown(activeSpace)}
               onBlur={() => rename.blur(activeSpace)}
             />
           ) : (

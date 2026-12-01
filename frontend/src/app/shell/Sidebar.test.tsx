@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi, beforeEach } from 'vitest'
@@ -7,7 +8,6 @@ import { ThemeProvider } from '@mui/material/styles'
 import CssBaseline from '@mui/material/CssBaseline'
 import { createAppTheme } from '@/shared/theme/theme'
 import { http, HttpResponse } from 'msw'
-import Drawer from '@mui/material/Drawer'
 import Sidebar from './Sidebar'
 import { server } from '@/test/server'
 import { useAuthStore } from '@/shared/session/authStore'
@@ -21,6 +21,14 @@ import {
   useUiStore,
 } from '@/shared/stores/uiStore'
 import { OPAA_BRANDING, useBrandingStore } from '@/shared/branding/brandingStore'
+
+/** Stands in for the mobile drawer: MUI's modal closes on an Escape keydown bubbling to its root. */
+function EscapeClosing({ onClose, children }: { onClose: () => void; children: ReactNode }) {
+  return (
+    // eslint-disable-next-line jsx-a11y-x/no-static-element-interactions
+    <div onKeyDown={(event) => event.key === 'Escape' && onClose()}>{children}</div>
+  )
+}
 
 const mockNavigate = vi.fn()
 
@@ -415,9 +423,9 @@ describe('Sidebar', () => {
     const onClose = vi.fn()
     renderSidebarAtRoute(
       '/spaces/space-engineering',
-      <Drawer open onClose={onClose}>
+      <EscapeClosing onClose={onClose}>
         <Sidebar />
-      </Drawer>,
+      </EscapeClosing>,
     )
 
     await user.click(screen.getByRole('button', { name: 'Weitere Aktionen für „Engineering“' }))
