@@ -103,7 +103,10 @@ class AccountErasureIntegrationTest {
         Organization.DEFAULT_ID,
         person);
     UUID library = privateLibraryOf(person);
-    jdbc.update("UPDATE users SET quick_tour_hint_done = true WHERE id = ?", person);
+    jdbc.update(
+        "UPDATE users SET quick_tour_hint_done = true, tips_off = true,"
+            + " tips_seen = '{CATALOG}' WHERE id = ?",
+        person);
 
     mockMvc
         .perform(post(ERASURE.formatted(person)).with(dev("dev-admin")))
@@ -111,8 +114,8 @@ class AccountErasureIntegrationTest {
 
     Map<String, Object> row =
         jdbc.queryForMap(
-            "SELECT subject, issuer, email, display_name, erased_at, quick_tour_hint_done"
-                + " FROM users WHERE id = ?",
+            "SELECT subject, issuer, email, display_name, erased_at, quick_tour_hint_done,"
+                + " tips_off, tips_seen FROM users WHERE id = ?",
             person);
     assertThat(row.get("display_name")).isEqualTo(ErasedAccount.DISPLAY_NAME);
     assertThat(row.get("email")).isNull();
@@ -120,6 +123,8 @@ class AccountErasureIntegrationTest {
     assertThat(row.get("subject")).isEqualTo(person.toString());
     assertThat(row.get("erased_at")).isNotNull();
     assertThat(row.get("quick_tour_hint_done")).isEqualTo(false);
+    assertThat(row.get("tips_off")).isNull();
+    assertThat(row.get("tips_seen")).isNull();
     assertThat(count("SELECT count(*) FROM chats WHERE author_id = ?", person)).isZero();
     assertThat(count("SELECT count(*) FROM spaces WHERE owner_id = ?", person)).isZero();
     assertThat(count("SELECT count(*) FROM transcription_vocabularies WHERE user_id = ?", person))

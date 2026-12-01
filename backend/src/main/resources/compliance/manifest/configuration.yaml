@@ -270,9 +270,9 @@ settings:
   - key: opaa.features.quick-tour.enabled
     defaultValue: "true"
     effect: >-
-      Der Rundgang für neue Nutzer samt Schreibroute ist eingeschaltet; je Konto wird nur
-      festgehalten, ob der Hinweis zum Rundgang erledigt ist. Ausgeschaltet bleibt dieser Merker
-      unverändert erhalten
+      Der Rundgang für neue Nutzer und die Tipps im Kontext samt Schreibrouten sind eingeschaltet;
+      je Konto wird nur festgehalten, ob der Hinweis zum Rundgang erledigt ist, ob die Person Tipps
+      sehen will und welche sie gesehen hat. Ausgeschaltet bleiben diese Werte unverändert erhalten
     bearings: [DATA]
     helm:
       values: features.quickTour.enabled

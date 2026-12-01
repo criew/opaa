@@ -4,7 +4,9 @@ data:
     title: Benutzerkonten
     purpose: >-
       Anmeldung, Zuordnung von Rechten und Anzeige der Person in geteilten Inhalten; dazu der Merker,
-      ob der Hinweis „Neu hier?“ zum Rundgang erledigt ist, damit der Hinweis nicht erneut erscheint
+      ob der Hinweis „Neu hier?“ zum Rundgang erledigt ist, damit der Hinweis nicht erneut erscheint,
+      und für die Tipps der Oberfläche, ob die Person sie sehen will und welche sie schon gesehen hat,
+      damit jeder Tipp nur einmal erscheint
     personalReference: EMPLOYEE
     tables:
       - name: users
@@ -17,6 +19,8 @@ data:
           - system_role
           - directory_locked_at
           - quick_tour_hint_done
+          - tips_off
+          - tips_seen
         nonPersonalColumns: [id, created_at, organization_id, erased_at, version]
         person:
           columns: [subject, issuer]
@@ -30,10 +34,11 @@ data:
     visibility:
       - die Person selbst
       - Mitglieder geteilter Spaces und Gruppen (Anzeigename)
-      - SYSTEM_ADMIN in der Kontenverwaltung (ohne den Merker zum Rundgang-Hinweis)
+      - SYSTEM_ADMIN in der Kontenverwaltung (ohne den Merker zum Rundgang-Hinweis und ohne die Tipps)
       - >-
-        Merker „Hinweis zum Rundgang erledigt“: nur die Person selbst (eigene Kontodaten, Selbstauskunft)
-        und ausdrücklich der Datenbankzugriff des Betriebs; keine Ansicht der Verwaltung
+        Merker „Hinweis zum Rundgang erledigt“, Schalter „Tipps anzeigen“ und gesehene Tipps: nur die
+        Person selbst (eigene Kontodaten, Einstellungen, Selbstauskunft) und ausdrücklich der
+        Datenbankzugriff des Betriebs; keine Ansicht der Verwaltung
     accessPaths: [UI, API, EXPORT, DATABASE]
     deletion: >-
       Ein deaktiviertes Konto, lokal oder eines Identitätsanbieters, verliert durch „Personenbezug
@@ -45,7 +50,8 @@ data:
       halten das auf. Ganz gelöscht werden nur lokale Konten, auf die nichts verweist (u. a. kein
       Chat, kein Besitz, keine Rechtevergabe, keine Verbindung, kein Eintrag der Rechtehistorie),
       praktisch also nie benutzte Konten. Der Merker zum Rundgang-Hinweis geht dabei auf „nein“
-      zurück
+      zurück, Schalter und gesehene Tipps werden geleert. Die Person selbst leert die gesehenen
+      Tipps jederzeit mit „Tipps zurücksetzen“
     evaluations: >-
       Letzte Anmeldung ist ein Anwesenheitsmerkmal; die Kontenübersicht zeigt Inaktivitätsklassen
       lokaler Konten (90-Tage-Fenster), keine Zeitreihe. Der Merker zum Rundgang-Hinweis ist ein
@@ -57,13 +63,22 @@ data:
       Debug-Ausgabe der Spring-Komponenten (Anmeldeschicht, Web-Schicht, Datenbankzugriff), die der
       Betrieb steuert. Über den Datenbankzugriff möglich ist
       der Abgleich mit der letzten Anmeldung: wer sich seit dem Update angemeldet, den Hinweis aber
-      nicht beantwortet hat
+      nicht beantwortet hat. Dasselbe gilt für Schalter und gesehene Tipps: Menge ohne Reihenfolge,
+      Zeitpunkt oder Zähler, ohne Revisionseintrag, Anfrageprotokoll, Zugriffslog, Metrik und Trace.
+      Über die Datenbank ablesbar ist, welche Bereiche eine Person schon einmal gesehen hat, etwa
+      den Katalog, eine Antwort mit Belegen, eine Benachrichtigung oder die Systemverwaltung, und
+      ob sie Tipps abgeschaltet hat
     notes:
       - last_login_at ist ein Anwesenheitsmerkmal; Verhaltenskontrolle prüfen
       - >-
         quick_tour_hint_done: keine Auswertung, kein Zeitpunkt. Der Merker verrät nur, dass die
         Person den Hinweis irgendwann beantwortet hat, nicht wann; er ist nicht zur Feststellung von
         Nutzung oder Anwesenheit Einzelner heranzuziehen, auch nicht über die Datenbank
+      - >-
+        tips_off, tips_seen: keine Auswertung, kein Zeitpunkt. Die gesehenen Tipps verraten nur,
+        dass die Person eine Stelle der Oberfläche irgendwann erreicht hat, nicht wann oder wie oft;
+        sie sind nicht zur Feststellung von Nutzung oder Arbeitsweise Einzelner heranzuziehen,
+        auch nicht über die Datenbank
   - id: local-credentials
     title: Anmeldedaten lokaler Konten
     purpose: Anmeldung ohne externen Identitätsanbieter, Sperre nach Fehlversuchen, Kontoablauf

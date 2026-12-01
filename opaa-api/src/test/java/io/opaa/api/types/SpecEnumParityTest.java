@@ -140,7 +140,8 @@ class SpecEnumParityTest {
         Arguments.of("ConnectionEndCause", ConnectionEndCause.values()),
         Arguments.of("ConnectionLogOwnerKind", ConnectionLogOwnerKind.values()),
         Arguments.of("ConnectedAccountState", ConnectedAccountState.values()),
-        Arguments.of("ConnectionAuthorizationPurpose", ConnectionAuthorizationPurpose.values()));
+        Arguments.of("ConnectionAuthorizationPurpose", ConnectionAuthorizationPurpose.values()),
+        Arguments.of("Tip", Tip.values()));
   }
 
   @ParameterizedTest(name = "{0}")
