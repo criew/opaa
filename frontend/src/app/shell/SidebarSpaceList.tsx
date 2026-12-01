@@ -46,8 +46,8 @@ function spaceTarget(space: SpaceListResponse): string {
 
 /**
  * The spaces of the fixed column (guidelines 5.13): up to {@link SPACE_ROW_COUNT} rows by recent
- * use, „… weitere“ reveals the rest; the active one always included and visible when folded. Each row carries a gear into its
- * settings, read-only for non-managers.
+ * use, „… weitere“ reveals the rest; the active one always included and visible when folded.
+ * Each row carries a gear into its settings, read-only for non-managers.
  */
 export default function SidebarSpaceList({
   spaces,
