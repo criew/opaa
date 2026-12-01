@@ -33,9 +33,13 @@ const EMPTY: ConnectableProfile[] = []
  * The source types with at least one profile the caller may connect an account on here now. A
  * person-only profile counts toward a type's creation only once she has an account on it; with
  * these the wizard still offers the type, and connects the account in its step „Quelle“.
+ * `loaded` turns true with the answer; a failed answer counts as none.
  */
-export function useConnectableSourceTypes(): ReadonlySet<SourceTypeKey> {
-  const { data } = useLoad(
+export function useConnectableSourceTypes(): {
+  types: ReadonlySet<SourceTypeKey>
+  loaded: boolean
+} {
+  const { data, loading } = useLoad(
     () =>
       listMyConnectedAccounts().then(
         (overview) =>
@@ -47,7 +51,7 @@ export function useConnectableSourceTypes(): ReadonlySet<SourceTypeKey> {
       ),
     [],
   )
-  return data ?? NO_TYPES
+  return { types: data ?? NO_TYPES, loaded: !loading }
 }
 
 const NO_TYPES: ReadonlySet<SourceTypeKey> = new Set()

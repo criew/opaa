@@ -17,10 +17,13 @@ export function useSourceTypeChoice(
   const {
     sourceTypes,
     error: sourceTypesError,
-    loaded: sourceTypesLoaded,
+    loaded: typesLoaded,
     reload: reloadSourceTypes,
   } = useSourceTypes()
-  const connectableTypes = useConnectableSourceTypes()
+  const { types: connectableTypes, loaded: connectableLoaded } = useConnectableSourceTypes()
+  // Which types have a way depends on both answers; until then the step shows its loading state,
+  // so neither the hint „nothing creatable“ nor a moved choice appears for a moment.
+  const sourceTypesLoaded = typesLoaded && connectableLoaded
   const offeredTypes: SourceTypeKey[] = [
     ...registeredSourceTypes.filter((type) => sourceTypes.some((d) => d.type === type)),
     ...sourceTypes.map((d) => d.type).filter((type) => sourceRegistration(type) === undefined),
@@ -53,8 +56,8 @@ export function useSourceTypeChoice(
 
   /**
    * The connector release applies per type and per profile (ADR-0036): a type with no usable way
-   * (neither own address nor profile nor an account to connect, or locked) gets no tile; the backend's notice only explains
-   * a choice left without a tile.
+   * (neither own address nor profile nor an account to connect, or locked) gets no tile; the
+   * backend's notice only explains a choice left without a tile.
    */
   function releaseMissingFor(type: SourceTypeKey): string | null {
     const descriptor = sourceTypes.find((d) => d.type === type)
@@ -88,6 +91,7 @@ export function useSourceTypeChoice(
    * is permitted it stays, and the hint above the stepper explains why.
    */
   const sourceType =
+    sourceTypesLoaded &&
     (missingFor(chosenType) !== null || !selectableTypes.includes(chosenType)) &&
     selectableTypes.length > 0
       ? selectableTypes[0]

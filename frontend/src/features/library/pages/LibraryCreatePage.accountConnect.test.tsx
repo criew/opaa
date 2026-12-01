@@ -179,21 +179,24 @@ describe('LibraryCreatePage - Konto im Assistenten verbinden', () => {
 
   // regression guard for #3958: a person-only profile without an account makes no type creatable
   describe('when only an account still to connect leads to the source type', () => {
-    function serveTypesWithoutOwnWay() {
+    /** Nextcloud without an own way; with `alone`, no other connector type has one either. */
+    function serveTypesWithoutOwnWay(alone = false) {
       server.use(
         http.get('/api/v1/source-types', () =>
           HttpResponse.json(
             mockSourceTypes.map((type) =>
-              type.type === 'NEXTCLOUD'
-                ? {
-                    ...type,
-                    profileSupport: 'REQUIRED',
-                    profileRequired: true,
-                    creatable: false,
-                    creatableWithOwnAddress: false,
-                    creationNotice: 'Für Nextcloud gibt es keinen freigegebenen Zugang.',
-                  }
-                : type,
+              alone && type.type !== 'NEXTCLOUD' && !type.uploads
+                ? { ...type, creatable: false, creatableWithOwnAddress: false }
+                : type.type === 'NEXTCLOUD'
+                  ? {
+                      ...type,
+                      profileSupport: 'REQUIRED',
+                      profileRequired: true,
+                      creatable: false,
+                      creatableWithOwnAddress: false,
+                      creationNotice: 'Für Nextcloud gibt es keinen freigegebenen Zugang.',
+                    }
+                  : type,
             ),
           ),
         ),
@@ -218,12 +221,53 @@ describe('LibraryCreatePage - Konto im Assistenten verbinden', () => {
     it('offers no tile for the type without a profile to connect', async () => {
       serveTypesWithoutOwnWay()
       serveProfiles([])
+      let answered = 0
+      server.events.on('response:mocked', ({ request }) => {
+        if (new URL(request.url).pathname === ME) answered += 1
+      })
       renderWizard()
 
+      await waitFor(() => expect(answered).toBeGreaterThan(0))
       expect(await screen.findByRole('radio', { name: /OneDrive/ })).toBeVisible()
-      await waitFor(() =>
-        expect(screen.queryByRole('radio', { name: /Nextcloud/ })).not.toBeInTheDocument(),
+      expect(screen.queryByRole('radio', { name: /Nextcloud/ })).not.toBeInTheDocument()
+      server.events.removeAllListeners('response:mocked')
+    })
+
+    it('waits for the profiles to connect before it judges what is creatable', async () => {
+      serveTypesWithoutOwnWay(true)
+      server.use(
+        http.get('/api/v1/me/capabilities', () =>
+          HttpResponse.json({ capabilities: ['CREATE_CONNECTOR_LIBRARY'] }),
+        ),
       )
+      let answer = () => {}
+      const answered = new Promise<void>((resolve) => {
+        answer = resolve
+      })
+      server.use(
+        http.get(ME, async () => {
+          await answered
+          return HttpResponse.json({
+            accounts: [],
+            connectable: [SECRET_FORM_PROFILE],
+            missingAccess: { text: '', responsible: 'Systemverwaltung' },
+          })
+        }),
+      )
+      renderWizard()
+
+      // only the account to connect leads to a library here; until it is known nothing is judged
+      await new Promise((resolve) => setTimeout(resolve, 100))
+      expect(
+        screen.queryByText(/Sie dürfen derzeit keine Bibliothek anlegen/),
+      ).not.toBeInTheDocument()
+      expect(screen.queryByRole('radio')).not.toBeInTheDocument()
+
+      answer()
+      expect(await screen.findByRole('radio', { name: /Nextcloud/ })).toBeVisible()
+      expect(
+        screen.queryByText(/Sie dürfen derzeit keine Bibliothek anlegen/),
+      ).not.toBeInTheDocument()
     })
   })
 
