@@ -28,6 +28,8 @@ export default function PassageTableView({ table, location }: PassageTableViewPr
     if (typeof ResizeObserver === 'undefined') return
     const observer = new ResizeObserver(measure)
     observer.observe(frame)
+    // the table grows on its own (fonts loaded, cells reflowed) while the frame keeps its width
+    if (frame.firstElementChild) observer.observe(frame.firstElementChild)
     return () => observer.disconnect()
   }, [table])
 
