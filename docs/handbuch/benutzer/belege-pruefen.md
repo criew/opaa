@@ -39,7 +39,9 @@ einer Leiste über dem Dokument; ein Tipp auf den Fundort klappt das Zitat auf.
 PDFs öffnen auf der Seite der Fundstelle. Word-Dateien (`.docx`), CSV-Tabellen und Mails (`.eml`)
 erscheinen als Original: Word mit seinem Layout, CSV als Tabelle mit markierter Zeile, eine Mail mit
 Betreff, Absender, Empfängern, Datum und Text. Andere Office-Dateien, sehr große Dateien und Mails
-ohne Textteil öffnen als Textfassung an der Passage; ein kurzer Hinweis sagt dann, warum.
+ohne Textteil öffnen als Textfassung an der Passage; ein kurzer Hinweis sagt dann, warum. In der
+Textfassung einer Tabelle (etwa `.xlsx` oder `.ods`) stehen die Zeilen als Tabelle mit Kopfzeile, die
+Blätter erreichen Sie über die Gliederung.
 Confluence-Seiten öffnen an der Quelle.
 
 **Die Gliederung** steht links unter der Karte, wenn das Dokument Überschriften hat: bei PDFs die
