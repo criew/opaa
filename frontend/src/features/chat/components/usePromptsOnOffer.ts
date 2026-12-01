@@ -2,11 +2,7 @@ import { useEffect, useState } from 'react'
 import { featureEnabledIn, useAuthStore } from '@/shared/session/authStore'
 import type { ChatActionSource } from './chatActions'
 
-/**
- * Whether the '/' menu of the chat's space offers at least one prompt of a library associated
- * with the space. Only asked while the context tip about prompts can still show (tips
- * switched on, that tip unseen); otherwise false without a request. A failed load counts as none.
- */
+/** The source of the '/' menu that offers the prompts of the space. */
 const isPromptSource = (source: ChatActionSource) => source.id === 'prompts'
 
 /**
@@ -14,7 +10,6 @@ const isPromptSource = (source: ChatActionSource) => source.id === 'prompts'
  * with the space. Only asked while the context tip about prompts can still show (tips
  * switched on, that tip unseen); otherwise false without a request. A failed load counts as none.
  */
-
 export function usePromptsOnOffer(
   sources: readonly ChatActionSource[],
   spaceId: string | null,
