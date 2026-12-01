@@ -95,7 +95,7 @@ describe('quick tour started from the profile menu', () => {
   it('keeps the focus on "Weiter" across the route change into the chat', async () => {
     const user = await startFromMenu(true)
 
-    const dialog = await screen.findByRole('dialog', { name: 'Fragen stellen' })
+    const dialog = await screen.findByRole('dialog', { name: 'Ihr Arbeitsbereich' })
     const input = await screen.findByRole('textbox', { name: 'Nachricht eingeben', hidden: true })
     await waitFor(() =>
       expect(within(dialog).getByRole('button', { name: 'Weiter' })).toHaveFocus(),
@@ -105,7 +105,7 @@ describe('quick tour started from the profile menu', () => {
     expect(input).toHaveValue('')
 
     await user.keyboard('{ArrowRight}')
-    expect(screen.getByRole('dialog', { name: 'Antworten prüfen' })).toBeVisible()
+    expect(screen.getByRole('dialog', { name: 'Fragen stellen' })).toBeVisible()
 
     await user.tab()
     await user.tab()
@@ -121,7 +121,7 @@ describe('quick tour started from the profile menu', () => {
     const requests = recordRequests()
     await startFromMenu(false)
 
-    await screen.findByRole('dialog', { name: 'Fragen stellen' })
+    await screen.findByRole('dialog', { name: 'Ihr Arbeitsbereich' })
     await waitFor(() => expect(requests).toEqual(['PUT /api/v1/me/quick-tour-hint']))
     expect(useAuthStore.getState().user?.quickTourHintDone).toBe(true)
   })
@@ -130,7 +130,7 @@ describe('quick tour started from the profile menu', () => {
     const requests = recordRequests()
     const user = await startFromMenu(true)
 
-    await screen.findByRole('dialog', { name: 'Fragen stellen' })
+    await screen.findByRole('dialog', { name: 'Ihr Arbeitsbereich' })
     await user.keyboard('{Escape}')
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     expect(requests).toEqual([])

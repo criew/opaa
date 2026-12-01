@@ -24,7 +24,7 @@ const sameSet = (a: ReadonlySet<TourAnchorName>, b: ReadonlySet<TourAnchorName>)
   a.size === b.size && [...a].every((name) => b.has(name))
 
 /**
- * The optional anchors on screen, followed while `active` (the hint or the tour is open) - the chat
+ * The optional anchors on screen, followed while `active` (the tour is open) - the chat
  * page may arrive after the tour started. Inactive, nothing observes the page.
  */
 function useVisibleOptionalAnchors(active: boolean): ReadonlySet<TourAnchorName> {
@@ -48,14 +48,13 @@ function useVisibleOptionalAnchors(active: boolean): ReadonlySet<TourAnchorName>
 }
 
 /**
- * Who the tour is for: the role decides the admin station, the width the drawer variant, the
- * screen the optional stations. `active` is whether the hint or the tour is open right now.
+ * Who the tour is for: the width decides the drawer variant, the screen which buttons of the
+ * input the station there names. `active` is whether the tour is open right now.
  */
 export function useTourAudience(active: boolean): TourAudience {
   const isWide = useMediaQuery(useTheme().breakpoints.up('md'))
-  const isSystemAdmin = useAuthStore((s) => s.user?.systemRole === 'SYSTEM_ADMIN')
   const present = useVisibleOptionalAnchors(active)
-  return { isSystemAdmin, isWide, present }
+  return { isWide, present }
 }
 
 /**

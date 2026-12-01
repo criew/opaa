@@ -8,10 +8,9 @@ import visuallyHidden from '@mui/utils/visuallyHidden'
 import DialogTitleWithClose from '@/shared/ui/DialogTitleWithClose'
 import { findTourAnchor, focusChatInput } from '@/shared/ui/a11y/tourAnchor'
 import { motion, radius, shadow } from '@/shared/theme/tokens'
-import AnswerMiniature from './AnswerMiniature'
 import { useTourAudience } from './quickTourActions'
 import { useQuickTourStore } from './quickTourStore'
-import { placeCard, sameRect, toCutout, type Rect } from './tourPlacement'
+import { placeCard, sameRect, toCutout, unionBox, type Rect } from './tourPlacement'
 import { tourStepsFor } from './tourSteps'
 
 const CARD_WIDTH = 340
@@ -19,6 +18,7 @@ const GUTTER = 16
 const CUTOUT_PAD = 6
 const TITLE_ID = 'quick-tour-title'
 const TEXT_ID = 'quick-tour-text'
+const NOTE_ID = 'quick-tour-note'
 
 /**
  * The quick tour over the real interface: a scrim with an accent-ringed cutout and a modal card
@@ -44,9 +44,13 @@ export default function QuickTour() {
   const [cardPos, setCardPos] = useState<{ left: number; top: number } | null>(null)
 
   const measure = useCallback(() => {
-    const element = current.anchor ? findTourAnchor(current.anchor) : null
+    const element = findTourAnchor(current.anchor)
     element?.scrollIntoView?.({ block: 'nearest' })
-    const next = element ? toCutout(element.getBoundingClientRect(), CUTOUT_PAD) : null
+    const also = current.alsoRing ? findTourAnchor(current.alsoRing) : null
+    const box = element
+      ? unionBox(element.getBoundingClientRect(), also?.getBoundingClientRect())
+      : null
+    const next = box ? toCutout(box, CUTOUT_PAD) : null
     setCutout((previous) => (sameRect(previous, next) ? previous : next))
     const keep = current.keepVisible ? findTourAnchor(current.keepVisible) : null
     const keepTop = keep?.getBoundingClientRect().top
@@ -121,7 +125,7 @@ export default function QuickTour() {
         role="dialog"
         aria-modal="true"
         aria-labelledby={TITLE_ID}
-        aria-describedby={TEXT_ID}
+        aria-describedby={current.note ? `${TEXT_ID} ${NOTE_ID}` : TEXT_ID}
         // The modal's focus trap focuses this container on opening and whenever focus escapes
         // (a page behind the tour focusing its own field); it is handed on to the primary button.
         onFocus={(event) => {
@@ -182,10 +186,14 @@ export default function QuickTour() {
             {current.title}
           </DialogTitleWithClose>
           <Box sx={{ px: 3, display: 'flex', flexDirection: 'column', gap: 2 }}>
-            {current.withAnswerSample && <AnswerMiniature />}
             <Typography id={TEXT_ID} variant="body2" sx={{ color: 'text.secondary' }}>
               {current.text}
             </Typography>
+            {current.note && (
+              <Typography id={NOTE_ID} variant="caption" sx={{ color: 'text.secondary' }}>
+                {current.note}
+              </Typography>
+            )}
           </Box>
           <Box sx={{ px: 3, pt: 2.5, display: 'flex', alignItems: 'center', gap: 1 }}>
             <Typography variant="caption" sx={{ color: 'text.secondary', mr: 'auto' }}>
@@ -202,7 +210,7 @@ export default function QuickTour() {
           </Box>
           <Box role="status" aria-live="polite" sx={visuallyHidden}>
             {paged
-              ? `Schritt ${index + 1} von ${steps.length}: ${current.title}. ${current.text}`
+              ? `Schritt ${index + 1} von ${steps.length}: ${current.title}. ${current.text}${current.note ? ` ${current.note}` : ''}`
               : ''}
           </Box>
         </Box>

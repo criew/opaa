@@ -5,6 +5,16 @@ export interface Rect {
   height: number
 }
 
+/** The smallest box around both elements; without a second box (or one without layout) the first. */
+export function unionBox(a: DOMRect, b?: DOMRect | null): DOMRect {
+  if (!b || b.width <= 0 || b.height <= 0) return a
+  const left = Math.min(a.left, b.left)
+  const top = Math.min(a.top, b.top)
+  const right = Math.max(a.right, b.right)
+  const bottom = Math.max(a.bottom, b.bottom)
+  return new DOMRect(left, top, right - left, bottom - top)
+}
+
 /**
  * The cutout around an element: padded on every side and kept inside the viewport, so the ring
  * around it is never cut off. Null for an element without a layout box.

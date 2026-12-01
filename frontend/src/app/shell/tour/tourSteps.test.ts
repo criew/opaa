@@ -1,104 +1,55 @@
 import { describe, expect, it } from 'vitest'
 import type { TourAnchorName } from '@/shared/ui/a11y/tourAnchor'
-import { OPTIONAL_TOUR_ANCHORS, tourStepsFor } from './tourSteps'
+import { OPTIONAL_TOUR_ANCHORS, TOUR_LENGTH, tourStepsFor } from './tourSteps'
 
 const ALL_OPTIONAL: ReadonlySet<TourAnchorName> = new Set(OPTIONAL_TOUR_ANCHORS)
 const NONE: ReadonlySet<TourAnchorName> = new Set()
 
-const ids = (isSystemAdmin: boolean, isWide: boolean, present = ALL_OPTIONAL) =>
-  tourStepsFor({ isSystemAdmin, isWide, present }).map((step) => step.id)
+const steps = (isWide: boolean, present = ALL_OPTIONAL) => tourStepsFor({ isWide, present })
 
 describe('tourStepsFor', () => {
-  it('shows every station from 900 px on, without the administration for others', () => {
-    expect(ids(false, true)).toEqual([
-      'ask',
-      'check',
-      'knowledge',
-      'filter',
-      'prompts',
-      'attach',
-      'dictate',
-      'new-chat',
-      'chats',
-      'spaces',
-      'catalog',
-      'handbook',
-      'notifications',
-      'again',
-    ])
-  })
-
-  it('adds the administration before the last station for the system administration', () => {
-    const stations = ids(true, true)
-    expect(stations).toHaveLength(15)
-    expect(stations.slice(-3)).toEqual(['notifications', 'admin', 'again'])
-  })
-
-  it('leaves out an optional station whose element is not on screen', () => {
-    expect(ids(false, true, NONE)).toEqual([
-      'ask',
-      'check',
-      'knowledge',
-      'new-chat',
-      'chats',
-      'spaces',
-      'catalog',
-      'notifications',
-      'again',
-    ])
-    expect(ids(false, true, new Set<TourAnchorName>(['attach']))).toContain('attach')
-    expect(ids(false, true, new Set<TourAnchorName>(['attach']))).not.toContain('dictate')
-  })
-
-  it('keeps the stations at the input below 900 px and collapses the drawer into one step', () => {
-    expect(ids(false, false)).toEqual([
-      'ask',
-      'check',
-      'knowledge',
-      'filter',
-      'prompts',
-      'attach',
-      'dictate',
-      'notifications',
-      'menu',
-    ])
-    expect(ids(true, false, NONE)).toEqual(['ask', 'check', 'knowledge', 'notifications', 'menu'])
-  })
-
-  it('names the drawer in one sentence, and "Admin" only for that role', () => {
-    const user = tourStepsFor({ isSystemAdmin: false, isWide: false, present: NONE }).at(-1)
-    const admin = tourStepsFor({ isSystemAdmin: true, isWide: false, present: NONE }).at(-1)
-
-    expect(user?.title).toBe('Alles Weitere im Menü')
-    expect(user?.anchor).toBe('menu')
-    expect(user?.text).toBe(
-      'Hinter diesem Knopf finden Sie Ihren privaten Bereich, die Spaces Ihrer Teams, Ihre Chats und den Katalog mit Bibliotheken und Prompts – und über Ihr Profil starten Sie diesen Rundgang noch einmal.',
-    )
-    expect(admin?.text).toBe(
-      'Hinter diesem Knopf finden Sie Ihren privaten Bereich, die Spaces Ihrer Teams, Ihre Chats und den Katalog mit Bibliotheken und Prompts, unter „Admin“ die Verwaltung von Konten, Gruppen und KI-Modellen – und über Ihr Profil starten Sie diesen Rundgang noch einmal.',
-    )
-    expect(admin?.text.match(/\./g)).toHaveLength(1)
-  })
-
-  it('points every station at its own element, the check of answers at the sample answer instead', () => {
-    const steps = tourStepsFor({ isSystemAdmin: true, isWide: true, present: ALL_OPTIONAL })
-    const onPage = steps.filter((step) => step.anchor)
-    expect(new Set(onPage.map((step) => step.anchor)).size).toBe(onPage.length)
-    expect(steps.filter((step) => !step.anchor).map((step) => step.id)).toEqual(['check'])
-    expect(steps.filter((step) => step.withAnswerSample).map((step) => step.id)).toEqual(['check'])
-    for (const step of steps) {
-      expect(step.title.length).toBeGreaterThan(0)
-      expect(step.text.length).toBeGreaterThan(0)
+  it('has three stations at every width: where one works, asks and finds the chats', () => {
+    for (const isWide of [true, false]) {
+      for (const present of [ALL_OPTIONAL, NONE]) {
+        const titles = steps(isWide, present).map((step) => step.title)
+        expect(titles).toEqual(['Ihr Arbeitsbereich', 'Fragen stellen', 'Ihre Chats'])
+        expect(titles).toHaveLength(TOUR_LENGTH)
+      }
     }
   })
 
-  it('says that chats and attachments stay private', () => {
-    const text = (id: string) =>
-      tourStepsFor({ isSystemAdmin: false, isWide: true, present: ALL_OPTIONAL }).find(
-        (step) => step.id === id,
-      )?.text
-    expect(text('chats')).toContain('Ihre Chats sieht niemand außer Ihnen.')
-    expect(text('spaces')).toContain('Ihre Chats sehen trotzdem nur Sie.')
-    expect(text('attach')).toContain('Ihre Anhänge sehen nur Sie')
+  it('points at the space column and the chat list from 900 px on, at the menu button below', () => {
+    expect(steps(true).map((step) => step.anchor)).toEqual(['spaces', 'chat-input', 'chats'])
+    expect(steps(false).map((step) => step.anchor)).toEqual(['menu', 'chat-input', 'menu'])
+    expect(steps(false)[0].text).toMatch(/^Hinter diesem Knopf/)
+    expect(steps(false)[2].text).toMatch(/^Ebenfalls hinter diesem Knopf/)
+  })
+
+  it('rings the question field together with "@Space-Wissen" and keeps the card above both', () => {
+    const ask = steps(true)[1]
+    expect(ask.alsoRing).toBe('space-knowledge')
+    expect(ask.keepVisible).toBe('space-knowledge')
+    expect(ask.text).toContain('„@Space-Wissen“ zeigt, worauf sich die Antwort stützt')
+  })
+
+  it('names paper clip and microphone only while they are on screen', () => {
+    expect(steps(true)[1].text).toContain(
+      'Mit der Büroklammer geben Sie eine eigene Datei mit, mit dem Mikrofon sprechen Sie die Frage.',
+    )
+    const onlyMic = steps(true, new Set<TourAnchorName>(['dictate']))[1].text
+    expect(onlyMic).toContain('Mit dem Mikrofon sprechen Sie die Frage.')
+    expect(onlyMic).not.toContain('Büroklammer')
+    const neither = steps(true, NONE)[1].text
+    expect(neither).not.toMatch(/Büroklammer|Mikrofon/)
+    expect(neither).toMatch(/^Fragen Sie hier, so wie Sie einen Menschen fragen würden\. „@/)
+  })
+
+  it('says that chats stay private and where the tour starts again', () => {
+    for (const isWide of [true, false]) {
+      const [spaces, , chats] = steps(isWide)
+      expect(spaces.text).toContain('Ihre Chats sehen trotzdem nur Sie.')
+      expect(chats.text).toContain('Ihre Chats sieht niemand außer Ihnen.')
+      expect(chats.note).toBe('Den Rundgang starten Sie jederzeit wieder über Ihr Profil.')
+    }
   })
 })
