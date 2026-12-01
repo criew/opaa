@@ -294,6 +294,9 @@ describe('isGlobalAreaPath', () => {
     // The audit's point-in-time report renders in the global frame as well.
     expect(isGlobalAreaPath('/revision/rechtehistorie')).toBe(true)
     expect(isGlobalAreaPath('/revisionen')).toBe(false)
+    // The agent directory renders in the administration frame, though outside /admin.
+    expect(isGlobalAreaPath('/agent-directory')).toBe(true)
+    expect(isGlobalAreaPath('/agent-directory/templates/tpl-1')).toBe(true)
   })
 
   // regression guard: the template wizard rendered beside the chat column while the runtime

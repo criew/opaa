@@ -11,7 +11,6 @@ import {
   radius,
   readingWidth,
 } from '@/shared/theme/tokens'
-import { tourAnchor } from '@/shared/ui/a11y/tourAnchor'
 
 /** The accessible name of the notice region; screen readers announce it before the text. */
 const NOTICE_NAME = 'Hinweis zur KI-Nutzung'
@@ -31,7 +30,6 @@ export function AiNotice({ variant }: { variant: 'prominent' | 'line' }) {
         role="note"
         aria-label={NOTICE_NAME}
         data-testid="ai-notice-line"
-        {...tourAnchor('ai-notice')}
         // the full text stays in the DOM (screen readers, title); the line itself shows two rows
         title={notice}
         sx={{
@@ -53,7 +51,6 @@ export function AiNotice({ variant }: { variant: 'prominent' | 'line' }) {
       role="note"
       aria-label={NOTICE_NAME}
       data-testid="ai-notice"
-      {...tourAnchor('ai-notice')}
       sx={(theme) => ({
         display: 'flex',
         alignItems: 'flex-start',

@@ -119,6 +119,27 @@ describe('fields of assistant and administration (guidelines 5.17)', () => {
     )
     expect(offenders).toEqual([])
   })
+
+  // Chrome ignores `autocomplete="off"` on a password input and fills the saved sign-in into it
+  // and the field before (regression guard for #3947). A bare password input outside the secret
+  // field names whether it takes a new secret or the sign-in.
+  it('keeps saved sign-ins out of every bare password input', () => {
+    const offenders = PRODUCTION_FILES.filter(
+      (path) => path !== '/src/shared/ui/form/SecretField.tsx',
+    ).flatMap((path) => {
+      const source = sourceOf(path)
+      return Array.from(source.matchAll(/type=["']password["']/g), (match) => {
+        const element = source.slice(
+          source.lastIndexOf('<', match.index),
+          source.indexOf('/>', match.index),
+        )
+        return /autoComplete=["'](new-password|current-password)["']/.test(element)
+          ? null
+          : `${path}: ${element.split('\n')[0].trim()}`
+      }).filter((offender) => offender !== null)
+    })
+    expect(offenders).toEqual([])
+  })
 })
 
 /** The entries of the step table: step, label expression and the place named for later. */
