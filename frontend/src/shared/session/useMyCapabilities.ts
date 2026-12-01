@@ -8,6 +8,8 @@ interface UseMyCapabilitiesResult {
   /** Known to lack the capability; `false` while loading or after a failure, so the backend
    *  answers. */
   isMissing: (capability: Capability) => boolean
+  /** The answer failed; neither "held" nor "missing" is known, the backend answers the attempt. */
+  failed: boolean
 }
 
 /**
@@ -15,10 +17,12 @@ interface UseMyCapabilitiesResult {
  * right (ADR-0036, Entscheidung 5). Never replaces the backend check (`CAPABILITY_REQUIRED`).
  */
 export function useMyCapabilities(): UseMyCapabilitiesResult {
-  const capabilities = useLoad(getMyCapabilities, []).data ?? null
+  const { data, error } = useLoad(getMyCapabilities, [])
+  const capabilities = data ?? null
 
   return {
     capabilities,
     isMissing: (capability) => capabilities !== null && !capabilities.includes(capability),
+    failed: error !== null,
   }
 }
