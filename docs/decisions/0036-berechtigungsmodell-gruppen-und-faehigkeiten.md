@@ -2,7 +2,7 @@
 
 ## Status
 
-Akzeptiert · zuletzt geändert 2026-11-15 · ergänzt durch [ADR-0037](0037-reichweite-als-freigabe-an-alle.md),
+Akzeptiert · zuletzt geändert 2026-12-01 · ergänzt durch [ADR-0037](0037-reichweite-als-freigabe-an-alle.md),
 [ADR-0039](0039-ein-katalog-und-ausdrueckliche-space-zuordnung.md),
 [ADR-0041](0041-verbindungen-als-eigenes-modul.md),
 [ADR-0065](0065-hybride-suche-reranking-und-diagnose.md) und
@@ -195,7 +195,8 @@ Bewusst keine Fähigkeit: Reichweitenentscheidungen am Objekt („organisationsw
   deklariert. Entzug wirkt ohne Neuanmeldung, auf jeder Instanz: Die Fähigkeit wird je
   Aufruf gelesen, die Gruppenmitgliedschaft dahinter hängt am Invalidierungsbus
   ([ADR-0053](0053-mehrinstanzbetrieb-aktiv-aktiv.md) Entscheidung 5). `GET /api/v1/me/capabilities` (`MyCapabilitiesResponse`)
-  liefert die eigenen Fähigkeiten, damit die Oberfläche erklärt statt versteckt; die
+  liefert die eigenen Fähigkeiten, damit die Oberfläche erklärt statt versteckt — ausgenommen die
+  persönlichen Einstellungen, die eine Anlage ohne Recht gar nicht erst anbieten; die
   Verwaltungsübersicht zeigt je Fähigkeit
   den Stand als Klartextzeile. Vergabe und Entzug sind Governance-Ereignisse
   (`CAPABILITY_GRANTED`/`_REVOKED`).

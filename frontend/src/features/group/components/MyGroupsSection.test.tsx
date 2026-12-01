@@ -120,13 +120,32 @@ describe('MyGroupsSection', () => {
     await waitFor(() => expect(mockGetMyStewardedGroups).toHaveBeenCalled())
   })
 
-  it('erklärt das fehlende Anlegerecht, statt die Schaltfläche zu verstecken', async () => {
+  // regression guard for #3955: without the right „Interne Gruppen anlegen“ the settings offer no creation at all.
+  it('bietet ohne Anlegerecht kein Anlegen an und meldet auch kein fehlendes Recht', async () => {
     withGroups([], ['CREATE_SPACE'])
 
     renderWithProviders(<MyGroupsSection />, { withRouter: true })
 
-    expect(await screen.findByText(/Ihnen fehlt das Anlegerecht/)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Gruppe anlegen' })).toBeDisabled()
+    expect(
+      await screen.findByText('Noch keine Gruppen in Ihrer Verantwortung.'),
+    ).toBeInTheDocument()
+    await waitFor(() => expect(mockGetMyCapabilities).toHaveBeenCalled())
+    expect(screen.queryByRole('button', { name: 'Gruppe anlegen' })).not.toBeInTheDocument()
+    expect(screen.queryByText(/Ihnen fehlt das Anlegerecht/)).not.toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'Verantwortung und Eigentum abgeben' }),
+    ).toBeInTheDocument()
+  })
+
+  it('bietet das Anlegen an, wenn die eigenen Rechte nicht geladen werden konnten', async () => {
+    withGroups([], [])
+    mockGetMyCapabilities.mockRejectedValue(new Error('Netzwerkfehler'))
+
+    renderWithProviders(<MyGroupsSection />, { withRouter: true })
+
+    expect(
+      (await screen.findAllByRole('button', { name: 'Gruppe anlegen' })).length,
+    ).toBeGreaterThan(0)
   })
 
   // One verb and one form row for adding a person (guideline 5.1, 5.2); P28: no disabled submit.
@@ -324,7 +343,8 @@ describe('MyGroupsSection', () => {
     renderWithProviders(<MyGroupsSection />, { withRouter: true })
     const user = userEvent.setup()
 
-    const create = await screen.findByRole('button', { name: 'Gruppe anlegen' })
+    // the head and the empty state both offer it once the right is known
+    const [create] = await screen.findAllByRole('button', { name: 'Gruppe anlegen' })
     expect(within(create).getByTestId('AddIcon')).toBeInTheDocument()
     await user.click(create)
     const dialog = await screen.findByRole('dialog', { name: 'Gruppe anlegen' })

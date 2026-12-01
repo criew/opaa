@@ -654,14 +654,8 @@ describe('LibrarySourceSection - Aktion am Sperrhinweis', () => {
     )
   })
 
-  it('leads to "Verbundene Konten" from the action alone, without asking for accounts', () => {
-    let asked = false
-    server.use(
-      http.get('/api/v1/me/connected-accounts', () => {
-        asked = true
-        return HttpResponse.json({})
-      }),
-    )
+  it('leads to "Verbundene Konten" from the action alone, before the accounts are answered', () => {
+    server.use(http.get('/api/v1/me/connected-accounts', () => new Promise<never>(() => undefined)))
     renderSection(
       <LibrarySourceSection
         libraryId="library-1"
@@ -684,7 +678,43 @@ describe('LibrarySourceSection - Aktion am Sperrhinweis', () => {
       'href',
       '/settings/accounts',
     )
-    expect(asked).toBe(false)
+  })
+
+  // regression guard for #3955: without the area the action would lead nowhere.
+  it('names who releases accounts instead of leading to an area the person does not have', async () => {
+    server.use(
+      http.get('/api/v1/me/connected-accounts', () =>
+        HttpResponse.json({
+          accounts: [],
+          connectable: [],
+          missingAccess: { responsible: 'Systemverwaltung', text: 'Fragen Sie nach.' },
+        }),
+      ),
+    )
+    renderSection(
+      <LibrarySourceSection
+        libraryId="library-1"
+        library={{
+          ...nextcloud,
+          privateLibrary: true,
+          sourceBlock: {
+            reason: 'NOT_CONNECTED',
+            responsible: 'Besitzerin der Bibliothek',
+            notice: 'Verbindung getrennt: Ihr Konto ist nicht verbunden.',
+            action: 'CONNECT_OWN_ACCOUNT',
+          },
+        }}
+        canEditSource
+      />,
+    )
+
+    const notice = screen.getByTestId('source-lock-notice')
+    expect(
+      await within(notice).findByText(
+        /Zugänge für verbundene Konten gibt die Systemverwaltung frei/,
+      ),
+    ).toBeInTheDocument()
+    expect(within(notice).queryByRole('link', { name: 'Konto verbinden' })).not.toBeInTheDocument()
   })
 
   it('asks the owner to connect anew where her account reaches another target', () => {

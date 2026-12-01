@@ -5,7 +5,8 @@
 
 Das Werkzeug bekommt nur Fundstellen und nie mehr, als Sie selbst lesen dürfen. Voraussetzung: Die
 Systemverwaltung hat externe KI-Werkzeuge eingeschaltet, und die Bibliothek ist
-[dafür freigegeben](arbeitsmittel-teilen.md#für-externe-ki-werkzeuge-freigeben).
+[dafür freigegeben](arbeitsmittel-teilen.md#für-externe-ki-werkzeuge-freigeben). Sonst fehlt der
+Bereich „Zugangstokens“; nur wer dann noch gültige Tokens hat, sieht ihn, um sie zu widerrufen.
 
 ## Token anlegen
 

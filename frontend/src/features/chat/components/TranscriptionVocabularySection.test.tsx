@@ -1,8 +1,13 @@
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { http, HttpResponse } from 'msw'
 import { renderWithProviders } from '@/test/test-utils'
-import { mockTranscriptionVocabulary } from '../mocks/transcriptionHandlers'
+import { server } from '@/test/server'
+import {
+  mockTranscriptionAvailability,
+  mockTranscriptionVocabulary,
+} from '../mocks/transcriptionHandlers'
 import TranscriptionVocabularySection from './TranscriptionVocabularySection'
 
 const feature = vi.hoisted(() => ({ enabled: true }))
@@ -18,6 +23,34 @@ describe('TranscriptionVocabularySection', () => {
 
   afterEach(() => {
     mockTranscriptionVocabulary.value = ''
+    mockTranscriptionAvailability.available = true
+  })
+
+  // regression guard for #3955: without usable dictation the list is only shown while there is one to see and clear.
+  it('is not shown while dictation is not usable and the own list is empty', async () => {
+    mockTranscriptionAvailability.available = false
+    mockTranscriptionVocabulary.value = ''
+    let answered = false
+    server.use(
+      http.get('/api/v1/me/transcription-vocabulary', () => {
+        answered = true
+        return HttpResponse.json({ vocabulary: '' })
+      }),
+    )
+    renderWithProviders(<TranscriptionVocabularySection />)
+
+    // the decision falls with the answer for the own list
+    await waitFor(() => expect(answered).toBe(true))
+    for (let tick = 0; tick < 5; tick++) await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(screen.queryByText('Spracheingabe')).not.toBeInTheDocument()
+  })
+
+  it('keeps an existing list visible while dictation is not usable', async () => {
+    mockTranscriptionAvailability.available = false
+    renderWithProviders(<TranscriptionVocabularySection />)
+
+    const field = await screen.findByLabelText('Begriffsliste')
+    await waitFor(() => expect(field).toHaveValue('Referat Z 4'))
   })
 
   it('is not shown while the operation has switched off speech input', () => {
