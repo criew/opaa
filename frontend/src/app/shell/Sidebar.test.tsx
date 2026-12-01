@@ -6,7 +6,9 @@ import { render } from '@testing-library/react'
 import { ThemeProvider } from '@mui/material/styles'
 import CssBaseline from '@mui/material/CssBaseline'
 import { createAppTheme } from '@/shared/theme/theme'
+import { http, HttpResponse } from 'msw'
 import Sidebar from './Sidebar'
+import { server } from '@/test/server'
 import { useAuthStore } from '@/shared/session/authStore'
 import { useChatStore } from '@/features/chat'
 import { useChatListStore } from '@/features/chat'
@@ -133,17 +135,17 @@ describe('Sidebar', () => {
   it('renders the target-design structure: space switcher and chats, nothing global (#786)', () => {
     renderSidebarAtRoute('/chat')
     // The switcher carries the active (here: default) space's name.
-    expect(screen.getByRole('button', { name: /Privater Bereich/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^Space Privater Bereich/ })).toBeInTheDocument()
     expect(screen.getByText('Chats')).toBeInTheDocument()
     // the column is purely space-scoped: brand mark, catalog,
     // admin destinations and the user badge all live on the global rail instead.
     expect(screen.queryByText('opaa')).not.toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Wissensbibliotheken' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Benutzermenü' })).not.toBeInTheDocument()
-    // The column's only settings link is the gear of the space, not the account's.
+    // The column's only way into settings is the „⋯“ of the space, not the account's.
     expect(
-      screen.getByRole('link', { name: 'Einstellungen von „Privater Bereich“' }),
-    ).toHaveAttribute('href', '/spaces/space-personal/settings/general')
+      screen.getByRole('button', { name: 'Weitere Aktionen für „Privater Bereich“' }),
+    ).toBeInTheDocument()
   })
 
   // regression guard for #2062: the chat list's live region ("15 weitere Chats angezeigt",
@@ -212,7 +214,7 @@ describe('Sidebar', () => {
     const user = userEvent.setup()
     renderSidebarAtRoute('/chat')
 
-    await user.click(screen.getByRole('button', { name: /Privater Bereich/ }))
+    await user.click(screen.getByRole('button', { name: /^Space Privater Bereich/ }))
 
     expect(screen.getByText('Zuletzt genutzt')).toBeInTheDocument()
     expect(screen.getByRole('menuitem', { name: /Engineering/ })).toBeInTheDocument()
@@ -232,7 +234,7 @@ describe('Sidebar', () => {
     const user = userEvent.setup()
     renderSidebarAtRoute('/chat')
     // Without a :spaceId in the route the switcher shows the space last active.
-    await user.click(screen.getByRole('button', { name: /Space 6/ }))
+    await user.click(screen.getByRole('button', { name: /^Space Space 6/ }))
 
     const names = screen
       .getAllByRole('menuitem')
@@ -257,7 +259,7 @@ describe('Sidebar', () => {
 
     const user = userEvent.setup()
     renderSidebarAtRoute('/spaces/space-7')
-    await user.click(screen.getByRole('button', { name: /Space 7/ }))
+    await user.click(screen.getByRole('button', { name: /^Space Space 7/ }))
 
     const first = screen
       .getAllByRole('menuitem')
@@ -283,7 +285,7 @@ describe('Sidebar', () => {
     const user = userEvent.setup()
     renderSidebarAtRoute('/chat')
 
-    await user.click(screen.getByRole('button', { name: /Privater Bereich/ }))
+    await user.click(screen.getByRole('button', { name: /^Space Privater Bereich/ }))
     await user.click(screen.getByRole('menuitem', { name: /Engineering/ }))
 
     expect(mockNavigate).toHaveBeenCalledWith('/spaces/space-engineering/chats/new')
@@ -325,7 +327,7 @@ describe('Sidebar', () => {
     const user = userEvent.setup()
     renderSidebarAtRoute('/chat')
 
-    await user.click(screen.getByRole('button', { name: /Privater Bereich/ }))
+    await user.click(screen.getByRole('button', { name: /^Space Privater Bereich/ }))
     await user.click(screen.getByRole('menuitem', { name: /Stillgelegt/ }))
 
     expect(mockNavigate).toHaveBeenCalledWith('/spaces/space-archived')
@@ -335,7 +337,7 @@ describe('Sidebar', () => {
     const user = userEvent.setup()
     renderSidebarAtRoute('/chat')
 
-    await user.click(screen.getByRole('button', { name: /Privater Bereich/ }))
+    await user.click(screen.getByRole('button', { name: /^Space Privater Bereich/ }))
     await user.click(screen.getByRole('menuitem', { name: 'Alle Spaces anzeigen' }))
 
     // Opens the space search with the cursor in its field (guidelines 5.13).
@@ -346,94 +348,98 @@ describe('Sidebar', () => {
     const user = userEvent.setup()
     renderSidebarAtRoute('/chat')
 
-    await user.click(screen.getByRole('button', { name: /Privater Bereich/ }))
+    await user.click(screen.getByRole('button', { name: /^Space Privater Bereich/ }))
     await user.click(screen.getByRole('menuitem', { name: 'Neuer Space' }))
 
     expect(mockNavigate).toHaveBeenCalledWith('/spaces/new')
   })
 
-  // The gear beside the switcher is the one entry point into the space's settings; the column
+  // The „⋯“ beside the switcher is the one entry point into the space's settings; the column
   // has no foot of its own any more.
-  it('puts the gear of the active space beside the switcher, without a column foot', async () => {
+  it('puts the „⋯“ of the active space beside the switcher, without gear or column foot', async () => {
     const user = userEvent.setup()
     renderSidebarAtRoute('/spaces/space-engineering')
 
-    const gear = screen.getByRole('link', { name: 'Einstellungen von „Engineering“' })
-    expect(gear).toHaveAttribute('href', '/spaces/space-engineering/settings/general')
-    await user.hover(gear)
-    expect(await screen.findByRole('tooltip')).toHaveTextContent('Einstellungen')
+    expect(screen.queryByRole('link', { name: /^Einstellungen von/ })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Weitere Aktionen für „Engineering“' }))
+    expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual([
+      'Umbenennen',
+      'Einstellungen',
+    ])
+    expect(screen.getByRole('menuitem', { name: 'Einstellungen' })).toHaveAttribute(
+      'href',
+      '/spaces/space-engineering/settings/general',
+    )
     expect(screen.queryByRole('navigation', { name: 'Space-Navigation' })).not.toBeInTheDocument()
     expect(
       screen.queryByRole('link', { name: 'Datenquellen dieses Space' }),
     ).not.toBeInTheDocument()
   })
 
-  /**
-   * The entry points to the first tab but is highlighted on every tab -
-   * then `aria-current="true"` announces the area match, „page" only the own target
-   * (docs/design/accessibility.md 2.3, as on the global rail).
-   */
-  it('meldet den Einstellungs-Einstieg auf jedem Reiter als aktiv', () => {
-    const name = 'Einstellungen von „Engineering“'
-    const { unmount } = renderSidebarAtRoute('/spaces/space-engineering/settings/general')
-    expect(screen.getByRole('link', { name })).toHaveAttribute('aria-current', 'page')
-    unmount()
-
-    renderSidebarAtRoute('/spaces/space-engineering/settings/members')
-    expect(screen.getByRole('link', { name })).toHaveAttribute('aria-current', 'true')
-  })
-
-  /**
-   * Every member sees the entry point; whoever may not manage sees the settings
-   * read-only.
-   */
-  it('shows the settings entry to a plain member and to a curator', () => {
-    useSpaceStore.setState({
-      spaces: [
-        {
-          id: 'space-engineering',
-          name: 'Engineering',
-          description: 'Dokumente der Entwicklung',
-          isDefault: false,
-          archived: false,
-          memberCount: 3,
-          memberships: { groupCount: 0, userCount: 3 },
-          userRole: 'MEMBER',
-          createdAt: '2026-03-01T10:00:00Z',
-          updatedAt: '2026-03-01T10:00:00Z',
-        },
-      ],
-      isLoadingList: false,
-    })
-    const { unmount } = renderSidebarAtRoute('/spaces/space-engineering')
-    expect(screen.getByRole('link', { name: 'Einstellungen von „Engineering“' })).toHaveAttribute(
-      'href',
-      '/spaces/space-engineering/settings/general',
+  it('renames the active space in place of the switcher', async () => {
+    const user = userEvent.setup()
+    const sent: unknown[] = []
+    server.use(
+      http.put('/api/v1/spaces/:spaceId', async ({ params, request }) => {
+        const body = (await request.json()) as Record<string, unknown>
+        sent.push(body)
+        return HttpResponse.json({ id: params.spaceId, ...body })
+      }),
     )
-    unmount()
-
-    useSpaceStore.setState({
-      spaces: [
-        {
-          id: 'space-engineering',
-          name: 'Engineering',
-          description: 'Dokumente der Entwicklung',
-          isDefault: false,
-          archived: false,
-          memberCount: 3,
-          memberships: { groupCount: 0, userCount: 3 },
-          userRole: 'CURATOR',
-          createdAt: '2026-03-01T10:00:00Z',
-          updatedAt: '2026-03-01T10:00:00Z',
-        },
-      ],
-      isLoadingList: false,
-    })
     renderSidebarAtRoute('/spaces/space-engineering')
-    expect(
-      screen.getByRole('link', { name: 'Einstellungen von „Engineering“' }),
-    ).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Weitere Aktionen für „Engineering“' }))
+    await user.click(screen.getByRole('menuitem', { name: 'Umbenennen' }))
+    const field = screen.getByRole('textbox', { name: 'Name des Space' })
+    await user.clear(field)
+    await user.type(field, 'Entwicklung{Enter}')
+
+    await waitFor(() => expect(sent).toHaveLength(1))
+    expect(sent[0]).toEqual({ name: 'Entwicklung', description: 'Dokumente der Entwicklung' })
+    expect(await screen.findByRole('button', { name: /^Space Entwicklung/ })).toHaveAttribute(
+      'aria-haspopup',
+      'menu',
+    )
+    await waitFor(() =>
+      expect(
+        screen.getByRole('button', { name: 'Weitere Aktionen für „Entwicklung“' }),
+      ).toHaveFocus(),
+    )
   })
+
+  /**
+   * Every member reaches the settings; whoever may not manage reads them only and cannot
+   * rename the space.
+   */
+  it.each(['MEMBER', 'CURATOR'] as const)(
+    'offers a %s the settings but no renaming',
+    async (userRole) => {
+      const user = userEvent.setup()
+      useSpaceStore.setState({
+        spaces: [
+          {
+            id: 'space-engineering',
+            name: 'Engineering',
+            description: 'Dokumente der Entwicklung',
+            isDefault: false,
+            archived: false,
+            memberCount: 3,
+            memberships: { groupCount: 0, userCount: 3 },
+            userRole,
+            createdAt: '2026-03-01T10:00:00Z',
+            updatedAt: '2026-03-01T10:00:00Z',
+          },
+        ],
+        isLoadingList: false,
+      })
+      renderSidebarAtRoute('/spaces/space-engineering')
+
+      await user.click(screen.getByRole('button', { name: 'Weitere Aktionen für „Engineering“' }))
+      expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual([
+        'Einstellungen',
+      ])
+    },
+  )
 
   describe('fixed column on the desktop (guidelines 5.13)', () => {
     afterEach(() => useUiStore.setState({ collapsedSidebarSections: [] }))
@@ -454,7 +460,7 @@ describe('Sidebar', () => {
         within(spaces).getByRole('link', { name: 'Alle Spaces anzeigen und durchsuchen' }),
       ).toHaveAttribute('href', '/spaces')
       // No switcher (menu button) on the fixed column.
-      expect(screen.queryByRole('button', { name: /Engineering/ })).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: /^Space Engineering/ })).not.toBeInTheDocument()
     })
 
     it('keeps the spaces fixed on top and lets only the chats scroll', () => {
@@ -499,7 +505,7 @@ describe('Sidebar', () => {
       renderSidebarAtRoute('/spaces/space-engineering')
 
       expect(screen.queryByRole('navigation', { name: 'Spaces' })).not.toBeInTheDocument()
-      expect(screen.getByRole('button', { name: /Engineering/ })).toHaveAttribute(
+      expect(screen.getByRole('button', { name: /^Space Engineering/ })).toHaveAttribute(
         'aria-haspopup',
         'menu',
       )

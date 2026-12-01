@@ -1,7 +1,9 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { http, HttpResponse } from 'msw'
 import { renderWithProviders } from '@/test/test-utils'
+import { server } from '@/test/server'
 import { useUiStore } from '@/shared/stores/uiStore'
 import type { SpaceListResponse } from '@/shared/api/types'
 import SidebarSpaceList from './SidebarSpaceList'
@@ -99,40 +101,123 @@ describe('SidebarSpaceList', () => {
     expect(archived).toHaveTextContent('archiviert')
   })
 
-  it('gives each row a gear into the settings of its space, with name and tooltip', async () => {
+  it('gives each row a „⋯“ menu beside its link, with settings and renaming, and no gear', async () => {
+    const user = userEvent.setup()
     renderList('space-personal')
 
-    const gear = screen.getByRole('link', { name: 'Einstellungen von „Zeta“' })
-    expect(gear).toHaveAttribute('href', '/spaces/space-zeta/settings/general')
-    expect(gear).not.toHaveAttribute('aria-current')
+    expect(screen.queryByRole('link', { name: /^Einstellungen von/ })).not.toBeInTheDocument()
+    const trigger = screen.getByRole('button', { name: 'Weitere Aktionen für „Zeta“' })
     // Beside the row's link, never inside it.
-    expect(screen.getByRole('link', { name: 'Zeta' })).not.toContainElement(gear)
-    await userEvent.hover(gear)
-    expect(await screen.findByRole('tooltip')).toHaveTextContent('Einstellungen')
+    expect(screen.getByRole('link', { name: 'Zeta' })).not.toContainElement(trigger)
+    await user.click(trigger)
+
+    const menu = screen.getByRole('menu')
+    expect(
+      within(menu)
+        .getAllByRole('menuitem')
+        .map((item) => item.textContent),
+    ).toEqual(['Umbenennen', 'Einstellungen'])
+    expect(within(menu).getByRole('menuitem', { name: 'Einstellungen' })).toHaveAttribute(
+      'href',
+      '/spaces/space-zeta/settings/general',
+    )
   })
 
-  it('marks the gear of the space whose settings are open, „page" only on the first tab', () => {
-    const { unmount } = renderWithProviders(
-      <SidebarSpaceList spaces={SPACES} activeSpaceId="space-zeta" isLoading={false} />,
-      { withRouter: true, initialRoute: '/spaces/space-zeta/settings/general' },
-    )
-    expect(screen.getByRole('link', { name: 'Einstellungen von „Zeta“' })).toHaveAttribute(
-      'aria-current',
-      'page',
-    )
-    expect(
-      screen.getByRole('link', { name: 'Einstellungen von „Privater Bereich“' }),
-    ).not.toHaveAttribute('aria-current')
-    unmount()
+  it('offers only what the person may do, and no menu without any right', async () => {
+    const user = userEvent.setup()
+    renderList('space-member', [
+      space('space-member', 'Mitglied', { userRole: 'MEMBER' }),
+      space('space-curator', 'Kuratiert', { userRole: 'CURATOR' }),
+      space('space-archived', 'Ruhend', { archived: true }),
+      space('space-none', 'Ohne Rolle', { userRole: undefined }),
+    ])
 
-    renderWithProviders(
-      <SidebarSpaceList spaces={SPACES} activeSpaceId="space-zeta" isLoading={false} />,
-      { withRouter: true, initialRoute: '/spaces/space-zeta/settings/members' },
+    // Settings for every member (read-only below administrator), renaming for administrators.
+    await user.click(screen.getByRole('button', { name: 'Weitere Aktionen für „Mitglied“' }))
+    expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual([
+      'Einstellungen',
+    ])
+    await user.keyboard('{Escape}')
+    await user.click(screen.getByRole('button', { name: 'Weitere Aktionen für „Kuratiert“' }))
+    expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual([
+      'Einstellungen',
+    ])
+    await user.keyboard('{Escape}')
+    expect(
+      screen.queryByRole('button', { name: 'Weitere Aktionen für „Ohne Rolle“' }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('offers no renaming for an archived space', async () => {
+    const user = userEvent.setup()
+    window.localStorage.setItem('opaa.spaces.recent', JSON.stringify(['space-old']))
+    renderList('space-personal')
+
+    await user.click(screen.getByRole('button', { name: 'Weitere Aktionen für „Altakte“' }))
+    expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual([
+      'Einstellungen',
+    ])
+  })
+
+  it('renames a space in its row: Enter saves the name and hands the focus back to „⋯“', async () => {
+    const user = userEvent.setup()
+    const sent: unknown[] = []
+    server.use(
+      http.put('/api/v1/spaces/:spaceId', async ({ params, request }) => {
+        const body = (await request.json()) as Record<string, unknown>
+        sent.push({ spaceId: params.spaceId, ...body })
+        return HttpResponse.json({ id: params.spaceId, ...body })
+      }),
     )
-    expect(screen.getByRole('link', { name: 'Einstellungen von „Zeta“' })).toHaveAttribute(
-      'aria-current',
-      'true',
+    renderList('space-personal', [
+      space('space-personal', 'Privater Bereich', { isDefault: true }),
+      space('space-zeta', 'Zeta', { description: 'Projekt Zeta' }),
+    ])
+
+    await user.click(screen.getByRole('button', { name: 'Weitere Aktionen für „Zeta“' }))
+    await user.click(screen.getByRole('menuitem', { name: 'Umbenennen' }))
+    const field = screen.getByRole('textbox', { name: 'Name des Space' })
+    expect(field).toHaveFocus()
+    expect(field).toHaveValue('Zeta')
+    await user.clear(field)
+    await user.type(field, '  Zeta neu {Enter}')
+
+    await waitFor(() => expect(sent).toHaveLength(1))
+    // The description is sent unchanged; cleanup and instruction are left out and stay as they are.
+    expect(sent[0]).toEqual({
+      spaceId: 'space-zeta',
+      name: 'Zeta neu',
+      description: 'Projekt Zeta',
+    })
+    expect(screen.queryByRole('textbox', { name: 'Name des Space' })).not.toBeInTheDocument()
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Weitere Aktionen für „Zeta“' })).toHaveFocus(),
     )
+  })
+
+  it('discards the renaming with Escape and saves nothing for an empty name', async () => {
+    const user = userEvent.setup()
+    const sent: unknown[] = []
+    server.use(
+      http.put('/api/v1/spaces/:spaceId', async ({ request }) => {
+        sent.push(await request.json())
+        return HttpResponse.json({})
+      }),
+    )
+    renderList('space-personal')
+
+    await user.click(screen.getByRole('button', { name: 'Weitere Aktionen für „Zeta“' }))
+    await user.click(screen.getByRole('menuitem', { name: 'Umbenennen' }))
+    await user.type(screen.getByRole('textbox', { name: 'Name des Space' }), 'xyz{Escape}')
+    expect(screen.getByRole('button', { name: 'Weitere Aktionen für „Zeta“' })).toHaveFocus()
+
+    await user.click(screen.getByRole('button', { name: 'Weitere Aktionen für „Zeta“' }))
+    await user.click(screen.getByRole('menuitem', { name: 'Umbenennen' }))
+    await user.clear(screen.getByRole('textbox', { name: 'Name des Space' }))
+    await user.keyboard('{Enter}')
+
+    expect(sent).toEqual([])
+    expect(screen.getByRole('link', { name: 'Zeta' })).toBeInTheDocument()
   })
 
   it('shows an archived space only when it was used recently', () => {
