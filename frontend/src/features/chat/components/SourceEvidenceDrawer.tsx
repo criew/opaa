@@ -49,7 +49,7 @@ function formatAnsweredAt(answeredAt: Date): string {
 
 /**
  * The Belegfenster: cited documents in citation order, then via "Nicht zitierte anzeigen" the
- * uncited ones in pipeline order; search covers both. A row names document and Fundort only.
+ * uncited ones in pipeline order under their own heading; search covers both. A row names document and Fundort only.
  */
 export default function SourceEvidenceDrawer({
   open,
@@ -149,7 +149,22 @@ export default function SourceEvidenceDrawer({
           doc.locations.some((location) => location.toLowerCase().includes(needle)),
       )
   }, [showUncited, docs, query])
+  const visibleUncited = visibleDocs.filter((doc) => !doc.cited)
   const listId = `belege-${messageId}`
+
+  const renderRow = (doc: EvidenceDoc) => (
+    <EvidenceDocRow
+      // Two distinct documents may share a file name and each get their own row,
+      // so the file name alone is not a unique key.
+      key={doc.documentId ?? doc.fileName}
+      doc={doc}
+      rowId={doc.docIndex !== undefined ? citationRowId(messageId, doc.docIndex) : undefined}
+      focused={doc.docIndex !== undefined && focusedDocIndexes.includes(doc.docIndex)}
+      downloading={downloading}
+      onOpen={() => void handleOpenLocalOriginal(doc)}
+      onDownload={() => void handleDownloadOriginal(doc)}
+    />
+  )
 
   function toggleUncited() {
     const next = !showUncited
@@ -246,21 +261,25 @@ export default function SourceEvidenceDrawer({
               : 'Diese Antwort zitiert keinen Beleg.'}
           </Typography>
         ) : (
-          visibleDocs.map((doc) => (
-            <EvidenceDocRow
-              // Two distinct documents may share a file name and each get their own row,
-              // so the file name alone is not a unique key.
-              key={doc.documentId ?? doc.fileName}
-              doc={doc}
-              rowId={
-                doc.docIndex !== undefined ? citationRowId(messageId, doc.docIndex) : undefined
-              }
-              focused={doc.docIndex !== undefined && focusedDocIndexes.includes(doc.docIndex)}
-              downloading={downloading}
-              onOpen={() => void handleOpenLocalOriginal(doc)}
-              onDownload={() => void handleDownloadOriginal(doc)}
-            />
-          ))
+          <>
+            {visibleDocs.filter((doc) => doc.cited).map(renderRow)}
+            {visibleUncited.length > 0 && (
+              <Typography
+                id={`${messageId}-uncited`}
+                component="h3"
+                sx={{
+                  fontSize: fontSize.meta,
+                  fontWeight: 600,
+                  // A cited group above needs the gap; alone, the heading starts the list.
+                  mt: visibleUncited.length < visibleDocs.length ? 3 : 1.5,
+                  mb: 0.5,
+                }}
+              >
+                Nicht zitierte Belege
+              </Typography>
+            )}
+            {visibleUncited.map(renderRow)}
+          </>
         )}
         {/* Disclosure pattern: a fixed name, only aria-expanded (and the chevron) change. A search
           already covers the uncited rows, so the disclosure steps aside while one is active. */}

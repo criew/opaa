@@ -1039,8 +1039,10 @@ zitierten Belegen in Zitatreihenfolge; die geprüften, nicht zitierten blendet d
 Die Beschriftung bleibt, nur `aria-expanded` und ein Chevron wechseln; eine höfliche Statusmeldung
 („3 nicht zitierte Belege eingeblendet") sagt die neuen Zeilen an, die oberhalb des Links
 erscheinen. Eine Suche durchsucht immer alle Belege; solange sie läuft, tritt der Link zurück.
-Nicht zitierte Zeilen treten über die Farbrolle zurück (Titel in `fg-2`), nie über Deckkraft, die
-den Kontrast unter 4,5:1 drückte. Je Dokument stehen Ziffern + Titel (Gewicht 500) + Fundort und die
+Eingeblendete nicht zitierte Zeilen stehen nach 24 px Abstand unter der Zwischenüberschrift
+„Nicht zitierte Belege“ (Typostufe `meta`, Gewicht 600, wie „Ohne Fundstelle“), auch in
+Suchergebnissen; sie tragen dieselbe Typografie wie die zitierten und werden weder über Farbe noch
+über Deckkraft ausgegraut, das las sich schlecht und wirkte deaktiviert. Je Dokument stehen Ziffern + Titel (Gewicht 500) + Fundort und die
 Aktion „Dokument öffnen"; Rang, Indexierungsdatum, Metadatenzeile und Quelladresse zeigt das
 Belegfenster nicht — sie sind Fehlersuche, nicht Nachschlagen. Ein Klick auf eine Fußnote öffnet das
 Belegfenster an ihrer Fundstelle und markiert sie dort (Fläche `accent` 7 %, Akzentkante links) —

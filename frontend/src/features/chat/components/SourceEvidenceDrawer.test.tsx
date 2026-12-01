@@ -123,7 +123,7 @@ describe('SourceEvidenceDrawer (#592)', () => {
     // Disclosure pattern: the name stays, only the state changes - and the new rows are announced.
     expect(toggle).toHaveAccessibleName('Nicht zitierte anzeigen')
     expect(toggle).toHaveAttribute('aria-expanded', 'true')
-    expect(within(drawer).getByText('geprüft, nicht zitiert')).toBeVisible()
+    expect(within(drawer).getByRole('heading', { name: 'Nicht zitierte Belege' })).toBeVisible()
     expect(within(drawer).getByRole('status')).toHaveTextContent(
       '1 nicht zitierter Beleg eingeblendet',
     )
@@ -224,13 +224,32 @@ describe('SourceEvidenceDrawer (#592)', () => {
     expect(within(text).queryByTestId('recognized-text-notice')).not.toBeInTheDocument()
   })
 
-  it('steps an uncited row back by colour, not by opacity', async () => {
+  it('sets the unfolded uncited Belege apart under their own heading, without greying them', async () => {
     const { user, drawer } = await openDrawer()
+    expect(
+      within(drawer).queryByRole('heading', { name: 'Nicht zitierte Belege' }),
+    ).not.toBeInTheDocument()
+
     await user.click(within(drawer).getByRole('button', { name: 'Nicht zitierte anzeigen' }))
 
-    for (const row of within(drawer).getAllByTestId('evidence-doc')) {
-      expect(getComputedStyle(row).opacity).not.toBe('0.65')
-    }
+    const heading = within(drawer).getByRole('heading', { name: 'Nicht zitierte Belege' })
+    const rows = within(drawer).getAllByTestId('evidence-doc')
+    const uncited = rows.find((row) => row.getAttribute('data-cited') === 'false')!
+    const lastCited = rows.filter((row) => row.getAttribute('data-cited') === 'true').at(-1)!
+    // The heading stands between the last cited and the first uncited row.
+    expect(
+      lastCited.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+    expect(heading.compareDocumentPosition(uncited) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    // Same title colour as a cited row, full opacity: the heading carries the difference.
+    const title = (row: HTMLElement) => within(row).getByText(row.getAttribute('data-file')!)
+    expect(getComputedStyle(title(uncited)).color).toBe(getComputedStyle(title(lastCited)).color)
+    for (const row of rows) expect(getComputedStyle(row).opacity).not.toBe('0.65')
+
+    await user.click(within(drawer).getByRole('button', { name: 'Nicht zitierte anzeigen' }))
+    expect(
+      within(drawer).queryByRole('heading', { name: 'Nicht zitierte Belege' }),
+    ).not.toBeInTheDocument()
   })
 
   it('offers no link when every source is cited', async () => {
