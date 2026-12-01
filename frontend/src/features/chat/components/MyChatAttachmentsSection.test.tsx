@@ -55,6 +55,7 @@ describe('MyChatAttachmentsSection', () => {
         library('lib-view', 'Nur lesen', 'VIEWER'),
       ],
       loadLibraries: async () => {},
+      error: null,
     })
   })
 
@@ -220,6 +221,25 @@ describe('MyChatAttachmentsSection', () => {
       expect(createNewLibrary).toHaveBeenCalledTimes(1)
     })
 
+    it('meldet ohne Anlegerecht einen Ladefehler statt „kein Ziel“', async () => {
+      capabilities([])
+      useLibraryStore.setState({
+        libraries: [],
+        loadLibraries: async () => {
+          useLibraryStore.setState({ error: 'Bibliotheken konnten nicht geladen werden.' })
+        },
+      })
+      const { dialog } = await openDialog()
+
+      expect(
+        await within(dialog).findByText('Bibliotheken konnten nicht geladen werden.'),
+      ).toBeInTheDocument()
+      expect(
+        within(dialog).queryByText(/keine Bibliothek für Uploads, in die Sie hochladen dürfen/),
+      ).not.toBeInTheDocument()
+      expect(within(dialog).queryByRole('button', { name: 'Übernehmen' })).not.toBeInTheDocument()
+    })
+
     // regression guard for #3956: defaults and the empty hint wait for this opening's library list
     describe('solange die Bibliotheken noch laden', () => {
       function delayedLibraries(loaded: LibraryListResponse[]) {
@@ -248,9 +268,9 @@ describe('MyChatAttachmentsSection', () => {
         expect(within(dialog).queryByRole('button', { name: 'Übernehmen' })).not.toBeInTheDocument()
 
         finish()
-        expect(
-          await within(dialog).findByRole('radio', { name: 'Vorhandene Bibliothek' }),
-        ).toBeChecked()
+        const existing = await within(dialog).findByRole('radio', { name: 'Vorhandene Bibliothek' })
+        expect(existing).toBeChecked()
+        expect(existing).toHaveFocus()
         expect(within(dialog).getByRole('combobox', { name: 'Bibliothek' })).toBeVisible()
         expect(within(dialog).queryByLabelText('Name der neuen Bibliothek')).not.toBeInTheDocument()
       })
@@ -266,7 +286,9 @@ describe('MyChatAttachmentsSection', () => {
         ).not.toBeInTheDocument()
 
         finish()
-        expect(await within(dialog).findByRole('combobox', { name: 'Bibliothek' })).toBeVisible()
+        const select = await within(dialog).findByRole('combobox', { name: 'Bibliothek' })
+        expect(select).toBeVisible()
+        expect(select).toHaveFocus()
         expect(
           within(dialog).queryByText(/keine Bibliothek für Uploads, in die Sie hochladen dürfen/),
         ).not.toBeInTheDocument()

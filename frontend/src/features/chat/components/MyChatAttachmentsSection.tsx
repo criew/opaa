@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
@@ -54,6 +54,26 @@ function attachmentContext(attachment: ChatAttachment): string {
 }
 
 type CopyTarget = 'existing' | 'new'
+
+/**
+ * Puts the focus on the first field once the fields replace the loading state: the chosen radio of
+ * a group, else the first input or selection. The dialog focuses its first field only on opening,
+ * when only the loading state stands.
+ */
+function FocusFirstField({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const box = ref.current
+    if (!box) return
+    const field =
+      box.querySelector<HTMLElement>('input[type="radio"]:checked') ??
+      box.querySelector<HTMLElement>(
+        'input:not([type="hidden"]):not([aria-hidden="true"]), [role="combobox"]',
+      )
+    field?.focus()
+  }, [])
+  return <Box ref={ref}>{children}</Box>
+}
 
 function CopyToLibraryDialog({
   attachment,
@@ -163,7 +183,9 @@ function CopyToLibraryDialog({
     }
   }
 
-  const nothingToOffer = ready && targets.length === 0 && !canCreate
+  // a failed list is said as such, never as „no library“
+  const loadFailed = ready && librariesError !== null && targets.length === 0
+  const nothingToOffer = ready && !loadFailed && targets.length === 0 && !canCreate
 
   return (
     <FormDialog
@@ -174,7 +196,7 @@ function CopyToLibraryDialog({
       onClose={close}
       busy={busy}
       busyAnnouncement="Wird übernommen"
-      hideSubmit={!ready || nothingToOffer}
+      hideSubmit={!ready || nothingToOffer || (loadFailed && !canCreate)}
     >
       <Typography sx={{ fontSize: fontSize.text, color: 'text.secondary', mb: 2 }}>
         Eine Kopie von „{attachment?.fileName}“ wird in der Bibliothek indexiert und folgt danach
@@ -185,6 +207,11 @@ function CopyToLibraryDialog({
           {error}
         </Alert>
       )}
+      {loadFailed && (
+        <Alert severity="error" sx={{ mb: 2 }}>
+          {librariesError}
+        </Alert>
+      )}
       {!ready ? (
         <LoadingState shape="lines" count={2} />
       ) : nothingToOffer ? (
@@ -192,13 +219,8 @@ function CopyToLibraryDialog({
           Es gibt keine Bibliothek für Uploads, in die Sie hochladen dürfen.{' '}
           {capabilityMissingMessage('CREATE_LIBRARY')}
         </Typography>
-      ) : (
-        <>
-          {librariesError && targets.length === 0 && (
-            <Alert severity="error" sx={{ mb: 2 }}>
-              {librariesError}
-            </Alert>
-          )}
+      ) : loadFailed && !canCreate ? null : (
+        <FocusFirstField>
           {targets.length > 0 && canCreate && (
             <FormControl sx={{ mb: 2 }}>
               <FormFieldLabel id="copy-target-label">Ziel</FormFieldLabel>
@@ -260,7 +282,7 @@ function CopyToLibraryDialog({
               ))}
             </FormField>
           )}
-        </>
+        </FocusFirstField>
       )}
     </FormDialog>
   )
