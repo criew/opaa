@@ -4,6 +4,7 @@ import {
   mockLocalAccount,
   mockLocalTokenResponse,
   mockQuickTourHintDone,
+  mockTips,
   mockUser,
 } from './authFixtures'
 import { isMockInstallationPending } from '@/features/installation/mocks/installationFixtures'
@@ -132,9 +133,14 @@ export const authHandlers = [
   // regular fixture user, so the way from the sign-in page into the app can be walked.
   http.get('/api/v1/auth/me', ({ request }) => {
     const user = mockProfileUser(currentMockProfile(), mockUser)
-    if (user) return HttpResponse.json({ ...user, quickTourHintDone: mockQuickTourHintDone })
+    const markers = {
+      quickTourHintDone: mockQuickTourHintDone,
+      tipsEnabled: mockTips.enabled,
+      seenTips: mockTips.seen,
+    }
+    if (user) return HttpResponse.json({ ...user, ...markers })
     return request.headers.has('Authorization')
-      ? HttpResponse.json({ ...mockUser, quickTourHintDone: mockQuickTourHintDone })
+      ? HttpResponse.json({ ...mockUser, ...markers })
       : new HttpResponse(null, { status: 401 })
   }),
 ]

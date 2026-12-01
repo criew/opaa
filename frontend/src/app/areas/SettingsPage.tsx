@@ -30,6 +30,7 @@ import {
   TranscriptionVocabularySection,
   useVocabularyOffered,
 } from '@/features/chat'
+import StartupHelpSection from '../shell/tour/StartupHelpSection'
 
 export type SettingsTab =
   'general' | 'speech' | 'groups' | 'tokens' | 'accounts' | 'uploads' | 'data'
@@ -244,6 +245,8 @@ export default function SettingsPage() {
                     Dunkel
                   </ToggleButton>
                 </ToggleButtonGroup>
+
+                <StartupHelpSection />
               </>
             )
           }

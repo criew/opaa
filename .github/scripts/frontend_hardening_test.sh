@@ -163,18 +163,19 @@ got="$(framing POST /api/v1/me/self-disclosure/download)"
   fail "the self-disclosure download carries framing '$got', expected SAMEORIGIN and 'self'"
 
 echo "--- access log"
-# The marker of the quick-tour hint leaves no access log line, in any spelling of its path; the
-# control request beside it does.
+# The marker of the quick-tour hint and the routes of the context tips leave no access log line,
+# in any spelling of their paths; the control request beside them does.
 for path in /api/v1/me/quick-tour-hint "/api/v1/me/quick%2Dtour-hint" \
-  "/api/v1/me/quick-tour-hint?x=1" /api/v1/me/quick-tour-control; do
+  "/api/v1/me/quick-tour-hint?x=1" /api/v1/me/tips /api/v1/me/tips/seen "/api/v1/me/tips/se%65n" \
+  /api/v1/me/quick-tour-control; do
   curl -sS -o /dev/null --max-time 10 -X PUT -H 'X-Request-Id: quick-tour-marker-id' "$base$path" ||
     true
 done
 access_lines="$(docker logs "$frontend" 2>/dev/null | grep '" [0-9][0-9][0-9] ' || true)"
-if grep -q 'quick%2Dtour-hint\|quick-tour-hint' <<<"$access_lines"; then
-  fail "the access log names the marker of the quick-tour hint"
+if grep -q 'quick%2Dtour-hint\|quick-tour-hint\|/me/tips' <<<"$access_lines"; then
+  fail "the access log names the marker of the quick-tour hint or a route of the tips"
 else
-  echo "left out as expected: the marker of the quick-tour hint"
+  echo "left out as expected: the marker of the quick-tour hint and the routes of the tips"
 fi
 grep -q '"PUT /api/v1/me/quick-tour-control ' <<<"$access_lines" &&
   echo "logged as expected: the control request" ||

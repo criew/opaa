@@ -452,6 +452,11 @@ describe('MessageBubble', () => {
     expect(screen.getByTestId('searched-libraries')).toHaveTextContent(
       'Durchsucht wurden: Dienstanweisungen, Formulare',
     )
+    // The answer without sources makes the tip "Suche eingrenzen" relevant.
+    expect(screen.getByTestId('searched-libraries')).toHaveAttribute(
+      'data-tip-trigger',
+      'answer-without-sources',
+    )
   })
 
   it('omits the searched libraries once the answer carries Fundstellen (#667)', () => {

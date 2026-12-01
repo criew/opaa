@@ -31,6 +31,7 @@ import { actionOptionId, activeChatActionSources } from './chatActions'
 import type { ChatActionMark, ChatActionSource } from './chatActions'
 import { CHAT_ACTION_SOURCES } from './chatActionSources'
 import { useAttachmentDrop } from './useAttachmentDrop'
+import { usePromptsOnOffer } from './usePromptsOnOffer'
 import { useChatActions } from './useChatActions'
 import { useChatMetadataFilterChips } from './useChatMetadataFilterChips'
 import { useDictatedInput } from './useDictatedInput'
@@ -172,6 +173,7 @@ export default function ChatInput({
     userName,
     insertText: insertActionText,
   })
+  const promptsOnOffer = usePromptsOnOffer(activeSources, actionSpaceId, userName)
   const hint = inputHint(answerPending, actions.enabled)
 
   // Files dropped, pasted or picked go up at once and are read while the question is written;
@@ -424,7 +426,7 @@ export default function ChatInput({
             onKeyDown={handleKeyDown}
             onPaste={handlePaste}
             disabled={disabled}
-            promptsAnchor={actions.enabled}
+            promptsOnOffer={promptsOnOffer}
             listboxControls={listboxControls}
             activeDescendant={activeDescendant}
             invalid={questionTooLong}

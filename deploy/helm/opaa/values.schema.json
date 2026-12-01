@@ -880,7 +880,7 @@
               "type": "boolean"
             }
           },
-          "description": "Quick tour for new users: hint in the empty chat and entry in the profile menu"
+          "description": "Quick tour for new users (hint in the empty chat, entry in the profile menu) and the context tips"
         }
       }
     },

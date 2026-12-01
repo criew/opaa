@@ -217,7 +217,6 @@ export default function GlobalRail() {
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Handbuch zu dieser Ansicht (öffnet in neuem Fenster)"
-            {...tourAnchor('handbook')}
           >
             <HelpOutlineIcon />
           </IconButton>
@@ -234,7 +233,6 @@ export default function GlobalRail() {
               aria-haspopup="menu"
               aria-expanded={userMenuAnchor ? 'true' : undefined}
               aria-label="Profil und Einstellungen"
-              {...tourAnchor('profile')}
               sx={{ mt: 0.75, borderRadius: '50%' }}
             >
               <Avatar

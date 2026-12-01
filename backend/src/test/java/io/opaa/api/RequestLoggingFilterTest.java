@@ -74,10 +74,16 @@ class RequestLoggingFilterTest {
   }
 
   @Test
-  void writesNoLineForTheMarkerOfTheQuickTourHintInAnySpelling()
+  void writesNoLineForTheMarkersOfTheQuickTourHintAndTheTipsInAnySpelling()
       throws ServletException, IOException {
     for (String path :
-        new String[] {"/api/v1/me/quick-tour-hint", "/api/v1/me/quick%2Dtour-hint"}) {
+        new String[] {
+          "/api/v1/me/quick-tour-hint",
+          "/api/v1/me/quick%2Dtour-hint",
+          "/api/v1/me/tips",
+          "/api/v1/me/tips/seen",
+          "/api/v1/me/tips/se%65n"
+        }) {
       var response = new MockHttpServletResponse();
       response.setStatus(204);
 

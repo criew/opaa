@@ -22,6 +22,8 @@ import { expectNoSeriousA11yViolations } from "../../fixtures/a11y";
 test.describe.configure({ mode: "serial" });
 
 const MARKER_PATH = "/api/v1/me/quick-tour-hint";
+const TIPS_PATH = "/api/v1/me/tips";
+const TIPS_SEEN_PATH = "/api/v1/me/tips/seen";
 
 function hint(page: Page) {
   return page.getByRole("dialog", { name: "Neu hier?" });
@@ -57,39 +59,18 @@ async function signInAsAdmin(browser: Browser): Promise<{ context: BrowserContex
 }
 
 /** More stations than any tour has; ends a walk that never reaches "Fertig". */
-const MAX_STATIONS = 30;
+const MAX_STATIONS = 10;
 
-async function readAnnouncedSteps(page: Page): Promise<number> {
-  const text = await hint(page).getByText(/^Ein Rundgang in \d+ Schritten/).innerText();
-  return Number(/in (\d+) Schritten/.exec(text)?.[1]);
-}
+/** The three stations of the tour, the same for every role. */
+const STATIONS = ["Ihr Arbeitsbereich", "Fragen stellen", "Ihre Chats"];
 
-/**
- * The number of steps the hint announces ("Ein Rundgang in n Schritten ..."), read until two
- * readings agree: conditional stations count only once their element is on screen, and the
- * page may still be adding one (the paper clip arrives with the space).
- */
-async function announcedSteps(page: Page): Promise<number> {
-  let current = -1;
-  await expect
-    .poll(
-      async () => {
-        const previous = current;
-        current = await readAnnouncedSteps(page);
-        return current === previous;
-      },
-      { intervals: [250] },
-    )
-    .toBe(true);
-  return current;
-}
+const HINT_TEXT =
+  "Drei kurze Schritte zeigen, wo Sie arbeiten, wie Sie fragen und wo Ihre Chats stehen. Den Rest erklärt opaa, wenn Sie es brauchen.";
 
 /**
- * Pages through the open tour with "Weiter" up to "Fertig" and returns the titles of all stations
- * and the final m of "n von m". The total is read anew at every station, because a conditional
- * station may join while the page is still settling.
+ * Pages through the open tour with "Weiter" up to "Fertig" and returns the titles of all stations.
  */
-async function walkThroughTour(page: Page): Promise<{ titles: string[]; total: number }> {
+async function walkThroughTour(page: Page): Promise<string[]> {
   const counter = tourCard(page).getByText(/^\d+ von \d+$/);
   const titles: string[] = [];
   for (let step = 1; step <= MAX_STATIONS; step++) {
@@ -102,7 +83,7 @@ async function walkThroughTour(page: Page): Promise<{ titles: string[]; total: n
     await primary.click();
     if (isLast) {
       await expect(tourCard(page)).toHaveCount(0);
-      return { titles, total };
+      return titles;
     }
   }
   throw new Error(`The tour did not end within ${MAX_STATIONS} stations`);
@@ -120,7 +101,7 @@ test.describe("Rundgang für neue Nutzer", () => {
     const first = await signInAsAdmin(browser);
     await expect(hint(first.page)).toBeVisible({ timeout: 20_000 });
     await expect(first.page.getByRole("button", { name: "Rundgang starten" })).toBeFocused();
-    expect(await announcedSteps(first.page)).toBeGreaterThan(1);
+    await expect(hint(first.page)).toContainText(HINT_TEXT);
     await expectNoSeriousA11yViolations(first.page, "Hinweis „Neu hier?“ über dem leeren Chat");
 
     // Only an answer closes the hint, a click beside it does not.
@@ -153,16 +134,28 @@ test.describe("Rundgang für neue Nutzer", () => {
     await expect(chatInput(page)).toBeVisible({ timeout: 20_000 });
 
     await startTourFromProfileMenu(page);
-    await expect(tourCard(page, "Fragen stellen")).toBeVisible();
+    await expect(tourCard(page, "Ihr Arbeitsbereich")).toBeVisible();
     await expect(page.getByRole("button", { name: "Weiter" })).toBeFocused();
-    await expectNoSeriousA11yViolations(page, "Rundgang, Station „Fragen stellen“");
+    await expectNoSeriousA11yViolations(page, "Rundgang, Station „Ihr Arbeitsbereich“");
     await page.keyboard.press("ArrowRight");
-    await expect(tourCard(page, "Antworten prüfen")).toBeVisible();
-    // The station rings the sample answer in its card, no element of the page.
-    await expect(page.getByTestId("quick-tour-cutout")).toHaveCount(0);
-    await expect(tourCard(page, "Antworten prüfen").getByTestId("quick-tour-answer-sample")).toBeVisible();
-    await page.keyboard.press("ArrowLeft");
     await expect(tourCard(page, "Fragen stellen")).toBeVisible();
+    // One ring around the question field and the chip "@Space-Wissen" above it.
+    const cutout = page.getByTestId("quick-tour-cutout");
+    const chip = page.locator('[data-tour-anchor="space-knowledge"]:visible').first();
+    const field = page.locator('[data-tour-anchor="chat-input"]:visible').first();
+    await expect
+      .poll(async () => {
+        const [ring, top, bottom] = [
+          await cutout.boundingBox(),
+          await chip.boundingBox(),
+          await field.boundingBox(),
+        ];
+        if (!ring || !top || !bottom) return false;
+        return ring.y <= top.y && ring.y + ring.height >= bottom.y + bottom.height;
+      })
+      .toBe(true);
+    await page.keyboard.press("ArrowLeft");
+    await expect(tourCard(page, "Ihr Arbeitsbereich")).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(tourCard(page)).toHaveCount(0);
     await expect(chatInput(page)).toBeFocused();
@@ -174,20 +167,17 @@ test.describe("Rundgang für neue Nutzer", () => {
       .click();
     await expect(page).toHaveURL(/\/catalog/);
     await startTourFromProfileMenu(page);
-    await expect(tourCard(page, "Fragen stellen")).toBeVisible();
+    await expect(tourCard(page, "Ihr Arbeitsbereich")).toBeVisible();
     await expect(page).toHaveURL(/\/spaces\/[^/]+\/chats\/[^/]+$/);
 
-    const { titles, total } = await walkThroughTour(page);
-    expect(titles).toHaveLength(total);
-    expect(titles[0]).toBe("Fragen stellen");
-    expect(titles).toContain("Systemverwaltung");
-    expect(titles.at(-1)).toBe("Rundgang wiederholen");
+    const titles = await walkThroughTour(page);
+    expect(titles).toEqual(STATIONS);
     await expect(chatInput(page)).toBeFocused();
 
     await context.close();
   });
 
-  test("„Rundgang starten“ im Hinweis führt eine Person ohne Systemverwaltung durch alle angekündigten Schritte", async ({
+  test("„Rundgang starten“ im Hinweis führt eine Person ohne Systemverwaltung durch dieselben drei Schritte", async ({
     browser,
   }) => {
     const address = uniqueAddress("frieda.lang");
@@ -212,7 +202,7 @@ test.describe("Rundgang für neue Nutzer", () => {
     const page = await context.newPage();
     await signInSuccessfully(page, address, password);
     await expect(hint(page)).toBeVisible({ timeout: 20_000 });
-    const announced = await announcedSteps(page);
+    await expect(hint(page)).toContainText(HINT_TEXT);
 
     await Promise.all([
       page.waitForResponse(
@@ -221,16 +211,84 @@ test.describe("Rundgang für neue Nutzer", () => {
       ),
       hint(page).getByRole("button", { name: "Rundgang starten" }).click(),
     ]);
-    await expect(tourCard(page, "Fragen stellen")).toBeVisible();
-    const { titles, total } = await walkThroughTour(page);
-    expect(titles).toHaveLength(total);
-    expect(total).toBe(announced);
-    expect(titles).not.toContain("Systemverwaltung");
+    await expect(tourCard(page, "Ihr Arbeitsbereich")).toBeVisible();
+    const titles = await walkThroughTour(page);
+    expect(titles).toEqual(STATIONS);
     await expect(chatInput(page)).toBeFocused();
 
     // Starting the tour answered the hint as well.
     await page.reload();
     await expectChatWithoutHint(page);
+
+    await context.close();
+  });
+
+  test("ein Tipp erscheint einmal im Kontext und lässt sich in den Einstellungen zurücksetzen und abschalten", async ({
+    browser,
+  }) => {
+    const { context, page } = await signInAsAdmin(browser);
+    await expect(chatInput(page)).toBeVisible({ timeout: 20_000 });
+    const catalogTip = page.getByRole("dialog", { name: "Wissen im Katalog" });
+    const anyTip = page.getByRole("dialog").filter({ has: page.getByRole("button", { name: "Verstanden" }) });
+
+    /** Opens the catalog and settles every other tip that is relevant there first. */
+    async function openCatalog(): Promise<void> {
+      await page
+        .getByRole("navigation", { name: "Globale Navigation" })
+        .getByRole("link", { name: "Katalog" })
+        .click();
+      await expect(page).toHaveURL(/\/catalog/);
+      for (let i = 0; i < 6; i++) {
+        await expect(anyTip).toBeVisible();
+        if (await catalogTip.isVisible()) return;
+        await anyTip.getByRole("button", { name: "Verstanden" }).click();
+      }
+    }
+
+    await openCatalog();
+    await expect(catalogTip).toBeVisible();
+    // No scrim: the page beside the tip stays usable, and the tip does not take the focus.
+    await expect(catalogTip.getByRole("button", { name: "Verstanden" })).not.toBeFocused();
+    await expectNoSeriousA11yViolations(page, "Tipp „Wissen im Katalog“");
+    const [seen] = await Promise.all([
+      page.waitForResponse(
+        (response) =>
+          response.url().endsWith(TIPS_SEEN_PATH) && response.request().method() === "PUT",
+      ),
+      catalogTip.getByRole("button", { name: "Verstanden" }).click(),
+    ]);
+    expect(seen.status()).toBe(204);
+    await expect(catalogTip).toHaveCount(0);
+
+    // Seen is kept on the account: after a reload the catalog shows no tip again.
+    await page.reload();
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible({ timeout: 20_000 });
+    await expect(catalogTip).toHaveCount(0);
+
+    await page.goto("/settings");
+    const help = page.getByRole("heading", { name: "Hilfe beim Einstieg" });
+    await expect(help).toBeVisible();
+    await page.getByRole("button", { name: "Tipps zurücksetzen" }).click();
+    await expect(page.getByText("Alle Tipps erscheinen wieder.")).toBeVisible();
+
+    await openCatalog();
+    await expect(catalogTip).toBeVisible();
+    const [off] = await Promise.all([
+      page.waitForResponse(
+        (response) => response.url().endsWith(TIPS_PATH) && response.request().method() === "PUT",
+      ),
+      catalogTip.getByRole("button", { name: "Keine Tipps mehr" }).click(),
+    ]);
+    expect(off.status()).toBe(204);
+    await expect(anyTip).toHaveCount(0);
+
+    await page.goto("/settings");
+    const toggle = page.getByRole("switch", { name: "Tipps anzeigen" });
+    await expect(toggle).not.toBeChecked();
+    await expect(help).toBeVisible();
+    // Back on, so later runs against the same stack start from the default.
+    await toggle.click();
+    await expect(toggle).toBeChecked();
 
     await context.close();
   });

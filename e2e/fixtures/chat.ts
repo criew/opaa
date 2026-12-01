@@ -93,7 +93,8 @@ export async function askQuestion(page: Page, question: string): Promise<void> {
 /**
  * The sidebar's chat list entries, as their three-dot "Weitere Aktionen für „…"" menu triggers
  * (ChatList.tsx, #658) - each present exactly once per chat regardless of what that chat is
- * currently titled. They fade in on hover/focus, but only via opacity, which Playwright's
+ * currently titled. Only within the "Chats" navigation: the space rows above it carry the same
+ * trigger. They fade in on hover/focus, but only via opacity, which Playwright's
  * visibility model (and getAttribute) deliberately ignores. A Locator, not a
  * resolved count, so callers can use Playwright's own auto-retrying `expect(...).toHaveCount(...)`
  * instead of racing the sidebar's React re-render with a one-shot `.count()`.
@@ -108,7 +109,9 @@ export async function askQuestion(page: Page, question: string): Promise<void> {
  * (expectTopSidebarChatToBeNamed below) replace what used to be exact title-text assertions.
  */
 export function chatSidebarEntries(page: Page): Locator {
-  return page.getByRole('navigation').getByRole('button', { name: /^Weitere Aktionen für/ })
+  return page
+    .getByRole('navigation', { name: 'Chats' })
+    .getByRole('button', { name: /^Weitere Aktionen für/ })
 }
 
 /**
@@ -118,7 +121,7 @@ export function chatSidebarEntries(page: Page): Locator {
  */
 export function sidebarChatEntry(page: Page, chatUrl: string): Locator {
   const chatId = new URL(chatUrl).pathname.split('/').pop()
-  return page.getByRole('navigation').getByTestId(`chat-entry-${chatId}`)
+  return page.getByRole('navigation', { name: 'Chats' }).getByTestId(`chat-entry-${chatId}`)
 }
 
 /**

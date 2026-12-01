@@ -120,6 +120,8 @@ describe('MarkdownRenderer', () => {
     const marker = screen.getByRole('button', { name: 'Fundstelle 1: readme.md' })
     expect(marker).toHaveTextContent('1')
     expect(marker).toHaveAttribute('aria-haspopup', 'dialog')
+    // The tip "Belege prüfen" points at a footnote mark.
+    expect(marker).toHaveAttribute('data-tour-anchor', 'citation')
 
     await userEvent.setup().click(marker)
     expect(onCitationClick).toHaveBeenCalledWith([1])

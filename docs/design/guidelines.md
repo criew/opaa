@@ -1298,25 +1298,37 @@ wie weit man in den Chats auch scrollt.
 angezeigt werden sie in fester Reihenfolge, privater Bereich zuerst, dann nach Name, damit eine
 angeklickte Zeile nicht unter dem Zeiger springt. Der aktive Space ist immer dabei, trägt
 `aria-current` und ist der Aktiveintrag nach 2.3 (`bg-1`, `border-strong`). Ein archivierter Space
-erscheint nur, wenn er zuletzt genutzt wurde, mit dem Hinweis „archiviert". Alle weiteren Spaces
-erreicht man über die Lupe im Kopf. Eine Zeile führt in einen neuen Chat des Space, bei einem
+erscheint nur, wenn er zuletzt genutzt wurde, mit dem Hinweis „archiviert". Unter den Zeilen
+deckt ein Textknopf wie bei den Chats alle übrigen auf („3 weitere", zugänglicher Name „3 weitere
+Spaces anzeigen", `aria-expanded`); derselbe Knopf heißt dann „Weniger" und klappt zurück, der Fokus
+bleibt auf ihm. Jeder Wechsel des aktiven Space klappt die Liste wieder zu, ob aus der Liste, über
+die Suche oder einen Link anderswo; der gewählte Space bleibt als aktiver Eintrag sichtbar, die
+Chats rücken wieder nach oben. Die Lupe im
+Kopf sucht weiterhin über alle Spaces. Eine Zeile führt in einen neuen Chat des Space, bei einem
 archivierten Space auf seine Übersicht.
 
-**Einstellungen am Space, nicht am Fuß.** Jede Space-Zeile trägt rechts ein Zahnrad als Nur-Icon-Link
-nach 5.1 (`aria-label` „Einstellungen von „<Name>"", Tooltip „Einstellungen"), neben der Zeile,
-nicht in ihr; es führt auf den ersten Reiter der Einstellungen. Sind die Einstellungen eines Space
-offen, trägt sein Zahnrad `accent` und `aria-current` („page" auf dem ersten Reiter, sonst „true").
-In der Schublade steht dasselbe Zahnrad für den aktiven Space neben dem Space-Umschalter. Einen Fuß
-mit Einträgen hat die Spalte nicht. Das Zahnrad sieht jedes Mitglied; wer nicht verwalten darf,
-liest die Einstellungen nur.
+**Ein „⋯" für Space- und Chat-Zeilen.** Space- und Chat-Zeilen tragen rechts dasselbe „⋯" nach 5.6
+(`RowMenu`, dichte Form), neben der Zeile, nicht in ihr. Es erscheint beim Zeigen auf die Zeile, bei
+Tastaturfokus in der Zeile und solange sein Menü offen ist; auf Geräten ohne Zeigen
+(`hover: none`) steht es immer da. In der Tabreihenfolge bleibt es in jedem Fall
+(`rowActionsOnHoverSx`).
+Das Space-Menü bietet nur, was die Person darf: „Umbenennen" für den *Administrator* eines nicht
+archivierten Space, „Einstellungen" (erster Reiter) für jedes Mitglied; wer nicht verwalten darf,
+liest die Einstellungen nur. Ohne Rolle am Space gibt es kein „⋯", nie ein leeres Menü.
+„Umbenennen" ersetzt die Zeile durch ein Namensfeld wie bei Chats: Enter speichert, Escape verwirft,
+beide geben den Fokus an das „⋯" zurück; Verlassen des Felds speichert. In der Schublade steht das
+„⋯" des aktiven Space immer sichtbar neben dem Space-Umschalter, das Namensfeld tritt beim
+Umbenennen an die Stelle des Umschalters. Einen Fuß mit Einträgen hat die Spalte nicht, ein Zahnrad
+auch nicht.
 
 **Gleichrangige, zuklappbare Gruppenköpfe mit Zählern.** Die Köpfe „Spaces", „Angeheftet" und
 „Zuletzt verwendet" sind Disclosure-Köpfe mit Chevron, `aria-expanded` und `aria-controls`. Der
 Klappzustand bleibt im Browser gespeichert, wie die Spaltenbreite. Ist „Spaces" zugeklappt, bleibt
 die Zeile des aktiven Space sichtbar. Jeder dieser Köpfe trägt einen Zähler als Text hinter der
 Beschriftung („Angeheftet 8"), kein abweichendes `aria-label`, damit sichtbarer und zugänglicher
-Name übereinstimmen. Der Zähler nennt die ganze Gruppe: bei „Spaces" die nicht archivierten Spaces
-der Person, bei „Zuletzt verwendet" auch die Chats, die erst „… weitere" aufdeckt. Die Pinnadel
+Name übereinstimmen. Der Zähler nennt die ganze Gruppe, auch was erst „… weitere" aufdeckt: bei
+„Spaces" die Zeilen der aufgeklappten Liste (die nicht archivierten Spaces der Person und zuletzt
+genutzte archivierte), bei „Zuletzt verwendet" alle Chats der Gruppe. Die Pinnadel
 steht einmal im Kopf „Angeheftet" zwischen Chevron und Beschriftung (dekorativ, `aria-hidden`), nicht
 an jeder angehefteten Chat-Zeile: Die Gruppe sagt schon, was ihre Zeilen sind.
 
