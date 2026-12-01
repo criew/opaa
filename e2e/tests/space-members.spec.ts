@@ -175,7 +175,7 @@ test.describe.serial("Space-Anlage und Mitglieder (#2131)", () => {
 });
 
 /**
- * Ein einfaches Mitglied öffnet die Einstellungen über das Zahnrad und sieht alles
+ * Ein einfaches Mitglied öffnet die Einstellungen über „⋯“ › „Einstellungen“ und sieht alles
  * schreibgeschützt; im Reiter „Mitglieder" nur die Zählung je Rolle, keinen Namen.
  */
 test("Einstellungen lesend für ein Mitglied, Mitglieder nur als Zählung", async ({
@@ -200,8 +200,10 @@ test("Einstellungen lesend für ein Mitglied, Mitglieder nur als Zählung", asyn
 
     await page.goto(`/spaces/${spaceId}`);
     await page
-      .getByRole("link", { name: `Einstellungen von „${spaceName}“` })
+      .getByRole("navigation", { name: "Spaces" })
+      .getByRole("button", { name: `Weitere Aktionen für „${spaceName}“` })
       .click();
+    await page.getByRole("menuitem", { name: "Einstellungen" }).click();
     await expect(page).toHaveURL(
       new RegExp(`/spaces/${spaceId}/settings/general$`),
     );

@@ -6,7 +6,7 @@
 **Wer:** *Kurator*, *Administrator* oder Eigentümer des Space
 {: .kopf }
 
-1. Das Zahnrad neben dem Namen des Space öffnen, Reiter „Inhalte“.
+1. In der Seitenleiste am Space „⋯“ öffnen (erscheint beim Zeigen auf die Zeile; auf Touch-Geräten steht es immer da), „Einstellungen“ wählen, Reiter „Inhalte“.
 2. Den Filter „Nur zugeordnete“ ausschalten, um alles zu sehen, was Sie lesen dürfen.
 3. Eine Kachel anhaken: Die Zuordnung wirkt sofort. Abhaken löst sie.
 

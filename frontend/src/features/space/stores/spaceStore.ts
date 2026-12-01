@@ -88,6 +88,12 @@ interface SpaceState {
     chatAutoCleanup?: boolean,
     modelInstruction?: string,
   ) => Promise<void>
+  /**
+   * Renames a space; the caller passes its current description, which the update replaces as
+   * well. Cleanup and instruction are left out and stay. Resolves to the error message, or null
+   * once the list and an open space show the new name.
+   */
+  renameSpace: (spaceId: string, name: string, description: string | null) => Promise<string | null>
   deleteSelectedSpace: (spaceId: string) => Promise<void>
   archiveSelectedSpace: (spaceId: string) => Promise<void>
   createNewSpace: (
@@ -290,6 +296,28 @@ export const useSpaceStore = create<SpaceState>((set, get) => ({
   updateDetails: async (spaceId, name, description, chatAutoCleanup, modelInstruction) => {
     await updateSpaceDetails(spaceId, name, description, chatAutoCleanup, modelInstruction)
     await Promise.all([get().loadSpaces(), get().selectSpace(spaceId), get().loadMembers(spaceId)])
+  },
+
+  renameSpace: async (spaceId, name, description) => {
+    const sessionEpoch = currentSessionEpoch()
+    try {
+      const updated = await updateSpaceDetails(spaceId, name, description)
+      if (isStaleSessionEpoch(sessionEpoch)) return null
+      set((state) => ({
+        spaces: sortSpaces(
+          state.spaces.map((space) =>
+            space.id === spaceId ? { ...space, name: updated.name } : space,
+          ),
+        ),
+        selectedSpace:
+          state.selectedSpace?.id === spaceId
+            ? { ...state.selectedSpace, name: updated.name }
+            : state.selectedSpace,
+      }))
+      return null
+    } catch (err) {
+      return errorMessage(err, 'Der Space konnte nicht umbenannt werden.')
+    }
   },
 
   deleteSelectedSpace: async (spaceId) => {
