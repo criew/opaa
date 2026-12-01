@@ -9,6 +9,7 @@ import io.opaa.notification.NotificationService;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -45,6 +46,19 @@ public class NotificationController {
   public ResponseEntity<Void> markRead(
       @PathVariable UUID notificationId, @Caller CurrentUser caller) {
     notificationService.markRead(notificationId, caller.id());
+    return ResponseEntity.noContent().build();
+  }
+
+  @PostMapping("/read-all")
+  public ResponseEntity<Void> markAllRead(@Caller CurrentUser caller) {
+    notificationService.markAllRead(caller.id());
+    return ResponseEntity.noContent().build();
+  }
+
+  @DeleteMapping("/{notificationId}")
+  public ResponseEntity<Void> deleteNotification(
+      @PathVariable UUID notificationId, @Caller CurrentUser caller) {
+    notificationService.delete(notificationId, caller.id());
     return ResponseEntity.noContent().build();
   }
 

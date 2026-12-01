@@ -31,6 +31,34 @@ paths:
         "400":
           $ref: "#/components/responses/ValidationError"
 
+  /api/v1/notifications/read-all:
+    post:
+      operationId: markAllNotificationsRead
+      tags: [notification]
+      summary: Marks every unread notification of the caller as read. Idempotent.
+      responses:
+        "204":
+          description: All of the caller's notifications are read
+
+  /api/v1/notifications/{notificationId}:
+    parameters:
+      - name: notificationId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+
+    delete:
+      operationId: deleteNotification
+      tags: [notification]
+      summary: Deletes one of the caller's own notifications, read or not.
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          $ref: "#/components/responses/NotFound"
+
   /api/v1/notifications/{notificationId}/read:
     parameters:
       - name: notificationId
