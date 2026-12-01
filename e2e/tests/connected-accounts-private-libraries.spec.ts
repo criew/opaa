@@ -152,21 +152,34 @@ test.describe.serial('Verbundene Konten und private Bibliotheken', () => {
 
     await submitCredentials(page, NEXTCLOUD_USER, account.appPassword)
     await expect(dialog).toHaveCount(0)
-    await expect(
-      page.getByRole('alert').filter({ hasText: `Ihr Konto ist mit „${PROFILE_NAME}“ verbunden.` }),
-    ).toBeVisible()
+    // Statt eines Popups steht der nächste Schritt an Ort und Stelle: die private Bibliothek.
+    const hint = page.getByTestId('connected-account-hint')
+    await expect(hint).toContainText(`Ihr Konto ist mit „${PROFILE_NAME}“ verbunden.`)
+    await expect(hint.getByRole('button', { name: 'Bibliothek anlegen' })).toBeVisible()
 
     const row = connectionRow(page)
     await expect(row).toContainText('Verbunden')
     await expect(row).toContainText(`Konto: ${NEXTCLOUD_USER}`)
-    await expect(row).toContainText('Von keiner Ihrer Bibliotheken genutzt.')
+    await expect(row).toContainText('von keiner Ihrer Bibliotheken genutzt')
     // Das Geheimnis kommt nie wieder zurück.
     await expect(page.locator('body')).not.toContainText(account.appPassword)
+
+    // „Bibliothek anlegen“ öffnet den Assistenten mit Quellart und eigenem Konto vorausgewählt.
+    await hint.getByRole('button', { name: 'Bibliothek anlegen' }).click()
+    await expect(page.getByRole('heading', { level: 2, name: 'Stammdaten' })).toBeVisible()
+    await nameNewLibrary(page, `${LIBRARY_NAME}-Probe`)
+    await expect(
+      page
+        .getByRole('radiogroup', { name: 'Zugang' })
+        .getByRole('radio', { name: new RegExp(`^${escapeRegExp(PROFILE_NAME)} · privat`) }),
+    ).toBeChecked()
   })
 
-  test('3b. Private Bibliothek über das verbundene Konto: Marke „Privat“, Lauf, Inhalt', async ({
+  test('3b. Private Bibliothek, Konto im Assistenten verbunden: Marke „Privat“, Lauf, Inhalt', async ({
     regularUserPage: page,
   }) => {
+    // Ohne Bibliothek verschwindet die Verbindung mit dem Trennen; der Assistent verbindet sie neu.
+    await disconnectAccountViaApi(OWNER, profileId)
     await openNewLibraryWizard(page)
     await page.getByRole('radio', { name: /Nextcloud/ }).click()
     await page.getByRole('button', { name: 'Weiter', exact: true }).click()
@@ -179,9 +192,24 @@ test.describe.serial('Verbundene Konten und private Bibliotheken', () => {
       .getByRole('radio', { name: new RegExp(`^${escapeRegExp(PROFILE_NAME)} · privat`) })
     await expect(own).not.toBeChecked()
     await expect(page.getByRole('radiogroup', { name: 'Zugang' })).toContainText(
-      'nur für Sie, später nicht änderbar',
+      'Ihr Konto ist noch nicht verbunden',
     )
     await own.click()
+
+    // Das Konto wird hier verbunden, ohne den Assistenten zu verlassen; ein falsches Passwort
+    // speichert nichts.
+    const panel = page.getByRole('region', { name: `Konto verbinden: ${PROFILE_NAME}` })
+    await panel.getByLabel('Benutzername').fill(NEXTCLOUD_USER)
+    await panel.getByLabel('Passwort oder App-Passwort').fill(`${account.appPassword}-falsch`)
+    await panel.getByRole('button', { name: 'Prüfen und verbinden' }).click()
+    await expect(panel.getByRole('alert')).toContainText('Die Anmeldung wurde nicht angenommen')
+    await panel.getByLabel('Passwort oder App-Passwort').fill(account.appPassword)
+    await panel.getByRole('button', { name: 'Prüfen und verbinden' }).click()
+    await expect(panel).toHaveCount(0)
+    await expect(own).toBeChecked()
+    await expect(page.getByRole('radiogroup', { name: 'Zugang' })).toContainText(
+      'nur für Sie, später nicht änderbar',
+    )
     // Die Adresse kommt aus dem Zugang, und es gibt kein Feld für Zugangsdaten.
     await expect(page.getByLabel('Adresse', { exact: true })).toHaveValue('http://nextcloud')
     await expect(page.getByLabel('App-Passwort')).toHaveCount(0)
