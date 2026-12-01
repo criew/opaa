@@ -194,6 +194,24 @@ describe('SidebarSpaceList', () => {
     expect(screen.queryByRole('button', { name: /weitere|Weniger/ })).not.toBeInTheDocument()
   })
 
+  // The search, the settings or a link elsewhere change the active space as well: every change
+  // folds the list, so the chats move up again.
+  it('folds the list whenever the active space changes, not only on a click in it', async () => {
+    const user = userEvent.setup()
+    const { rerender } = renderList('space-personal')
+
+    await user.click(screen.getByRole('button', { name: '3 weitere Spaces anzeigen' }))
+    expect(rowNames()).toHaveLength(8)
+    rerender(<SidebarSpaceList spaces={SPACES} activeSpaceId="space-tango" isLoading={false} />)
+
+    expect(rowNames()).toHaveLength(5)
+    expect(screen.getByRole('link', { name: 'Tango' })).toHaveAttribute('aria-current', 'true')
+    expect(screen.getByRole('button', { name: /weitere Spaces anzeigen$/ })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    )
+  })
+
   it('folds the list once a space is chosen from it, the chosen one shown and marked', async () => {
     const user = userEvent.setup()
     function ActiveFromRoute() {
