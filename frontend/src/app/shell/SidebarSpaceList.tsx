@@ -1,5 +1,6 @@
-import { useId, useMemo } from 'react'
+import { useId, useMemo, useState } from 'react'
 import Box from '@mui/material/Box'
+import Button from '@mui/material/Button'
 import IconButton from '@mui/material/IconButton'
 import List from '@mui/material/List'
 import ListItem from '@mui/material/ListItem'
@@ -9,6 +10,8 @@ import Tooltip from '@mui/material/Tooltip'
 import Typography from '@mui/material/Typography'
 import { useTheme } from '@mui/material/styles'
 import AddIcon from '@mui/icons-material/Add'
+import ExpandLessIcon from '@mui/icons-material/ExpandLess'
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import SearchIcon from '@mui/icons-material/Search'
 import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined'
 import { Link as RouterLink, useLocation } from 'react-router'
@@ -19,9 +22,16 @@ import { useSectionCollapsed } from '@/shared/stores/uiStore'
 import { darkRoles, fontSize, iconSize, lightRoles } from '@/shared/theme/tokens'
 import { SPACE_SEARCH_HANDOVER, spacesByRecentUse, useRecentSpaceIds } from '@/features/space'
 import LoadingState from '@/shared/ui/states/LoadingState'
+import {
+  LIST_PAGING_BUTTON_SX,
+  labelWithHiddenRest,
+  revealMoreLabel,
+} from '@/shared/ui/list/listPaging'
 
-/** How many spaces the column shows as rows; the rest are behind the search button. */
+/** How many spaces the column shows as rows until „… weitere“ reveals the rest. */
 export const SPACE_ROW_COUNT = 5
+
+const SPACES_NOUN = { one: 'Space', many: 'Spaces' }
 
 interface SidebarSpaceListProps {
   spaces: SpaceListResponse[]
@@ -36,7 +46,7 @@ function spaceTarget(space: SpaceListResponse): string {
 
 /**
  * The spaces of the fixed column (guidelines 5.13): up to {@link SPACE_ROW_COUNT} rows by recent
- * use, the active one always included and visible when folded. Each row carries a gear into its
+ * use, „… weitere“ reveals the rest; the active one always included and visible when folded. Each row carries a gear into its
  * settings, read-only for non-managers.
  */
 export default function SidebarSpaceList({
@@ -45,18 +55,25 @@ export default function SidebarSpaceList({
   isLoading,
 }: SidebarSpaceListProps) {
   const regionId = useId()
+  const listId = useId()
   const headingId = useId()
   const collapsed = useSectionCollapsed('spaces')
   const recentSpaceIds = useRecentSpaceIds()
+  // The whole list is revealed until „Weniger“ or a chosen space folds it back to the recent rows.
+  const [revealed, setRevealed] = useState(false)
   const roles = useTheme().palette.mode === 'light' ? lightRoles : darkRoles
   const { pathname } = useLocation()
 
+  // An archived space only fills a row when it was used recently; the revealed list holds them all.
+  const candidates = useMemo(
+    () => spaces.filter((space) => !space.archived || recentSpaceIds.includes(space.id)),
+    [spaces, recentSpaceIds],
+  )
+
   const rows = useMemo(() => {
-    // An archived space only fills a row when it was used recently.
-    const candidates = spaces.filter(
-      (space) => !space.archived || recentSpaceIds.includes(space.id),
-    )
-    const picked = spacesByRecentUse(candidates, recentSpaceIds, SPACE_ROW_COUNT)
+    const picked = revealed
+      ? candidates
+      : spacesByRecentUse(candidates, recentSpaceIds, SPACE_ROW_COUNT)
     const active = spaces.find((space) => space.id === activeSpaceId)
     const withActive =
       !active || picked.some((space) => space.id === active.id)
@@ -66,10 +83,12 @@ export default function SidebarSpaceList({
     return [...withActive].sort(
       (a, b) => Number(b.isDefault) - Number(a.isDefault) || a.name.localeCompare(b.name, 'de'),
     )
-  }, [spaces, recentSpaceIds, activeSpaceId])
+  }, [spaces, candidates, recentSpaceIds, activeSpaceId, revealed])
 
   const activeRow = rows.find((space) => space.id === activeSpaceId)
-  const count = spaces.filter((space) => !space.archived).length
+  // The head counts the rows of the revealed list, so „… weitere“ adds up to it.
+  const count = candidates.length
+  const hiddenCount = Math.max(0, count - SPACE_ROW_COUNT)
 
   function renderRow(space: SpaceListResponse) {
     const active = space.id === activeSpaceId
@@ -112,6 +131,7 @@ export default function SidebarSpaceList({
         <ListItemButton
           component={RouterLink}
           to={spaceTarget(space)}
+          onClick={() => setRevealed(false)}
           aria-current={active ? 'true' : undefined}
           sx={{
             borderRadius: '6px',
@@ -211,9 +231,28 @@ export default function SidebarSpaceList({
         ) : (
           !collapsed &&
           rows.length > 0 && (
-            <List aria-labelledby={headingId} sx={{ py: 0 }}>
-              {rows.map(renderRow)}
-            </List>
+            <>
+              <List id={listId} aria-labelledby={headingId} sx={{ py: 0 }}>
+                {rows.map(renderRow)}
+              </List>
+              {hiddenCount > 0 && (
+                <Button
+                  variant="text"
+                  size="small"
+                  aria-expanded={revealed}
+                  aria-controls={listId}
+                  onClick={() => setRevealed((current) => !current)}
+                  endIcon={
+                    revealed ? <ExpandLessIcon aria-hidden /> : <ExpandMoreIcon aria-hidden />
+                  }
+                  sx={{ ...LIST_PAGING_BUTTON_SX, ml: 0.25, mt: 0.25 }}
+                >
+                  {revealed
+                    ? labelWithHiddenRest('Weniger', 'anzeigen')
+                    : revealMoreLabel(hiddenCount, SPACES_NOUN)}
+                </Button>
+              )}
+            </>
           )
         )}
       </Box>
