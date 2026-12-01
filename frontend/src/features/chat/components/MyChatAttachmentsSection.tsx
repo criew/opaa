@@ -2,16 +2,22 @@ import { useEffect, useMemo, useState } from 'react'
 import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
+import FormControl from '@mui/material/FormControl'
+import FormControlLabel from '@mui/material/FormControlLabel'
 import MenuItem from '@mui/material/MenuItem'
+import Radio from '@mui/material/Radio'
+import RadioGroup from '@mui/material/RadioGroup'
 import Stack from '@mui/material/Stack'
 import FormField from '@/shared/ui/form/FormField'
+import FormFieldLabel from '@/shared/ui/form/FormFieldLabel'
+import { useMyCapabilities } from '@/shared/session/useMyCapabilities'
 import Typography from '@mui/material/Typography'
 import AttachFileIcon from '@mui/icons-material/AttachFile'
 import type { ChatAttachment } from '@/shared/api/types'
 import { confirmAction } from '@/shared/stores/confirmStore'
 import { notify } from '@/shared/stores/notificationStore'
 import SectionHead from '@/shared/ui/SectionHead'
-import { formatFileSize } from '@/shared/utils/labels'
+import { capabilityMissingMessage, formatFileSize } from '@/shared/utils/labels'
 import { useLibraryStore } from '@/features/library'
 import {
   copyChatAttachmentToLibrary,
@@ -46,6 +52,8 @@ function attachmentContext(attachment: ChatAttachment): string {
   return parts.join(' · ')
 }
 
+type CopyTarget = 'existing' | 'new'
+
 function CopyToLibraryDialog({
   attachment,
   onClose,
@@ -55,10 +63,15 @@ function CopyToLibraryDialog({
 }) {
   const libraries = useLibraryStore((s) => s.libraries)
   const loadLibraries = useLibraryStore((s) => s.loadLibraries)
+  const createNewLibrary = useLibraryStore((s) => s.createNewLibrary)
+  const { capabilities, failed: capabilitiesFailed } = useMyCapabilities()
+  const [choice, setChoice] = useState<CopyTarget | null>(null)
   const [libraryId, setLibraryId] = useState('')
+  const [name, setName] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [libraryMissing, setLibraryMissing] = useState(false)
+  const [nameMissing, setNameMissing] = useState(false)
   const targets = useMemo(
     () =>
       libraries.filter(
@@ -66,37 +79,70 @@ function CopyToLibraryDialog({
       ),
     [libraries],
   )
+  // a failed answer offers the creation; the backend then answers the attempt
+  const canCreate = capabilitiesFailed || (capabilities?.includes('CREATE_LIBRARY') ?? false)
+  const known = capabilities !== null || capabilitiesFailed
+  const target: CopyTarget = choice ?? (targets.length > 0 || !canCreate ? 'existing' : 'new')
 
   useEffect(() => {
     if (attachment) void loadLibraries()
   }, [attachment, loadLibraries])
 
   const close = () => {
+    setChoice(null)
     setLibraryId('')
+    setName('')
     setError(null)
     setLibraryMissing(false)
+    setNameMissing(false)
     onClose()
   }
 
   const copy = async () => {
     if (!attachment) return
-    if (!libraryId) {
+    if (target === 'existing' && !libraryId) {
       setLibraryMissing(true)
+      return
+    }
+    if (target === 'new' && !name.trim()) {
+      setNameMissing(true)
       return
     }
     setBusy(true)
     setError(null)
+    let destinationId = libraryId
+    let destinationName = targets.find((library) => library.id === libraryId)?.name
     try {
-      await copyChatAttachmentToLibrary(attachment.id, libraryId)
-      const name = targets.find((library) => library.id === libraryId)?.name ?? 'die Bibliothek'
-      notify(`„${attachment.fileName}“ in ${name} übernommen`, 'success')
+      if (target === 'new') {
+        destinationName = name.trim()
+        destinationId = await createNewLibrary({ name: destinationName, sourceType: 'UPLOAD' })
+      }
+    } catch (err) {
+      setError(errorMessage(err, 'Die Bibliothek konnte nicht angelegt werden.'))
+      setBusy(false)
+      return
+    }
+    try {
+      await copyChatAttachmentToLibrary(attachment.id, destinationId)
+      notify(
+        `„${attachment.fileName}“ in ${destinationName ?? 'die Bibliothek'} übernommen`,
+        'success',
+      )
       close()
     } catch (err) {
+      // the new library exists now; a second attempt copies into it instead of creating another
+      if (target === 'new') {
+        setChoice('existing')
+        setLibraryId(destinationId)
+        setName('')
+      }
       setError(errorMessage(err, 'Übernehmen fehlgeschlagen'))
     } finally {
       setBusy(false)
     }
   }
+
+  const nothingToOffer = known && targets.length === 0 && !canCreate
 
   return (
     <FormDialog
@@ -107,7 +153,7 @@ function CopyToLibraryDialog({
       onClose={close}
       busy={busy}
       busyAnnouncement="Wird übernommen"
-      hideSubmit={targets.length === 0}
+      hideSubmit={nothingToOffer}
     >
       <Typography sx={{ fontSize: fontSize.text, color: 'text.secondary', mb: 2 }}>
         Eine Kopie von „{attachment?.fileName}“ wird in der Bibliothek indexiert und folgt danach
@@ -118,30 +164,77 @@ function CopyToLibraryDialog({
           {error}
         </Alert>
       )}
-      {targets.length === 0 ? (
+      {nothingToOffer ? (
         <Typography sx={{ fontSize: fontSize.text }}>
-          Sie können in keine Upload-Bibliothek Dokumente hochladen.
+          Es gibt keine Bibliothek für Uploads, in die Sie hochladen dürfen.{' '}
+          {capabilityMissingMessage('CREATE_LIBRARY')}
         </Typography>
       ) : (
-        <FormField
-          select
-          fullWidth
-          size="small"
-          label="Bibliothek"
-          value={libraryId}
-          onChange={(e) => {
-            setLibraryId(e.target.value)
-            setLibraryMissing(false)
-          }}
-          error={libraryMissing}
-          helperText={libraryMissing ? 'Bitte eine Bibliothek auswählen.' : undefined}
-        >
-          {targets.map((library) => (
-            <MenuItem key={library.id} value={library.id}>
-              {library.name}
-            </MenuItem>
-          ))}
-        </FormField>
+        <>
+          {targets.length > 0 && canCreate && (
+            <FormControl sx={{ mb: 2 }}>
+              <FormFieldLabel id="copy-target-label">Ziel</FormFieldLabel>
+              <RadioGroup
+                row
+                aria-labelledby="copy-target-label"
+                value={target}
+                onChange={(event) => {
+                  setChoice(event.target.value as CopyTarget)
+                  setLibraryMissing(false)
+                  setNameMissing(false)
+                }}
+              >
+                <FormControlLabel
+                  value="existing"
+                  control={<Radio />}
+                  label="Vorhandene Bibliothek"
+                />
+                <FormControlLabel value="new" control={<Radio />} label="Neue Bibliothek" />
+              </RadioGroup>
+            </FormControl>
+          )}
+          {target === 'new' ? (
+            <FormField
+              fullWidth
+              size="small"
+              label="Name der neuen Bibliothek"
+              value={name}
+              onChange={(e) => {
+                setName(e.target.value)
+                setNameMissing(false)
+              }}
+              error={nameMissing}
+              helperText={
+                nameMissing
+                  ? 'Bitte einen Namen eingeben.'
+                  : targets.length === 0
+                    ? 'Sie dürfen noch in keine Bibliothek hochladen. opaa legt diese Bibliothek für Uploads an, Sie sind ihr Eigentümer.'
+                    : 'opaa legt eine Bibliothek für Uploads an, Sie sind ihr Eigentümer.'
+              }
+              slotProps={{ htmlInput: { maxLength: 255 } }}
+            />
+          ) : (
+            <FormField
+              select
+              fullWidth
+              size="small"
+              label="Bibliothek"
+              value={libraryId}
+              onChange={(e) => {
+                setLibraryId(e.target.value)
+                setLibraryMissing(false)
+              }}
+              error={libraryMissing}
+              helperText={libraryMissing ? 'Bitte eine Bibliothek auswählen.' : undefined}
+            >
+              {targets.map((library) => (
+                <MenuItem key={library.id} value={library.id}>
+                  {library.name}
+                </MenuItem>
+              ))}
+            </FormField>
+          )}
+        </>
       )}
     </FormDialog>
   )
