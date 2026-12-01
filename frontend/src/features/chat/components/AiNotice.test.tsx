@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, describe, expect, it } from 'vitest'
 import { OPAA_BRANDING, useBrandingStore } from '@/shared/branding/brandingStore'
@@ -22,6 +22,19 @@ describe('AI notice and answer mark', () => {
 
     const notice = screen.getByRole('note', { name: 'Hinweis zur KI-Nutzung' })
     expect(notice).toHaveTextContent(OPAA_BRANDING.aiNotice)
+  })
+
+  it('sets the empty chat’s notice as a filled info box with an info icon, not a second robot', () => {
+    render(<MessageList messages={[]} isLoading={false} />)
+
+    const notice = screen.getByRole('note', { name: 'Hinweis zur KI-Nutzung' })
+    expect(within(notice).getByTestId('InfoOutlinedIcon')).toBeInTheDocument()
+    expect(within(notice).queryByTestId('SmartToyOutlinedIcon')).not.toBeInTheDocument()
+    // The big robot of the empty chat stays above the heading.
+    expect(screen.getAllByTestId('SmartToyIcon')).toHaveLength(1)
+    const style = getComputedStyle(notice)
+    expect(style.backgroundColor).toBe('rgb(238, 243, 251)')
+    expect(style.borderLeftStyle === '' || style.borderLeftStyle === 'none').toBe(true)
   })
 
   it('shows a changed notice text from the branding', () => {

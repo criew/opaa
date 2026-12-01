@@ -1061,7 +1061,9 @@ derselben Stelle (geprüft in `e2e/tests/chat-streaming.spec.ts`).
 
 **KI-Hinweis einmal je Fläche.** Der Hinweis auf die KI-Nutzung steht im leeren Chat einmal in
 der Mitte, sobald eine Frage gestellt ist, einmal als ruhige Zeile unter dem Eingabefeld – nie an
-beiden Stellen zugleich.
+beiden Stellen zugleich. Im leeren Chat ist er eine hinterlegte Infobox: Fläche `bg-3`, Radius
+`md`, kein Randstrich, links das Info-Symbol (ⓘ) in `fg-2`, der Satz in `fg-1`. Das Roboter-Symbol
+steht dort nur einmal, groß über der Begrüßung.
 
 ### 5.9 Popup-Benachrichtigungen
 
