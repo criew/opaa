@@ -59,8 +59,14 @@ export default function SidebarSpaceList({
   const headingId = useId()
   const collapsed = useSectionCollapsed('spaces')
   const recentSpaceIds = useRecentSpaceIds()
-  // The whole list is revealed until „Weniger“ or a chosen space folds it back to the recent rows.
+  // The whole list is revealed until „Weniger“ or a change of the active space, by a row, the search
+  // or a link elsewhere, folds it back to the recent rows.
   const [revealed, setRevealed] = useState(false)
+  const [revealedFor, setRevealedFor] = useState(activeSpaceId)
+  if (revealedFor !== activeSpaceId) {
+    setRevealedFor(activeSpaceId)
+    setRevealed(false)
+  }
   const roles = useTheme().palette.mode === 'light' ? lightRoles : darkRoles
   const { pathname } = useLocation()
 
@@ -131,7 +137,6 @@ export default function SidebarSpaceList({
         <ListItemButton
           component={RouterLink}
           to={spaceTarget(space)}
-          onClick={() => setRevealed(false)}
           aria-current={active ? 'true' : undefined}
           sx={{
             borderRadius: '6px',
