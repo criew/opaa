@@ -77,7 +77,7 @@ function Page({ grabFocus = false }: { grabFocus?: boolean }) {
       <button type="button" {...tourAnchor('attach')}>
         Dateien anhängen
       </button>
-      {/* The AI notice of the empty chat, marked the way it was while it carried a station. */}
+      {/* An element of the page that must not be ringed on the station about footnote marks. */}
       <p {...{ [TOUR_ANCHOR_ATTRIBUTE]: 'ai-notice' }}>Antworten werden von einer KI erzeugt.</p>
       <QuickTourHint />
       <QuickTour />
