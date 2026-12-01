@@ -187,6 +187,10 @@ export default function LibrarySourceSection({
             </AlertTitle>
           )}
           {library.sourceBlock.notice}
+          {/* the notice names „Verbundene Konten“, which this person has no area for */}
+          {block?.action === 'CONNECT_OWN_ACCOUNT' &&
+            accountsOffered === false &&
+            ' Zugänge für verbundene Konten gibt die Systemverwaltung frei.'}
         </Alert>
       )}
       {canEditSource &&

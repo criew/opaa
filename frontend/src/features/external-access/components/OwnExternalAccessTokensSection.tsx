@@ -28,6 +28,7 @@ import CreateExternalAccessTokenDialog from './CreateExternalAccessTokenDialog'
 import ExternalAccessTokenValueDialog from './ExternalAccessTokenValueDialog'
 import {
   CHANNEL_CLOSED_DESCRIPTION,
+  NO_LIBRARIES_HINT,
   REVOKE_CONSEQUENCE,
   SUSPENDED_LIBRARY_HINT,
   TOKEN_STATUS_LABEL,
@@ -151,7 +152,9 @@ export default function OwnExternalAccessTokensSection() {
         description={
           channelEnabled === false
             ? CHANNEL_CLOSED_DESCRIPTION
-            : 'Mit einem Zugangstoken erhält ein externes KI-Werkzeug Zugriff auf Wissensbibliotheken, die Sie mit ihm teilen.'
+            : channelEnabled === true && eligibleCount === 0
+              ? NO_LIBRARIES_HINT
+              : 'Mit einem Zugangstoken erhält ein externes KI-Werkzeug Zugriff auf Wissensbibliotheken, die Sie mit ihm teilen.'
         }
       >
         {/* Only with an open channel and a library to name is there a token to create. */}

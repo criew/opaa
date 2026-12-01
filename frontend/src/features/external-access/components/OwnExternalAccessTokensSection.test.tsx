@@ -369,6 +369,8 @@ describe('OwnExternalAccessTokensSection', () => {
     expect(await screen.findByText('Claude Code (Dienst-PC)')).toBeInTheDocument()
     expect(answered).toBe(true)
     expect(screen.queryByRole('button', { name: 'Token erzeugen' })).not.toBeInTheDocument()
+    // the description says why, and who decides
+    expect(screen.getByText(/sprechen Sie diese Verwaltung an/)).toBeInTheDocument()
   })
 
   it('erklärt im Leerzustand des Dialogs, warum keine Bibliothek wählbar ist, und nennt die Ansprechstelle', async () => {
