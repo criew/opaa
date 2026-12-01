@@ -25,13 +25,19 @@ import { OwnExternalAccessTokensSection, useOwnTokensOffered } from '@/features/
 import { MyGroupsSection } from '@/features/group'
 import { ConnectedAccountsSection, useConnectedAccountsOffered } from '@/features/connection'
 import { MyDataSection } from '@/features/compliance'
-import { MyChatAttachmentsSection, TranscriptionVocabularySection } from '@/features/chat'
+import {
+  MyChatAttachmentsSection,
+  TranscriptionVocabularySection,
+  useVocabularyOffered,
+} from '@/features/chat'
 import StartupHelpSection from '../shell/tour/StartupHelpSection'
 
-export type SettingsTab = 'general' | 'groups' | 'tokens' | 'accounts' | 'uploads' | 'data'
+export type SettingsTab =
+  'general' | 'speech' | 'groups' | 'tokens' | 'accounts' | 'uploads' | 'data'
 
 const tabs: Array<{ value: SettingsTab; label: string }> = [
   { value: 'general', label: 'Allgemein' },
+  { value: 'speech', label: 'Spracheingabe' },
   { value: 'groups', label: 'Meine Gruppen' },
   { value: 'tokens', label: 'Zugangstokens' },
   { value: 'accounts', label: 'Verbundene Konten' },
@@ -82,6 +88,7 @@ export default function SettingsPage() {
       tokens: useOwnTokensOffered(),
       accounts: useConnectedAccountsOffered(),
       uploads: useFeatureEnabled('chatUpload'),
+      speech: useVocabularyOffered(),
     },
     tab,
   )
@@ -119,7 +126,9 @@ export default function SettingsPage() {
           idPrefix="settings"
         >
           {(value) =>
-            value === 'tokens' ? (
+            value === 'speech' ? (
+              <TranscriptionVocabularySection />
+            ) : value === 'tokens' ? (
               <OwnExternalAccessTokensSection />
             ) : value === 'data' ? (
               <MyDataSection />
@@ -238,8 +247,6 @@ export default function SettingsPage() {
                 </ToggleButtonGroup>
 
                 <StartupHelpSection />
-
-                <TranscriptionVocabularySection />
               </>
             )
           }
