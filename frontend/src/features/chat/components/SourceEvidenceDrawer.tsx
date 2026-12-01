@@ -49,7 +49,8 @@ function formatAnsweredAt(answeredAt: Date): string {
 
 /**
  * The Belegfenster: cited documents in citation order, then via "Nicht zitierte anzeigen" the
- * uncited ones in pipeline order under their own heading; search covers both. A row names document and Fundort only.
+ * uncited ones in pipeline order, grouped under their own heading; search covers both. A row
+ * names document and Fundort only.
  */
 export default function SourceEvidenceDrawer({
   open,
@@ -264,21 +265,23 @@ export default function SourceEvidenceDrawer({
           <>
             {visibleDocs.filter((doc) => doc.cited).map(renderRow)}
             {visibleUncited.length > 0 && (
-              <Typography
-                id={`${messageId}-uncited`}
-                component="h3"
-                sx={{
-                  fontSize: fontSize.meta,
-                  fontWeight: 600,
-                  // A cited group above needs the gap; alone, the heading starts the list.
-                  mt: visibleUncited.length < visibleDocs.length ? 3 : 1.5,
-                  mb: 0.5,
-                }}
-              >
-                Nicht zitierte Belege
-              </Typography>
+              <Box role="group" aria-labelledby={`${messageId}-uncited`}>
+                <Typography
+                  id={`${messageId}-uncited`}
+                  component="h3"
+                  sx={{
+                    fontSize: fontSize.meta,
+                    fontWeight: 600,
+                    // A cited group above needs the gap; alone, the heading starts the list.
+                    mt: visibleUncited.length < visibleDocs.length ? 3 : 1.5,
+                    mb: 0.5,
+                  }}
+                >
+                  Nicht zitierte Belege
+                </Typography>
+                {visibleUncited.map(renderRow)}
+              </Box>
             )}
-            {visibleUncited.map(renderRow)}
           </>
         )}
         {/* Disclosure pattern: a fixed name, only aria-expanded (and the chevron) change. A search

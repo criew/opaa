@@ -233,6 +233,8 @@ describe('SourceEvidenceDrawer (#592)', () => {
     await user.click(within(drawer).getByRole('button', { name: 'Nicht zitierte anzeigen' }))
 
     const heading = within(drawer).getByRole('heading', { name: 'Nicht zitierte Belege' })
+    const group = within(drawer).getByRole('group', { name: 'Nicht zitierte Belege' })
+    expect(group).toContainElement(heading)
     const rows = within(drawer).getAllByTestId('evidence-doc')
     const uncited = rows.find((row) => row.getAttribute('data-cited') === 'false')!
     const lastCited = rows.filter((row) => row.getAttribute('data-cited') === 'true').at(-1)!
@@ -241,6 +243,8 @@ describe('SourceEvidenceDrawer (#592)', () => {
       lastCited.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy()
     expect(heading.compareDocumentPosition(uncited) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(group).toContainElement(uncited)
+    expect(group).not.toContainElement(lastCited)
     // Same title colour as a cited row, full opacity: the heading carries the difference.
     const title = (row: HTMLElement) => within(row).getByText(row.getAttribute('data-file')!)
     expect(getComputedStyle(title(uncited)).color).toBe(getComputedStyle(title(lastCited)).color)

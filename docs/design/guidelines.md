@@ -1040,11 +1040,12 @@ Die Beschriftung bleibt, nur `aria-expanded` und ein Chevron wechseln; eine höf
 („3 nicht zitierte Belege eingeblendet") sagt die neuen Zeilen an, die oberhalb des Links
 erscheinen. Eine Suche durchsucht immer alle Belege; solange sie läuft, tritt der Link zurück.
 Eingeblendete nicht zitierte Zeilen stehen nach 24 px Abstand unter der Zwischenüberschrift
-„Nicht zitierte Belege“ (Typostufe `meta`, Gewicht 600, wie „Ohne Fundstelle“), auch in
-Suchergebnissen; sie tragen dieselbe Typografie wie die zitierten und werden weder über Farbe noch
-über Deckkraft ausgegraut, das las sich schlecht und wirkte deaktiviert. Je Dokument stehen Ziffern + Titel (Gewicht 500) + Fundort und die
-Aktion „Dokument öffnen"; Rang, Indexierungsdatum, Metadatenzeile und Quelladresse zeigt das
-Belegfenster nicht — sie sind Fehlersuche, nicht Nachschlagen. Ein Klick auf eine Fußnote öffnet das
+„Nicht zitierte Belege" (Typostufe `meta`, Gewicht 600, wie „Ohne Fundstelle"), auch in
+Suchergebnissen; sie tragen dieselbe Typografie wie die zitierten und werden weder über Farbe
+noch über Deckkraft ausgegraut, das las sich schlecht und wirkte deaktiviert. Je Dokument stehen
+Ziffern + Titel (Gewicht 500) + Fundort und die Aktion „Dokument öffnen"; Rang,
+Indexierungsdatum, Metadatenzeile und Quelladresse zeigt das Belegfenster nicht — sie sind
+Fehlersuche, nicht Nachschlagen. Ein Klick auf eine Fußnote öffnet das
 Belegfenster an ihrer Fundstelle und markiert sie dort (Fläche `accent` 7 %, Akzentkante links) —
 markiert wird der Beleg, nicht der Antworttext. Ein Beleg, den die Belegvalidierung nicht
 bestätigt, trägt einen dezenten Hinweis in normaler Beleg-Typografie — kein Banner, keine
