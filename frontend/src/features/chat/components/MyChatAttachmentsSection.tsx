@@ -29,6 +29,7 @@ import { fontSize, iconSize } from '@/shared/theme/tokens'
 import { formatDate } from '@/shared/utils/formatDate'
 import FormDialog from '@/shared/ui/dialog/FormDialog'
 import { errorMessage } from '@/shared/utils/errorMessage'
+import LoadingState from '@/shared/ui/states/LoadingState'
 
 const UPLOAD_ROLES = new Set(['EDITOR', 'MANAGER', 'OWNER'])
 
@@ -62,6 +63,7 @@ function CopyToLibraryDialog({
   onClose: () => void
 }) {
   const libraries = useLibraryStore((s) => s.libraries)
+  const librariesError = useLibraryStore((s) => s.error)
   const loadLibraries = useLibraryStore((s) => s.loadLibraries)
   const createNewLibrary = useLibraryStore((s) => s.createNewLibrary)
   const { capabilities, failed: capabilitiesFailed } = useMyCapabilities()
@@ -72,23 +74,41 @@ function CopyToLibraryDialog({
   const [busy, setBusy] = useState(false)
   const [libraryMissing, setLibraryMissing] = useState(false)
   const [nameMissing, setNameMissing] = useState(false)
-  const targets = useMemo(
-    () =>
-      libraries.filter(
-        (library) => library.sourceType === 'UPLOAD' && UPLOAD_ROLES.has(library.myRole),
-      ),
-    [libraries],
-  )
+  // The attachment whose dialog has the answer for the libraries since it opened.
+  const [loadedFor, setLoadedFor] = useState<string | null>(null)
+  // A library created here, kept as a target even when the list could not be reloaded since.
+  const [created, setCreated] = useState<{ id: string; name: string } | null>(null)
+  const targets = useMemo(() => {
+    const writable = libraries
+      .filter((library) => library.sourceType === 'UPLOAD' && UPLOAD_ROLES.has(library.myRole))
+      .map((library) => ({ id: library.id, name: library.name }))
+    return created && !writable.some((library) => library.id === created.id)
+      ? [...writable, created]
+      : writable
+  }, [libraries, created])
   // a failed answer offers the creation; the backend then answers the attempt
   const canCreate = capabilitiesFailed || (capabilities?.includes('CREATE_LIBRARY') ?? false)
-  const known = capabilities !== null || capabilitiesFailed
+  // Defaults and the empty hint follow only from this opening's answers, not from an old list.
+  const ready =
+    attachment !== null &&
+    loadedFor === attachment.id &&
+    (capabilities !== null || capabilitiesFailed)
   const target: CopyTarget = choice ?? (targets.length > 0 || !canCreate ? 'existing' : 'new')
 
   useEffect(() => {
-    if (attachment) void loadLibraries()
+    if (!attachment) return
+    let active = true
+    void loadLibraries().then(() => {
+      if (active) setLoadedFor(attachment.id)
+    })
+    return () => {
+      active = false
+    }
   }, [attachment, loadLibraries])
 
   const close = () => {
+    setLoadedFor(null)
+    setCreated(null)
     setChoice(null)
     setLibraryId('')
     setName('')
@@ -132,6 +152,7 @@ function CopyToLibraryDialog({
     } catch (err) {
       // the new library exists now; a second attempt copies into it instead of creating another
       if (target === 'new') {
+        setCreated({ id: destinationId, name: destinationName ?? name.trim() })
         setChoice('existing')
         setLibraryId(destinationId)
         setName('')
@@ -142,7 +163,7 @@ function CopyToLibraryDialog({
     }
   }
 
-  const nothingToOffer = known && targets.length === 0 && !canCreate
+  const nothingToOffer = ready && targets.length === 0 && !canCreate
 
   return (
     <FormDialog
@@ -153,7 +174,7 @@ function CopyToLibraryDialog({
       onClose={close}
       busy={busy}
       busyAnnouncement="Wird übernommen"
-      hideSubmit={nothingToOffer}
+      hideSubmit={!ready || nothingToOffer}
     >
       <Typography sx={{ fontSize: fontSize.text, color: 'text.secondary', mb: 2 }}>
         Eine Kopie von „{attachment?.fileName}“ wird in der Bibliothek indexiert und folgt danach
@@ -164,13 +185,20 @@ function CopyToLibraryDialog({
           {error}
         </Alert>
       )}
-      {nothingToOffer ? (
+      {!ready ? (
+        <LoadingState shape="lines" count={2} />
+      ) : nothingToOffer ? (
         <Typography sx={{ fontSize: fontSize.text }}>
           Es gibt keine Bibliothek für Uploads, in die Sie hochladen dürfen.{' '}
           {capabilityMissingMessage('CREATE_LIBRARY')}
         </Typography>
       ) : (
         <>
+          {librariesError && targets.length === 0 && (
+            <Alert severity="error" sx={{ mb: 2 }}>
+              {librariesError}
+            </Alert>
+          )}
           {targets.length > 0 && canCreate && (
             <FormControl sx={{ mb: 2 }}>
               <FormFieldLabel id="copy-target-label">Ziel</FormFieldLabel>
@@ -207,9 +235,7 @@ function CopyToLibraryDialog({
               helperText={
                 nameMissing
                   ? 'Bitte einen Namen eingeben.'
-                  : targets.length === 0
-                    ? 'Sie dürfen noch in keine Bibliothek hochladen. opaa legt diese Bibliothek für Uploads an, Sie sind ihr Eigentümer.'
-                    : 'opaa legt eine Bibliothek für Uploads an, Sie sind ihr Eigentümer.'
+                  : 'opaa legt sie als Bibliothek für Uploads an.'
               }
               slotProps={{ htmlInput: { maxLength: 255 } }}
             />

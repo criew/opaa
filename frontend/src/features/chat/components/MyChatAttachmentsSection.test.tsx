@@ -210,12 +210,67 @@ describe('MyChatAttachmentsSection', () => {
       await user.click(within(dialog).getByRole('button', { name: 'Übernehmen' }))
       expect(await within(dialog).findByText(/Speicher voll/)).toBeInTheDocument()
 
-      // the new library is the target now; the store reload is stubbed, so name it here
-      useLibraryStore.setState({ libraries: [library('lib-new', 'Bauanträge 2026', 'OWNER')] })
+      // the new library is the target now, even though the stubbed reload does not list it
+      expect(within(dialog).getByRole('combobox', { name: 'Bibliothek' })).toHaveTextContent(
+        'Bauanträge 2026',
+      )
       await user.click(within(dialog).getByRole('button', { name: 'Übernehmen' }))
 
       await waitFor(() => expect(copied).toEqual(['lib-new']))
       expect(createNewLibrary).toHaveBeenCalledTimes(1)
+    })
+
+    // regression guard for #3956: defaults and the empty hint wait for this opening's library list
+    describe('solange die Bibliotheken noch laden', () => {
+      function delayedLibraries(loaded: LibraryListResponse[]) {
+        let finish = () => {}
+        useLibraryStore.setState({
+          libraries: [],
+          loadLibraries: () =>
+            new Promise<void>((resolve) => {
+              finish = () => {
+                useLibraryStore.setState({ libraries: loaded })
+                resolve()
+              }
+            }),
+        })
+        return () => finish()
+      }
+
+      it('zeigt erst nach der Antwort Ziel und Auswahl, ohne vorher das Namensfeld', async () => {
+        capabilities(['CREATE_LIBRARY'])
+        const finish = delayedLibraries([library('lib-edit', 'Bauakten', 'EDITOR')])
+        const { dialog } = await openDialog()
+
+        await new Promise((resolve) => setTimeout(resolve, 50))
+        expect(within(dialog).queryByLabelText('Name der neuen Bibliothek')).not.toBeInTheDocument()
+        expect(within(dialog).queryByRole('radio')).not.toBeInTheDocument()
+        expect(within(dialog).queryByRole('button', { name: 'Übernehmen' })).not.toBeInTheDocument()
+
+        finish()
+        expect(
+          await within(dialog).findByRole('radio', { name: 'Vorhandene Bibliothek' }),
+        ).toBeChecked()
+        expect(within(dialog).getByRole('combobox', { name: 'Bibliothek' })).toBeVisible()
+        expect(within(dialog).queryByLabelText('Name der neuen Bibliothek')).not.toBeInTheDocument()
+      })
+
+      it('meldet ohne Anlegerecht erst nach der Antwort, dass es kein Ziel gibt', async () => {
+        capabilities([])
+        const finish = delayedLibraries([library('lib-edit', 'Bauakten', 'EDITOR')])
+        const { dialog } = await openDialog()
+
+        await new Promise((resolve) => setTimeout(resolve, 50))
+        expect(
+          within(dialog).queryByText(/keine Bibliothek für Uploads, in die Sie hochladen dürfen/),
+        ).not.toBeInTheDocument()
+
+        finish()
+        expect(await within(dialog).findByRole('combobox', { name: 'Bibliothek' })).toBeVisible()
+        expect(
+          within(dialog).queryByText(/keine Bibliothek für Uploads, in die Sie hochladen dürfen/),
+        ).not.toBeInTheDocument()
+      })
     })
   })
 })
