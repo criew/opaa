@@ -9,7 +9,7 @@ Die Datei auf das Eingabefeld ziehen oder über die **Büroklammer** wählen. Si
 Jede Frage darin kann sich auf sie stützen, und sie wird wie ein Dokument aus einer Bibliothek
 belegt. Anhänge sieht nur, wer sie hochgeladen hat; sie werden mit dem Chat gelöscht.
 
-Alle eigenen Anhänge stehen unter „Ihre Einstellungen“, Bereich „Meine Uploads“. Dort lassen sie
+Alle eigenen Anhänge stehen unter „Ihre Einstellungen“, Reiter „Meine Uploads“. Dort lassen sie
 sich auch in eine Bibliothek übernehmen.
 
 Anhänge belegen Speicherplatz, bis sie gelöscht sind. Je Konto gilt dafür ein Kontingent, für
@@ -44,4 +44,5 @@ sie kennt. Unter „Ihre Einstellungen“, Reiter „Spracheingabe“, tragen Si
 in das Feld „Begriff“ ein und wählen „Hinzufügen“, etwa „Referat Z 4“ oder „Az. 12-345/26“.
 Bearbeiten und Entfernen stehen im Menü „⋯“ der Zeile; jede Änderung gilt sofort. Ein Begriff
 enthält kein Komma, und alle zusammen fassen höchstens die unter dem Feld genannte Zeichenzahl.
-Die Liste sehen nur Sie; sie geht bei jedem Diktat mit und wird mit Ihrem Konto gelöscht. Ihre Systemverwaltung kann zusätzlich eine Liste für alle pflegen.
+Die Liste sehen nur Sie; sie geht bei jedem Diktat mit und wird mit Ihrem Konto gelöscht. Ihre
+Systemverwaltung kann zusätzlich eine Liste für alle pflegen.

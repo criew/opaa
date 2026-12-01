@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
 import { apiFieldErrors } from '@/shared/api/apiErrorDetails'
-import { notify } from '@/shared/stores/notificationStore'
 import { useFeatureEnabled } from '@/shared/session/useFeatureEnabled'
 import FormDialog from '@/shared/ui/dialog/FormDialog'
 import FormField from '@/shared/ui/form/FormField'
@@ -50,6 +50,9 @@ function VocabularyList() {
   const [draftError, setDraftError] = useState<string | undefined>()
   const [saving, setSaving] = useState(false)
   const [editing, setEditing] = useState<Editing | null>(null)
+  const [removeError, setRemoveError] = useState<string | null>(null)
+  // Every change sends the whole list; a second one before the first is answered would overwrite it.
+  const savingRef = useRef(false)
 
   // State updates only in the promise's continuations (react-hooks/set-state-in-effect).
   const load = useCallback(
@@ -69,13 +72,16 @@ function VocabularyList() {
     void load()
   }, [load])
 
-  /** Saves the whole list; resolves to the error to show, or `undefined` once saved. */
-  async function save(next: string[], success: string): Promise<string | undefined> {
+  /**
+   * Saves the whole list; resolves to the error to show, or `undefined` once saved. The new row
+   * shows the result, so success needs no popup.
+   */
+  async function save(next: string[]): Promise<string | undefined> {
+    savingRef.current = true
     setSaving(true)
     try {
       const saved = await updateMyTranscriptionVocabulary(joinVocabularyTerms(next))
       setTerms(vocabularyTerms(saved))
-      notify(success, 'success')
       return undefined
     } catch (err: unknown) {
       return (
@@ -83,25 +89,26 @@ function VocabularyList() {
         errorMessage(err, 'Die Begriffsliste konnte nicht gespeichert werden.')
       )
     } finally {
+      savingRef.current = false
       setSaving(false)
     }
   }
 
   async function handleAdd() {
-    if (terms === null || saving) return
+    if (terms === null || savingRef.current) return
     const term = draft.trim()
     const invalid = vocabularyTermError(terms, term)
     if (invalid) {
       setDraftError(invalid)
       return
     }
-    const failed = await save([...terms, term], `„${term}“ wurde hinzugefügt.`)
+    const failed = await save([...terms, term])
     setDraftError(failed)
     if (!failed) setDraft('')
   }
 
   async function handleEdit() {
-    if (terms === null || editing === null) return
+    if (terms === null || editing === null || savingRef.current) return
     const term = editing.value.trim()
     if (term === terms[editing.index]) {
       setEditing(null)
@@ -113,19 +120,17 @@ function VocabularyList() {
       return
     }
     const next = terms.map((other, position) => (position === editing.index ? term : other))
-    const failed = await save(next, `„${term}“ wurde gespeichert.`)
+    const failed = await save(next)
     if (failed) setEditing({ ...editing, error: failed })
     else setEditing(null)
   }
 
   async function handleRemove(index: number) {
-    if (terms === null) return
-    const term = terms[index]
-    const failed = await save(
-      terms.filter((_, position) => position !== index),
-      `„${term}“ wurde entfernt.`,
-    )
-    if (failed) notify(failed, 'error')
+    if (terms === null || savingRef.current) return
+    setRemoveError(null)
+    const failed = await save(terms.filter((_, position) => position !== index))
+    // stays at the list until the next attempt succeeds
+    if (failed) setRemoveError(`„${terms[index]}“ konnte nicht entfernt werden: ${failed}`)
   }
 
   if (loadError) {
@@ -181,7 +186,7 @@ function VocabularyList() {
           <AdminList
             label="Ihre Begriffe"
             rows={terms.map((term, index) => ({ term, index }))}
-            rowKey={(row) => row.term.toLowerCase()}
+            rowKey={(row) => `${row.index}:${row.term}`}
             rowLabel={(row) => row.term}
             columns={[
               {
@@ -194,6 +199,7 @@ function VocabularyList() {
             rowActions={(row) => (
               <RowMenu
                 name={row.term}
+                disabled={saving}
                 items={[
                   {
                     label: 'Bearbeiten',
@@ -204,6 +210,11 @@ function VocabularyList() {
               />
             )}
           />
+        )}
+        {removeError && (
+          <Alert severity="error" sx={{ mt: 2 }}>
+            {removeError}
+          </Alert>
         )}
       </Box>
 

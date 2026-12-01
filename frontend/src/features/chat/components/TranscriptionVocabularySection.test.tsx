@@ -1,7 +1,9 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { http, HttpResponse } from 'msw'
 import { renderWithProviders, waitForDialogClosed } from '@/test/test-utils'
+import { server } from '@/test/server'
 import { mockTranscriptionVocabulary } from '../mocks/transcriptionHandlers'
 import TranscriptionVocabularySection from './TranscriptionVocabularySection'
 import { vocabularyTermError, vocabularyTerms } from './vocabularyTerms'
@@ -107,6 +109,51 @@ describe('TranscriptionVocabularySection', () => {
 
     await waitFor(() => expect(mockTranscriptionVocabulary.value).toBe('AO'))
     await waitFor(() => expect(screen.queryByText('Referat Z 4')).not.toBeInTheDocument())
+  })
+
+  it('locks the row menus while a change is being saved, so no change overwrites another', async () => {
+    mockTranscriptionVocabulary.value = 'A, B, C'
+    let release: () => void = () => undefined
+    server.use(
+      http.put('/api/v1/me/transcription-vocabulary', async ({ request }) => {
+        const body = (await request.json()) as { vocabulary: string }
+        await new Promise<void>((resolve) => {
+          release = resolve
+        })
+        mockTranscriptionVocabulary.value = body.vocabulary
+        return HttpResponse.json({ vocabulary: body.vocabulary })
+      }),
+    )
+    const user = userEvent.setup()
+    renderWithProviders(<TranscriptionVocabularySection />)
+
+    await user.click(await screen.findByRole('button', { name: 'Weitere Aktionen für „A“' }))
+    await user.click(screen.getByRole('menuitem', { name: 'Entfernen' }))
+
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Weitere Aktionen für „B“' })).toBeDisabled(),
+    )
+    release()
+    await waitFor(() => expect(mockTranscriptionVocabulary.value).toBe('B, C'))
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Weitere Aktionen für „B“' })).toBeEnabled(),
+    )
+  })
+
+  it('keeps a failed removal at the list', async () => {
+    server.use(
+      http.put('/api/v1/me/transcription-vocabulary', () =>
+        HttpResponse.json({ error: 'Server nicht erreichbar' }, { status: 503 }),
+      ),
+    )
+    const user = userEvent.setup()
+    renderWithProviders(<TranscriptionVocabularySection />)
+
+    await user.click(await screen.findByRole('button', { name: 'Weitere Aktionen für „AO“' }))
+    await user.click(screen.getByRole('menuitem', { name: 'Entfernen' }))
+
+    expect(await screen.findByText(/„AO“ konnte nicht entfernt werden/)).toBeInTheDocument()
+    expect(screen.getByText('AO')).toBeInTheDocument()
   })
 
   it('says so when the list is empty', async () => {
