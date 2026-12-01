@@ -6,7 +6,7 @@
 **Wer:** *Administrator* oder Eigentümer des Space; archivieren und löschen der Eigentümer oder die Systemverwaltung
 {: .kopf }
 
-1. Das Zahnrad neben dem Namen des Space öffnen, Reiter „Stammdaten“.
+1. In der Seitenleiste am Space „⋯“ öffnen (erscheint beim Zeigen auf die Zeile), „Einstellungen“ wählen, Reiter „Stammdaten“.
 2. Name und Beschreibung ändern.
 3. Bei Bedarf eine **Anweisung an das Modell** eintragen, etwa „Antworte knapp und nenne immer die
    Rechtsgrundlage.“ Sie gilt für jede Antwort im Space.
@@ -22,4 +22,8 @@ Unten in den Stammdaten:
 | „Space archivieren“ | keine neuen Fragen mehr, vorhandene Chats bleiben lesbar. Nicht umkehrbar |
 | „Space löschen“ | nur ohne Chats möglich. Nicht umkehrbar |
 
-**Gut zu wissen:** Den eigenen Standard-Space können Sie weder archivieren noch löschen.
+**Gut zu wissen:**
+
+- Nur den Namen ändern geht auch direkt in der Seitenleiste: „⋯“ am Space, „Umbenennen“, neuen
+  Namen eingeben und mit Enter bestätigen; Escape bricht ab.
+- Den eigenen Standard-Space können Sie weder archivieren noch löschen.

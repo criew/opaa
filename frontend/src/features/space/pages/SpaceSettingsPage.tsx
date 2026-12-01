@@ -41,8 +41,8 @@ function canManageAssets(role: SpaceRole | undefined, isOwner: boolean): boolean
 }
 
 /**
- * The one settings page of a space, reachable via the gear at the foot of the
- * sidebar. Every tab is a route of its own, so that a link lands in the right area
+ * The one settings page of a space, reachable via „Einstellungen“ in the „⋯“ of its
+ * sidebar row. Every tab is a route of its own, so that a link lands in the right area
  * and a reload keeps it; only what the visible tab needs is loaded.
  */
 export default function SpaceSettingsPage() {

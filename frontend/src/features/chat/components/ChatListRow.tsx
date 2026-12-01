@@ -4,6 +4,7 @@ import ListItemText from '@mui/material/ListItemText'
 import TextField from '@mui/material/TextField'
 import type { ChatSummary } from '@/shared/api/types'
 import RowMenu from '@/shared/ui/RowMenu'
+import { rowActionsOnHoverSx } from '@/shared/ui/list/rowActionsOnHover'
 import { chatTitle } from './chatListSections'
 import { exportChat } from './exportChat'
 
@@ -55,16 +56,7 @@ export default function ChatListRow({
     <ListItem
       data-testid={`chat-entry-${chat.id}`}
       disablePadding
-      // The design keeps chat rows quiet - the actions only surface on hover or
-      // keyboard focus. They stay in the tab order either way.
-      sx={{
-        '& .MuiListItemSecondaryAction-root': {
-          opacity: menuOpen ? 1 : 0,
-          transition: 'opacity 120ms',
-        },
-        '&:hover .MuiListItemSecondaryAction-root, &:focus-within .MuiListItemSecondaryAction-root':
-          { opacity: 1 },
-      }}
+      sx={rowActionsOnHoverSx(menuOpen)}
       secondaryAction={
         !isRenaming && (
           // One quiet three-dot trigger per row, the actions live in a
