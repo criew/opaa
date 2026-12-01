@@ -28,4 +28,4 @@ export {
 } from './hooks/useConnectionProfileOptions'
 export type { ConnectionProfileOptionsState } from './hooks/useConnectionProfileOptions'
 export { useConnectedAccountsOffered } from './hooks/useConnectedAccountsOffered'
-export { useConnectableProfiles } from './hooks/useConnectableProfiles'
+export { useConnectableProfiles, useConnectableSourceTypes } from './hooks/useConnectableProfiles'

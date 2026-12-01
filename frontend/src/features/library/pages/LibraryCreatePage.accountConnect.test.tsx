@@ -16,6 +16,7 @@ import type {
 import type { NewPrivateLibraryState } from '@/shared/routes'
 import { scheduleValuesFrom } from '../utils/librarySchedule'
 import { readConsentIntent, rememberConsentIntent } from '../components/sourceConsent'
+import { mockSourceTypes } from '../mocks/libraryFixtures'
 import LibraryCreatePage from './LibraryCreatePage'
 
 vi.mock('@/shared/api/leaveApp', () => ({ leaveFor: vi.fn() }))
@@ -175,6 +176,56 @@ describe('LibraryCreatePage - Konto im Assistenten verbinden', () => {
     expect(screen.queryByDisplayValue('geheim-123')).not.toBeInTheDocument()
     expect(await screen.findByRole('button', { name: 'Verbindung testen' })).toBeInTheDocument()
   }, 30000)
+
+  // regression guard for #3958: a person-only profile without an account makes no type creatable
+  describe('when only an account still to connect leads to the source type', () => {
+    function serveTypesWithoutOwnWay() {
+      server.use(
+        http.get('/api/v1/source-types', () =>
+          HttpResponse.json(
+            mockSourceTypes.map((type) =>
+              type.type === 'NEXTCLOUD'
+                ? {
+                    ...type,
+                    profileSupport: 'REQUIRED',
+                    profileRequired: true,
+                    creatable: false,
+                    creatableWithOwnAddress: false,
+                    creationNotice: 'Für Nextcloud gibt es keinen freigegebenen Zugang.',
+                  }
+                : type,
+            ),
+          ),
+        ),
+      )
+    }
+
+    it('offers the type and connects the account in step „Quelle“', async () => {
+      serveTypesWithoutOwnWay()
+      serveProfiles([SECRET_FORM_PROFILE])
+      const user = userEvent.setup()
+      renderWizard()
+      await toSource(user)
+
+      const way = await screen.findByRole('radio', { name: /Zugang openDesk · privat/ })
+      expect(way).toHaveAccessibleName(/Ihr Konto ist noch nicht verbunden/)
+      await user.click(way)
+      expect(
+        await screen.findByRole('region', { name: 'Konto verbinden: Zugang openDesk' }),
+      ).toBeVisible()
+    }, 30000)
+
+    it('offers no tile for the type without a profile to connect', async () => {
+      serveTypesWithoutOwnWay()
+      serveProfiles([])
+      renderWizard()
+
+      expect(await screen.findByRole('radio', { name: /OneDrive/ })).toBeVisible()
+      await waitFor(() =>
+        expect(screen.queryByRole('radio', { name: /Nextcloud/ })).not.toBeInTheDocument(),
+      )
+    })
+  })
 
   it('keeps the draft and leaves for the provider to connect the own account there', async () => {
     serveProfiles([PROVIDER_PROFILE])

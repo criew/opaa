@@ -28,3 +28,26 @@ export function useConnectableProfiles(sourceType: SourceTypeKey | null): Connec
 }
 
 const EMPTY: ConnectableProfile[] = []
+
+/**
+ * The source types with at least one profile the caller may connect an account on here now. A
+ * person-only profile counts toward a type's creation only once she has an account on it; with
+ * these the wizard still offers the type, and connects the account in its step „Quelle“.
+ */
+export function useConnectableSourceTypes(): ReadonlySet<SourceTypeKey> {
+  const { data } = useLoad(
+    () =>
+      listMyConnectedAccounts().then(
+        (overview) =>
+          new Set(
+            overview.connectable
+              .filter((profile) => connectableHere(profile))
+              .map((profile) => profile.sourceType),
+          ),
+      ),
+    [],
+  )
+  return data ?? NO_TYPES
+}
+
+const NO_TYPES: ReadonlySet<SourceTypeKey> = new Set()
