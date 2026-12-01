@@ -386,8 +386,9 @@ describe('SettingsPage', () => {
           '/api/v1/transcriptions/availability',
           '/api/v1/me/transcription-vocabulary',
         )
+        // the redirect to „Allgemein“ renders after the answers; wait for it, not for a tick count
+        expect(await screen.findByRole('tab', { name: 'Allgemein', selected: true })).toBeVisible()
         expect(screen.queryByRole('tab', { name: 'Spracheingabe' })).not.toBeInTheDocument()
-        expect(screen.getByRole('tab', { name: 'Allgemein', selected: true })).toBeVisible()
       } finally {
         mockTranscriptionAvailability.available = true
       }
