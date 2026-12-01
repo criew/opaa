@@ -89,6 +89,21 @@ vi.mock('../../connection/api/connectionProfileApi', async () => {
   return { ...actual, listConnectionProfileOptions: mockListConnectionProfileOptions }
 })
 
+// No profile to connect an own account on: the private ways are those of the options alone.
+vi.mock('../../connection/api/connectedAccountApi', async () => {
+  const actual = await vi.importActual<typeof import('../../connection/api/connectedAccountApi')>(
+    '../../connection/api/connectedAccountApi',
+  )
+  return {
+    ...actual,
+    listMyConnectedAccounts: async () => ({
+      accounts: [],
+      connectable: [],
+      missingAccess: { text: '', responsible: 'Systemverwaltung' },
+    }),
+  }
+})
+
 vi.mock('../api/libraryApi', async () => {
   const actual = await vi.importActual<typeof import('../api/libraryApi')>('../api/libraryApi')
   return {

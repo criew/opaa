@@ -54,6 +54,8 @@ export type SourceConsentIntent =
       pending?: PendingSourceConnection
     }
   | { purpose: 'LIBRARY_RECONNECT'; profileId: string; libraryId: string }
+  /** The caller's own account on `profileId`, connected from the wizard for a private library. */
+  | { purpose: 'ACCOUNT_LIBRARY_NEW'; profileId: string; draft: WizardDraft }
 
 /**
  * The entered `values` a draft may keep: only the `fields` the source form lists
@@ -77,7 +79,9 @@ export function readConsentIntent(): SourceConsentIntent | null {
     const stored = sessionStorage.getItem(CONSENT_INTENT_STORAGE_KEY)
     if (!stored) return null
     const intent = JSON.parse(stored) as SourceConsentIntent
-    return intent?.purpose === 'LIBRARY_NEW' || intent?.purpose === 'LIBRARY_RECONNECT'
+    return intent?.purpose === 'LIBRARY_NEW' ||
+      intent?.purpose === 'LIBRARY_RECONNECT' ||
+      intent?.purpose === 'ACCOUNT_LIBRARY_NEW'
       ? intent
       : null
   } catch {

@@ -174,7 +174,9 @@ describe('SettingsPage', () => {
     )
 
     expect(screen.getByRole('tab', { name: 'Verbundene Konten', selected: true })).toBeVisible()
-    expect(await screen.findByRole('heading', { name: 'Verbundene Konten' })).toBeInTheDocument()
+    // guidelines 5.12: no heading repeats the tab's name
+    expect(await screen.findByRole('heading', { name: 'Ihre Konten' })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Verbundene Konten' })).not.toBeInTheDocument()
     expect(await screen.findByText('Zugang Nextcloud intern')).toBeInTheDocument()
   })
 
@@ -384,8 +386,9 @@ describe('SettingsPage', () => {
           '/api/v1/transcriptions/availability',
           '/api/v1/me/transcription-vocabulary',
         )
+        // the redirect to „Allgemein“ renders after the answers; wait for it, not for a tick count
+        expect(await screen.findByRole('tab', { name: 'Allgemein', selected: true })).toBeVisible()
         expect(screen.queryByRole('tab', { name: 'Spracheingabe' })).not.toBeInTheDocument()
-        expect(screen.getByRole('tab', { name: 'Allgemein', selected: true })).toBeVisible()
       } finally {
         mockTranscriptionAvailability.available = true
       }

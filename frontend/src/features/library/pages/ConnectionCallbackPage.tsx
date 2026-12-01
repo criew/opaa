@@ -21,10 +21,15 @@ import {
 } from '../components/sourceConsent'
 import { forgetConsentIntent } from '@/features/connection'
 import { safeRedirectPath } from '@/shared/session/safeRedirectPath'
-import { CONNECTED_ACCOUNTS_ROUTE, CONNECTION_CALLBACK_ROUTE, LOGIN_ROUTE } from '@/shared/routes'
+import {
+  CONNECTED_ACCOUNTS_ROUTE,
+  CONNECTION_CALLBACK_ROUTE,
+  LOGIN_ROUTE,
+  NEW_LIBRARY_ROUTE,
+  type AccountConnectedState,
+} from '@/shared/routes'
 import { readingWidth } from '@/shared/theme/tokens'
 
-const NEW_LIBRARY_ROUTE = '/libraries/new'
 const ACCOUNT_CHANGED = 'ACCOUNT_CHANGED'
 
 /**
@@ -80,10 +85,14 @@ function libraryRoute(libraryId: string): string {
 }
 
 /** Where the person goes on after the consent, and the message saying so. */
-function afterCompletion(completed: ConnectionAuthorizationCompleteResponse): {
+function afterCompletion(
+  completed: ConnectionAuthorizationCompleteResponse,
+  intent: SourceConsentIntent | null,
+): {
   target: string
   message: string | null
   severity: 'success' | 'info'
+  state?: AccountConnectedState
 } {
   switch (completed.purpose) {
     case 'LIBRARY_NEW': {
@@ -117,20 +126,46 @@ function afterCompletion(completed: ConnectionAuthorizationCompleteResponse): {
       }
     }
     case 'ACCOUNT':
-    default:
+    default: {
+      const account = completed.account
+      // Started in the wizard for a private library: back there, the draft waits.
+      if (intent?.purpose === 'ACCOUNT_LIBRARY_NEW' && intent.profileId === completed.profileId) {
+        return {
+          target: NEW_LIBRARY_ROUTE,
+          message: account
+            ? `Ihr Konto ist mit „${account.profileName}“ verbunden.`
+            : 'Die Verbindung ist hergestellt.',
+          severity: 'success',
+        }
+      }
+      // After a first connection „Verbundene Konten“ names the account itself and offers the
+      // library it is for; a reconnection, or an account libraries already use, is only confirmed.
+      const first = account != null && !account.reconnectedAt && account.usedBy.length === 0
       return {
         target: safeRedirectPath(completed.returnTo, CONNECTED_ACCOUNTS_ROUTE),
-        message: completed.account
-          ? `Ihr Konto ist mit „${completed.account.profileName}“ verbunden.`
-          : 'Die Verbindung ist hergestellt.',
+        message: first
+          ? null
+          : account
+            ? `Ihr Konto ist mit „${account.profileName}“ verbunden.`
+            : 'Die Verbindung ist hergestellt.',
         severity: 'success',
+        state: first
+          ? {
+              connectedAccount: {
+                profileId: account.profileId,
+                profileName: account.profileName,
+                sourceType: account.sourceType,
+              },
+            }
+          : undefined,
       }
+    }
   }
 }
 
 /** The way back from a failure: to the wizard or library that started the consent, if any. */
 function wayBack(intent: SourceConsentIntent | null): { label: string; target: string } {
-  if (intent?.purpose === 'LIBRARY_NEW') {
+  if (intent?.purpose === 'LIBRARY_NEW' || intent?.purpose === 'ACCOUNT_LIBRARY_NEW') {
     return { label: 'Zurück zum Assistenten', target: NEW_LIBRARY_ROUTE }
   }
   if (intent?.purpose === 'LIBRARY_RECONNECT') {
@@ -188,9 +223,9 @@ export default function ConnectionCallbackPage() {
     completeOnce(request)
       .then((completed) => {
         if (!active) return
-        const { target, message, severity } = afterCompletion(completed)
+        const { target, message, severity, state } = afterCompletion(completed, intent)
         if (message) notify(message, severity)
-        navigate(target, { replace: true })
+        navigate(target, { replace: true, state })
       })
       .catch((err: unknown) => {
         if (!active) return
@@ -203,7 +238,7 @@ export default function ConnectionCallbackPage() {
     return () => {
       active = false
     }
-  }, [isLoading, isAuthenticated, request, navigate])
+  }, [isLoading, isAuthenticated, request, navigate, intent])
 
   const back = wayBack(intent)
   const offersAccountChange =
@@ -234,7 +269,13 @@ export default function ConnectionCallbackPage() {
         p: 3,
       }}
     >
-      <PageHeading title={intent ? 'Quelle verbinden' : 'Konto verbinden'} />
+      <PageHeading
+        title={
+          intent && intent.purpose !== 'ACCOUNT_LIBRARY_NEW'
+            ? 'Quelle verbinden'
+            : 'Konto verbinden'
+        }
+      />
       {outcome.kind === 'pending' ? (
         <>
           <Typography role="status">Die Verbindung wird abgeschlossen …</Typography>

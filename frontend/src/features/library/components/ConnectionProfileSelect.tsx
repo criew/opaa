@@ -9,7 +9,7 @@ import Radio from '@mui/material/Radio'
 import RadioGroup from '@mui/material/RadioGroup'
 import FormFieldLabel from '@/shared/ui/form/FormFieldLabel'
 import { hostOf } from './sourceCore/common'
-import type { SourceTypeDescriptor } from '@/shared/api/types'
+import type { ConnectableProfile, SourceTypeDescriptor } from '@/shared/api/types'
 import {
   PROFILES_FORBIDDEN_NOTICE,
   useConnectedAccountsOffered,
@@ -47,6 +47,11 @@ interface ConnectionProfileSelectProps {
   onlyOwnAccounts?: boolean
   /** Whether the private library is a choice here at all - in the creation wizard. */
   offerPrivate?: boolean
+  /**
+   * With `offerPrivate`: profiles the caller may still connect an own account on, offered as a
+   * private way whose account is connected in place before the source.
+   */
+  unconnected?: ConnectableProfile[]
   /** Lists a single way as well, where nothing else names it (the dialog „Zugang wechseln“). */
   showSingle?: boolean
   /** Shown at the choice, e.g. when the form was sent without one. */
@@ -68,6 +73,7 @@ export default function ConnectionProfileSelect({
   excludeProfileId,
   onlyOwnAccounts = false,
   offerPrivate = false,
+  unconnected = [],
   showSingle = false,
   error,
   idPrefix,
@@ -80,10 +86,12 @@ export default function ConnectionProfileSelect({
   const errorId = `${idPrefix}-connection-choice-error`
   const sharedOptions = onlyOwnAccounts ? options : options.filter(admitsLibraries)
   const privateOptions = offerPrivate && !onlyOwnAccounts ? options.filter(onOwnAccount) : []
+  const toConnect = offerPrivate && !onlyOwnAccounts ? unconnected : []
   const selectable = [
     ...(ownOffered ? [OWN_ADDRESS] : []),
     ...profileChoices(sharedOptions),
     ...profileChoices(privateOptions).map(privateConnection),
+    ...toConnect.map((profile) => privateConnection(profile.profileId)),
   ]
 
   const rows: { value: string; label: string; detail: string }[] = [
@@ -97,16 +105,29 @@ export default function ConnectionProfileSelect({
       label: `${option.name} · privat`,
       detail: 'nur für Sie, später nicht änderbar',
     })),
+    ...toConnect.map((profile) => ({
+      value: privateConnection(profile.profileId),
+      label: `${profile.name} · privat`,
+      detail: 'Ihr Konto ist noch nicht verbunden',
+    })),
     ...(ownOffered ? [{ value: OWN_ADDRESS, label: 'Eigene Adresse', detail: '' }] : []),
   ]
 
   // Guidelines 5.11: a persons-only type with one private way has no choice; it stands as a line,
   // already chosen (effectiveConnection), with its consequence.
-  const soleLine = rows.length === 1 && privateOptions.length === 1 && onlyPersons(descriptor)
+  const soleLine =
+    rows.length === 1 &&
+    privateOptions.length === 1 &&
+    toConnect.length === 0 &&
+    onlyPersons(descriptor)
   // One way needs no list where the row „Verbindung“ names it; the private way is never chosen by
   // itself, so it is always listed.
   const showList =
-    !soleLine && (rows.length > 1 || privateOptions.length > 0 || (showSingle && rows.length === 1))
+    !soleLine &&
+    (rows.length > 1 ||
+      privateOptions.length > 0 ||
+      toConnect.length > 0 ||
+      (showSingle && rows.length === 1))
 
   const rowText = (row: (typeof rows)[number]) => (
     <Box component="span" sx={{ display: 'flex', flexWrap: 'wrap', columnGap: 1.5 }}>

@@ -30,11 +30,20 @@ export const PENDING_CONNECTION_UNUSABLE =
 
 export type DraftIntent = Extract<SourceConsentIntent, { purpose: 'LIBRARY_NEW' }>
 
-/** The draft the provider returned to; the wizard forgets it as soon as it has mounted. */
+/**
+ * The draft the provider returned to, after a consent for the source or for the caller's own
+ * account; the wizard forgets it as soon as it has mounted.
+ */
 export function restoredDraft(): DraftIntent | null {
   const intent = readConsentIntent()
-  return intent?.purpose === 'LIBRARY_NEW' ? intent : null
+  if (intent?.purpose === 'LIBRARY_NEW') return intent
+  if (intent?.purpose === 'ACCOUNT_LIBRARY_NEW') {
+    return { purpose: 'LIBRARY_NEW', profileId: intent.profileId, draft: intent.draft }
+  }
+  return null
 }
+
+export const ACCOUNT_REQUIRED = 'Bitte verbinden Sie zuerst Ihr Konto.'
 
 /** The entered values of a restored draft under the key its form keeps them. */
 export function restoredSourceValues(intent: DraftIntent | null): Record<SourceTypeKey, unknown> {

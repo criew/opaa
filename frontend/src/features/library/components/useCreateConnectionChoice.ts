@@ -3,11 +3,13 @@ import type {
   SourceTypeDescriptor,
   SourceTypeKey,
 } from '@/shared/api/types'
-import { useConnectionProfileOptions } from '@/features/connection'
+import { useConnectableProfiles, useConnectionProfileOptions } from '@/features/connection'
 import {
   OWN_ADDRESS,
   effectiveConnection,
+  onOwnAccount,
   onlyPersons,
+  privateConnection,
   privateProfileOf,
   profileOfChoice,
   selectableConnections,
@@ -29,7 +31,8 @@ interface UseCreateConnectionChoiceOptions {
 /**
  * The way the library wizard connects its source: the profile is chosen above the form and hands
  * it address, auth type and defaults; what stands in effect derives from the choice. The private
- * way exists only on a profile with an own connected account (ownAccount).
+ * way runs on a profile with an own connected account (ownAccount); on a profile the caller may
+ * still connect one on, it is offered too and awaits that connection (awaitsAccount).
  */
 export function useCreateConnectionChoice({
   sourceType,
@@ -42,9 +45,20 @@ export function useCreateConnectionChoice({
   const admitsProfiles =
     configuration !== null && descriptor !== undefined && descriptor.profileSupport !== 'FORBIDDEN'
   const profileOptions = useConnectionProfileOptions(admitsProfiles ? sourceType : null)
+  // Profiles to connect an own account on; one with an account already is a private way above.
+  const connectable = useConnectableProfiles(admitsProfiles ? sourceType : null)
+  const unconnected = connectable.filter(
+    (profile) =>
+      !profileOptions.options.some(
+        (option) => option.id === profile.profileId && onOwnAccount(option),
+      ),
+  )
   const selectable =
     admitsProfiles && descriptor
-      ? selectableConnections(descriptor, profileOptions.options, true)
+      ? [
+          ...selectableConnections(descriptor, profileOptions.options, true),
+          ...unconnected.map((profile) => privateConnection(profile.profileId)),
+        ]
       : []
   const connectionChoice =
     admitsProfiles && descriptor
@@ -59,6 +73,10 @@ export function useCreateConnectionChoice({
   const pendingConnection =
     consentProfile && pending?.profileId === consentProfile.id ? pending.connection : null
   const awaitsConsent = consentProfile !== undefined && pendingConnection === null
+  // A private way on a profile the caller has yet to connect her account on.
+  const accountProfile = unconnected.find(
+    (profile) => privateConnection(profile.profileId) === connectionChoice,
+  )
   const showConnectionSelect =
     admitsProfiles &&
     descriptor !== undefined &&
@@ -66,6 +84,7 @@ export function useCreateConnectionChoice({
       profileOptions.loaded &&
       profileOptions.error === null &&
       profileOptions.options.length === 0 &&
+      unconnected.length === 0 &&
       ownAddressAllowed(descriptor)
     )
   return {
@@ -79,6 +98,9 @@ export function useCreateConnectionChoice({
     consentProfile,
     pendingConnection,
     awaitsConsent,
+    unconnected,
+    accountProfile,
+    awaitsAccount: accountProfile !== undefined,
     showConnectionSelect,
   }
 }

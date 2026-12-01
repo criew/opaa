@@ -10,6 +10,8 @@ import type {
   ConnectedAccountConnectRequest,
   ConnectedAccountsOverview,
 } from '@/shared/api/types'
+import { Navigate, Route, Routes, useLocation } from 'react-router'
+import type { AccountConnectedState, NewPrivateLibraryState } from '@/shared/routes'
 import ConnectedAccountsSection from './ConnectedAccountsSection'
 
 vi.mock('@/shared/api/leaveApp', () => ({ leaveFor: vi.fn() }))
@@ -17,7 +19,7 @@ vi.mock('@/shared/api/leaveApp', () => ({ leaveFor: vi.fn() }))
 const ME = '/api/v1/me/connected-accounts'
 const AUTHORIZATIONS = '/api/v1/connections/authorizations'
 
-const OAUTH_PROFILE = {
+const PROVIDER_PROFILE = {
   profileId: 'dropbox',
   name: 'Zugang Dropbox',
   sourceType: 'DROPBOX',
@@ -156,20 +158,20 @@ describe('ConnectedAccountsSection', () => {
 
     expect(await screen.findByText(/Sie haben kein Konto verbunden/)).toBeInTheDocument()
     expect(screen.getByText(/alles andere in opaa funktioniert ohne/)).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Warum fehlt mein Zugang?' })).toBeInTheDocument()
-    expect(screen.getByText(MISSING.text)).toBeInTheDocument()
-    expect(screen.getByText('Zuständig: Systemverwaltung')).toBeInTheDocument()
+    // one line at the bottom, no section of its own
+    expect(screen.getByTestId('connected-accounts-missing')).toHaveTextContent(
+      `Warum fehlt mein Zugang? ${MISSING.text} Zuständig: Systemverwaltung.`,
+    )
+    expect(screen.queryByRole('heading', { name: 'Ihre Konten' })).not.toBeInTheDocument()
   })
 
   // regression guard for #3955: what the person cannot connect is not shown, instead of saying that nothing is offered.
-  it('leaves "Weitere Zugänge" out while there is nothing to connect', async () => {
+  it('leaves "Konto verbinden" out while there is nothing to connect', async () => {
     serve({ accounts: [account({})], connectable: [], missingAccess: MISSING })
     renderSection()
 
-    expect(
-      await screen.findByRole('heading', { name: 'Warum fehlt mein Zugang?' }),
-    ).toBeInTheDocument()
-    expect(screen.queryByRole('heading', { name: 'Weitere Zugänge' })).not.toBeInTheDocument()
+    expect(await screen.findByTestId('connected-accounts-missing')).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Konto verbinden' })).not.toBeInTheDocument()
     expect(screen.queryByText(/noch keine Quellart/)).not.toBeInTheDocument()
     expect(screen.queryByText(/keinen weiteren Zugang/)).not.toBeInTheDocument()
   })
@@ -177,7 +179,7 @@ describe('ConnectedAccountsSection', () => {
   it('names the source type of every account and of every profile to connect', async () => {
     serve({
       accounts: [account({})],
-      connectable: [{ ...OAUTH_PROFILE }],
+      connectable: [{ ...PROVIDER_PROFILE }],
       missingAccess: MISSING,
     })
     server.use(
@@ -257,9 +259,9 @@ describe('ConnectedAccountsSection', () => {
 
     await waitForDialogClosed()
     expect(sent).toEqual({ username: null, secret: 'geheim-123' })
-    expect(
-      await screen.findByText('Ihr Konto ist mit „Zugang openDesk“ verbunden.'),
-    ).toBeInTheDocument()
+    expect(await screen.findByTestId('connected-account-hint')).toHaveTextContent(
+      'Ihr Konto ist mit „Zugang openDesk“ verbunden.',
+    )
     expect(screen.queryByDisplayValue('geheim-123')).not.toBeInTheDocument()
   })
 
@@ -402,6 +404,11 @@ describe('ConnectedAccountsSection', () => {
 
     await waitForDialogClosed()
     expect(sent).toEqual({ username: 'avogt', secret: 'neu-123' })
+    // a reconnection is only confirmed; the private library is offered after a first connection
+    expect(
+      await screen.findByText('Ihr Konto ist mit „Zugang Nextcloud intern“ verbunden.'),
+    ).toBeInTheDocument()
+    expect(screen.queryByTestId('connected-account-hint')).not.toBeInTheDocument()
   })
 
   it('disconnects after a confirmation that says what happens to the libraries', async () => {
@@ -483,7 +490,7 @@ describe('ConnectedAccountsSection', () => {
 
   it('connects an OAuth account at the provider after saying where it goes and what is logged', async () => {
     let started: unknown = null
-    serve({ accounts: [], connectable: [OAUTH_PROFILE], missingAccess: MISSING })
+    serve({ accounts: [], connectable: [PROVIDER_PROFILE], missingAccess: MISSING })
     server.use(
       http.post(AUTHORIZATIONS, async ({ request }) => {
         started = await request.json()
@@ -524,7 +531,7 @@ describe('ConnectedAccountsSection', () => {
       undefined,
     ],
   ])('stays when the consent cannot start (%i) and says why', async (status, message, code) => {
-    serve({ accounts: [], connectable: [OAUTH_PROFILE], missingAccess: MISSING })
+    serve({ accounts: [], connectable: [PROVIDER_PROFILE], missingAccess: MISSING })
     server.use(http.post(AUTHORIZATIONS, () => errorBody(status, message, code)))
     const user = userEvent.setup()
     renderSection()
@@ -602,5 +609,184 @@ describe('ConnectedAccountsSection', () => {
     expect(await screen.findByText('Interner Fehler')).toBeInTheDocument()
     expect(screen.queryByText(/Sie haben kein Konto verbunden/)).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Erneut laden' })).toBeInTheDocument()
+  })
+
+  describe('Reiter aufgeräumt', () => {
+    const OPENDESK = {
+      profileId: 'opendesk',
+      name: 'Zugang openDesk',
+      sourceType: 'NEXTCLOUD',
+      authMethod: 'PERSONAL_SECRET' as const,
+      secretForm: 'TOKEN' as const,
+    }
+
+    function capabilities(held: string[]) {
+      server.use(
+        http.get('/api/v1/me/capabilities', () => HttpResponse.json({ capabilities: held })),
+      )
+    }
+
+    /** The wizard as far as the tab reaches it: the private account it hands on. */
+    function WizardStub() {
+      const location = useLocation()
+      const start = (location.state as NewPrivateLibraryState | null)?.privateAccount
+      return <p>{`Assistent: ${start?.profileId ?? '-'} (${start?.sourceType ?? '-'})`}</p>
+    }
+
+    function renderTab(initialState?: AccountConnectedState) {
+      return renderWithProviders(
+        <Routes>
+          <Route
+            path="/"
+            element={<Navigate to="/settings/accounts" state={initialState ?? null} />}
+          />
+          <Route path="/settings/accounts" element={<ConnectedAccountsSection />} />
+          <Route path="/libraries/new" element={<WizardStub />} />
+        </Routes>,
+        { withRouter: true },
+      )
+    }
+
+    async function connectOpenDesk(user: ReturnType<typeof userEvent.setup>) {
+      await user.click(
+        await screen.findByRole('button', { name: 'Konto verbinden: Zugang openDesk' }),
+      )
+      const dialog = screen.getByRole('dialog', { name: /Konto verbinden: Zugang openDesk/ })
+      await user.click(within(dialog).getByLabelText(/App-Passwort oder Token/))
+      await user.paste('geheim-123')
+      await user.click(within(dialog).getByRole('button', { name: 'Verbinden' }))
+      await waitForDialogClosed()
+    }
+
+    function serveOpenDesk() {
+      serve({ accounts: [], connectable: [OPENDESK], missingAccess: MISSING })
+      server.use(
+        http.put(`${ME}/opendesk`, () =>
+          HttpResponse.json(
+            account({ profileId: 'opendesk', profileName: 'Zugang openDesk', secretForm: 'TOKEN' }),
+          ),
+        ),
+      )
+    }
+
+    it('says what an account is for, and offers each profile with a main button', async () => {
+      serve({ accounts: [account({})], connectable: [OPENDESK], missingAccess: MISSING })
+      renderTab()
+
+      expect(
+        await screen.findByText(/Dokumente aus Ihrem eigenen Konto bei einem Anbieter/),
+      ).toBeInTheDocument()
+      expect(await screen.findByRole('heading', { name: 'Ihre Konten' })).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: 'Konto verbinden' })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Konto verbinden: Zugang openDesk' })).toHaveClass(
+        'MuiButton-contained',
+      )
+    })
+
+    it('keeps the rest of the facts behind „Details“', async () => {
+      const user = userEvent.setup()
+      serve({
+        accounts: [account({ usedBy: [{ id: 'lib-1', name: 'Meine Ablage' }] })],
+        connectable: [],
+        missingAccess: MISSING,
+      })
+      renderTab()
+
+      const row = await screen.findByTestId('connected-account-profile-1')
+      expect(row).toHaveTextContent('Konto: avogt · genutzt von Meine Ablage')
+      const details = within(row).getByRole('button', { name: 'Details: Zugang Nextcloud intern' })
+      expect(details).toHaveAttribute('aria-expanded', 'false')
+      expect(within(row).getByText(/verbunden seit/)).not.toBeVisible()
+
+      await user.click(details)
+      expect(details).toHaveAttribute('aria-expanded', 'true')
+      expect(within(row).getByText(/Anmeldung: .* · verbunden seit 20\.09\.2026/)).toBeVisible()
+    })
+
+    it('makes „Neu verbinden“ the action asked for while a consent ends or has ended', async () => {
+      serve({
+        accounts: [
+          account({ profileId: 'ok', profileName: 'Zugang ok' }),
+          account({ profileId: 'expired', profileName: 'Zugang abgelaufen', state: 'EXPIRED' }),
+        ],
+        connectable: [],
+        missingAccess: MISSING,
+      })
+      renderTab()
+
+      expect(
+        await screen.findByRole('button', { name: 'Konto neu verbinden: Zugang abgelaufen' }),
+      ).toHaveClass('MuiButton-outlined')
+      expect(screen.getByRole('button', { name: 'Konto neu verbinden: Zugang ok' })).toHaveClass(
+        'MuiButton-text',
+      )
+    })
+
+    it('offers the private library after connecting, with this account preselected', async () => {
+      capabilities(['CREATE_CONNECTOR_LIBRARY'])
+      serveOpenDesk()
+      const user = userEvent.setup()
+      renderTab()
+
+      await connectOpenDesk(user)
+      const hint = await screen.findByTestId('connected-account-hint')
+      expect(hint).toHaveTextContent(
+        'Ihr Konto ist mit „Zugang openDesk“ verbunden. Jetzt eine private Bibliothek damit anlegen?',
+      )
+      // the button that started it has left its list; the hint takes the focus
+      await waitFor(() => expect(hint).toHaveFocus())
+
+      await user.click(within(hint).getByRole('link', { name: 'Bibliothek anlegen' }))
+      expect(await screen.findByText('Assistent: opendesk (NEXTCLOUD)')).toBeInTheDocument()
+    })
+
+    it('lets the hint go with „Später“', async () => {
+      capabilities(['CREATE_CONNECTOR_LIBRARY'])
+      serveOpenDesk()
+      const user = userEvent.setup()
+      renderTab()
+
+      await connectOpenDesk(user)
+      const hint = await screen.findByTestId('connected-account-hint')
+      await user.click(within(hint).getByRole('button', { name: 'Später' }))
+      expect(screen.queryByTestId('connected-account-hint')).not.toBeInTheDocument()
+    })
+
+    it('offers no library without the right to create one', async () => {
+      capabilities([])
+      serveOpenDesk()
+      const user = userEvent.setup()
+      renderTab()
+
+      await connectOpenDesk(user)
+      const hint = await screen.findByTestId('connected-account-hint')
+      await waitFor(() =>
+        expect(
+          within(hint).queryByRole('link', { name: 'Bibliothek anlegen' }),
+        ).not.toBeInTheDocument(),
+      )
+      expect(hint).toHaveTextContent('Ihr Konto ist mit „Zugang openDesk“ verbunden.')
+      expect(hint).not.toHaveTextContent('private Bibliothek')
+    })
+
+    it('shows the hint for the account the provider returned with', async () => {
+      capabilities(['CREATE_CONNECTOR_LIBRARY'])
+      serve({
+        accounts: [account({ profileId: 'dropbox', profileName: 'Zugang Dropbox' })],
+        connectable: [],
+        missingAccess: MISSING,
+      })
+      renderTab({
+        connectedAccount: {
+          profileId: 'dropbox',
+          profileName: 'Zugang Dropbox',
+          sourceType: 'DROPBOX',
+        },
+      })
+
+      expect(await screen.findByTestId('connected-account-hint')).toHaveTextContent(
+        'Ihr Konto ist mit „Zugang Dropbox“ verbunden.',
+      )
+    })
   })
 })
