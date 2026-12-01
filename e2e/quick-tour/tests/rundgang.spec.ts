@@ -66,11 +66,9 @@ const HINT_TEXT =
   "Drei kurze Schritte zeigen, wo Sie arbeiten, wie Sie fragen und wo Ihre Chats stehen.";
 
 /**
- * Pages through the open tour with "Weiter" up to "Fertig" and returns the titles of all stations
- * and the final m of "n von m". The total is read anew at every station, because a conditional
- * station may join while the page is still settling.
+ * Pages through the open tour with "Weiter" up to "Fertig" and returns the titles of all stations.
  */
-async function walkThroughTour(page: Page): Promise<{ titles: string[]; total: number }> {
+async function walkThroughTour(page: Page): Promise<string[]> {
   const counter = tourCard(page).getByText(/^\d+ von \d+$/);
   const titles: string[] = [];
   for (let step = 1; step <= MAX_STATIONS; step++) {
@@ -83,7 +81,7 @@ async function walkThroughTour(page: Page): Promise<{ titles: string[]; total: n
     await primary.click();
     if (isLast) {
       await expect(tourCard(page)).toHaveCount(0);
-      return { titles, total };
+      return titles;
     }
   }
   throw new Error(`The tour did not end within ${MAX_STATIONS} stations`);
@@ -170,7 +168,7 @@ test.describe("Rundgang für neue Nutzer", () => {
     await expect(tourCard(page, "Ihr Arbeitsbereich")).toBeVisible();
     await expect(page).toHaveURL(/\/spaces\/[^/]+\/chats\/[^/]+$/);
 
-    const { titles } = await walkThroughTour(page);
+    const titles = await walkThroughTour(page);
     expect(titles).toEqual(STATIONS);
     await expect(chatInput(page)).toBeFocused();
 
@@ -212,7 +210,7 @@ test.describe("Rundgang für neue Nutzer", () => {
       hint(page).getByRole("button", { name: "Rundgang starten" }).click(),
     ]);
     await expect(tourCard(page, "Ihr Arbeitsbereich")).toBeVisible();
-    const { titles } = await walkThroughTour(page);
+    const titles = await walkThroughTour(page);
     expect(titles).toEqual(STATIONS);
     await expect(chatInput(page)).toBeFocused();
 

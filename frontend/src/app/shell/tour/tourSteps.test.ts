@@ -44,10 +44,10 @@ describe('tourStepsFor', () => {
     expect(neither).toMatch(/^Fragen Sie hier, so wie Sie einen Menschen fragen würden\. „@/)
   })
 
-  it('says that chats stay private and where the tour starts again', () => {
+  it('says once, at the chats, that they stay private, and where the tour starts again', () => {
     for (const isWide of [true, false]) {
       const [spaces, , chats] = steps(isWide)
-      expect(spaces.text).toContain('Ihre Chats sehen trotzdem nur Sie.')
+      expect(spaces.text).not.toContain('Chats')
       expect(chats.text).toContain('Ihre Chats sieht niemand außer Ihnen.')
       expect(chats.note).toBe('Den Rundgang starten Sie jederzeit wieder über Ihr Profil.')
     }

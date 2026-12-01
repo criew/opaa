@@ -25,7 +25,7 @@ export interface TourAudience {
 const AGAIN = 'Den Rundgang starten Sie jederzeit wieder über Ihr Profil.'
 
 const SPACES_TEXT =
-  'Im privaten Bereich arbeiten nur Sie. Ein Space ist der Arbeitsraum Ihres Teams mit seinen Dokumenten und Prompts. Wählen Sie hier, wo Sie fragen; Ihre Chats sehen trotzdem nur Sie.'
+  'Im privaten Bereich arbeiten nur Sie. Ein Space ist der Arbeitsraum Ihres Teams mit seinen Dokumenten und Prompts. Wählen Sie hier, wo Sie fragen.'
 
 const CHATS_TEXT =
   'Mit dem Plus beginnen Sie ein neues Thema, darunter finden Sie frühere Chats wieder; die Lupe durchsucht alle. Ihre Chats sieht niemand außer Ihnen.'
@@ -69,7 +69,7 @@ export function tourStepsFor({ isWide, present }: TourAudience): TourStep[] {
     {
       id: 'spaces',
       title: 'Ihr Arbeitsbereich',
-      text: 'Hinter diesem Knopf wählen Sie, wo Sie fragen. Im privaten Bereich arbeiten nur Sie. Ein Space ist der Arbeitsraum Ihres Teams mit seinen Dokumenten und Prompts; Ihre Chats sehen trotzdem nur Sie.',
+      text: 'Hinter diesem Knopf wählen Sie, wo Sie fragen. Im privaten Bereich arbeiten nur Sie. Ein Space ist der Arbeitsraum Ihres Teams mit seinen Dokumenten und Prompts.',
       anchor: 'menu',
     },
     ask,

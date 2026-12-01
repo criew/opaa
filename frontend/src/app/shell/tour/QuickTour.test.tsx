@@ -219,7 +219,7 @@ describe('quick tour', () => {
 
       const dialog = await screen.findByRole('dialog', { name: 'Ihr Arbeitsbereich' })
       expect(dialog).toHaveAccessibleDescription(
-        'Im privaten Bereich arbeiten nur Sie. Ein Space ist der Arbeitsraum Ihres Teams mit seinen Dokumenten und Prompts. Wählen Sie hier, wo Sie fragen; Ihre Chats sehen trotzdem nur Sie.',
+        'Im privaten Bereich arbeiten nur Sie. Ein Space ist der Arbeitsraum Ihres Teams mit seinen Dokumenten und Prompts. Wählen Sie hier, wo Sie fragen.',
       )
       await waitFor(() =>
         expect(within(dialog).getByRole('button', { name: 'Weiter' })).toHaveFocus(),
