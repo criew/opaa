@@ -34,4 +34,11 @@ public interface NotificationRepository extends JpaRepository<Notification, UUID
   int deleteByObjectId(@Param("objectId") UUID objectId);
 
   long countByObjectId(UUID objectId);
+
+  /** Marks every unread notification of the recipient read at {@code readAt}. */
+  @Modifying
+  @Query(
+      "update Notification n set n.readAt = :readAt"
+          + " where n.recipientUserId = :recipientUserId and n.readAt is null")
+  int markAllRead(@Param("recipientUserId") UUID recipientUserId, @Param("readAt") Instant readAt);
 }

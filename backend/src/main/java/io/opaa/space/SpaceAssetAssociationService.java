@@ -51,6 +51,9 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(readOnly = true)
 public class SpaceAssetAssociationService {
 
+  /** Room for one name in a notification title; see {@link #inTitle(String)}. */
+  static final int TITLE_NAME_LENGTH = 90;
+
   private static final String UNKNOWN_ASSET_MESSAGE = "Objekt nicht gefunden";
 
   private final SpaceAssetAssociationRepository associationRepository;
@@ -432,7 +435,12 @@ public class SpaceAssetAssociationService {
           NotificationType.ASSET_ASSOCIATED_TO_MIXED_SPACE,
           definition.auditObjectType(),
           asset.getId(),
-          definition.yourNominative() + " wurde in einem Space bereitgestellt",
+          definition.yourNominative()
+              + " „"
+              + inTitle(asset.getName())
+              + "“ wurde im Space „"
+              + inTitle(space.getName())
+              + "“ bereitgestellt",
           AssetTypeDefinition.capitalized(definition.theNominative())
               + " \""
               + asset.getName()
@@ -451,12 +459,22 @@ public class SpaceAssetAssociationService {
         NotificationType.ASSET_ASSOCIATED_TO_MIXED_SPACE,
         AuditObjectType.SPACE,
         space.getId(),
-        "Ihre Inhalte wurden in einem Space bereitgestellt",
+        "Ihre Inhalte wurden im Space „" + inTitle(space.getName()) + "“ bereitgestellt",
         "Im Space \""
             + space.getName()
             + "\", dessen Mitglieder nicht alle Lesezugriff darauf haben, wurden bereitgestellt: "
             + names
             + ".");
+  }
+
+  /**
+   * A name shortened for a notification title: two names of up to 255 characters each plus the
+   * sentence must still fit the title column (255); the body carries the full names.
+   */
+  static String inTitle(String name) {
+    return name.length() <= TITLE_NAME_LENGTH
+        ? name
+        : name.substring(0, TITLE_NAME_LENGTH - 1) + "…";
   }
 
   private Set<UUID> ownersOf(Asset asset) {

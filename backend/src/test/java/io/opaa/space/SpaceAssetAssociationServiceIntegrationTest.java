@@ -476,6 +476,33 @@ class SpaceAssetAssociationServiceIntegrationTest {
   }
 
   @Test
+  void aTitleNamingLongAssetAndSpaceNamesStaysWithinItsColumn() {
+    String longName = "L".repeat(255);
+    UUID owner = createUser();
+    UUID library = createLibrary(owner, longName);
+    grant(library, owner, AssetRole.OWNER);
+    UUID creator = createUser();
+    grant(library, creator, AssetRole.VIEWER);
+
+    spaceService.createSpace(
+        new SpaceCreation(
+            "S".repeat(255),
+            null,
+            null,
+            List.of(SpaceMemberSeed.user(createUser(), SpaceRole.MEMBER)),
+            List.of(new SpaceAssetSeed(KnowledgeLibrary.ASSET_TYPE, library))),
+        currentUserOf(creator));
+
+    assertThat(notificationRepository.findByRecipientUserIdOrderByCreatedAtDesc(owner))
+        .singleElement()
+        .satisfies(
+            notification -> {
+              assertThat(notification.getTitle()).hasSizeLessThanOrEqualTo(255).contains("…");
+              assertThat(notification.getBody()).contains(longName);
+            });
+  }
+
+  @Test
   void ownerOfAPromptLibraryIsNotifiedLikeTheOwnerOfAKnowledgeLibrary() {
     UUID owner = createUser();
     UUID prompts = createPromptLibrary(owner);

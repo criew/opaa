@@ -2,7 +2,7 @@
 
 ## Status
 
-Akzeptiert · zuletzt geändert 2026-11-02 · ergänzt durch ADR-0033 (Entscheidung 10) und ADR-0039
+Akzeptiert · zuletzt geändert 2026-12-01 · ergänzt durch ADR-0033 (Entscheidung 10) und ADR-0039
 
 ## Kontext
 
@@ -17,13 +17,33 @@ eine Benachrichtigung gebaut werden kann, ohne eine spätere Zusammenführung zu
 
 ## Entscheidung
 
-### 1. Eine schmale Tabelle, zwei Endpunkte, eine Glocke
+### 1. Eine schmale Tabelle, vier Endpunkte, eine Glocke mit Panel
 
 Die Tabelle `notifications` (`io.opaa.notification.Notification`) trägt `recipientUserId`, `type`,
 `objectType`/`objectId` (Bezug auf das betroffene Objekt, wiederverwendet aus `AuditObjectType`),
 `title`, `body`, `readAt`, `createdAt`. Dazu `GET /v1/notifications` (eigene Benachrichtigungen,
-neueste zuerst, mit `limit`) und `POST /v1/notifications/{id}/read`. Im Frontend eine Glocke mit
-Ungelesen-Badge (`NotificationBell`), ohne Filter, Sortierung, Kategorien oder Massenaktionen.
+neueste zuerst, mit `limit`), `POST /v1/notifications/{id}/read`, `POST /v1/notifications/read-all`
+und `DELETE /v1/notifications/{id}`. Jede Operation betrifft nur die eigenen Benachrichtigungen;
+eine fremde antwortet wie eine fehlende mit 404. Im Frontend öffnet die Glocke mit Ungelesen-Badge
+(`NotificationBell`) ein Seitenpanel nach dem Muster des Belegfensters: Liste, gelesen markieren
+(einzeln und alle), löschen, Klick führt zum Objekt, wo es eine Seite hat.
+
+### 1a. Kategorien nur zur Anzeige
+
+Die Filter des Panels gruppieren die Arten in Konto & Rechte, Wissen & Teilen, Verbindungen,
+Systemverwaltung und Revision. Die Zuordnung steht allein im Frontend (`notificationCategory`,
+erschöpfend über `NotificationType`), nicht in Spec oder Tabelle: Sie ist Darstellung, kein
+Vertrag, und eine neue Art kompiliert erst, wenn sie eingeordnet ist. Ein Filter erscheint nur
+für Arten, die in der Liste vorkommen; wer keine Admin-Benachrichtigungen hat, sieht keinen
+Filter „Systemverwaltung“.
+
+### 1b. Löschen durch die Person
+
+Die empfangende Person darf ihre Benachrichtigungen jederzeit löschen, gelesen oder nicht. Eine
+Benachrichtigung ist Kommunikation, kein Nachweis: Was nachweispflichtig ist, steht im
+Revisionsprotokoll, das vom Löschen unberührt bleibt. Die Aufbewahrung im Fakten-Manifest nennt
+das Löschen durch die Person als ersten Endpunkt; eine gelöschte Benachrichtigung fehlt danach
+auch in der Selbstauskunft.
 
 ### 2. Ein geschlossenes, wachsendes Typ-Vokabular
 
@@ -37,10 +57,9 @@ einzelne auf das Asset (ADR-0039, #2097).
 
 ### 3. Nicht gebaut
 
-Kein Postfach-Konzept, keine Todo-Achse, keine Kategorien oder Filter, keine Gruppierung nach Objekt
-oder Auslöser, keine Zustellungsgarantie über den Datenbank-Insert hinaus. Ein Postfach kann aus der
-Tabelle herauswachsen (`type`, Objektbezug und `readAt` sind bereits vorhanden), ohne sie zu ersetzen;
-ein Todo-Feld kommt mit der Notwendigkeit.
+Keine Todo-Achse, keine Gruppierung nach Objekt oder Auslöser, kein Push (die Glocke lädt beim
+Start und bei jedem Öffnen), keine Zustellungsgarantie über den Datenbank-Insert hinaus, keine
+Einstellung je Art und Kanal. Ein Todo-Feld kommt mit der Notwendigkeit.
 
 ### 4. Kanal E-Mail ist möglich, nicht beschlossen
 
@@ -56,13 +75,16 @@ Wiederholung; ein Digest könnte eine Warteschlange davor setzen, ohne diesen Ve
 **Einfacher:** Jede weitere Benachrichtigungsart nutzt Tabelle und Endpunkte und ergänzt in der
 Regel nur einen Enum-Wert.
 
-**Schwieriger:** Ein echtes Postfach ist weiterhin zu spezifizieren. Ob ein einzelnes
+**Schwieriger:** Der Ereigniskatalog (welche Ereignisse wen erreichen) ist weiterhin offen (#1297). Ob ein einzelnes
 `objectType`/`objectId`-Paar für jede Art reicht, bleibt offen, bis eine Art mehrere Objektbezüge
 braucht.
 
 ## Verworfene Alternativen
 
-- Postfach mit Kategorien und Todos vorab — Festlegung ohne Anforderungsbasis.
+- Postfach mit Todos vorab — Festlegung ohne Anforderungsbasis.
+- Kategorie als Feld in Spec und Tabelle — eine Anzeigegruppe als API-Vertrag; die Art bestimmt
+  sie eindeutig.
+- Löschen nur gelesener Benachrichtigungen — zwingt zu einem Klick ohne Nutzen.
 
 ## Offen
 

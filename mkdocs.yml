@@ -116,6 +116,7 @@ nav:
           - benutzer/ki-werkzeug-einrichten.md
           - benutzer/gruppe-pflegen.md
           - benutzer/zugriff-nachvollziehen.md
+          - benutzer/benachrichtigungen.md
           - benutzer/meine-daten.md
   - Administration:
       - administration/README.md
