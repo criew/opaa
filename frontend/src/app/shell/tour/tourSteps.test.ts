@@ -49,7 +49,9 @@ describe('tourStepsFor', () => {
       const [spaces, , chats] = steps(isWide)
       expect(spaces.text).not.toContain('Chats')
       expect(chats.text).toContain('Ihre Chats sieht niemand außer Ihnen.')
-      expect(chats.note).toBe('Den Rundgang starten Sie jederzeit wieder über Ihr Profil.')
+      expect(chats.note).toBe(
+        'Rundgang und Tipps finden Sie jederzeit unter Profil → Einstellungen.',
+      )
     }
   })
 })

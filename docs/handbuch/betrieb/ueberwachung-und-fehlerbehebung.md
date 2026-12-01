@@ -28,10 +28,11 @@ Installation beschreibt die [Betriebsübersicht](README.md).
 - **Handlungen von Personen** stehen nicht im Log, sondern im Nachweis- und Revisionsprotokoll der
   Anwendung ([Rechte-Matrix](../referenz/rechte-matrix.md)).
 - **Ohne Spur im Regelbetrieb:** Den Aufruf `PUT /api/v1/me/quick-tour-hint`, mit dem eine Person den Hinweis
-  zum Rundgang für neue Nutzer erledigt, schreiben weder das Anfrageprotokoll des Backends noch das
-  Zugriffslog des Frontend-Containers, und er zählt in keiner Metrik. Ein vorgelagerter Reverse
-  Proxy oder Ingress-Controller protokolliert ihn trotzdem; dort richtet der Betrieb dieselbe
-  Ausnahme ein. Spuren bleiben nur bei Störungen und in der Fehlersuche: Ist das Backend nicht
+  zum Rundgang für neue Nutzer erledigt, und die Aufrufe unter `/api/v1/me/tips`, mit denen sie
+  Tipps abschaltet, einen Tipp als gesehen markiert oder die gesehenen Tipps zurücksetzt, schreiben
+  weder das Anfrageprotokoll des Backends noch das Zugriffslog des Frontend-Containers, und sie
+  zählen in keiner Metrik. Ein vorgelagerter Reverse Proxy oder Ingress-Controller protokolliert sie
+  trotzdem; dort richtet der Betrieb dieselbe Ausnahme ein. Spuren bleiben nur bei Störungen und in der Fehlersuche: Ist das Backend nicht
   erreichbar, nennt das Fehlerlog des Frontend-Containers Pfad und Client-Adresse jeder gescheiterten
   Anfrage; scheitert der Datenbankzugriff, steht ein Stacktrace mit Zeitstempel, aber ohne Konto im
   Fehlerlog des Backends. Auf `DEBUG` nennen die Spring-Komponenten jeden Aufruf, auch diesen: die
@@ -329,7 +330,8 @@ einer internen Zertifizierungsstelle kommt über `extraCACertificates` in den Ve
 - **Inhalt eines Spans:** Name, Dauer, Methode, Routenmuster mit Platzhaltern statt IDs, Status,
   Art des Fehlers, Modell und Tokenzahlen eines Modellaufrufs, Art der Datenbankoperation. Nicht
   enthalten sind vollständige URL mit Parametern, Konto, SQL-Anweisung, Prompt, Antwort,
-  Fehlermeldung und Ereignisse. Den Aufruf `PUT /api/v1/me/quick-tour-hint` erfasst kein Span.
+  Fehlermeldung und Ereignisse. Die Aufrufe `PUT /api/v1/me/quick-tour-hint` und unter
+  `/api/v1/me/tips` erfasst kein Span.
 - **Collector:** Er erhält die Trace-ID, die in den Formaten `ecs`, `logstash` und `gelf` auch in
   den Logzeilen steht, und ist damit ein weiterer Zugriffsweg auf die Verknüpfung. Zugriff und Aufbewahrung regelt der Betrieb dort wie beim Log.
 

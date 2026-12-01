@@ -55,12 +55,7 @@ describe('SettingsPage', () => {
     expect(screen.getByText('b.wagner@example.de')).toBeInTheDocument()
     expect(screen.queryByText(/angemeldet/)).not.toBeInTheDocument()
     // Editing name, language or picture needs backend support that does not exist (Abgrenzung).
-    // The only text field there is the own vocabulary list of speech input.
-    expect(
-      screen
-        .queryAllByRole('textbox')
-        .filter((box) => box.id !== 'settings-transcription-vocabulary'),
-    ).toHaveLength(0)
+    expect(screen.queryAllByRole('textbox')).toHaveLength(0)
     expect(screen.queryByText('Bild ändern')).not.toBeInTheDocument()
   })
 
@@ -183,6 +178,19 @@ describe('SettingsPage', () => {
     expect(await screen.findByRole('heading', { name: 'Ihre Konten' })).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Verbundene Konten' })).not.toBeInTheDocument()
     expect(await screen.findByText('Zugang Nextcloud intern')).toBeInTheDocument()
+  })
+
+  it('has the vocabulary of speech input as a tab of its own, not under „Allgemein“', async () => {
+    renderWithProviders(
+      <Routes>
+        <Route path="/settings/:tab" element={<SettingsPage />} />
+      </Routes>,
+      { withRouter: true, initialRoute: '/settings/speech' },
+    )
+
+    expect(screen.getByRole('tab', { name: 'Spracheingabe', selected: true })).toBeVisible()
+    expect(await screen.findByLabelText('Begriff')).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Spracheingabe' })).not.toBeInTheDocument()
   })
 
   it('has the own data as a tab of their own, with the hint against compelled disclosure', async () => {
@@ -369,18 +377,43 @@ describe('SettingsPage', () => {
       expect(await screen.findByRole('tab', { name: 'Verbundene Konten' })).toBeVisible()
     })
 
-    it('lässt die Spracheingabe weg, solange das Diktat nicht nutzbar ist und keine Liste besteht', async () => {
+    it('lässt den Reiter „Spracheingabe“ weg, solange das Diktat nicht nutzbar ist und keine Liste besteht', async () => {
       mockTranscriptionAvailability.available = false
       mockTranscriptionVocabulary.value = ''
       try {
-        renderTab('/settings')
+        renderTab('/settings/speech')
         await afterAnswers(
           '/api/v1/transcriptions/availability',
           '/api/v1/me/transcription-vocabulary',
         )
-        expect(screen.queryByText('Spracheingabe')).not.toBeInTheDocument()
+        expect(screen.queryByRole('tab', { name: 'Spracheingabe' })).not.toBeInTheDocument()
+        expect(screen.getByRole('tab', { name: 'Allgemein', selected: true })).toBeVisible()
       } finally {
         mockTranscriptionAvailability.available = true
+      }
+    })
+
+    it('zeigt den Reiter „Spracheingabe“ ohne nutzbares Diktat, solange eine Liste besteht', async () => {
+      mockTranscriptionAvailability.available = false
+      mockTranscriptionVocabulary.value = 'Referat Z 4'
+      try {
+        renderTab('/settings/speech')
+        expect(await screen.findByText('Referat Z 4')).toBeInTheDocument()
+        expect(screen.getByRole('tab', { name: 'Spracheingabe', selected: true })).toBeVisible()
+      } finally {
+        mockTranscriptionAvailability.available = true
+        mockTranscriptionVocabulary.value = ''
+      }
+    })
+
+    it('lässt den Reiter „Spracheingabe“ weg, solange der Betrieb sie ausgeschaltet hat', async () => {
+      useAuthStore.setState({ features: { speechInput: false } })
+      try {
+        renderTab('/settings/speech')
+        expect(await screen.findByRole('tab', { name: 'Allgemein', selected: true })).toBeVisible()
+        expect(screen.queryByRole('tab', { name: 'Spracheingabe' })).not.toBeInTheDocument()
+      } finally {
+        useAuthStore.setState({ features: {} })
       }
     })
   })

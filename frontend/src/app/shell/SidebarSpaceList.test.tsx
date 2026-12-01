@@ -253,10 +253,100 @@ describe('SidebarSpaceList', () => {
     expect(screen.queryByRole('link', { name: /^Altakte/ })).not.toBeInTheDocument()
   })
 
-  it('counts the person’s spaces that are not archived in the head', () => {
+  it('counts the rows of the revealed list in the head', () => {
+    const { unmount } = renderList('space-personal')
+    // The archived space is not among the rows, so not in the count either.
+    expect(screen.getByRole('heading', { level: 2, name: 'Spaces 8' })).toBeInTheDocument()
+    unmount()
+
+    window.localStorage.setItem('opaa.spaces.recent', JSON.stringify(['space-old']))
+    renderList('space-personal')
+    expect(screen.getByRole('heading', { level: 2, name: 'Spaces 9' })).toBeInTheDocument()
+  })
+
+  it('reveals every space with „… weitere“ and folds back with „Weniger“', async () => {
+    const user = userEvent.setup()
     renderList('space-personal')
 
-    expect(screen.getByRole('heading', { level: 2, name: 'Spaces 8' })).toBeInTheDocument()
+    expect(rowNames()).toHaveLength(5)
+    const toggle = screen.getByRole('button', { name: '3 weitere Spaces anzeigen' })
+    expect(toggle).toHaveTextContent(/^3 weitere/)
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    await user.click(toggle)
+
+    expect(rowNames()).toEqual([
+      'Privater Bereich',
+      'Tango',
+      'Uran',
+      'Vega',
+      'Wega',
+      'Xenon',
+      'Ypsilon',
+      'Zeta',
+    ])
+    // One toggle: the focus stays on it while its name changes.
+    expect(toggle).toHaveAccessibleName('Weniger anzeigen')
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    expect(toggle).toHaveFocus()
+
+    await user.click(toggle)
+    expect(rowNames()).toHaveLength(5)
+    expect(toggle).toHaveAccessibleName('3 weitere Spaces anzeigen')
+  })
+
+  it('names a single hidden space in the singular', () => {
+    renderList('space-personal', SPACES.slice(0, 6))
+
+    expect(screen.getByRole('button', { name: '1 weiteren Space anzeigen' })).toBeInTheDocument()
+  })
+
+  it('offers no toggle while every space fits', () => {
+    renderList('space-personal', SPACES.slice(0, 5))
+
+    expect(screen.queryByRole('button', { name: /weitere|Weniger/ })).not.toBeInTheDocument()
+  })
+
+  // The search, the settings or a link elsewhere change the active space as well: every change
+  // folds the list, so the chats move up again.
+  it('folds the list whenever the active space changes, not only on a click in it', async () => {
+    const user = userEvent.setup()
+    const { rerender } = renderList('space-personal')
+
+    await user.click(screen.getByRole('button', { name: '3 weitere Spaces anzeigen' }))
+    expect(rowNames()).toHaveLength(8)
+    rerender(<SidebarSpaceList spaces={SPACES} activeSpaceId="space-tango" isLoading={false} />)
+
+    expect(rowNames()).toHaveLength(5)
+    expect(screen.getByRole('link', { name: 'Tango' })).toHaveAttribute('aria-current', 'true')
+    expect(screen.getByRole('button', { name: /weitere Spaces anzeigen$/ })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    )
+  })
+
+  it('folds the list once a space is chosen from it, the chosen one shown and marked', async () => {
+    const user = userEvent.setup()
+    function ActiveFromRoute() {
+      const { pathname } = useLocation()
+      const activeSpaceId = /^\/spaces\/([^/]+)/.exec(pathname)?.[1] ?? 'space-personal'
+      return <SidebarSpaceList spaces={SPACES} activeSpaceId={activeSpaceId} isLoading={false} />
+    }
+    renderWithProviders(
+      <Routes>
+        <Route path="*" element={<ActiveFromRoute />} />
+      </Routes>,
+      { withRouter: true },
+    )
+
+    await user.click(screen.getByRole('button', { name: '3 weitere Spaces anzeigen' }))
+    await user.click(screen.getByRole('link', { name: 'Tango' }))
+
+    expect(rowNames()).toHaveLength(5)
+    expect(screen.getByRole('link', { name: 'Tango' })).toHaveAttribute('aria-current', 'true')
+    expect(screen.getByRole('button', { name: /weitere Spaces anzeigen$/ })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    )
   })
 
   it('offers plus and search as icon buttons with name and tooltip', async () => {

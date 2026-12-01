@@ -77,6 +77,7 @@ import { retentionHandlers } from '@/features/compliance/mocks/retentionHandlers
 import { authHandlers } from '@/shared/mocks/authHandlers'
 import { localAuthHandlers } from '@/features/auth/mocks/localAuthHandlers'
 import { quickTourHintHandlers } from '@/features/auth/mocks/quickTourHintHandlers'
+import { tipsHandlers } from '@/features/auth/mocks/tipsHandlers'
 // installation
 import { installationHandlers } from '@/features/installation/mocks/installationHandlers'
 // app
@@ -170,6 +171,7 @@ const topicHandlers = [
   ...authHandlers,
   ...localAuthHandlers,
   ...quickTourHintHandlers,
+  ...tipsHandlers,
   // installation
   ...installationHandlers,
   // app

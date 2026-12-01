@@ -7,6 +7,7 @@ import type { NotificationResponse } from '@/shared/api/types'
 import { useAuthStore } from '@/shared/session/authStore'
 import { confirmAction } from '@/shared/stores/confirmStore'
 import { notify } from '@/shared/stores/notificationStore'
+import { tipTrigger } from '@/shared/ui/a11y/tourAnchor'
 import { errorMessage } from '@/shared/utils/errorMessage'
 import NotificationPanel, { type NotificationLoad } from './NotificationPanel'
 import {
@@ -133,6 +134,7 @@ export default function NotificationBell() {
         }
         aria-haspopup="dialog"
         aria-expanded={open}
+        {...(unreadCount > 0 ? tipTrigger('unread-notifications') : {})}
       >
         {unreadCount > 0 ? (
           <Badge badgeContent={unreadCount} max={BADGE_MAX} color="error">

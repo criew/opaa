@@ -7,6 +7,7 @@ import io.opaa.compliance.SelfDisclosureExporter;
 import io.opaa.compliance.SelfDisclosureSink;
 import io.opaa.compliance.SelfDisclosureSubject;
 import java.io.IOException;
+import java.sql.Array;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.LinkedHashMap;
@@ -19,8 +20,8 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * The category {@code accounts}: the person's own {@code users} row - identity at the provider,
- * address, display name, last sign-in, system role, lock by the directory sync, creation and
- * whether the hint of the quick tour is done.
+ * address, display name, last sign-in, system role, lock by the directory sync, creation, whether
+ * the hint of the quick tour is done and the state of the context tips.
  */
 @Component
 public class AccountSelfDisclosureExporter implements SelfDisclosureExporter {
@@ -48,7 +49,9 @@ public class AccountSelfDisclosureExporter implements SelfDisclosureExporter {
                       Field.of(
                           "quickTourHintDone",
                           "Hinweis „Neu hier?“ zum Rundgang erledigt",
-                          "users.quick_tour_hint_done")))));
+                          "users.quick_tour_hint_done"),
+                      Field.of("tipsEnabled", "Tipps anzeigen", "users.tips_off"),
+                      Field.of("seenTips", "Gesehene Tipps", "users.tips_seen")))));
 
   private final JdbcTemplate jdbc;
   private final TransactionTemplate readOnly;
@@ -72,7 +75,8 @@ public class AccountSelfDisclosureExporter implements SelfDisclosureExporter {
             status ->
                 jdbc.query(
                     "SELECT subject, issuer, email, display_name, last_login_at, system_role,"
-                        + " directory_locked_at, created_at, quick_tour_hint_done FROM users"
+                        + " directory_locked_at, created_at, quick_tour_hint_done, tips_off,"
+                        + " tips_seen FROM users"
                         + " WHERE id = ? AND organization_id = ?",
                     (rs, i) -> {
                       Map<String, Object> record = new LinkedHashMap<>();
@@ -86,6 +90,11 @@ public class AccountSelfDisclosureExporter implements SelfDisclosureExporter {
                           "directoryLockedAt", instant(rs.getTimestamp("directory_locked_at")));
                       record.put("createdAt", instant(rs.getTimestamp("created_at")));
                       record.put("quickTourHintDone", rs.getBoolean("quick_tour_hint_done"));
+                      record.put("tipsEnabled", !Boolean.TRUE.equals(rs.getObject("tips_off")));
+                      Array seen = rs.getArray("tips_seen");
+                      record.put(
+                          "seenTips",
+                          seen == null ? List.of() : List.of((Object[]) seen.getArray()));
                       return record;
                     },
                     subject.accountId(),

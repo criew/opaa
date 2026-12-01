@@ -22,6 +22,8 @@ import { expectNoSeriousA11yViolations } from "../../fixtures/a11y";
 test.describe.configure({ mode: "serial" });
 
 const MARKER_PATH = "/api/v1/me/quick-tour-hint";
+const TIPS_PATH = "/api/v1/me/tips";
+const TIPS_SEEN_PATH = "/api/v1/me/tips/seen";
 
 function hint(page: Page) {
   return page.getByRole("dialog", { name: "Neu hier?" });
@@ -63,7 +65,7 @@ const MAX_STATIONS = 10;
 const STATIONS = ["Ihr Arbeitsbereich", "Fragen stellen", "Ihre Chats"];
 
 const HINT_TEXT =
-  "Drei kurze Schritte zeigen, wo Sie arbeiten, wie Sie fragen und wo Ihre Chats stehen.";
+  "Drei kurze Schritte zeigen, wo Sie arbeiten, wie Sie fragen und wo Ihre Chats stehen. Den Rest erklärt opaa, wenn Sie es brauchen.";
 
 /**
  * Pages through the open tour with "Weiter" up to "Fertig" and returns the titles of all stations.
@@ -217,6 +219,76 @@ test.describe("Rundgang für neue Nutzer", () => {
     // Starting the tour answered the hint as well.
     await page.reload();
     await expectChatWithoutHint(page);
+
+    await context.close();
+  });
+
+  test("ein Tipp erscheint einmal im Kontext und lässt sich in den Einstellungen zurücksetzen und abschalten", async ({
+    browser,
+  }) => {
+    const { context, page } = await signInAsAdmin(browser);
+    await expect(chatInput(page)).toBeVisible({ timeout: 20_000 });
+    const catalogTip = page.getByRole("dialog", { name: "Wissen im Katalog" });
+    const anyTip = page.getByRole("dialog").filter({ has: page.getByRole("button", { name: "Verstanden" }) });
+
+    /** Opens the catalog and settles every other tip that is relevant there first. */
+    async function openCatalog(): Promise<void> {
+      await page
+        .getByRole("navigation", { name: "Globale Navigation" })
+        .getByRole("link", { name: "Katalog" })
+        .click();
+      await expect(page).toHaveURL(/\/catalog/);
+      for (let i = 0; i < 6; i++) {
+        await expect(anyTip).toBeVisible();
+        if (await catalogTip.isVisible()) return;
+        await anyTip.getByRole("button", { name: "Verstanden" }).click();
+      }
+    }
+
+    await openCatalog();
+    await expect(catalogTip).toBeVisible();
+    // No scrim: the page beside the tip stays usable, and the tip does not take the focus.
+    await expect(catalogTip.getByRole("button", { name: "Verstanden" })).not.toBeFocused();
+    await expectNoSeriousA11yViolations(page, "Tipp „Wissen im Katalog“");
+    const [seen] = await Promise.all([
+      page.waitForResponse(
+        (response) =>
+          response.url().endsWith(TIPS_SEEN_PATH) && response.request().method() === "PUT",
+      ),
+      catalogTip.getByRole("button", { name: "Verstanden" }).click(),
+    ]);
+    expect(seen.status()).toBe(204);
+    await expect(catalogTip).toHaveCount(0);
+
+    // Seen is kept on the account: after a reload the catalog shows no tip again.
+    await page.reload();
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible({ timeout: 20_000 });
+    await expect(catalogTip).toHaveCount(0);
+
+    await page.goto("/settings");
+    const help = page.getByRole("heading", { name: "Hilfe beim Einstieg" });
+    await expect(help).toBeVisible();
+    await page.getByRole("button", { name: "Tipps zurücksetzen" }).click();
+    await expect(page.getByText("Alle Tipps erscheinen wieder.")).toBeVisible();
+
+    await openCatalog();
+    await expect(catalogTip).toBeVisible();
+    const [off] = await Promise.all([
+      page.waitForResponse(
+        (response) => response.url().endsWith(TIPS_PATH) && response.request().method() === "PUT",
+      ),
+      catalogTip.getByRole("button", { name: "Keine Tipps mehr" }).click(),
+    ]);
+    expect(off.status()).toBe(204);
+    await expect(anyTip).toHaveCount(0);
+
+    await page.goto("/settings");
+    const toggle = page.getByRole("switch", { name: "Tipps anzeigen" });
+    await expect(toggle).not.toBeChecked();
+    await expect(help).toBeVisible();
+    // Back on, so later runs against the same stack start from the default.
+    await toggle.click();
+    await expect(toggle).toBeChecked();
 
     await context.close();
   });

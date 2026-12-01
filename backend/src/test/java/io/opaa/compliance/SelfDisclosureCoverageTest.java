@@ -131,7 +131,9 @@ class SelfDisclosureCoverageTest {
             Field.of("lastLogin", "Letzte Anmeldung", "users.last_login_at"),
             Field.of("role", "Rolle", "users.system_role"),
             Field.of("locked", "Gesperrt", "users.directory_locked_at"),
-            Field.of("hintDone", "Hinweis erledigt", "users.quick_tour_hint_done"));
+            Field.of("hintDone", "Hinweis erledigt", "users.quick_tour_hint_done"),
+            Field.of("tipsEnabled", "Tipps anzeigen", "users.tips_off"),
+            Field.of("seenTips", "Gesehene Tipps", "users.tips_seen"));
 
     ComplianceManifest withoutExport = withoutExportPath(MANIFEST, "accounts");
 

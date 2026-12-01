@@ -20,6 +20,7 @@ import ProvisionalAnswer, {
 import { stepActivity, stepText } from './agentStepText'
 import { useCopyAnnouncement } from './copyAnnouncer'
 import { iconSize } from '@/shared/theme/tokens'
+import { tipsWait } from '@/shared/ui/a11y/tourAnchor'
 
 interface MessageListProps {
   messages: ChatMessage[]
@@ -187,6 +188,7 @@ export default function MessageList({
     // position: relative keeps the absolutely positioned live region inside this box's clipping.
     <Box
       data-testid="message-list"
+      {...(isLoading || streaming ? tipsWait() : {})}
       sx={{ flexGrow: 1, overflowY: 'auto', py: 2, position: 'relative' }}
     >
       <Box sx={{ maxWidth: CHAT_MAX_WIDTH, mx: 'auto', pb: 2 }}>

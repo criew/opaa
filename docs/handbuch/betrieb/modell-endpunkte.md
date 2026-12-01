@@ -552,15 +552,16 @@ Person. Eine Aufnahme
 Whisper-kompatible Modelle erkennen Fachbegriffe deutlich besser, wenn sie Beispielvokabular
 mitbekommen. opaa schickt dazu das Feld `prompt` mit: zuerst die Begriffsliste der Installation
 (Modelle → Spracheingabe), dann die persönliche Liste der diktierenden Person (Ihre Einstellungen →
-Allgemein). Jede Liste fasst höchstens 500 Zeichen. Ist keine gepflegt, geht kein Prompt mit.
+Spracheingabe). Jede Liste fasst höchstens 500 Zeichen. Ist keine gepflegt, geht kein Prompt mit.
 
 - **Länge:** Whisper berücksichtigt nur die letzten etwa 224 Token des Prompts. Sind beide Listen
   voll, fällt deshalb der Anfang der Liste der Installation weg; die persönliche Liste wirkt immer.
 - **Unterstützung:** speaches, vLLM mit Whisper und OpenAI (`gpt-4o-transcribe`,
   `gpt-4o-mini-transcribe`, `whisper-1`) werten den Prompt aus. OpenRouter ignoriert ihn; die
   Spracheingabe funktioniert dort unverändert, nur ohne diese Hilfe.
-- **Form:** Kommagetrennte Begriffe oder ein Beispielsatz. Schreibweise und Stil der Liste färben
-  auf den erkannten Text ab.
+- **Form:** Die Liste der Installation nimmt kommagetrennte Begriffe oder einen Beispielsatz. Die
+  persönliche Liste pflegt jede Person Begriff für Begriff; opaa schickt sie kommagetrennt mit.
+  Schreibweise und Stil der Listen färben auf den erkannten Text ab.
 - **Personenbezug:** Die persönliche Liste sieht nur die Person selbst; sie steht in ihrer
   Selbstauskunft und wird mit dem Konto gelöscht. Die Liste der Installation steht bei jeder
   Änderung im Wortlaut im Revisionsprotokoll.
