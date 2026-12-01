@@ -1,7 +1,11 @@
 import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
+import Box from '@mui/material/Box'
+import { ThemeProvider } from '@mui/material/styles'
 import { afterEach, describe, expect, it } from 'vitest'
 import { OPAA_BRANDING, useBrandingStore } from '@/shared/branding/brandingStore'
+import { createAppTheme } from '@/shared/theme/theme'
+import { darkRoles, lightRoles } from '@/shared/theme/tokens'
 import type { ChatMessageResponse } from '@/shared/api/types'
 import { toChatMessage } from '../stores/chatDetail'
 import ChatInput from './ChatInput'
@@ -24,18 +28,31 @@ describe('AI notice and answer mark', () => {
     expect(notice).toHaveTextContent(OPAA_BRANDING.aiNotice)
   })
 
-  it('sets the empty chat’s notice as a filled info box with an info icon, not a second robot', () => {
-    render(<MessageList messages={[]} isLoading={false} />)
+  it.each(['light', 'dark'] as const)(
+    'sets the empty chat’s notice as a filled info box with an info icon, not a second robot (%s)',
+    (scheme) => {
+      const roles = scheme === 'light' ? lightRoles : darkRoles
+      render(
+        <ThemeProvider theme={createAppTheme(scheme)}>
+          <Box component="span" sx={{ bgcolor: roles.bg3 }}>
+            Bezug
+          </Box>
+          <MessageList messages={[]} isLoading={false} />
+        </ThemeProvider>,
+      )
 
-    const notice = screen.getByRole('note', { name: 'Hinweis zur KI-Nutzung' })
-    expect(within(notice).getByTestId('InfoOutlinedIcon')).toBeInTheDocument()
-    expect(within(notice).queryByTestId('SmartToyOutlinedIcon')).not.toBeInTheDocument()
-    // The big robot of the empty chat stays above the heading.
-    expect(screen.getAllByTestId('SmartToyIcon')).toHaveLength(1)
-    const style = getComputedStyle(notice)
-    expect(style.backgroundColor).toBe('rgb(238, 243, 251)')
-    expect(style.borderLeftStyle === '' || style.borderLeftStyle === 'none').toBe(true)
-  })
+      const notice = screen.getByRole('note', { name: 'Hinweis zur KI-Nutzung' })
+      expect(within(notice).getByTestId('InfoOutlinedIcon')).toBeInTheDocument()
+      expect(within(notice).queryByTestId('SmartToyOutlinedIcon')).not.toBeInTheDocument()
+      // The big robot of the empty chat stays above the heading.
+      expect(screen.getAllByTestId('SmartToyIcon')).toHaveLength(1)
+      const style = getComputedStyle(notice)
+      expect(style.backgroundColor).toBe(
+        getComputedStyle(screen.getByText('Bezug')).backgroundColor,
+      )
+      expect(style.borderLeftStyle === '' || style.borderLeftStyle === 'none').toBe(true)
+    },
+  )
 
   it('shows a changed notice text from the branding', () => {
     setNotice('Dieser Assistent nutzt KI; bitte prüfen Sie jede Antwort.')
