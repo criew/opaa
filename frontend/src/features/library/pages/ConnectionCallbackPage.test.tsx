@@ -67,7 +67,7 @@ function renderAt(route: string) {
 }
 
 /** Records every completion sent and answers it with `answer`. */
-function serveComplete(answer: () => Response) {
+function serveComplete(answer: () => Response | Promise<Response>) {
   const sent: ConnectionAuthorizationCompleteRequest[] = []
   server.use(
     http.post(COMPLETE, async ({ request }) => {
@@ -118,6 +118,21 @@ describe('ConnectionCallbackPage', () => {
     expect(screen.queryByText(/Ihr Konto ist mit/)).not.toBeInTheDocument()
     expect(sent).toEqual([{ state: 's-1', code: 'c-1', error: null, iss: null }])
     expect(screen.getByTestId('address')).toHaveTextContent(/^\/settings\/accounts$/)
+  })
+
+  it('only confirms a reconnection, without offering a library on the accounts tab', async () => {
+    serveComplete(async () => {
+      const done = (await DONE().json()) as { account: Record<string, unknown> }
+      return HttpResponse.json({
+        ...done,
+        account: { ...done.account, reconnectedAt: '2026-10-05T08:00:00Z' },
+      })
+    })
+    renderAt('/connections/callback?code=c-1&state=s-reconnected')
+
+    expect(await screen.findByText('Verbundene Konten', { selector: 'div' })).toBeInTheDocument()
+    expect(await screen.findByText('Ihr Konto ist mit „Zugang Dropbox“ verbunden.')).toBeVisible()
+    expect(screen.queryByText(/Übergeben:/)).not.toBeInTheDocument()
   })
 
   it('returns an account consent started in the wizard to the wizard, whose draft waits', async () => {

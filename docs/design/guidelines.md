@@ -484,6 +484,11 @@ Navy-Flächen von Anmeldeseite und Rail im hellen Schema bleibt die Primärfläc
 rote Primärfläche als Standardaktion. Einzige Ausnahme ist die Handlung einer Bestätigung im Ton
 `danger` (5.10).
 
+**Ausnahme Auswahlliste gleichrangiger Angebote:** Eine Liste, deren Zeilen je genau eine
+gleichrangige Handlung anbieten und die sonst keine Handlung trägt („Konto verbinden“ unter
+„Verbundene Konten“), darf diese Handlung in jeder Zeile primär zeigen. Keine Zeile ist dringlicher
+als die andere, und eine Person wählt eine davon; sekundär wirkten sie wie Nebenhandlungen der Seite.
+
 **Kompakte Schaltflächen** (`size="small"`) stehen nur in Tabellenzeilen, Abschnittsköpfen,
 Filterzeilen und Werkzeugleisten. Seitenkopf, Formular- und Dialogfußzeile tragen die normale
 Größe.

@@ -24,7 +24,7 @@ type User = ReturnType<typeof userEvent.setup>
 
 const ME = '/api/v1/me/connected-accounts'
 
-const TOKEN_PROFILE: ConnectableProfile = {
+const SECRET_FORM_PROFILE: ConnectableProfile = {
   profileId: 'profile-opendesk',
   name: 'Zugang openDesk',
   sourceType: 'NEXTCLOUD',
@@ -32,7 +32,7 @@ const TOKEN_PROFILE: ConnectableProfile = {
   secretForm: 'TOKEN',
 }
 
-const OAUTH_PROFILE: ConnectableProfile = {
+const PROVIDER_PROFILE: ConnectableProfile = {
   profileId: 'profile-cloud',
   name: 'Cloud Personen',
   sourceType: 'NEXTCLOUD',
@@ -131,7 +131,7 @@ describe('LibraryCreatePage - Konto im Assistenten verbinden', () => {
         sent.push((await request.json()) as ConnectedAccountConnectRequest)
         const profileId = String(params.profileId)
         connected.push(profileId)
-        return HttpResponse.json(connectedAccount(TOKEN_PROFILE))
+        return HttpResponse.json(connectedAccount(SECRET_FORM_PROFILE))
       }),
       http.post('/api/v1/connections/authorizations', async ({ request }) => {
         started.push((await request.json()) as ConnectionAuthorizationStartRequest)
@@ -144,7 +144,7 @@ describe('LibraryCreatePage - Konto im Assistenten verbinden', () => {
   })
 
   it('connects the own account in place, and the private way is usable from then on', async () => {
-    serveProfiles([TOKEN_PROFILE])
+    serveProfiles([SECRET_FORM_PROFILE])
     const user = userEvent.setup()
     renderWizard()
     await toSource(user)
@@ -177,7 +177,7 @@ describe('LibraryCreatePage - Konto im Assistenten verbinden', () => {
   }, 30000)
 
   it('keeps the draft and leaves for the provider to connect the own account there', async () => {
-    serveProfiles([OAUTH_PROFILE])
+    serveProfiles([PROVIDER_PROFILE])
     const user = userEvent.setup()
     renderWizard()
     await toSource(user)
@@ -188,29 +188,29 @@ describe('LibraryCreatePage - Konto im Assistenten verbinden', () => {
     await waitFor(() =>
       expect(leaveFor).toHaveBeenCalledWith('https://provider.example/authorize?state=a'),
     )
-    expect(started).toEqual([{ profileId: OAUTH_PROFILE.profileId, purpose: 'ACCOUNT' }])
+    expect(started).toEqual([{ profileId: PROVIDER_PROFILE.profileId, purpose: 'ACCOUNT' }])
     expect(readConsentIntent()).toEqual(
       expect.objectContaining({
         purpose: 'ACCOUNT_LIBRARY_NEW',
-        profileId: OAUTH_PROFILE.profileId,
+        profileId: PROVIDER_PROFILE.profileId,
         draft: expect.objectContaining({
           name: 'Meine Ablage',
           sourceType: 'NEXTCLOUD',
-          chosenConnections: { NEXTCLOUD: `private:${OAUTH_PROFILE.profileId}` },
+          chosenConnections: { NEXTCLOUD: `private:${PROVIDER_PROFILE.profileId}` },
         }),
       }),
     )
   }, 30000)
 
   it('returns from the provider into „Quelle“ with the entries kept and the account in use', async () => {
-    connected = [OAUTH_PROFILE.profileId]
-    serveProfiles([OAUTH_PROFILE])
+    connected = [PROVIDER_PROFILE.profileId]
+    serveProfiles([PROVIDER_PROFILE])
     rememberConsentIntent({
       purpose: 'ACCOUNT_LIBRARY_NEW',
-      profileId: OAUTH_PROFILE.profileId,
+      profileId: PROVIDER_PROFILE.profileId,
       draft: {
         sourceType: 'NEXTCLOUD',
-        chosenConnections: { NEXTCLOUD: `private:${OAUTH_PROFILE.profileId}` },
+        chosenConnections: { NEXTCLOUD: `private:${PROVIDER_PROFILE.profileId}` },
         sourceValues: {},
         schedule: scheduleValuesFrom(null),
         startFirstRun: true,
@@ -231,11 +231,11 @@ describe('LibraryCreatePage - Konto im Assistenten verbinden', () => {
   }, 30000)
 
   it('starts on a private library of the account handed over from „Verbundene Konten“', async () => {
-    connected = [TOKEN_PROFILE.profileId]
-    serveProfiles([TOKEN_PROFILE])
+    connected = [SECRET_FORM_PROFILE.profileId]
+    serveProfiles([SECRET_FORM_PROFILE])
     const user = userEvent.setup()
     renderWizard({
-      privateAccount: { profileId: TOKEN_PROFILE.profileId, sourceType: 'NEXTCLOUD' },
+      privateAccount: { profileId: SECRET_FORM_PROFILE.profileId, sourceType: 'NEXTCLOUD' },
     })
 
     expect(await screen.findByRole('heading', { level: 2, name: 'Stammdaten' })).toBeInTheDocument()

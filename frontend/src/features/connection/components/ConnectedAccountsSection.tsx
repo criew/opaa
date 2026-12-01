@@ -352,7 +352,6 @@ function ConnectedHint({
   canCreateLibrary: boolean
   onDismiss: () => void
 }) {
-  const navigate = useNavigate()
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
     ref.current?.focus()
@@ -375,21 +374,33 @@ function ConnectedHint({
       </Box>
       {/* below the text, so it keeps its width on a narrow screen */}
       <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap', mt: 1.5 }}>
+        {/* a way to another page, so a link styled as the alert's action */}
         {canCreateLibrary && (
           <Button
+            component={RouterLink}
+            to={NEW_LIBRARY_ROUTE}
+            state={state}
             size="small"
-            variant="contained"
-            onClick={() => navigate(NEW_LIBRARY_ROUTE, { state })}
+            color="inherit"
+            variant="outlined"
           >
             Bibliothek anlegen
           </Button>
         )}
-        <Button size="small" onClick={onDismiss}>
+        <Button size="small" color="inherit" onClick={onDismiss}>
           Später
         </Button>
       </Stack>
     </Alert>
   )
+}
+
+/**
+ * Whether the account was just connected for the first time: never reconnected and used by no
+ * library yet. Only then is a private library the next step worth offering.
+ */
+function isFirstConnection(account: Pick<ConnectedAccount, 'reconnectedAt' | 'usedBy'>) {
+  return !account.reconnectedAt && account.usedBy.length === 0
 }
 
 function connectedFrom(state: unknown): ConnectedNow | null {
@@ -584,13 +595,18 @@ export default function ConnectedAccountsSection() {
           target={target}
           onClose={() => setTarget(null)}
           onConnected={(account) => {
+            const reconnect = target.reconnect
             setTarget(null)
+            void load()
+            if (reconnect || !isFirstConnection(account)) {
+              notify(`Ihr Konto ist mit „${account.profileName}“ verbunden.`, 'success')
+              return
+            }
             setConnected({
               profileId: account.profileId,
               profileName: account.profileName,
               sourceType: account.sourceType,
             })
-            void load()
           }}
         />
       )}

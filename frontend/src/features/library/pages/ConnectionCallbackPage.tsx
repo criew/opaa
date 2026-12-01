@@ -138,12 +138,18 @@ function afterCompletion(
           severity: 'success',
         }
       }
-      // „Verbundene Konten“ names the account itself and offers the library it is for.
+      // After a first connection „Verbundene Konten“ names the account itself and offers the
+      // library it is for; a reconnection, or an account libraries already use, is only confirmed.
+      const first = account != null && !account.reconnectedAt && account.usedBy.length === 0
       return {
         target: safeRedirectPath(completed.returnTo, CONNECTED_ACCOUNTS_ROUTE),
-        message: account ? null : 'Die Verbindung ist hergestellt.',
+        message: first
+          ? null
+          : account
+            ? `Ihr Konto ist mit „${account.profileName}“ verbunden.`
+            : 'Die Verbindung ist hergestellt.',
         severity: 'success',
-        state: account
+        state: first
           ? {
               connectedAccount: {
                 profileId: account.profileId,

@@ -19,7 +19,7 @@ vi.mock('@/shared/api/leaveApp', () => ({ leaveFor: vi.fn() }))
 const ME = '/api/v1/me/connected-accounts'
 const AUTHORIZATIONS = '/api/v1/connections/authorizations'
 
-const OAUTH_PROFILE = {
+const PROVIDER_PROFILE = {
   profileId: 'dropbox',
   name: 'Zugang Dropbox',
   sourceType: 'DROPBOX',
@@ -179,7 +179,7 @@ describe('ConnectedAccountsSection', () => {
   it('names the source type of every account and of every profile to connect', async () => {
     serve({
       accounts: [account({})],
-      connectable: [{ ...OAUTH_PROFILE }],
+      connectable: [{ ...PROVIDER_PROFILE }],
       missingAccess: MISSING,
     })
     server.use(
@@ -404,6 +404,11 @@ describe('ConnectedAccountsSection', () => {
 
     await waitForDialogClosed()
     expect(sent).toEqual({ username: 'avogt', secret: 'neu-123' })
+    // a reconnection is only confirmed; the private library is offered after a first connection
+    expect(
+      await screen.findByText('Ihr Konto ist mit „Zugang Nextcloud intern“ verbunden.'),
+    ).toBeInTheDocument()
+    expect(screen.queryByTestId('connected-account-hint')).not.toBeInTheDocument()
   })
 
   it('disconnects after a confirmation that says what happens to the libraries', async () => {
@@ -485,7 +490,7 @@ describe('ConnectedAccountsSection', () => {
 
   it('connects an OAuth account at the provider after saying where it goes and what is logged', async () => {
     let started: unknown = null
-    serve({ accounts: [], connectable: [OAUTH_PROFILE], missingAccess: MISSING })
+    serve({ accounts: [], connectable: [PROVIDER_PROFILE], missingAccess: MISSING })
     server.use(
       http.post(AUTHORIZATIONS, async ({ request }) => {
         started = await request.json()
@@ -526,7 +531,7 @@ describe('ConnectedAccountsSection', () => {
       undefined,
     ],
   ])('stays when the consent cannot start (%i) and says why', async (status, message, code) => {
-    serve({ accounts: [], connectable: [OAUTH_PROFILE], missingAccess: MISSING })
+    serve({ accounts: [], connectable: [PROVIDER_PROFILE], missingAccess: MISSING })
     server.use(http.post(AUTHORIZATIONS, () => errorBody(status, message, code)))
     const user = userEvent.setup()
     renderSection()
@@ -731,7 +736,7 @@ describe('ConnectedAccountsSection', () => {
       // the button that started it has left its list; the hint takes the focus
       await waitFor(() => expect(hint).toHaveFocus())
 
-      await user.click(within(hint).getByRole('button', { name: 'Bibliothek anlegen' }))
+      await user.click(within(hint).getByRole('link', { name: 'Bibliothek anlegen' }))
       expect(await screen.findByText('Assistent: opendesk (NEXTCLOUD)')).toBeInTheDocument()
     })
 
@@ -757,7 +762,7 @@ describe('ConnectedAccountsSection', () => {
       const hint = await screen.findByTestId('connected-account-hint')
       await waitFor(() =>
         expect(
-          within(hint).queryByRole('button', { name: 'Bibliothek anlegen' }),
+          within(hint).queryByRole('link', { name: 'Bibliothek anlegen' }),
         ).not.toBeInTheDocument(),
       )
       expect(hint).toHaveTextContent('Ihr Konto ist mit „Zugang openDesk“ verbunden.')

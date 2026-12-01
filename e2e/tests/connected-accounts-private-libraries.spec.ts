@@ -155,7 +155,7 @@ test.describe.serial('Verbundene Konten und private Bibliotheken', () => {
     // Statt eines Popups steht der nächste Schritt an Ort und Stelle: die private Bibliothek.
     const hint = page.getByTestId('connected-account-hint')
     await expect(hint).toContainText(`Ihr Konto ist mit „${PROFILE_NAME}“ verbunden.`)
-    await expect(hint.getByRole('button', { name: 'Bibliothek anlegen' })).toBeVisible()
+    await expect(hint.getByRole('link', { name: 'Bibliothek anlegen' })).toBeVisible()
 
     const row = connectionRow(page)
     await expect(row).toContainText('Verbunden')
@@ -165,7 +165,7 @@ test.describe.serial('Verbundene Konten und private Bibliotheken', () => {
     await expect(page.locator('body')).not.toContainText(account.appPassword)
 
     // „Bibliothek anlegen“ öffnet den Assistenten mit Quellart und eigenem Konto vorausgewählt.
-    await hint.getByRole('button', { name: 'Bibliothek anlegen' }).click()
+    await hint.getByRole('link', { name: 'Bibliothek anlegen' }).click()
     await expect(page.getByRole('heading', { level: 2, name: 'Stammdaten' })).toBeVisible()
     await nameNewLibrary(page, `${LIBRARY_NAME}-Probe`)
     await expect(
@@ -384,6 +384,11 @@ test.describe.serial('Verbundene Konten und private Bibliotheken', () => {
     await gotoConnectedAccounts(page)
     await page.getByRole('button', { name: `Konto neu verbinden: ${PROFILE_NAME}` }).click()
     await submitCredentials(page, NEXTCLOUD_USER, account.appPassword)
+    // Neu verbinden wird nur bestätigt; die private Bibliothek bietet nur eine Erstverbindung an.
+    await expect(
+      page.getByRole('alert').filter({ hasText: `Ihr Konto ist mit „${PROFILE_NAME}“ verbunden.` }),
+    ).toBeVisible()
+    await expect(page.getByTestId('connected-account-hint')).toHaveCount(0)
     await expect(connectionRow(page)).toContainText('Verbunden')
     await expect(connectionRow(page)).not.toContainText('Getrennt')
 
