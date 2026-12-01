@@ -3,6 +3,7 @@ package io.opaa.notification;
 import io.opaa.api.types.AuditObjectType;
 import io.opaa.api.types.NotificationType;
 import io.opaa.common.NotFoundException;
+import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -19,9 +20,11 @@ import org.springframework.transaction.annotation.Transactional;
 public class NotificationService {
 
   private final NotificationRepository notificationRepository;
+  private final Clock clock;
 
-  public NotificationService(NotificationRepository notificationRepository) {
+  public NotificationService(NotificationRepository notificationRepository, Clock clock) {
     this.notificationRepository = notificationRepository;
+    this.clock = clock;
   }
 
   @Transactional
@@ -70,14 +73,30 @@ public class NotificationService {
 
   @Transactional
   public void markRead(UUID notificationId, UUID currentUserId) {
-    Notification notification =
-        notificationRepository
-            .findById(notificationId)
-            .orElseThrow(() -> new NotFoundException("Benachrichtigung nicht gefunden"));
-    if (!notification.getRecipientUserId().equals(currentUserId)) {
-      throw new NotFoundException("Benachrichtigung nicht gefunden");
-    }
+    Notification notification = ownedBy(notificationId, currentUserId);
     notification.markRead();
     notificationRepository.save(notification);
+  }
+
+  /** Marks every unread notification of the caller read; a no-op when none is unread. */
+  @Transactional
+  public void markAllRead(UUID currentUserId) {
+    notificationRepository.markAllRead(currentUserId, Instant.now(clock));
+  }
+
+  /**
+   * Deletes one of the caller's own notifications, read or not. Someone else's notification answers
+   * like a missing one, so its existence stays hidden.
+   */
+  @Transactional
+  public void delete(UUID notificationId, UUID currentUserId) {
+    notificationRepository.delete(ownedBy(notificationId, currentUserId));
+  }
+
+  private Notification ownedBy(UUID notificationId, UUID currentUserId) {
+    return notificationRepository
+        .findById(notificationId)
+        .filter(n -> n.getRecipientUserId().equals(currentUserId))
+        .orElseThrow(() -> new NotFoundException("Benachrichtigung nicht gefunden"));
   }
 }

@@ -390,12 +390,12 @@ data:
     storage: Anwendungsdatenbank
     retention:
       rule: >-
-        Bis zur Löschung des Kontos oder des betroffenen Objekts; Abflussalarme zum Zugriff externer KI-Werkzeuge
-        14 Tage
+        Bis die Person sie selbst löscht, bis zur Löschung des Kontos oder des betroffenen Objekts; Abflussalarme
+        zum Zugriff externer KI-Werkzeuge 14 Tage
       settings: [io.opaa.externalaccess.ExternalAccessAlertRetention#RETENTION]
     visibility: [die empfangende Person]
     accessPaths: [UI, API, EXPORT, DATABASE]
-    deletion: Mit dem Konto (ON DELETE CASCADE) oder beim Entfernen des Personenbezugs, auch die an andere über das Konto, mit dem Objekt, Alarme täglich nach Frist
+    deletion: Durch die Person selbst im Benachrichtigungsfenster, mit dem Konto (ON DELETE CASCADE) oder beim Entfernen des Personenbezugs, auch die an andere über das Konto, mit dem Objekt, Alarme täglich nach Frist
     evaluations: keine
   - id: self-disclosure
     title: Stand der Selbstauskunft
@@ -436,7 +436,7 @@ data:
       settings: []
     visibility: [die Person selbst]
     accessPaths: [UI, API, EXPORT, DATABASE]
-    deletion: Mit dem Konto (ON DELETE CASCADE) oder beim Entfernen des Personenbezugs
+    deletion: Durch die Person selbst im Benachrichtigungsfenster, mit dem Konto (ON DELETE CASCADE) oder beim Entfernen des Personenbezugs
     evaluations: >-
       In der Anwendung keine: Der letzte Export erscheint in keiner Kontenliste und keiner
       Schnittstelle der Verwaltung. Über die Datenbank je Person der Zeitpunkt des letzten

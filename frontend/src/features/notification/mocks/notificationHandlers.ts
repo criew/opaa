@@ -11,4 +11,11 @@ export const notificationHandlers = [
     '/api/v1/notifications/:notificationId/read',
     () => new HttpResponse(null, { status: 204 }),
   ),
+
+  http.post('/api/v1/notifications/read-all', () => new HttpResponse(null, { status: 204 })),
+
+  http.delete(
+    '/api/v1/notifications/:notificationId',
+    () => new HttpResponse(null, { status: 204 }),
+  ),
 ]

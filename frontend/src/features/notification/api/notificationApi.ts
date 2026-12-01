@@ -9,3 +9,11 @@ export async function getNotifications(): Promise<NotificationResponse[]> {
 export async function markNotificationRead(notificationId: string): Promise<void> {
   await apiRequest(() => client.post(`/v1/notifications/${notificationId}/read`))
 }
+
+export async function markAllNotificationsRead(): Promise<void> {
+  await apiRequest(() => client.post('/v1/notifications/read-all'))
+}
+
+export async function deleteNotification(notificationId: string): Promise<void> {
+  await apiRequest(() => client.delete(`/v1/notifications/${notificationId}`))
+}

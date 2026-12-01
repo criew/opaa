@@ -432,7 +432,12 @@ public class SpaceAssetAssociationService {
           NotificationType.ASSET_ASSOCIATED_TO_MIXED_SPACE,
           definition.auditObjectType(),
           asset.getId(),
-          definition.yourNominative() + " wurde in einem Space bereitgestellt",
+          definition.yourNominative()
+              + " „"
+              + asset.getName()
+              + "“ wurde im Space „"
+              + space.getName()
+              + "“ bereitgestellt",
           AssetTypeDefinition.capitalized(definition.theNominative())
               + " \""
               + asset.getName()
@@ -451,7 +456,7 @@ public class SpaceAssetAssociationService {
         NotificationType.ASSET_ASSOCIATED_TO_MIXED_SPACE,
         AuditObjectType.SPACE,
         space.getId(),
-        "Ihre Inhalte wurden in einem Space bereitgestellt",
+        "Ihre Inhalte wurden im Space „" + space.getName() + "“ bereitgestellt",
         "Im Space \""
             + space.getName()
             + "\", dessen Mitglieder nicht alle Lesezugriff darauf haben, wurden bereitgestellt: "
