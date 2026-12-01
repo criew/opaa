@@ -9,7 +9,7 @@ import { server } from '@/test/server'
 import { renderWithProviders, setMockAuthState } from '@/test/test-utils'
 import { useAuthStore } from '@/shared/session/authStore'
 import type { AuthUser } from '@/shared/session/types'
-import { tourAnchor } from '@/shared/ui/a11y/tourAnchor'
+import { TOUR_ANCHOR_ATTRIBUTE, tourAnchor } from '@/shared/ui/a11y/tourAnchor'
 import QuickTour from './QuickTour'
 import QuickTourHint from './QuickTourHint'
 import { useQuickTourStore } from './quickTourStore'
@@ -77,7 +77,8 @@ function Page({ grabFocus = false }: { grabFocus?: boolean }) {
       <button type="button" {...tourAnchor('attach')}>
         Dateien anhängen
       </button>
-      <p {...tourAnchor('ai-notice')}>Antworten werden von einer KI erzeugt.</p>
+      {/* An element of the page that must not be ringed on the station about footnote marks. */}
+      <p {...{ [TOUR_ANCHOR_ATTRIBUTE]: 'ai-notice' }}>Antworten werden von einer KI erzeugt.</p>
       <QuickTourHint />
       <QuickTour />
     </>
@@ -298,6 +299,29 @@ describe('quick tour', () => {
 
       await user.keyboard('{ArrowLeft}')
       expect(screen.getByRole('dialog', { name: 'Fragen stellen' })).toBeInTheDocument()
+    })
+
+    // regression guard for #3948: the station about footnote marks rang the AI notice
+    it('marks the sample answer with footnote marks on "Antworten prüfen", not an element of the page', async () => {
+      vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(
+        new DOMRect(100, 200, 300, 40),
+      )
+      try {
+        const { user } = await openTour()
+        await waitFor(() => expect(screen.getByTestId('quick-tour-cutout')).toBeInTheDocument())
+
+        await user.keyboard('{ArrowRight}')
+        const dialog = screen.getByRole('dialog', { name: 'Antworten prüfen' })
+        await waitFor(() => expect(screen.queryByTestId('quick-tour-cutout')).toBeNull())
+        const sample = within(dialog).getByTestId('quick-tour-answer-sample')
+        expect(getComputedStyle(sample).outline).toMatch(/^2px solid /)
+
+        await user.keyboard('{ArrowRight}')
+        expect(screen.getByRole('dialog', { name: 'Worauf die Antwort sich stützt' })).toBeVisible()
+        await waitFor(() => expect(screen.getByTestId('quick-tour-cutout')).toBeInTheDocument())
+      } finally {
+        vi.restoreAllMocks()
+      }
     })
 
     it('does not end the last station on →, only on "Fertig" - and then the input has the focus', async () => {

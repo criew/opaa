@@ -59,4 +59,5 @@ Jede Quelle von Confluence bis SharePoint mit Einrichtung und Grenzen: [Konnekto
 | Externes KI-Werkzeug anschließen | [KI-Werkzeug einrichten](ki-werkzeug-einrichten.md) |
 | Eigene Gruppe führen | [Interne Gruppe pflegen](gruppe-pflegen.md) |
 | Wer hat warum Zugriff? | [Zugriffsberechtigung nachvollziehen](zugriff-nachvollziehen.md) |
+| Hinweise zu Bibliotheken, Verbindungen und Rechten lesen, löschen | [Benachrichtigungen lesen und löschen](benachrichtigungen.md) |
 | Passwort ändern, eigene Daten herunterladen | [Eigene Daten herunterladen](meine-daten.md) |

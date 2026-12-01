@@ -1039,10 +1039,13 @@ zitierten Belegen in Zitatreihenfolge; die geprüften, nicht zitierten blendet d
 Die Beschriftung bleibt, nur `aria-expanded` und ein Chevron wechseln; eine höfliche Statusmeldung
 („3 nicht zitierte Belege eingeblendet") sagt die neuen Zeilen an, die oberhalb des Links
 erscheinen. Eine Suche durchsucht immer alle Belege; solange sie läuft, tritt der Link zurück.
-Nicht zitierte Zeilen treten über die Farbrolle zurück (Titel in `fg-2`), nie über Deckkraft, die
-den Kontrast unter 4,5:1 drückte. Je Dokument stehen Ziffern + Titel (Gewicht 500) + Fundort und die
-Aktion „Dokument öffnen"; Rang, Indexierungsdatum, Metadatenzeile und Quelladresse zeigt das
-Belegfenster nicht — sie sind Fehlersuche, nicht Nachschlagen. Ein Klick auf eine Fußnote öffnet das
+Eingeblendete nicht zitierte Zeilen stehen nach 24 px Abstand unter der Zwischenüberschrift
+„Nicht zitierte Belege" (Typostufe `meta`, Gewicht 600, wie „Ohne Fundstelle"), auch in
+Suchergebnissen; sie tragen dieselbe Typografie wie die zitierten und werden weder über Farbe
+noch über Deckkraft ausgegraut, das las sich schlecht und wirkte deaktiviert. Je Dokument stehen
+Ziffern + Titel (Gewicht 500) + Fundort und die Aktion „Dokument öffnen"; Rang,
+Indexierungsdatum, Metadatenzeile und Quelladresse zeigt das Belegfenster nicht — sie sind
+Fehlersuche, nicht Nachschlagen. Ein Klick auf eine Fußnote öffnet das
 Belegfenster an ihrer Fundstelle und markiert sie dort (Fläche `accent` 7 %, Akzentkante links) —
 markiert wird der Beleg, nicht der Antworttext. Ein Beleg, den die Belegvalidierung nicht
 bestätigt, trägt einen dezenten Hinweis in normaler Beleg-Typografie — kein Banner, keine
@@ -1061,7 +1064,9 @@ derselben Stelle (geprüft in `e2e/tests/chat-streaming.spec.ts`).
 
 **KI-Hinweis einmal je Fläche.** Der Hinweis auf die KI-Nutzung steht im leeren Chat einmal in
 der Mitte, sobald eine Frage gestellt ist, einmal als ruhige Zeile unter dem Eingabefeld – nie an
-beiden Stellen zugleich.
+beiden Stellen zugleich. Im leeren Chat ist er eine hinterlegte Infobox: Fläche `bg-3`, Radius
+`md`, kein Randstrich, links das Info-Symbol (ⓘ) in `fg-2`, der Satz in `fg-1`. Das Roboter-Symbol
+steht dort nur einmal, groß über der Begrüßung.
 
 ### 5.9 Popup-Benachrichtigungen
 

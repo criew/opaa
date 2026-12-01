@@ -9,7 +9,7 @@ import { confineRenderedDocx } from '../../utils/docxConfinement'
 import { neutralizeLinks } from '../../utils/documentLinks'
 import type { MailMessage } from '../../utils/mailMessage'
 import { markDocxHeadings } from './headingOutline'
-import { passageLabelSx } from './styles'
+import { dataTableSx, passageLabelSx } from './styles'
 import { PASSAGE_BLOCK_ATTR, PASSAGE_FIRST_ATTR, passageBandSx } from './textMarks'
 
 /** Attribute on the table row of a CSV original that holds the cited passage. */
@@ -26,24 +26,7 @@ export function CsvTableView({ table, marked }: { table: CsvTable; marked: Reado
       <Box
         component="table"
         sx={{
-          borderCollapse: 'collapse',
-          width: '100%',
-          fontSize: fontSize.text,
-          fontVariantNumeric: 'tabular-nums',
-          '& th, & td': {
-            textAlign: 'left',
-            verticalAlign: 'top',
-            px: 1.5,
-            py: 1,
-            borderBottom: 1,
-            borderColor: 'divider',
-            whiteSpace: 'pre-wrap',
-          },
-          '& th': {
-            fontWeight: fontWeight.medium,
-            color: 'text.secondary',
-            fontSize: fontSize.meta,
-          },
+          ...dataTableSx,
           '& .row-number': { color: 'text.secondary', textAlign: 'right', width: '1%' },
           [`& tr[${PASSAGE_ROW_ATTR}] > td`]: { bgcolor: 'documentView.band' },
           [`& tr[${PASSAGE_ROW_ATTR}] > td:first-of-type`]: passageBandSx,

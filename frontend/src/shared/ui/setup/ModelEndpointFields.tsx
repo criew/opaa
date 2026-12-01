@@ -307,7 +307,6 @@ export default function ModelEndpointFields({
             id={keyId}
             label={API_KEY_LABEL}
             optional
-            autoComplete="off"
             value={apiKey}
             onChange={typeKey}
             stored={Boolean(stored?.apiKeySet)}

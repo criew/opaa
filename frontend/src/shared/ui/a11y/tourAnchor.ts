@@ -8,7 +8,6 @@ export const TOUR_ANCHOR_ATTRIBUTE = 'data-tour-anchor'
 /** The elements a station of the quick tour can explain. */
 export type TourAnchorName =
   | 'chat-input'
-  | 'ai-notice'
   | 'space-knowledge'
   | 'filter'
   | 'prompts'

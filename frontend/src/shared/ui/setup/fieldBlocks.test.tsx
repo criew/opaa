@@ -319,28 +319,28 @@ describe('EmbeddingModelFields', () => {
   })
 })
 
-describe('TranscriptionFields', () => {
-  function Live() {
-    const [value, setValue] = useState<RealtimeDraft>(NO_REALTIME)
-    const [key, setKey] = useState('')
-    const [remove, setRemove] = useState(false)
-    return (
-      <>
-        <TranscriptionLanguageField id="language" value="de" onChange={() => undefined} />
-        <RealtimeTranscriptionFields
-          idPrefix="live"
-          value={value}
-          onChange={setValue}
-          liveKey={key}
-          onLiveKeyChange={setKey}
-          removeLiveKey={remove}
-          onRemoveLiveKeyChange={setRemove}
-          liveKeyStored={false}
-        />
-      </>
-    )
-  }
+function Live() {
+  const [value, setValue] = useState<RealtimeDraft>(NO_REALTIME)
+  const [key, setKey] = useState('')
+  const [remove, setRemove] = useState(false)
+  return (
+    <>
+      <TranscriptionLanguageField id="language" value="de" onChange={() => undefined} />
+      <RealtimeTranscriptionFields
+        idPrefix="live"
+        value={value}
+        onChange={setValue}
+        liveKey={key}
+        onLiveKeyChange={setKey}
+        removeLiveKey={remove}
+        onRemoveLiveKeyChange={setRemove}
+        liveKeyStored={false}
+      />
+    </>
+  )
+}
 
+describe('TranscriptionFields', () => {
   it('offers live transcription as a checkbox that opens service, address, model and key', async () => {
     const user = userEvent.setup()
     renderInTheme(<Live />)
@@ -362,21 +362,21 @@ describe('TranscriptionFields', () => {
   })
 })
 
-describe('TextRecognitionFields', () => {
-  function Recognition() {
-    const [value, setValue] = useState(() => textRecognitionDraftOf(null))
-    return (
-      <>
-        <TextRecognitionFields
-          value={value}
-          onChange={(patch) => setValue((current) => ({ ...current, ...patch }))}
-          apiKeyStored={false}
-        />
-        <output data-testid="draft">{JSON.stringify(value)}</output>
-      </>
-    )
-  }
+function Recognition() {
+  const [value, setValue] = useState(() => textRecognitionDraftOf(null))
+  return (
+    <>
+      <TextRecognitionFields
+        value={value}
+        onChange={(patch) => setValue((current) => ({ ...current, ...patch }))}
+        apiKeyStored={false}
+      />
+      <output data-testid="draft">{JSON.stringify(value)}</output>
+    </>
+  )
+}
 
+describe('TextRecognitionFields', () => {
   it('starts at the bundled service and asks an own vision model for its identifier', async () => {
     const user = userEvent.setup()
     renderInTheme(<Recognition />)
@@ -397,5 +397,25 @@ describe('TextRecognitionFields', () => {
 
     expectOrder(['Basis-Adresse', 'Modell-Kennung', 'API-Schlüssel (optional)'])
     expect(draft<{ connectionType: string }>().connectionType).toBe('OPENAI_VISION')
+  })
+})
+
+describe('key fields of the set-up blocks', () => {
+  // Chrome ignores `autocomplete="off"` on a password input and fills the saved sign-in into it and
+  // the field before; the form then counts as changed without any entry (regression guard for
+  // #3947). `new-password` keeps the saved sign-in out of every key field.
+  it.each<[string, () => ReactElement, string[]]>([
+    ['ModelEndpointFields', () => <Endpoint purpose="rerank" />, []],
+    ['TextRecognitionFields', () => <Recognition />, []],
+    ['RealtimeTranscriptionFields', () => <Live />, ['Live-Transkript einschalten']],
+    ['SmtpFields', () => <Smtp stored={null} />, []],
+  ])('%s asks for its key as a new secret', async (_, block, openers) => {
+    const user = userEvent.setup()
+    renderInTheme(block())
+    for (const opener of openers) await user.click(screen.getByRole('checkbox', { name: opener }))
+
+    const secrets = Array.from(document.querySelectorAll('input[type="password"]'))
+    expect(secrets.length).toBeGreaterThan(0)
+    for (const secret of secrets) expect(secret).toHaveAttribute('autocomplete', 'new-password')
   })
 })

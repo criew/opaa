@@ -1,17 +1,24 @@
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
+import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined'
 import SmartToyOutlinedIcon from '@mui/icons-material/SmartToyOutlined'
 import { useBrandingStore } from '@/shared/branding/brandingStore'
-import { fontSize, iconSize, readingWidth } from '@/shared/theme/tokens'
-import { tourAnchor } from '@/shared/ui/a11y/tourAnchor'
+import {
+  darkRoles,
+  fontSize,
+  iconSize,
+  lightRoles,
+  radius,
+  readingWidth,
+} from '@/shared/theme/tokens'
 
 /** The accessible name of the notice region; screen readers announce it before the text. */
 const NOTICE_NAME = 'Hinweis zur KI-Nutzung'
 
 /**
  * The AI notice (Art. 50 AI Act) in the branding's wording; the store always holds a text, so it
- * cannot be off. `prominent` is the empty chat's notice, `line` the quiet line under the input
- * from the first question on.
+ * cannot be off. `prominent` is the empty chat's notice, a filled info box, `line` the quiet line
+ * under the input from the first question on.
  */
 export function AiNotice({ variant }: { variant: 'prominent' | 'line' }) {
   const notice = useBrandingStore((s) => s.branding.aiNotice)
@@ -23,7 +30,6 @@ export function AiNotice({ variant }: { variant: 'prominent' | 'line' }) {
         role="note"
         aria-label={NOTICE_NAME}
         data-testid="ai-notice-line"
-        {...tourAnchor('ai-notice')}
         // the full text stays in the DOM (screen readers, title); the line itself shows two rows
         title={notice}
         sx={{
@@ -45,23 +51,24 @@ export function AiNotice({ variant }: { variant: 'prominent' | 'line' }) {
       role="note"
       aria-label={NOTICE_NAME}
       data-testid="ai-notice"
-      {...tourAnchor('ai-notice')}
-      sx={{
+      sx={(theme) => ({
         display: 'flex',
         alignItems: 'flex-start',
         gap: 1,
         maxWidth: readingWidth,
+        mx: 2,
         px: 2,
-        py: 0.5,
-        borderLeft: 3,
-        borderColor: 'divider',
+        py: 1.5,
+        // bg-3, the muted surface: a filled box without a side stroke (guidelines 2.2).
+        bgcolor: (theme.palette.mode === 'dark' ? darkRoles : lightRoles).bg3,
+        borderRadius: `${radius.md}px`,
         color: 'text.primary',
         textAlign: 'left',
-      }}
+      })}
     >
-      <SmartToyOutlinedIcon
+      <InfoOutlinedIcon
         aria-hidden
-        sx={{ fontSize: iconSize.md, mt: '1px', color: 'text.secondary' }}
+        sx={{ fontSize: iconSize.md, mt: '1px', flex: 'none', color: 'text.secondary' }}
       />
       <Typography variant="body2">{notice}</Typography>
     </Box>

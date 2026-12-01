@@ -66,4 +66,23 @@ describe('notificationTarget', () => {
       ).toBeNull()
     })
   })
+
+  it.each([
+    ['KNOWLEDGE_LIBRARY', '/libraries/a-1'],
+    ['PROMPT_LIBRARY', '/prompts/a-1'],
+    ['AGENT', '/agents/a-1'],
+    ['DOCUMENT_TEMPLATE', '/templates/a-1'],
+    ['SPACE', '/spaces/a-1'],
+  ] as const)('leads a provided %s to its page', (objectType, route) => {
+    expect(
+      notificationTarget({ type: 'ASSET_ASSOCIATED_TO_MIXED_SPACE', objectType, objectId: 'a-1' }),
+    ).toBe(route)
+  })
+
+  it.each(['PRIVATE_LIBRARY_RELEASED', 'SOURCE_FULL_SYNC_FORCED'] as const)(
+    'leads %s to its library',
+    (type) => {
+      expect(notificationTarget({ type, objectId: 'lib-1' })).toBe('/libraries/lib-1')
+    },
+  )
 })

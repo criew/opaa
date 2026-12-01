@@ -5,10 +5,17 @@ export interface TourStep {
   id: string
   title: string
   text: string
-  anchor: TourAnchorName
+  /**
+   * The element of the page the station rings. Without one the whole page stays under the scrim
+   * and the station shows what it explains in its own card (`withAnswerSample`).
+   */
+  anchor?: TourAnchorName
   /** The card stays above this element too, because the next station shows it. */
   keepVisible?: TourAnchorName
-  /** Shows a fixed miniature of an answer with footnote marks; the tour needs no sample chat. */
+  /**
+   * Shows a fixed miniature of an answer with footnote marks, ringed like a cutout; the tour needs
+   * no sample chat.
+   */
   withAnswerSample?: boolean
   /**
    * The element exists only in some installations or situations (a feature switched off, no
@@ -37,8 +44,6 @@ const CHECK: TourStep = {
   id: 'check',
   title: 'Antworten prüfen',
   text: 'In jeder Antwort stehen kleine Zahlen. Jede zeigt, aus welchem Dokument die Information stammt; ein Klick öffnet genau diese Stelle. Die Antworten schreibt eine KI, und die kann sich irren – prüfen Sie Wichtiges deshalb in der Quelle.',
-  anchor: 'ai-notice',
-  keepVisible: 'space-knowledge',
   withAnswerSample: true,
 }
 
@@ -174,7 +179,7 @@ export function tourStepsFor({ isSystemAdmin, isWide, present }: TourAudience): 
         AGAIN,
       ]
     : [...AT_THE_INPUT, NOTIFICATIONS, menuStep(isSystemAdmin)]
-  return all.filter((step) => !step.optional || present.has(step.anchor))
+  return all.filter((step) => !step.optional || (step.anchor && present.has(step.anchor)))
 }
 
 /** The anchors whose stations depend on what is on screen. */
@@ -184,4 +189,4 @@ export const OPTIONAL_TOUR_ANCHORS: readonly TourAnchorName[] = [
   ATTACH,
   DICTATE,
   HANDBOOK,
-].map((step) => step.anchor)
+].flatMap((step) => (step.anchor ? [step.anchor] : []))
