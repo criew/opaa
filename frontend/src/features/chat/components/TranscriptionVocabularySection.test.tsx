@@ -1,7 +1,9 @@
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { http, HttpResponse } from 'msw'
 import { renderWithProviders } from '@/test/test-utils'
+import { server } from '@/test/server'
 import {
   mockTranscriptionAvailability,
   mockTranscriptionVocabulary,
@@ -28,9 +30,18 @@ describe('TranscriptionVocabularySection', () => {
   it('is not shown while dictation is not usable and the own list is empty', async () => {
     mockTranscriptionAvailability.available = false
     mockTranscriptionVocabulary.value = ''
+    let answered = false
+    server.use(
+      http.get('/api/v1/me/transcription-vocabulary', () => {
+        answered = true
+        return HttpResponse.json({ vocabulary: '' })
+      }),
+    )
     renderWithProviders(<TranscriptionVocabularySection />)
 
-    await new Promise((resolve) => setTimeout(resolve, 50))
+    // the decision falls with the answer for the own list
+    await waitFor(() => expect(answered).toBe(true))
+    for (let tick = 0; tick < 5; tick++) await new Promise((resolve) => setTimeout(resolve, 0))
     expect(screen.queryByText('Spracheingabe')).not.toBeInTheDocument()
   })
 

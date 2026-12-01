@@ -13,16 +13,13 @@ import { useAuthStore } from '@/shared/session/authStore'
 import { markRecentLoginReturn } from '@/shared/session/recentLogin'
 import { mockLocalAccount } from '@/shared/mocks/authFixtures'
 import OwnExternalAccessTokensSection from './OwnExternalAccessTokensSection'
+import CreateExternalAccessTokenDialog from './CreateExternalAccessTokenDialog'
 
 function render() {
   return renderWithProviders(<OwnExternalAccessTokensSection />)
 }
 
-/**
- * The button is there before the response already, but disabled: without the maximum lifetime
- * the dialog would have no upper bound. A click before that would have no effect and let the
- * test run into the void.
- */
+/** The button appears once the channel, the tokens and the selectable libraries are known. */
 async function openCreateDialog(user: UserEvent) {
   const button = await screen.findByRole('button', { name: 'Token erzeugen' })
   expect(within(button).getByTestId('AddIcon')).toBeInTheDocument()
@@ -358,17 +355,37 @@ describe('OwnExternalAccessTokensSection', () => {
     expect(screen.queryByRole('dialog', { name: 'Token erzeugt' })).not.toBeInTheDocument()
   })
 
-  it('erklärt im Leerzustand, warum keine Bibliothek wählbar ist, und nennt die Ansprechstelle', async () => {
+  // regression guard for #3955: without a library to name there is no token to create.
+  it('bietet ohne wählbare Bibliothek kein Anlegen an', async () => {
+    let answered = false
+    server.use(
+      http.get('*/api/v1/external-access/eligible-libraries', () => {
+        answered = true
+        return HttpResponse.json({ libraries: [] })
+      }),
+    )
+    render()
+
+    expect(await screen.findByText('Claude Code (Dienst-PC)')).toBeInTheDocument()
+    expect(answered).toBe(true)
+    expect(screen.queryByRole('button', { name: 'Token erzeugen' })).not.toBeInTheDocument()
+  })
+
+  it('erklärt im Leerzustand des Dialogs, warum keine Bibliothek wählbar ist, und nennt die Ansprechstelle', async () => {
     server.use(
       http.get('*/api/v1/external-access/eligible-libraries', () =>
         HttpResponse.json({ libraries: [] }),
       ),
     )
-    const user = userEvent.setup()
-    render()
+    renderWithProviders(
+      <CreateExternalAccessTokenDialog
+        tokenMaxLifetimeDays={90}
+        onClose={() => undefined}
+        onCreated={() => undefined}
+      />,
+    )
 
-    const dialog = await openCreateDialog(user)
-
+    const dialog = await screen.findByRole('dialog', { name: 'Token erzeugen' })
     expect(
       await within(dialog).findByText(/nicht für externe KI-Werkzeuge freigegeben/),
     ).toBeInTheDocument()

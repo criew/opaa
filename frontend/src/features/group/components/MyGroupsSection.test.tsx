@@ -137,6 +137,17 @@ describe('MyGroupsSection', () => {
     ).toBeInTheDocument()
   })
 
+  it('bietet das Anlegen an, wenn die eigenen Rechte nicht geladen werden konnten', async () => {
+    withGroups([], [])
+    mockGetMyCapabilities.mockRejectedValue(new Error('Netzwerkfehler'))
+
+    renderWithProviders(<MyGroupsSection />, { withRouter: true })
+
+    expect(
+      (await screen.findAllByRole('button', { name: 'Gruppe anlegen' })).length,
+    ).toBeGreaterThan(0)
+  })
+
   // One verb and one form row for adding a person (guideline 5.1, 5.2); P28: no disabled submit.
   it('fügt Mitglieder mit „Hinzufügen“ hinzu und meldet eine fehlende Auswahl am Suchfeld', async () => {
     withGroups([group], ['CREATE_INTERNAL_GROUP'])

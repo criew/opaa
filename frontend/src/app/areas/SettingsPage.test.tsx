@@ -212,10 +212,43 @@ describe('SettingsPage', () => {
       )
     }
 
-    function channel(enabled: boolean) {
+    const answered = new Set<string>()
+    const record = ({ request }: { request: Request }) => {
+      answered.add(new URL(request.url).pathname)
+    }
+    beforeEach(() => {
+      answered.clear()
+      server.events.on('response:mocked', record)
+    })
+    afterEach(() => {
+      server.events.removeListener('response:mocked', record)
+    })
+
+    /** Waits until every named endpoint has answered and React has taken the answers in. */
+    async function afterAnswers(...paths: string[]) {
+      await waitFor(() => expect(paths.filter((path) => !answered.has(path))).toEqual([]))
+      for (let tick = 0; tick < 5; tick++) await new Promise((resolve) => setTimeout(resolve, 0))
+    }
+
+    /** The channel and the libraries a new token may name: none while the channel is closed. */
+    function channel(enabled: boolean, eligible = enabled) {
       server.use(
         http.get('*/api/v1/external-access/settings', () =>
           HttpResponse.json({ enabled, tokenMaxLifetimeDays: 90 }),
+        ),
+        http.get('*/api/v1/external-access/eligible-libraries', () =>
+          HttpResponse.json({
+            libraries: eligible
+              ? [
+                  {
+                    id: 'library-1',
+                    name: 'Rechtsquellen',
+                    releaseExpiresAt: null,
+                    favorite: false,
+                  },
+                ]
+              : [],
+          }),
         ),
       )
     }
@@ -261,10 +294,7 @@ describe('SettingsPage', () => {
       )
     }
 
-    async function tabNames() {
-      // the conditional tabs settle once their answers are in
-      await waitFor(() => expect(screen.getByRole('tab', { name: 'Meine Daten' })).toBeVisible())
-      await new Promise((resolve) => setTimeout(resolve, 50))
+    function tabNames() {
       return screen.getAllByRole('tab').map((tab) => tab.textContent)
     }
 
@@ -273,7 +303,11 @@ describe('SettingsPage', () => {
       ownTokens(['REVOKED', 'EXPIRED'])
       renderTab('/settings')
 
-      expect(await tabNames()).not.toContain('Zugangstokens')
+      await afterAnswers(
+        '/api/v1/external-access/eligible-libraries',
+        '/api/v1/external-access/tokens',
+      )
+      expect(tabNames()).not.toContain('Zugangstokens')
     })
 
     it('leitet die Adresse der Zugangstokens dann zu „Allgemein“ um', async () => {
@@ -298,7 +332,19 @@ describe('SettingsPage', () => {
       expect(await screen.findByRole('tab', { name: 'Zugangstokens' })).toBeVisible()
     })
 
-    it('zeigt die Zugangstokens bei offenem Kanal auch ohne eigenes Token', async () => {
+    it('lässt die Zugangstokens bei offenem Kanal weg, wenn keine Bibliothek wählbar ist und kein gültiges Token besteht', async () => {
+      channel(true, false)
+      ownTokens(['EXPIRED'])
+      renderTab('/settings')
+
+      await afterAnswers(
+        '/api/v1/external-access/eligible-libraries',
+        '/api/v1/external-access/tokens',
+      )
+      expect(tabNames()).not.toContain('Zugangstokens')
+    })
+
+    it('zeigt die Zugangstokens bei offenem Kanal und wählbarer Bibliothek auch ohne eigenes Token', async () => {
       channel(true)
       ownTokens([])
       renderTab('/settings')
@@ -310,7 +356,8 @@ describe('SettingsPage', () => {
       connectedAccounts(false)
       renderTab('/settings')
 
-      expect(await tabNames()).not.toContain('Verbundene Konten')
+      await afterAnswers('/api/v1/me/connected-accounts')
+      expect(tabNames()).not.toContain('Verbundene Konten')
     })
 
     it('zeigt „Verbundene Konten“, sobald ein Zugang zum Verbinden freigegeben ist', async () => {
@@ -325,7 +372,10 @@ describe('SettingsPage', () => {
       mockTranscriptionVocabulary.value = ''
       try {
         renderTab('/settings')
-        await tabNames()
+        await afterAnswers(
+          '/api/v1/transcriptions/availability',
+          '/api/v1/me/transcription-vocabulary',
+        )
         expect(screen.queryByText('Spracheingabe')).not.toBeInTheDocument()
       } finally {
         mockTranscriptionAvailability.available = true

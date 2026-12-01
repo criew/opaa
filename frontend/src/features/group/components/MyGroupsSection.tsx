@@ -318,7 +318,8 @@ function StewardedGroupCard({ group }: { group: GroupListResponse }) {
 /**
  * „Meine Gruppen" (ADR-0036 Entscheidung 4): the internal groups the own account is responsible
  * for, with the way out „Verantwortung abgeben". Creating appears only once the right „Interne
- * Gruppen anlegen" is known to be held; without it the area offers no creation at all.
+ * Gruppen anlegen" is known to be held or its answer failed; without it the area offers no
+ * creation at all.
  */
 export default function MyGroupsSection() {
   const groups = useGroupStore((s) => s.groups)
@@ -326,11 +327,12 @@ export default function MyGroupsSection() {
   const error = useGroupStore((s) => s.error)
   const loadGroups = useGroupStore((s) => s.loadGroups)
   const currentUser = useAuthStore((s) => s.user)
-  const { capabilities } = useMyCapabilities()
+  const { capabilities, failed: capabilitiesFailed } = useMyCapabilities()
   const [createDialogOpen, setCreateDialogOpen] = useState(false)
   const [handoverOpen, setHandoverOpen] = useState(false)
 
-  const canCreate = capabilities?.includes('CREATE_INTERNAL_GROUP') ?? false
+  // a failed answer offers the creation; the backend then answers the attempt
+  const canCreate = capabilitiesFailed || (capabilities?.includes('CREATE_INTERNAL_GROUP') ?? false)
 
   useEffect(() => {
     void loadGroups('STEWARDED')

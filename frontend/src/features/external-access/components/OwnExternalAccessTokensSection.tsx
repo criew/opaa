@@ -11,6 +11,7 @@ import type {
 } from '@/shared/api/types'
 import {
   getExternalAccessChannelInfo,
+  listEligibleExternalAccessLibraries,
   listOwnExternalAccessTokens,
   revokeOwnExternalAccessToken,
 } from '../api/externalAccessApi'
@@ -76,24 +77,33 @@ function LibraryList({ libraries }: { libraries: ExternalAccessTokenLibraryRespo
 
 /**
  * The own access tokens: create, view once, revoke. „Zuletzt benutzt" appears only here and only
- * as a date. While the channel is closed only revoking is left, so nothing offers a new token.
+ * as a date. Without an open channel or a library to name only revoking is left, so nothing
+ * offers a new token.
  */
 export default function OwnExternalAccessTokensSection() {
   const [tokens, setTokens] = useState<OwnExternalAccessTokenResponse[] | null>(null)
   const [channelEnabled, setChannelEnabled] = useState<boolean | null>(null)
   const [maxLifetimeDays, setMaxLifetimeDays] = useState<number | null>(null)
+  const [eligibleCount, setEligibleCount] = useState<number | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [isCreating, setIsCreating] = useState(false)
   const [created, setCreated] = useState<CreatedExternalAccessTokenResponse | null>(null)
   const [afterProviderSignIn, setAfterProviderSignIn] = useState(false)
 
+  const canCreate = channelEnabled === true && eligibleCount !== null && eligibleCount > 0
+
   // State updates only in the promise's continuations (react-hooks/set-state-in-effect).
   const load = useCallback(
     () =>
-      Promise.all([getExternalAccessChannelInfo(), listOwnExternalAccessTokens()])
-        .then(([info, own]) => {
+      Promise.all([
+        getExternalAccessChannelInfo(),
+        listOwnExternalAccessTokens(),
+        listEligibleExternalAccessLibraries(),
+      ])
+        .then(([info, own, eligible]) => {
           setChannelEnabled(info.enabled)
           setMaxLifetimeDays(info.tokenMaxLifetimeDays)
+          setEligibleCount(eligible.length)
           setTokens(own)
           setError(null)
         })
@@ -144,14 +154,9 @@ export default function OwnExternalAccessTokensSection() {
             : 'Mit einem Zugangstoken erhält ein externes KI-Werkzeug Zugriff auf Wissensbibliotheken, die Sie mit ihm teilen.'
         }
       >
-        {/* A closed channel refuses every issuance, so there is nothing to create. */}
-        {channelEnabled !== false && (
-          <CreateButton
-            onClick={() => setIsCreating(true)}
-            disabled={maxLifetimeDays === null || channelEnabled !== true}
-          >
-            Token erzeugen
-          </CreateButton>
+        {/* Only with an open channel and a library to name is there a token to create. */}
+        {canCreate && (
+          <CreateButton onClick={() => setIsCreating(true)}>Token erzeugen</CreateButton>
         )}
 
         {error ? (
@@ -165,7 +170,7 @@ export default function OwnExternalAccessTokensSection() {
         ) : tokens.length === 0 ? (
           <EmptyState
             message={
-              channelEnabled === false
+              !canCreate
                 ? 'Noch keine Zugangstokens.'
                 : 'Noch keine Zugangstokens. „Token erzeugen“ legt eines an; die Auswahl der Bibliotheken treffen Sie dabei.'
             }
@@ -255,7 +260,7 @@ export default function OwnExternalAccessTokensSection() {
       </PageSection>
 
       {/* Mounted anew per operation, which resets the draft. */}
-      {isCreating && maxLifetimeDays !== null && channelEnabled === true && (
+      {isCreating && maxLifetimeDays !== null && canCreate && (
         <CreateExternalAccessTokenDialog
           tokenMaxLifetimeDays={maxLifetimeDays}
           afterProviderSignIn={afterProviderSignIn}

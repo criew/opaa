@@ -12,6 +12,7 @@ import { hostOf } from './sourceCore/common'
 import type { SourceTypeDescriptor } from '@/shared/api/types'
 import {
   PROFILES_FORBIDDEN_NOTICE,
+  useConnectedAccountsOffered,
   type ConnectionProfileOptionsState,
 } from '@/features/connection'
 import {
@@ -71,6 +72,8 @@ export default function ConnectionProfileSelect({
   error,
   idPrefix,
 }: ConnectionProfileSelectProps) {
+  // „Verbundene Konten“ exists only while the person has something to connect there.
+  const accountsOffered = useConnectedAccountsOffered()
   const options = state.options.filter((option) => option.id !== excludeProfileId)
   const ownOffered = offerOwnAddress && ownAddressAllowed(descriptor)
   const headingId = `${idPrefix}-connection-heading`
@@ -173,11 +176,18 @@ export default function ConnectionProfileSelect({
         selectable.length === 0 && (
           <Alert severity="info" sx={{ mt: 1.5 }} data-testid={`${idPrefix}-connection-none`}>
             Auf keinem weiteren Zugang für „{descriptor.displayName}“ haben Sie ein verbundenes
-            Konto. Konten verbinden Sie unter{' '}
-            <Link component={RouterLink} to={CONNECTED_ACCOUNTS_ROUTE}>
-              Verbundene Konten
-            </Link>
-            .
+            Konto.{' '}
+            {accountsOffered === false ? (
+              'Zugänge für verbundene Konten gibt die Systemverwaltung frei.'
+            ) : (
+              <>
+                Konten verbinden Sie unter{' '}
+                <Link component={RouterLink} to={CONNECTED_ACCOUNTS_ROUTE}>
+                  Verbundene Konten
+                </Link>
+                .
+              </>
+            )}
           </Alert>
         )
       ) : state.loaded && selectable.length === 0 ? (
