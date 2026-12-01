@@ -18,6 +18,7 @@ import { useAgentAvailability } from '@/shared/session/agentAvailability'
 import { SpaceListContext } from '@/features/asset'
 import { loadSpaceList } from './themeSeams'
 import PageLoading from './PageLoading'
+import ContextTip from './tour/ContextTip'
 import QuickTour from './tour/QuickTour'
 
 export default function AppShell() {
@@ -140,6 +141,7 @@ export default function AppShell() {
       <NotificationHost />
       <ConfirmHost />
       <QuickTour />
+      <ContextTip />
     </Box>
   )
 }

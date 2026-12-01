@@ -99,6 +99,7 @@ export default function QuickTourHint() {
           </Typography>
           <Typography id={TEXT_ID} variant="body1" sx={{ color: 'text.secondary' }}>
             Drei kurze Schritte zeigen, wo Sie arbeiten, wie Sie fragen und wo Ihre Chats stehen.
+            Den Rest erklärt opaa, wenn Sie es brauchen.
           </Typography>
           <Box aria-hidden sx={{ display: 'flex', gap: 0.75, mt: 2.5 }}>
             {Array.from({ length: TOUR_LENGTH }, (_, i) => (

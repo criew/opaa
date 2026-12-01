@@ -72,6 +72,9 @@ export interface ResolvedAuthConfig extends Omit<
 
 export type SystemRole = components['schemas']['SystemRole']
 
+/** A context tip of the interface, shown once at its element. */
+export type Tip = components['schemas']['Tip']
+
 export interface AuthUser {
   id: string
   email: string | null
@@ -88,6 +91,13 @@ export interface AuthUser {
    * backend, which means "no hint" - only an explicit `false` shows it.
    */
   quickTourHintDone?: boolean
+  /**
+   * Whether the person wants context tips. Absent from an older backend, which means "no tips" -
+   * only an explicit `true` shows them.
+   */
+  tipsEnabled?: boolean
+  /** The context tips the person has seen; a value this client does not know is ignored. */
+  seenTips?: Tip[]
 }
 
 export type UserInfoResponse = components['schemas']['UserInfoResponse']

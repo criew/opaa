@@ -5,6 +5,7 @@ import io.opaa.api.dto.UserInfoResponse;
 import io.opaa.auth.Caller;
 import io.opaa.auth.CurrentUser;
 import io.opaa.auth.QuickTourHint;
+import io.opaa.auth.Tips;
 import io.opaa.auth.UserProvisioningFilter;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -15,7 +16,8 @@ import org.springframework.web.bind.annotation.RestController;
  * request - the one caller load per request. The only read of its own is the creation reason of a
  * local account (ADR-0033, Entscheidung 11), which lives in {@code local_credentials} and not in
  * the snapshot; it is part of the person's own self-disclosure and the user settings show it. The
- * marker of the quick-tour hint is read here as well, whether or not the quick tour is switched on.
+ * marker of the quick-tour hint and the state of the context tips are read here as well, whether or
+ * not the quick tour is switched on.
  */
 @RestController
 @RequestMapping("/api/v1/auth")
@@ -23,10 +25,13 @@ public class UserInfoController {
 
   private final LocalAccountSelfDisclosure localAccounts;
   private final QuickTourHint quickTourHint;
+  private final Tips tips;
 
-  public UserInfoController(LocalAccountSelfDisclosure localAccounts, QuickTourHint quickTourHint) {
+  public UserInfoController(
+      LocalAccountSelfDisclosure localAccounts, QuickTourHint quickTourHint, Tips tips) {
     this.localAccounts = localAccounts;
     this.quickTourHint = quickTourHint;
+    this.tips = tips;
   }
 
   @GetMapping("/me")
@@ -34,6 +39,7 @@ public class UserInfoController {
     return UserInfoResponseMapper.toResponse(
         caller,
         localAccounts.createdReasonOf(caller.id()).orElse(null),
-        quickTourHint.isDone(caller.id()));
+        quickTourHint.isDone(caller.id()),
+        tips.stateOf(caller.id()));
   }
 }

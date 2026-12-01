@@ -26,6 +26,7 @@ import { DocumentPreviewDialogs } from '@/features/library'
 import { NO_KNOWLEDGE_ASSIGNED, NO_KNOWLEDGE_READABLE } from '@/features/space'
 import { useDocumentPreview } from '@/features/library'
 import { errorMessage } from '@/shared/utils/errorMessage'
+import { tipTrigger } from '@/shared/ui/a11y/tourAnchor'
 
 const ANSWER_TRUNCATED =
   'Die Antwort ist unvollständig: Das Modell hat seine maximale Antwortlänge erreicht. Die ' +
@@ -237,6 +238,7 @@ export default function MessageBubble({ message }: MessageBubbleProps) {
                 variant="body2"
                 sx={{ color: 'text.secondary', mt: 1 }}
                 data-testid="searched-libraries"
+                {...tipTrigger('answer-without-sources')}
               >
                 Durchsucht wurden: {message.searchedLibraries!.map((l) => l.name).join(', ')}
               </Typography>

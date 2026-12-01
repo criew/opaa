@@ -99,7 +99,7 @@ function recordRequests(): string[] {
 }
 
 const HINT_TEXT =
-  'Drei kurze Schritte zeigen, wo Sie arbeiten, wie Sie fragen und wo Ihre Chats stehen.'
+  'Drei kurze Schritte zeigen, wo Sie arbeiten, wie Sie fragen und wo Ihre Chats stehen. Den Rest erklärt opaa, wenn Sie es brauchen.'
 
 const input = () => screen.getByRole('textbox', { name: 'Nachricht eingeben', hidden: true })
 
@@ -331,7 +331,7 @@ describe('quick tour', () => {
       for (let i = 0; i < 2; i++) await user.keyboard('{ArrowRight}')
       const last = screen.getByRole('dialog', { name: 'Ihre Chats' })
       expect(last).toHaveAccessibleDescription(
-        'Mit dem Plus beginnen Sie ein neues Thema, darunter finden Sie frühere Chats wieder; die Lupe durchsucht alle. Ihre Chats sieht niemand außer Ihnen. Den Rundgang starten Sie jederzeit wieder über Ihr Profil.',
+        'Mit dem Plus beginnen Sie ein neues Thema, darunter finden Sie frühere Chats wieder; die Lupe durchsucht alle. Ihre Chats sieht niemand außer Ihnen. Rundgang und Tipps finden Sie jederzeit unter Profil → Einstellungen.',
       )
 
       await user.keyboard('{ArrowRight}')

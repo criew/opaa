@@ -46,6 +46,62 @@ paths:
         "204":
           description: The hint is done for the caller's account, now or before.
 
+  /api/v1/me/tips:
+    put:
+      operationId: setTipsEnabled
+      tags: [auth]
+      summary: Switches the context tips on or off for the caller's own account.
+      description: >
+        The switch "Tipps anzeigen" of the personal settings, and "Keine Tipps mehr" on a tip.
+        Idempotent; touches no other account and keeps the seen tips. Like the marker of the
+        quick-tour hint, setting it writes no audit entry, no metric and no log line about the
+        person. The route exists only while the quick tour is switched on
+        (opaa.features.quick-tour.enabled).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TipsSettingRequest"
+      responses:
+        "204":
+          description: The switch has the requested position.
+        "400":
+          $ref: "#/components/responses/ValidationError"
+
+  /api/v1/me/tips/seen:
+    put:
+      operationId: markTipSeen
+      tags: [auth]
+      summary: Marks one context tip as seen for the caller's own account.
+      description: >
+        Idempotent; the tip is not shown to the person again until resetSeenTips. Only the set of
+        seen tips is stored - no point in time, no counter, no order - and setting it writes no
+        audit entry, no metric and no log line about the person. The route exists only while the
+        quick tour is switched on (opaa.features.quick-tour.enabled).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TipSeenRequest"
+      responses:
+        "204":
+          description: The tip counts as seen for the caller's account, now or before.
+        "400":
+          $ref: "#/components/responses/ValidationError"
+    delete:
+      operationId: resetSeenTips
+      tags: [auth]
+      summary: Forgets every seen context tip of the caller's own account ("Tipps zurücksetzen").
+      description: >
+        Afterwards every tip appears again, once each. Leaves the switch of setTipsEnabled alone.
+        Writes no audit entry, no metric and no log line about the person. The route exists only
+        while the quick tour is switched on (opaa.features.quick-tour.enabled).
+      responses:
+        "204":
+          description: No tip counts as seen any more.
+
   /api/v1/auth/local/login:
     post:
       operationId: localLogin
@@ -566,9 +622,11 @@ components:
         quickTour:
           type: boolean
           description: >
-            The quick tour for new users (opaa.features.quick-tour.enabled): the "Neu hier?" hint
-            in the empty chat and the entry in the profile menu. Switched off, neither appears and
-            markQuickTourHintDone does not exist; the stored quickTourHintDone values are kept.
+            The quick tour for new users and the context tips (opaa.features.quick-tour.enabled):
+            the "Neu hier?" hint in the empty chat, the entry in the profile menu, the tips and the
+            section "Hilfe beim Einstieg" of the personal settings. Switched off, none of them
+            appears and markQuickTourHintDone, setTipsEnabled, markTipSeen and resetSeenTips do not
+            exist; the stored values are kept.
 
     LocalAccountsConfig:
       type: object
@@ -879,3 +937,44 @@ components:
             administration view. Delivered whether or not the quick tour is switched on; a client
             shows the hint only while FeaturesConfig.quickTour is true and this field is present
             and false - an older backend without the field means no hint.
+        tipsEnabled:
+          type: boolean
+          description: >
+            Whether the person wants context tips (setTipsEnabled); true for every account until
+            switched off. Part of the person's own self-disclosure and shown in no administration
+            view. A client shows tips only while FeaturesConfig.quickTour is true and this field is
+            present and true - an older backend without the field means no tips.
+        seenTips:
+          type: array
+          description: >
+            The context tips the person has seen (markTipSeen), without order or point in time;
+            empty until the first one and after resetSeenTips. A value this client does not know is
+            ignored.
+          items:
+            $ref: "#/components/schemas/Tip"
+
+    Tip:
+      type: string
+      description: >
+        A context tip, shown once at its element when it becomes relevant. CHECK_SOURCES: the
+        footnote marks of the first finished answer with sources. NARROW_SEARCH: "@Space-Wissen"
+        and the filter after the first answer without sources. PROMPTS: the "/" of the question
+        field in the first chat of a space with prompts. NOTIFICATIONS: the bell at the first
+        unread notification. CATALOG: the catalog on the first visit. ADMINISTRATION: the
+        administration on the first visit (system administration only).
+      enum: [CHECK_SOURCES, NARROW_SEARCH, PROMPTS, NOTIFICATIONS, CATALOG, ADMINISTRATION]
+
+    TipSeenRequest:
+      type: object
+      required: [tip]
+      properties:
+        tip:
+          $ref: "#/components/schemas/Tip"
+
+    TipsSettingRequest:
+      type: object
+      required: [enabled]
+      properties:
+        enabled:
+          type: boolean
+          description: true shows context tips, false shows none until switched on again.

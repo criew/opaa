@@ -204,6 +204,7 @@ val typeMappingsConfig = mapOf(
     "ConnectionLogOwnerKind" to "ConnectionLogOwnerKind",
     "ConnectedAccountState" to "ConnectedAccountState",
     "ConnectionAuthorizationPurpose" to "ConnectionAuthorizationPurpose",
+    "Tip" to "Tip",
 )
 
 tasks.withType<Test> {
@@ -340,6 +341,7 @@ tasks.named<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("openAp
         "ConnectionLogOwnerKind" to "io.opaa.api.types.ConnectionLogOwnerKind",
         "ConnectedAccountState" to "io.opaa.api.types.ConnectedAccountState",
         "ConnectionAuthorizationPurpose" to "io.opaa.api.types.ConnectionAuthorizationPurpose",
+        "Tip" to "io.opaa.api.types.Tip",
     ))
 }
 
