@@ -555,7 +555,7 @@ function showSection(block: HTMLElement) {
 /** A spreadsheet passage as its table, any other as the indexed text. */
 function PassageContent({ passage }: { passage: DocumentTextPassage }) {
   const table = useMemo(() => passageTable(passage.text, passage.location), [passage])
-  return table ? <PassageTableView table={table} /> : passage.text
+  return table ? <PassageTableView table={table} location={passage.location ?? ''} /> : passage.text
 }
 
 /** Outline level 1 is the dialog's h3, below the h2 title; deeper levels follow, up to h6. */

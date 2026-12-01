@@ -29,6 +29,16 @@ describe('passageTable', () => {
     ])
   })
 
+  // The index strips the passage's trailing whitespace, so a last row ending in empty cells ends
+  // in " |" or " |  |" rather than in a full separator.
+  it('keeps the empty last cells of the last row, which the index strips to a bare " |"', () => {
+    const text = 'Blatt: A · Tabelle: A\n\nPosten | Satz | Betrag\nZuschuss | 50 % |\nGesamt |  |'
+    expect(passageTable(text, 'Blatt A · Zeilen 2–3')?.rows).toEqual([
+      ['Zuschuss', '50 %', ''],
+      ['Gesamt', '', ''],
+    ])
+  })
+
   it('names a table whose title rows differ from its sheet', () => {
     const text =
       'Blatt: Haushalt · Tabelle: Haushalt 2026 – Stand: 01.03.\n\nKonto | Betrag\n4711 | 10'

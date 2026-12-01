@@ -244,7 +244,10 @@ describe('DocumentTextVersionDialog', () => {
   it('shows the rows of a workbook as a table and marks the cited rows as a whole', async () => {
     const sheet = (chunkIndex: number, name: string, rows: string[], rowFrom: number) => ({
       chunkIndex,
-      text: [`Blatt: ${name} · Tabelle: ${name}`, '', 'Position | Summe', ...rows].join('\n'),
+      // trimmed at the end like the index does
+      text: [`Blatt: ${name} · Tabelle: ${name}`, '', 'Position | Summe', ...rows]
+        .join('\n')
+        .trimEnd(),
       location: `Blatt ${name} · Zeilen ${rowFrom}–${rowFrom + rows.length - 1}`,
       anchor: { sheet: name, rowFrom, rowTo: rowFrom + rows.length - 1 },
     })
@@ -257,7 +260,7 @@ describe('DocumentTextVersionDialog', () => {
           lastChunkIndex: 1,
           passages: [
             sheet(0, 'Berechnung', ['Fassade | 12.400,00', 'Leuchten | 1.080,00'], 2),
-            sheet(1, 'Annahmen', ['Puffer | 5 %'], 2),
+            sheet(1, 'Annahmen', ['Puffer | 5 %', 'Reserve | '], 2),
           ],
           sections: [
             { chunkIndex: 0, label: 'Berechnung', level: 1 },
@@ -289,6 +292,12 @@ describe('DocumentTextVersionDialog', () => {
         .map((th) => th.textContent),
     ).toEqual(['Position', 'Summe'])
     expect(within(table).getByRole('row', { name: 'Puffer 5 %' })).toBeInTheDocument()
+    const reserve = within(table).getByRole('row', { name: 'Reserve' })
+    expect(
+      within(reserve)
+        .getAllByRole('cell')
+        .map((td) => td.textContent),
+    ).toEqual(['Reserve', ''])
     expect(cited).not.toHaveTextContent('|')
     expect(cited).not.toHaveTextContent('Blatt:')
     await waitFor(() => expect(cited).toHaveFocus())

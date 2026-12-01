@@ -619,7 +619,8 @@ function sheetPassage(chunkIndex: number, sheet: string, header: string, rows: s
   const rowTo = rowFrom + rows.length - 1
   return {
     chunkIndex,
-    text: [`Blatt: ${sheet} · Tabelle: ${sheet}`, '', header, ...rows].join('\n'),
+    // trimmed at the end like every passage of the index: a last empty cell leaves a bare " |"
+    text: [`Blatt: ${sheet} · Tabelle: ${sheet}`, '', header, ...rows].join('\n').trimEnd(),
     location: `Blatt ${sheet} · Zeilen ${rowFrom}–${rowTo}`,
     anchor: { sheet, rowFrom, rowTo, quoteStart: quoteStart(rows[0]) },
   }
@@ -638,6 +639,7 @@ const BERECHNUNG_XLSX_PASSAGES = [
     'Förderfähige Kosten |  | 16.410,00',
     'Zuschuss | 50 % | 8.205,00',
     'Eigenanteil |  | 8.205,00',
+    'Bewilligt am | 15.02.2026 | ',
   ]),
 ]
 

@@ -32,7 +32,8 @@ export function passageTable(
   const body = lines.slice(2).filter((line) => line.trim() !== '')
   if (body.length === 0) return null
 
-  const cells = body.map((line) => line.split(CELL_SEPARATOR))
+  // the index strips trailing whitespace, so a row ending in empty cells ends in a bare " |"
+  const cells = body.map((line) => (line.endsWith(' |') ? `${line} ` : line).split(CELL_SEPARATOR))
   const width = Math.max(...cells.map((row) => row.length))
   const padded = cells.map((row) => [...row, ...Array<string>(width - row.length).fill('')])
   const headerOnly = location.includes('Kopfzeile')
