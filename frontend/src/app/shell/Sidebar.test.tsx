@@ -7,6 +7,7 @@ import { ThemeProvider } from '@mui/material/styles'
 import CssBaseline from '@mui/material/CssBaseline'
 import { createAppTheme } from '@/shared/theme/theme'
 import { http, HttpResponse } from 'msw'
+import Drawer from '@mui/material/Drawer'
 import Sidebar from './Sidebar'
 import { server } from '@/test/server'
 import { useAuthStore } from '@/shared/session/authStore'
@@ -403,6 +404,31 @@ describe('Sidebar', () => {
     await waitFor(() =>
       expect(
         screen.getByRole('button', { name: 'Weitere Aktionen für „Entwicklung“' }),
+      ).toHaveFocus(),
+    )
+  })
+
+  // Escape in the name field cancels only the rename; the temporary drawer around the column
+  // must neither close nor take the focus with it.
+  it('keeps the drawer open when Escape cancels renaming the active space', async () => {
+    const user = userEvent.setup()
+    const onClose = vi.fn()
+    renderSidebarAtRoute(
+      '/spaces/space-engineering',
+      <Drawer open onClose={onClose}>
+        <Sidebar />
+      </Drawer>,
+    )
+
+    await user.click(screen.getByRole('button', { name: 'Weitere Aktionen für „Engineering“' }))
+    await user.click(screen.getByRole('menuitem', { name: 'Umbenennen' }))
+    await user.type(screen.getByRole('textbox', { name: 'Name des Space' }), 'xyz{Escape}')
+
+    expect(onClose).not.toHaveBeenCalled()
+    expect(screen.queryByRole('textbox', { name: 'Name des Space' })).not.toBeInTheDocument()
+    await waitFor(() =>
+      expect(
+        screen.getByRole('button', { name: 'Weitere Aktionen für „Engineering“' }),
       ).toHaveFocus(),
     )
   })

@@ -1,11 +1,12 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { http, HttpResponse } from 'msw'
 import { renderWithProviders } from '@/test/test-utils'
 import { server } from '@/test/server'
 import { useUiStore } from '@/shared/stores/uiStore'
 import type { SpaceListResponse } from '@/shared/api/types'
+import Drawer from '@mui/material/Drawer'
 import SidebarSpaceList from './SidebarSpaceList'
 import { Route, Routes, useLocation } from 'react-router'
 import { SPACE_SEARCH_HANDOVER } from '@/features/space'
@@ -193,6 +194,24 @@ describe('SidebarSpaceList', () => {
     await waitFor(() =>
       expect(screen.getByRole('button', { name: 'Weitere Aktionen für „Zeta“' })).toHaveFocus(),
     )
+  })
+
+  it('keeps a surrounding drawer open when Escape cancels the renaming', async () => {
+    const user = userEvent.setup()
+    const onClose = vi.fn()
+    renderWithProviders(
+      <Drawer open onClose={onClose}>
+        <SidebarSpaceList spaces={SPACES} activeSpaceId="space-personal" isLoading={false} />
+      </Drawer>,
+      { withRouter: true },
+    )
+
+    await user.click(screen.getByRole('button', { name: 'Weitere Aktionen für „Zeta“' }))
+    await user.click(screen.getByRole('menuitem', { name: 'Umbenennen' }))
+    await user.type(screen.getByRole('textbox', { name: 'Name des Space' }), 'xyz{Escape}')
+
+    expect(onClose).not.toHaveBeenCalled()
+    expect(screen.getByRole('button', { name: 'Weitere Aktionen für „Zeta“' })).toHaveFocus()
   })
 
   it('discards the renaming with Escape and saves nothing for an empty name', async () => {

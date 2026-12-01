@@ -4,6 +4,7 @@ import { http, HttpResponse } from 'msw'
 import { afterEach, describe, expect, it, vi, beforeEach } from 'vitest'
 import { answerConfirm, renderWithProviders } from '@/test/test-utils'
 import { server } from '@/test/server'
+import Drawer from '@mui/material/Drawer'
 import ChatList from './ChatList'
 import type { ChatSummary } from '@/shared/api/types'
 import { useChatListStore } from '../stores/chatListStore'
@@ -161,6 +162,30 @@ describe('ChatList', () => {
 
     const actions = await screen.findByLabelText('Weitere Aktionen für „Architektur des Projekts“')
     await waitFor(() => expect(actions).toHaveFocus())
+  })
+
+  // regression guard: Escape in the title field cancels only the rename - inside the mobile drawer
+  // it must not reach the drawer, which would close and take the focus with it.
+  it('keeps the drawer open when Escape cancels a rename inside it', async () => {
+    const user = userEvent.setup()
+    const onClose = vi.fn()
+    renderWithProviders(
+      <Drawer open onClose={onClose}>
+        <ChatList spaceId="space-personal" />
+      </Drawer>,
+    )
+    await screen.findByText('Architektur des Projekts')
+
+    await user.click(screen.getByLabelText('Weitere Aktionen für „Architektur des Projekts“'))
+    await user.click(screen.getByRole('menuitem', { name: 'Umbenennen' }))
+    await user.type(screen.getByLabelText('Chat-Titel'), 'xyz{Escape}')
+
+    expect(onClose).not.toHaveBeenCalled()
+    await waitFor(() =>
+      expect(
+        screen.getByLabelText('Weitere Aktionen für „Architektur des Projekts“'),
+      ).toHaveFocus(),
+    )
   })
 
   // regression guard for #959: same for the Enter commit - the button re-mounts under the
