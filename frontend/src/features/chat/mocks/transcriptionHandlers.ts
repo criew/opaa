@@ -7,13 +7,19 @@ export const MOCK_TRANSCRIPT = 'Welche Unterlagen brauche ich für einen Bauantr
 /** The mocked person's own vocabulary list. */
 export const mockTranscriptionVocabulary = { value: '' }
 
+/** Whether the mocked transcription role is usable. */
+export const mockTranscriptionAvailability = { available: true }
+
 export const transcriptionHandlers = [
   // Like the backend (ADR-0044): with the feature switched off the routes do not exist.
   http.get('/api/v1/transcriptions/availability', () => {
     if (mockAuthConfig.features?.speechInput === false) {
       return new HttpResponse(null, { status: 404 })
     }
-    return HttpResponse.json({ available: true, realtimeAvailable: false })
+    return HttpResponse.json({
+      available: mockTranscriptionAvailability.available,
+      realtimeAvailable: false,
+    })
   }),
   http.post('/api/v1/transcriptions', () => {
     if (mockAuthConfig.features?.speechInput === false) {

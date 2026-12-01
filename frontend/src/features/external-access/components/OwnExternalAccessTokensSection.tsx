@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from 'react'
-import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import Stack from '@mui/material/Stack'
 import Tooltip from '@mui/material/Tooltip'
@@ -27,7 +26,7 @@ import AdminList, { ListText } from '@/shared/ui/list/AdminList'
 import CreateExternalAccessTokenDialog from './CreateExternalAccessTokenDialog'
 import ExternalAccessTokenValueDialog from './ExternalAccessTokenValueDialog'
 import {
-  CHANNEL_OFF_HINT,
+  CHANNEL_CLOSED_DESCRIPTION,
   REVOKE_CONSEQUENCE,
   SUSPENDED_LIBRARY_HINT,
   TOKEN_STATUS_LABEL,
@@ -77,7 +76,7 @@ function LibraryList({ libraries }: { libraries: ExternalAccessTokenLibraryRespo
 
 /**
  * The own access tokens: create, view once, revoke. „Zuletzt benutzt" appears only here and only
- * as a date. The management stays usable while the channel is closed.
+ * as a date. While the channel is closed only revoking is left, so nothing offers a new token.
  */
 export default function OwnExternalAccessTokensSection() {
   const [tokens, setTokens] = useState<OwnExternalAccessTokenResponse[] | null>(null)
@@ -139,20 +138,20 @@ export default function OwnExternalAccessTokensSection() {
     <>
       <PageSection
         title="Zugangstokens"
-        description="Mit einem Zugangstoken erhält ein externes KI-Werkzeug Zugriff auf Wissensbibliotheken, die Sie mit ihm teilen."
+        description={
+          channelEnabled === false
+            ? CHANNEL_CLOSED_DESCRIPTION
+            : 'Mit einem Zugangstoken erhält ein externes KI-Werkzeug Zugriff auf Wissensbibliotheken, die Sie mit ihm teilen.'
+        }
       >
-        {/* With a closed channel every issuance is refused. */}
-        <CreateButton
-          onClick={() => setIsCreating(true)}
-          disabled={maxLifetimeDays === null || channelEnabled !== true}
-          disabledReason={channelEnabled === false ? CHANNEL_OFF_HINT : undefined}
-        >
-          Token erzeugen
-        </CreateButton>
-        {channelEnabled === false && (
-          <Alert severity="warning" sx={{ mb: 2 }}>
-            {CHANNEL_OFF_HINT}
-          </Alert>
+        {/* A closed channel refuses every issuance, so there is nothing to create. */}
+        {channelEnabled !== false && (
+          <CreateButton
+            onClick={() => setIsCreating(true)}
+            disabled={maxLifetimeDays === null || channelEnabled !== true}
+          >
+            Token erzeugen
+          </CreateButton>
         )}
 
         {error ? (
@@ -164,7 +163,13 @@ export default function OwnExternalAccessTokensSection() {
         ) : tokens === null ? (
           <LoadingState />
         ) : tokens.length === 0 ? (
-          <EmptyState message="Noch keine Zugangstokens. „Token erzeugen“ legt eines an; die Auswahl der Bibliotheken treffen Sie dabei." />
+          <EmptyState
+            message={
+              channelEnabled === false
+                ? 'Noch keine Zugangstokens.'
+                : 'Noch keine Zugangstokens. „Token erzeugen“ legt eines an; die Auswahl der Bibliotheken treffen Sie dabei.'
+            }
+          />
         ) : (
           <AdminList
             label="Zugangstokens"

@@ -6,7 +6,7 @@
 **Wer:** *Verantwortliche* der Gruppe und die Systemverwaltung; anlegen nur mit Anlegerecht
 {: .kopf }
 
-1. „Einstellungen“, „Meine Gruppen“, „Gruppe anlegen“.
+1. „Einstellungen“, „Meine Gruppen“, „Gruppe anlegen“. Ohne Anlegerecht fehlt die Schaltfläche.
 2. Name eintragen und **„Zur Verwendung freigegeben“** ankreuzen; erst dann finden andere die
    Gruppe. Den Haken entfernen nimmt sie nur aus der Auswahl, bestehende Rechte bleiben.
 3. Mitglieder über „Person suchen“ aufnehmen. Sie selbst sind verantwortlich, aber nicht

@@ -66,17 +66,17 @@ describe('OwnExternalAccessTokensSection', () => {
     expect(await screen.findByText(/Läuft in \d+ Tagen ab/)).toBeInTheDocument()
   })
 
-  it('sagt bei geschlossenem Kanal, dass die Tokens nicht wirken, und sperrt das Anlegen', async () => {
+  // regression guard for #3955: a closed channel offers nothing to create; only revoking the existing tokens is left.
+  it('bietet bei geschlossenem Kanal kein Anlegen an und lässt das Widerrufen stehen', async () => {
     setMockExternalAccessSettings({ ...mockExternalAccessSettings, enabled: false })
     render()
 
     expect(
-      await screen.findByText(/Externe KI-Werkzeuge sind für diese Installation ausgeschaltet/),
+      await screen.findByText(/Externe KI-Werkzeuge sind derzeit nicht zugelassen/),
     ).toBeInTheDocument()
     expect(screen.getAllByText('wirkt derzeit nicht').length).toBeGreaterThan(0)
-    // With a closed channel the issuance rejects every request - so the button
-    // would lead to a refusal. Revoking stays possible.
-    expect(screen.getByRole('button', { name: 'Token erzeugen' })).toBeDisabled()
+    expect(screen.queryByRole('button', { name: 'Token erzeugen' })).not.toBeInTheDocument()
+    expect(screen.queryByText(/ausgeschaltet/)).not.toBeInTheDocument()
     expect(
       screen.getByRole('button', { name: 'Weitere Aktionen für „Claude Code (Dienst-PC)“' }),
     ).toBeEnabled()

@@ -6,24 +6,23 @@ import { apiFieldErrors } from '@/shared/api/apiErrorDetails'
 import { notify } from '@/shared/stores/notificationStore'
 import SectionHead from '@/shared/ui/SectionHead'
 import SettingsForm from '@/shared/ui/settings/SettingsForm'
-import { useFeatureEnabled } from '@/shared/session/useFeatureEnabled'
 import { isVocabularyTooLong } from '@/shared/ui/transcription/transcriptionSettings'
 import VocabularyField from '@/shared/ui/transcription/VocabularyField'
 import {
   getMyTranscriptionVocabulary,
   updateMyTranscriptionVocabulary,
 } from '../api/transcriptionApi'
+import { useVocabularyOffered } from '../hooks/useVocabularyOffered'
 import { fontSize } from '@/shared/theme/tokens'
 import { errorMessage } from '@/shared/utils/errorMessage'
 
 /**
- * The person's own vocabulary list for dictation, in „Ihre Einstellungen“. Shown whenever the
- * operation offers speech input, also while the endpoint is down, so the person can always see and
- * clear the list; it is hers alone and goes with every dictation after the installation's list.
+ * The person's own vocabulary list for dictation, in „Ihre Einstellungen“. Shown while dictation
+ * is usable, and beyond that only while the person still has a list to see and clear; it is hers
+ * alone and goes with every dictation after the installation's list.
  */
 export default function TranscriptionVocabularySection() {
-  const featureEnabled = useFeatureEnabled('speechInput')
-  if (!featureEnabled) return null
+  if (useVocabularyOffered() !== true) return null
   return <VocabularyForm />
 }
 

@@ -141,7 +141,7 @@ test.describe.serial('Externe KI-Werkzeuge', () => {
     }
   })
 
-  test('1. Bei geschlossenem Kanal gibt es den Dienst nicht und kein Token lässt sich anlegen', async ({
+  test('1. Bei geschlossenem Kanal gibt es weder den Dienst noch den Bereich „Zugangstokens“', async ({
     authenticatedPage: adminPage,
     formatPipelinesPage: personPage,
   }) => {
@@ -157,13 +157,11 @@ test.describe.serial('Externe KI-Werkzeuge', () => {
     expect((await mcpRequest(anonymous, 'tools/list')).status()).toBe(404)
     await anonymous.dispose()
 
-    await gotoOwnTokens(personPage)
-    await expect(personPage.getByRole('button', { name: 'Token erzeugen' })).toBeDisabled()
-    await expect(
-      personPage.getByText('Externe KI-Werkzeuge sind für diese Installation ausgeschaltet.', {
-        exact: false,
-      }),
-    ).toBeVisible()
+    // Ohne gültiges Token bleibt nichts zu tun: Den Bereich gibt es nicht, die Adresse führt zu
+    // „Allgemein“.
+    await personPage.goto('/settings/tokens')
+    await expect(personPage.getByRole('tab', { name: 'Allgemein', selected: true })).toBeVisible()
+    await expect(personPage.getByRole('tab', { name: 'Zugangstokens' })).toHaveCount(0)
   })
 
   test('2. Kanal einschalten, Bibliotheken anlegen, A und C freigeben', async ({

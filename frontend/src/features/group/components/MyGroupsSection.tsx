@@ -31,7 +31,6 @@ import { confirmAction } from '@/shared/stores/confirmStore'
 import { useAuthStore } from '@/shared/session/authStore'
 import { useGroupStore } from '../stores/groupStore'
 import { useMyCapabilities } from '@/shared/session/useMyCapabilities'
-import { capabilityMissingMessage } from '@/shared/utils/labels'
 import EmptyState from '@/shared/ui/states/EmptyState'
 import LoadError from '@/shared/ui/states/LoadError'
 import LoadingState from '@/shared/ui/states/LoadingState'
@@ -318,8 +317,8 @@ function StewardedGroupCard({ group }: { group: GroupListResponse }) {
 
 /**
  * „Meine Gruppen" (ADR-0036 Entscheidung 4): the internal groups the own account is responsible
- * for, with the way out „Verantwortung abgeben". Without the right „Interne Gruppen anlegen" the
- * page explains that instead of hiding the button.
+ * for, with the way out „Verantwortung abgeben". Creating appears only once the right „Interne
+ * Gruppen anlegen" is known to be held; without it the area offers no creation at all.
  */
 export default function MyGroupsSection() {
   const groups = useGroupStore((s) => s.groups)
@@ -327,11 +326,11 @@ export default function MyGroupsSection() {
   const error = useGroupStore((s) => s.error)
   const loadGroups = useGroupStore((s) => s.loadGroups)
   const currentUser = useAuthStore((s) => s.user)
-  const { isMissing } = useMyCapabilities()
+  const { capabilities } = useMyCapabilities()
   const [createDialogOpen, setCreateDialogOpen] = useState(false)
   const [handoverOpen, setHandoverOpen] = useState(false)
 
-  const missingCapability = isMissing('CREATE_INTERNAL_GROUP')
+  const canCreate = capabilities?.includes('CREATE_INTERNAL_GROUP') ?? false
 
   useEffect(() => {
     void loadGroups('STEWARDED')
@@ -339,9 +338,9 @@ export default function MyGroupsSection() {
 
   return (
     <Box>
-      <CreateButton disabled={missingCapability} onClick={() => setCreateDialogOpen(true)}>
-        Gruppe anlegen
-      </CreateButton>
+      {canCreate && (
+        <CreateButton onClick={() => setCreateDialogOpen(true)}>Gruppe anlegen</CreateButton>
+      )}
       <Stack spacing={1.5} sx={{ alignItems: 'flex-start', mb: 2 }}>
         <Typography
           sx={{ fontSize: fontSize.text, color: 'text.secondary', maxWidth: readingWidth }}
@@ -354,12 +353,6 @@ export default function MyGroupsSection() {
           Verantwortung und Eigentum abgeben
         </Button>
       </Stack>
-
-      {missingCapability && (
-        <Alert severity="info" sx={{ mb: 2 }}>
-          {capabilityMissingMessage('CREATE_INTERNAL_GROUP')}
-        </Alert>
-      )}
 
       {error && (isLoading || groups.length > 0) && (
         <Alert severity="error" sx={{ mb: 2 }}>
@@ -379,11 +372,11 @@ export default function MyGroupsSection() {
         <EmptyState
           message="Noch keine Gruppen in Ihrer Verantwortung."
           action={
-            missingCapability ? undefined : (
+            canCreate ? (
               <CreateButton placement="empty" onClick={() => setCreateDialogOpen(true)}>
                 Gruppe anlegen
               </CreateButton>
-            )
+            ) : undefined
           }
         />
       ) : (

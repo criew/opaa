@@ -1,5 +1,6 @@
-import { screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { http, HttpResponse } from 'msw'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { Route, Routes } from 'react-router'
 import { renderWithProviders } from '@/test/test-utils'
@@ -9,6 +10,11 @@ import { useAuthStore } from '@/shared/session/authStore'
 import { useUiStore } from '@/shared/stores/uiStore'
 import { OPAA_BRANDING, useBrandingStore } from '@/shared/branding/brandingStore'
 import { mockLocalAccount } from '@/shared/mocks/authFixtures'
+import { server } from '@/test/server'
+import {
+  mockTranscriptionAvailability,
+  mockTranscriptionVocabulary,
+} from '@/features/chat/mocks/transcriptionHandlers'
 
 function renderPage() {
   return renderWithProviders(<SettingsPage />, { withRouter: true, initialRoute: '/settings' })
@@ -192,6 +198,139 @@ describe('SettingsPage', () => {
       ),
     ).toBeInTheDocument()
     expect(await screen.findByRole('button', { name: 'Daten herunterladen' })).toBeInTheDocument()
+  })
+
+  // regression guard for #3955: what the installation or the person's rights do not offer is not shown at all.
+  describe('nur, was die Installation und die Rechte erlauben', () => {
+    function renderTab(route: string) {
+      return renderWithProviders(
+        <Routes>
+          <Route path="/settings" element={<SettingsPage />} />
+          <Route path="/settings/:tab" element={<SettingsPage />} />
+        </Routes>,
+        { withRouter: true, initialRoute: route },
+      )
+    }
+
+    function channel(enabled: boolean) {
+      server.use(
+        http.get('*/api/v1/external-access/settings', () =>
+          HttpResponse.json({ enabled, tokenMaxLifetimeDays: 90 }),
+        ),
+      )
+    }
+
+    function ownTokens(statuses: string[]) {
+      server.use(
+        http.get('*/api/v1/external-access/tokens', () =>
+          HttpResponse.json({
+            tokens: statuses.map((status, index) => ({
+              id: `token-${index}`,
+              name: `Token ${index}`,
+              prefix: `opaa_pat_${index}`,
+              libraries: [],
+              createdAt: '2026-11-01T08:00:00Z',
+              expiresAt: '2027-01-01T08:00:00Z',
+              lastUsedOn: null,
+              status,
+            })),
+          }),
+        ),
+      )
+    }
+
+    function connectedAccounts(connectable: boolean) {
+      server.use(
+        http.get('*/api/v1/me/connected-accounts', () =>
+          HttpResponse.json({
+            accounts: [],
+            connectable: connectable
+              ? [
+                  {
+                    profileId: 'connection-profile-opendesk',
+                    name: 'Zugang openDesk',
+                    sourceType: 'NEXTCLOUD',
+                    authMethod: 'PERSONAL_SECRET',
+                    secretForm: 'TOKEN',
+                  },
+                ]
+              : [],
+            missingAccess: { responsible: 'Systemverwaltung', text: 'Fragen Sie nach.' },
+          }),
+        ),
+      )
+    }
+
+    async function tabNames() {
+      // the conditional tabs settle once their answers are in
+      await waitFor(() => expect(screen.getByRole('tab', { name: 'Meine Daten' })).toBeVisible())
+      await new Promise((resolve) => setTimeout(resolve, 50))
+      return screen.getAllByRole('tab').map((tab) => tab.textContent)
+    }
+
+    it('lässt die Zugangstokens weg, solange der Kanal zu ist und kein gültiges Token besteht', async () => {
+      channel(false)
+      ownTokens(['REVOKED', 'EXPIRED'])
+      renderTab('/settings')
+
+      expect(await tabNames()).not.toContain('Zugangstokens')
+    })
+
+    it('leitet die Adresse der Zugangstokens dann zu „Allgemein“ um', async () => {
+      channel(false)
+      ownTokens([])
+      renderTab('/settings/tokens')
+
+      await waitFor(() =>
+        expect(screen.getByRole('tab', { name: 'Allgemein' })).toHaveAttribute(
+          'aria-selected',
+          'true',
+        ),
+      )
+      expect(screen.queryByRole('tab', { name: 'Zugangstokens' })).not.toBeInTheDocument()
+    })
+
+    it('zeigt die Zugangstokens bei geschlossenem Kanal, solange ein gültiges Token zu widerrufen ist', async () => {
+      channel(false)
+      ownTokens(['ACTIVE'])
+      renderTab('/settings')
+
+      expect(await screen.findByRole('tab', { name: 'Zugangstokens' })).toBeVisible()
+    })
+
+    it('zeigt die Zugangstokens bei offenem Kanal auch ohne eigenes Token', async () => {
+      channel(true)
+      ownTokens([])
+      renderTab('/settings')
+
+      expect(await screen.findByRole('tab', { name: 'Zugangstokens' })).toBeVisible()
+    })
+
+    it('lässt „Verbundene Konten“ weg, wenn nichts verbunden ist und kein Zugang freigegeben', async () => {
+      connectedAccounts(false)
+      renderTab('/settings')
+
+      expect(await tabNames()).not.toContain('Verbundene Konten')
+    })
+
+    it('zeigt „Verbundene Konten“, sobald ein Zugang zum Verbinden freigegeben ist', async () => {
+      connectedAccounts(true)
+      renderTab('/settings')
+
+      expect(await screen.findByRole('tab', { name: 'Verbundene Konten' })).toBeVisible()
+    })
+
+    it('lässt die Spracheingabe weg, solange das Diktat nicht nutzbar ist und keine Liste besteht', async () => {
+      mockTranscriptionAvailability.available = false
+      mockTranscriptionVocabulary.value = ''
+      try {
+        renderTab('/settings')
+        await tabNames()
+        expect(screen.queryByText('Spracheingabe')).not.toBeInTheDocument()
+      } finally {
+        mockTranscriptionAvailability.available = true
+      }
+    })
   })
 
   describe('ohne externe KI-Werkzeuge (Feature-Flag aus)', () => {

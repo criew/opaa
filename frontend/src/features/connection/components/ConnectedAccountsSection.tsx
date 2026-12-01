@@ -293,13 +293,6 @@ export default function ConnectedAccountsSection() {
   const [disconnecting, setDisconnecting] = useState<string | null>(null)
   const [authorizing, setAuthorizing] = useState<string | null>(null)
   const sourceTypes = useSourceTypes()
-  // Known only once the source types are in; until then nothing is claimed either way.
-  const noPersonalConnector =
-    sourceTypes.loaded &&
-    sourceTypes.error === null &&
-    !sourceTypes.sourceTypes.some((type) =>
-      type.signIns.some((signIn) => signIn.ownerships.includes('PERSON')),
-    )
   const sourceTypeName = (key: string) =>
     sourceTypes.sourceTypes.find((type) => type.type === key)?.displayName ?? key
 
@@ -416,17 +409,12 @@ export default function ConnectedAccountsSection() {
 
       {overview && (
         <>
-          <PageSection
-            title="Weitere Zugänge"
-            description="Zugänge, auf denen Sie ein Konto verbinden können."
-          >
-            {overview.connectable.length === 0 ? (
-              <Typography sx={{ fontSize: fontSize.text, color: 'text.secondary' }}>
-                {noPersonalConnector
-                  ? 'In dieser Installation bietet noch keine Quellart verbundene Konten an. Deshalb gibt es hier noch nichts zu verbinden.'
-                  : 'Derzeit gibt es keinen weiteren Zugang, auf dem Sie ein Konto verbinden können.'}
-              </Typography>
-            ) : (
+          {/* Only what the person can connect now; nothing is said about what is not offered. */}
+          {overview.connectable.length > 0 && (
+            <PageSection
+              title="Weitere Zugänge"
+              description="Zugänge, auf denen Sie ein Konto verbinden können."
+            >
               <Box component="ul" sx={{ m: 0, p: 0 }} aria-label="Zugänge zum Verbinden">
                 {overview.connectable.map((profile) => (
                   <ConnectableItem
@@ -439,8 +427,8 @@ export default function ConnectedAccountsSection() {
                   />
                 ))}
               </Box>
-            )}
-          </PageSection>
+            </PageSection>
+          )}
 
           <PageSection title="Warum fehlt mein Zugang?">
             <Typography sx={{ fontSize: fontSize.text }}>{overview.missingAccess.text}</Typography>
