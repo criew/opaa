@@ -382,7 +382,6 @@ function ConnectedHint({
             state={state}
             size="small"
             color="inherit"
-            variant="outlined"
           >
             Bibliothek anlegen
           </Button>
