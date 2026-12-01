@@ -10,9 +10,9 @@ import { alpha } from '@mui/material/styles'
 import ExploreOutlinedIcon from '@mui/icons-material/ExploreOutlined'
 import { radius, shadow } from '@/shared/theme/tokens'
 import { focusChatInput } from '@/shared/ui/a11y/tourAnchor'
-import { answerQuickTourHint, useQuickTourHintVisible, useTourAudience } from './quickTourActions'
+import { answerQuickTourHint, useQuickTourHintVisible } from './quickTourActions'
 import { useQuickTourStore } from './quickTourStore'
-import { tourStepsFor } from './tourSteps'
+import { TOUR_LENGTH } from './tourSteps'
 
 const TITLE_ID = 'quick-tour-hint-title'
 const TEXT_ID = 'quick-tour-hint-text'
@@ -24,13 +24,11 @@ const TEXT_ID = 'quick-tour-hint-text'
  */
 export default function QuickTourHint() {
   const visible = useQuickTourHintVisible()
-  const audience = useTourAudience(visible)
   const start = useQuickTourStore((s) => s.start)
   const startRef = useRef<HTMLButtonElement>(null)
   const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
   if (!visible) return null
 
-  const count = tourStepsFor(audience).length
   const notNow = () => {
     answerQuickTourHint()
     // The dialog unmounts with its buttons; the focus goes where the person starts.
@@ -100,11 +98,10 @@ export default function QuickTourHint() {
             Neu hier?
           </Typography>
           <Typography id={TEXT_ID} variant="body1" sx={{ color: 'text.secondary' }}>
-            Ein Rundgang in {count} Schritten zeigt, wie Sie fragen, worauf sich Antworten stützen
-            und wo Sie Wissen finden.
+            Drei kurze Schritte zeigen, wo Sie arbeiten, wie Sie fragen und wo Ihre Chats stehen.
           </Typography>
           <Box aria-hidden sx={{ display: 'flex', gap: 0.75, mt: 2.5 }}>
-            {Array.from({ length: count }, (_, i) => (
+            {Array.from({ length: TOUR_LENGTH }, (_, i) => (
               <Box
                 key={i}
                 sx={(theme) => ({
