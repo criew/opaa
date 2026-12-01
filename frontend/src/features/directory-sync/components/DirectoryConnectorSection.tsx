@@ -4,6 +4,7 @@ import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Stack from '@mui/material/Stack'
 import FormField from '@/shared/ui/form/FormField'
+import SecretField from '@/shared/ui/form/SecretField'
 import Typography from '@mui/material/Typography'
 import type { OidcProviderResponse } from '@/shared/api/types'
 import {
@@ -188,22 +189,18 @@ export default function DirectoryConnectorSection({
               setMissing((current) => ({ ...current, clientId: false }))
             }}
           />
-          <FormField
-            size="small"
-            fullWidth
-            type="password"
+          <SecretField
+            id={`directory-connector-${provider.id}-secret`}
             label="Geheimnis des Dienstkontos"
-            error={Boolean(missing.clientSecret)}
-            helperText={
-              missing.clientSecret
-                ? 'Geheimnis fehlt'
-                : connector
-                  ? 'Leer lassen, um mit dem hinterlegten Geheimnis zu testen. Zum Speichern neu eingeben.'
-                  : 'Wird verschlüsselt gespeichert und nie wieder angezeigt.'
+            error={missing.clientSecret ? 'Geheimnis fehlt' : undefined}
+            hint={
+              connector
+                ? 'Leer lassen, um mit dem hinterlegten Geheimnis zu testen. Zum Speichern neu eingeben.'
+                : 'Wird verschlüsselt gespeichert und nie wieder angezeigt.'
             }
             value={clientSecret}
-            onChange={(e) => {
-              setClientSecret(e.target.value)
+            onChange={(next) => {
+              setClientSecret(next)
               setMissing((current) => ({ ...current, clientSecret: false }))
             }}
           />
