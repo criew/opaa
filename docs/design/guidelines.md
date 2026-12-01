@@ -1302,13 +1302,19 @@ erscheint nur, wenn er zuletzt genutzt wurde, mit dem Hinweis „archiviert". Al
 erreicht man über die Lupe im Kopf. Eine Zeile führt in einen neuen Chat des Space, bei einem
 archivierten Space auf seine Übersicht.
 
-**Einstellungen am Space, nicht am Fuß.** Jede Space-Zeile trägt rechts ein Zahnrad als Nur-Icon-Link
-nach 5.1 (`aria-label` „Einstellungen von „<Name>"", Tooltip „Einstellungen"), neben der Zeile,
-nicht in ihr; es führt auf den ersten Reiter der Einstellungen. Sind die Einstellungen eines Space
-offen, trägt sein Zahnrad `accent` und `aria-current` („page" auf dem ersten Reiter, sonst „true").
-In der Schublade steht dasselbe Zahnrad für den aktiven Space neben dem Space-Umschalter. Einen Fuß
-mit Einträgen hat die Spalte nicht. Das Zahnrad sieht jedes Mitglied; wer nicht verwalten darf,
-liest die Einstellungen nur.
+**Ein „⋯" für Space- und Chat-Zeilen.** Space- und Chat-Zeilen tragen rechts dasselbe „⋯" nach 5.6
+(`RowMenu`, dichte Form), neben der Zeile, nicht in ihr. Es erscheint beim Zeigen auf die Zeile, bei
+Tastaturfokus in der Zeile und solange sein Menü offen ist; auf Geräten ohne Zeigen
+(`hover: none`) steht es immer da. In der Tabreihenfolge bleibt es in jedem Fall
+(`rowActionsOnHoverSx`).
+Das Space-Menü bietet nur, was die Person darf: „Umbenennen" für den *Administrator* eines nicht
+archivierten Space, „Einstellungen" (erster Reiter) für jedes Mitglied; wer nicht verwalten darf,
+liest die Einstellungen nur. Ohne Rolle am Space gibt es kein „⋯", nie ein leeres Menü.
+„Umbenennen" ersetzt die Zeile durch ein Namensfeld wie bei Chats: Enter speichert, Escape verwirft,
+beide geben den Fokus an das „⋯" zurück; Verlassen des Felds speichert. In der Schublade steht das
+„⋯" des aktiven Space immer sichtbar neben dem Space-Umschalter, das Namensfeld tritt beim
+Umbenennen an die Stelle des Umschalters. Einen Fuß mit Einträgen hat die Spalte nicht, ein Zahnrad
+auch nicht.
 
 **Gleichrangige, zuklappbare Gruppenköpfe mit Zählern.** Die Köpfe „Spaces", „Angeheftet" und
 „Zuletzt verwendet" sind Disclosure-Köpfe mit Chevron, `aria-expanded` und `aria-controls`. Der

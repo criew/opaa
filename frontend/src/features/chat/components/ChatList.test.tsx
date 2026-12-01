@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
@@ -10,6 +11,14 @@ import { useChatListStore } from '../stores/chatListStore'
 import { useSpaceStore } from '@/features/space'
 import { useUiStore } from '@/shared/stores/uiStore'
 import { useNotificationStore } from '@/shared/stores/notificationStore'
+
+/** Stands in for the mobile drawer: MUI's modal closes on an Escape keydown bubbling to its root. */
+function EscapeClosing({ onClose, children }: { onClose: () => void; children: ReactNode }) {
+  return (
+    // eslint-disable-next-line jsx-a11y-x/no-static-element-interactions
+    <div onKeyDown={(event) => event.key === 'Escape' && onClose()}>{children}</div>
+  )
+}
 
 const mockNavigate = vi.fn()
 let currentPathname = '/spaces/space-personal'
@@ -161,6 +170,30 @@ describe('ChatList', () => {
 
     const actions = await screen.findByLabelText('Weitere Aktionen für „Architektur des Projekts“')
     await waitFor(() => expect(actions).toHaveFocus())
+  })
+
+  // regression guard: Escape in the title field cancels only the rename - inside the mobile drawer
+  // it must not reach the drawer, which would close and take the focus with it.
+  it('keeps the drawer open when Escape cancels a rename inside it', async () => {
+    const user = userEvent.setup()
+    const onClose = vi.fn()
+    renderWithProviders(
+      <EscapeClosing onClose={onClose}>
+        <ChatList spaceId="space-personal" />
+      </EscapeClosing>,
+    )
+    await screen.findByText('Architektur des Projekts')
+
+    await user.click(screen.getByLabelText('Weitere Aktionen für „Architektur des Projekts“'))
+    await user.click(screen.getByRole('menuitem', { name: 'Umbenennen' }))
+    await user.type(screen.getByLabelText('Chat-Titel'), 'xyz{Escape}')
+
+    expect(onClose).not.toHaveBeenCalled()
+    await waitFor(() =>
+      expect(
+        screen.getByLabelText('Weitere Aktionen für „Architektur des Projekts“'),
+      ).toHaveFocus(),
+    )
   })
 
   // regression guard for #959: same for the Enter commit - the button re-mounts under the

@@ -2,26 +2,30 @@ import { useEffect, useMemo, useState } from 'react'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Divider from '@mui/material/Divider'
-import IconButton from '@mui/material/IconButton'
 import ListItemText from '@mui/material/ListItemText'
 import ListSubheader from '@mui/material/ListSubheader'
 import Menu from '@mui/material/Menu'
 import MenuItem from '@mui/material/MenuItem'
-import Tooltip from '@mui/material/Tooltip'
+import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import { useTheme } from '@mui/material/styles'
 import AddIcon from '@mui/icons-material/Add'
 import CheckIcon from '@mui/icons-material/Check'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
-import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined'
-import { Link as RouterLink, useLocation, useNavigate, useParams } from 'react-router'
-import { spaceSettingsRoute } from '@/shared/routes'
+import { useNavigate, useParams } from 'react-router'
 import { ChatList } from '@/features/chat'
 import { useChatStore } from '@/features/chat'
 import { useSpaceStore } from '@/features/space'
 import { SIDEBAR_DEFAULT_WIDTH, useUiStore } from '@/shared/stores/uiStore'
 import SidebarResizeHandle from './SidebarResizeHandle'
 import SidebarSpaceList from './SidebarSpaceList'
+import {
+  SPACE_NAME_FIELD_LABEL,
+  SPACE_NAME_MAX_LENGTH,
+  spaceMenuItems,
+  useSpaceRename,
+} from './spaceRowActions'
+import RowMenu from '@/shared/ui/RowMenu'
 import {
   lastUsedSpace,
   rememberSpaceUse,
@@ -52,7 +56,6 @@ export { SIDEBAR_WIDTH }
  * desktop ({@link SidebarSpaceList}), the space switcher menu in the drawer below `md`.
  */
 export default function Sidebar({ resizable = false }: { resizable?: boolean }) {
-  const location = useLocation()
   const navigate = useNavigate()
   const { spaceId: routeSpaceId } = useParams<{ spaceId?: string }>()
   const chatSpaceId = useChatStore((s) => s.spaceId)
@@ -100,11 +103,13 @@ export default function Sidebar({ resizable = false }: { resizable?: boolean }) 
     [spaces, recentSpaceIds],
   )
 
-  // Every member sees the gear beside the switcher; whoever may not manage the space reads the
-  // settings only and gets counts instead of the member list.
-  const mayOpenSettings = Boolean(activeSpace?.userRole)
-  const settingsRoute = activeChatSpaceId ? spaceSettingsRoute(activeChatSpaceId) : ''
-  const inSettings = location.pathname.startsWith(`/spaces/${activeChatSpaceId}/settings`)
+  // The drawer has no space rows: the „⋯“ of the active space sits beside the switcher, which
+  // gives way to the name field while the space is renamed.
+  const rename = useSpaceRename()
+  const activeSpaceItems = activeSpace
+    ? spaceMenuItems(activeSpace, () => rename.start(activeSpace))
+    : []
+  const renamingActive = activeSpace !== undefined && rename.renamingId === activeSpace.id
 
   const closeSpaceMenu = () => setSpaceMenuAnchor(null)
 
@@ -159,63 +164,71 @@ export default function Sidebar({ resizable = false }: { resizable?: boolean }) 
         </>
       ) : (
         <Box sx={{ px: 2, pt: 2, pb: 1.5, display: 'flex', alignItems: 'center', gap: 0.5 }}>
-          <Button
-            fullWidth
-            onClick={(event) => setSpaceMenuAnchor(event.currentTarget)}
-            aria-haspopup="menu"
-            aria-expanded={spaceMenuAnchor ? 'true' : undefined}
-            sx={{
-              justifyContent: 'space-between',
-              textAlign: 'left',
-              px: 1.5,
-              py: 1.25,
-              borderRadius: '10px',
-              border: 1,
-              // The switcher is the raised card on the muted column - page ground, framed one
-              // step stronger, exactly like the active entry of a global area's column.
-              borderColor: roles.borderStrong,
-              bgcolor: roles.bg1,
-              color: 'text.primary',
-            }}
-            endIcon={<ExpandMoreIcon sx={{ opacity: 0.8 }} />}
-          >
-            <Box sx={{ minWidth: 0 }}>
-              <Typography
-                variant="overline"
-                component="span"
-                sx={{ display: 'block', lineHeight: 1.4, color: 'text.disabled' }}
-              >
-                Space
-              </Typography>
-              <Typography
-                component="span"
-                noWrap
-                sx={{ display: 'block', fontSize: fontSize.text, fontWeight: 500 }}
-              >
-                {activeSpace?.name ??
-                  (isLoadingSpaces ? <LoadingState shape="inline" /> : 'Kein Space verfügbar')}
-              </Typography>
-            </Box>
-          </Button>
-          {activeSpace && mayOpenSettings && (
-            <Tooltip title="Einstellungen">
-              <IconButton
-                component={RouterLink}
-                to={settingsRoute}
-                aria-label={`Einstellungen von „${activeSpace.name}“`}
-                // „page" only on the own target, „true" on every other tab of the settings.
-                aria-current={
-                  inSettings ? (location.pathname === settingsRoute ? 'page' : 'true') : undefined
-                }
-                sx={{
-                  flexShrink: 0,
-                  borderRadius: '6px',
-                  color: inSettings ? 'primary.main' : 'text.secondary',
-                }}
-              >
-                <SettingsOutlinedIcon sx={{ fontSize: iconSize.md }} />
-              </IconButton>
-            </Tooltip>
+          {renamingActive && activeSpace ? (
+            <TextField
+              // Appears only after the person chose „Umbenennen“.
+              // eslint-disable-next-line jsx-a11y-x/no-autofocus
+              autoFocus
+              size="small"
+              fullWidth
+              value={rename.value}
+              slotProps={{
+                htmlInput: {
+                  'aria-label': SPACE_NAME_FIELD_LABEL,
+                  maxLength: SPACE_NAME_MAX_LENGTH,
+                },
+              }}
+              onChange={(event) => rename.setValue(event.target.value)}
+              onKeyDown={rename.keyDown(activeSpace)}
+              onBlur={() => rename.blur(activeSpace)}
+            />
+          ) : (
+            <Button
+              fullWidth
+              onClick={(event) => setSpaceMenuAnchor(event.currentTarget)}
+              aria-haspopup="menu"
+              aria-expanded={spaceMenuAnchor ? 'true' : undefined}
+              sx={{
+                justifyContent: 'space-between',
+                textAlign: 'left',
+                px: 1.5,
+                py: 1.25,
+                borderRadius: '10px',
+                border: 1,
+                // The switcher is the raised card on the muted column - page ground, framed one
+                // step stronger, exactly like the active entry of a global area's column.
+                borderColor: roles.borderStrong,
+                bgcolor: roles.bg1,
+                color: 'text.primary',
+              }}
+              endIcon={<ExpandMoreIcon sx={{ opacity: 0.8 }} />}
+            >
+              <Box sx={{ minWidth: 0 }}>
+                <Typography
+                  variant="overline"
+                  component="span"
+                  sx={{ display: 'block', lineHeight: 1.4, color: 'text.disabled' }}
+                >
+                  Space
+                </Typography>
+                <Typography
+                  component="span"
+                  noWrap
+                  sx={{ display: 'block', fontSize: fontSize.text, fontWeight: 500 }}
+                >
+                  {activeSpace?.name ??
+                    (isLoadingSpaces ? <LoadingState shape="inline" /> : 'Kein Space verfügbar')}
+                </Typography>
+              </Box>
+            </Button>
+          )}
+          {activeSpace && activeSpaceItems.length > 0 && !renamingActive && (
+            <RowMenu
+              name={activeSpace.name}
+              items={activeSpaceItems}
+              triggerRef={rename.triggerRef(activeSpace.id)}
+              triggerSx={{ flexShrink: 0, borderRadius: '6px', mr: 0 }}
+            />
           )}
           <Menu
             anchorEl={spaceMenuAnchor}
