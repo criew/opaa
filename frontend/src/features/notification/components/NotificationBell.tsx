@@ -5,6 +5,7 @@ import NotificationsIcon from '@mui/icons-material/Notifications'
 import { useNavigate } from 'react-router'
 import type { NotificationResponse } from '@/shared/api/types'
 import { useAuthStore } from '@/shared/session/authStore'
+import { confirmAction } from '@/shared/stores/confirmStore'
 import { notify } from '@/shared/stores/notificationStore'
 import { errorMessage } from '@/shared/utils/errorMessage'
 import NotificationPanel, { type NotificationLoad } from './NotificationPanel'
@@ -92,6 +93,13 @@ export default function NotificationBell() {
   }
 
   async function handleDelete(notification: NotificationResponse) {
+    const confirmed = await confirmAction({
+      question: 'Diese Benachrichtigung löschen?',
+      consequence: `„${notification.title}“ verschwindet endgültig, auch aus der Selbstauskunft.`,
+      confirmLabel: 'Löschen',
+      tone: 'danger',
+    })
+    if (!confirmed) return
     try {
       await deleteNotification(notification.id)
       setNotifications((prev) => prev.filter((n) => n.id !== notification.id))

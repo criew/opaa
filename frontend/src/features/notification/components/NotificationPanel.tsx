@@ -166,6 +166,15 @@ export default function NotificationPanel({
             ))}
           </Box>
         )}
+        {load === 'error' && notifications.length > 0 && (
+          <Box sx={{ pt: 1.5 }}>
+            <LoadError
+              message="Benachrichtigungen konnten nicht geladen werden."
+              onRetry={onRetry}
+              dense
+            />
+          </Box>
+        )}
       </Box>
     </SidePanel>
   )

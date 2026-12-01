@@ -436,7 +436,7 @@ data:
       settings: []
     visibility: [die Person selbst]
     accessPaths: [UI, API, EXPORT, DATABASE]
-    deletion: Durch die Person selbst im Benachrichtigungsfenster, mit dem Konto (ON DELETE CASCADE) oder beim Entfernen des Personenbezugs
+    deletion: Mit dem Konto (ON DELETE CASCADE) oder beim Entfernen des Personenbezugs
     evaluations: >-
       In der Anwendung keine: Der letzte Export erscheint in keiner Kontenliste und keiner
       Schnittstelle der Verwaltung. Über die Datenbank je Person der Zeitpunkt des letzten

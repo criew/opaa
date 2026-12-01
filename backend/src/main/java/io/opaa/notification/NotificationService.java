@@ -49,7 +49,8 @@ public class NotificationService {
   /**
    * Deletes the notifications of {@code type} created before {@code cutoff} and returns how many -
    * for a type that carries its own retention period (today only the external-access mass-retrieval
-   * alert). Everything else in this table is kept until a postbox decides otherwise.
+   * alert). Everything else is kept until its recipient deletes it or it goes with account or
+   * object.
    */
   @Transactional
   public int deleteOlderThan(NotificationType type, Instant cutoff) {
