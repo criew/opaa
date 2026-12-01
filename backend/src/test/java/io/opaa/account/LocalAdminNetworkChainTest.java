@@ -9,14 +9,17 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import io.opaa.api.types.SystemRole;
+import io.opaa.api.types.Tip;
 import io.opaa.auth.LocalIssuer;
 import io.opaa.auth.QuickTourHint;
+import io.opaa.auth.Tips;
 import io.opaa.auth.User;
 import io.opaa.auth.UserService;
 import io.opaa.auth.web.UserInfoController;
 import jakarta.servlet.http.HttpServletRequest;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.EnumSet;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -122,12 +125,14 @@ class LocalAdminNetworkChainTest {
   @MockitoBean private UserService userService;
   @MockitoBean private LocalAccountSelfDisclosure localAccountSelfDisclosure;
   @MockitoBean private QuickTourHint quickTourHint;
+  @MockitoBean private Tips tips;
 
   @BeforeEach
   void signedInAsLocalAdministrator() {
     User admin = User.localAccount("admin@stadt.example", "Admin");
     admin.setSystemRole(SystemRole.SYSTEM_ADMIN);
     when(userService.provisionFromToken(any())).thenReturn(admin);
+    when(tips.stateOf(any())).thenReturn(new Tips.State(true, EnumSet.noneOf(Tip.class)));
   }
 
   private static RequestPostProcessor from(String address) {

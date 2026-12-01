@@ -22,6 +22,7 @@ import com.nimbusds.jwt.SignedJWT;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import io.opaa.account.LocalAccountSelfDisclosure;
 import io.opaa.account.OidcSecurityConfig;
+import io.opaa.api.types.Tip;
 import io.opaa.auth.web.UserInfoController;
 import io.opaa.observability.AuthMetrics;
 import io.opaa.security.TargetAddressValidator;
@@ -30,8 +31,10 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Date;
+import java.util.EnumSet;
 import java.util.List;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.TestConfiguration;
@@ -120,10 +123,16 @@ class OidcUnknownIssuerAccessTest {
   // @WebMvcTest-Scheibe scannt das Paket io.opaa.account nicht mit.
   @MockitoBean private LocalAccountSelfDisclosure localAccountSelfDisclosure;
   @MockitoBean private QuickTourHint quickTourHint;
+  @MockitoBean private Tips tips;
 
   @BeforeAll
   static void generateKey() throws Exception {
     key = new RSAKeyGenerator(2048).keyID("k1").generate();
+  }
+
+  @BeforeEach
+  void tipsAreOn() {
+    when(tips.stateOf(any())).thenReturn(new Tips.State(true, EnumSet.noneOf(Tip.class)));
   }
 
   @Test
