@@ -4411,10 +4411,11 @@ Installation beschreibt die <a href="index.html">Betriebsübersicht</a>.</p>
 <li><strong>Handlungen von Personen</strong> stehen nicht im Log, sondern im Nachweis- und Revisionsprotokoll der
   Anwendung (<a href="../referenz/rechte-matrix.html">Rechte-Matrix</a>).</li>
 <li><strong>Ohne Spur im Regelbetrieb:</strong> Den Aufruf <code>PUT /api/v1/me/quick-tour-hint</code>, mit dem eine Person den Hinweis
-  zum Rundgang für neue Nutzer erledigt, schreiben weder das Anfrageprotokoll des Backends noch das
-  Zugriffslog des Frontend-Containers, und er zählt in keiner Metrik. Ein vorgelagerter Reverse
-  Proxy oder Ingress-Controller protokolliert ihn trotzdem; dort richtet der Betrieb dieselbe
-  Ausnahme ein. Spuren bleiben nur bei Störungen und in der Fehlersuche: Ist das Backend nicht
+  zum Rundgang für neue Nutzer erledigt, und die Aufrufe unter <code>/api/v1/me/tips</code>, mit denen sie
+  Tipps abschaltet, einen Tipp als gesehen markiert oder die gesehenen Tipps zurücksetzt, schreiben
+  weder das Anfrageprotokoll des Backends noch das Zugriffslog des Frontend-Containers, und sie
+  zählen in keiner Metrik. Ein vorgelagerter Reverse Proxy oder Ingress-Controller protokolliert sie
+  trotzdem; dort richtet der Betrieb dieselbe Ausnahme ein. Spuren bleiben nur bei Störungen und in der Fehlersuche: Ist das Backend nicht
   erreichbar, nennt das Fehlerlog des Frontend-Containers Pfad und Client-Adresse jeder gescheiterten
   Anfrage; scheitert der Datenbankzugriff, steht ein Stacktrace mit Zeitstempel, aber ohne Konto im
   Fehlerlog des Backends. Auf <code>DEBUG</code> nennen die Spring-Komponenten jeden Aufruf, auch diesen: die
@@ -5005,7 +5006,8 @@ findet beide Zeilen der Anfrage, auch die eines Hintergrundlaufs, den sie angest
 <li><strong>Inhalt eines Spans:</strong> Name, Dauer, Methode, Routenmuster mit Platzhaltern statt IDs, Status,
   Art des Fehlers, Modell und Tokenzahlen eines Modellaufrufs, Art der Datenbankoperation. Nicht
   enthalten sind vollständige URL mit Parametern, Konto, SQL-Anweisung, Prompt, Antwort,
-  Fehlermeldung und Ereignisse. Den Aufruf <code>PUT /api/v1/me/quick-tour-hint</code> erfasst kein Span.</li>
+  Fehlermeldung und Ereignisse. Die Aufrufe <code>PUT /api/v1/me/quick-tour-hint</code> und unter
+  <code>/api/v1/me/tips</code> erfasst kein Span.</li>
 <li><strong>Collector:</strong> Er erhält die Trace-ID, die in den Formaten <code>ecs</code>, <code>logstash</code> und <code>gelf</code> auch in
   den Logzeilen steht, und ist damit ein weiterer Zugriffsweg auf die Verknüpfung. Zugriff und Aufbewahrung regelt der Betrieb dort wie beim Log.</li>
 </ul>
