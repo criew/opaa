@@ -104,7 +104,8 @@ function VocabularyList() {
     }
     const failed = await save([...terms, term])
     setDraftError(failed)
-    if (!failed) setDraft('')
+    // only the saved term is cleared; what was typed on meanwhile stays
+    if (!failed) setDraft((current) => (current.trim() === term ? '' : current))
   }
 
   async function handleEdit() {

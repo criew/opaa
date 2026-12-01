@@ -11,9 +11,14 @@ export function vocabularyTerms(vocabulary: string): string[] {
     .filter((term) => term !== '')
 }
 
-/** The stored form of the terms, as the backend measures it against the cap. */
+/**
+ * The stored form of the terms, as the backend measures it against the cap: separated by „, “,
+ * or by a bare comma where that would pass the cap. A list that fits stays within it with any
+ * term removed, also one written compactly elsewhere.
+ */
 export function joinVocabularyTerms(terms: readonly string[]): string {
-  return terms.join(', ')
+  const readable = terms.join(', ')
+  return readable.length > VOCABULARY_MAX_LENGTH ? terms.join(',') : readable
 }
 
 /**

@@ -9,7 +9,7 @@ import {
   mockTranscriptionVocabulary,
 } from '../mocks/transcriptionHandlers'
 import TranscriptionVocabularySection from './TranscriptionVocabularySection'
-import { vocabularyTermError, vocabularyTerms } from './vocabularyTerms'
+import { joinVocabularyTerms, vocabularyTermError, vocabularyTerms } from './vocabularyTerms'
 
 const feature = vi.hoisted(() => ({ enabled: true }))
 vi.mock('@/shared/session/useFeatureEnabled', () => ({
@@ -124,6 +124,50 @@ describe('TranscriptionVocabularySection', () => {
     await waitFor(() => expect(screen.queryByText('Referat Z 4')).not.toBeInTheDocument())
   })
 
+  // regression guard for #3954: a compact list from the former text field must stay changeable near the cap
+  it('removes a term from a compact list of 499 characters without passing the cap', async () => {
+    const terms = Array.from({ length: 100 }, (_, i) => `b${String(i).padStart(3, '0')}`)
+    mockTranscriptionVocabulary.value = terms.join(',')
+    expect(mockTranscriptionVocabulary.value).toHaveLength(499)
+    const user = userEvent.setup()
+    renderWithProviders(<TranscriptionVocabularySection />)
+
+    await user.click(await screen.findByRole('button', { name: 'Weitere Aktionen für „b000“' }))
+    await user.click(screen.getByRole('menuitem', { name: 'Entfernen' }))
+
+    await waitFor(() => expect(mockTranscriptionVocabulary.value).toBe(terms.slice(1).join(',')))
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.getByText('494 von 500 Zeichen der Liste belegt.')).toBeInTheDocument()
+  })
+
+  it('keeps what was typed on while a new term was being saved', async () => {
+    let release = () => {}
+    server.use(
+      http.put('/api/v1/me/transcription-vocabulary', async ({ request }) => {
+        const { vocabulary } = (await request.json()) as { vocabulary: string }
+        await new Promise<void>((resolve) => {
+          release = resolve
+        })
+        mockTranscriptionVocabulary.value = vocabulary
+        return HttpResponse.json({ vocabulary })
+      }),
+    )
+    const user = userEvent.setup()
+    renderWithProviders(<TranscriptionVocabularySection />)
+
+    const field = await screen.findByLabelText('Begriff')
+    await screen.findByText('Referat Z 4')
+    await user.type(field, 'BZSt{Enter}')
+    await waitFor(() => expect(field).toHaveValue('BZSt'))
+    await user.clear(field)
+    await user.type(field, 'GrStG')
+    release()
+
+    await waitFor(() => expect(mockTranscriptionVocabulary.value).toBe('Referat Z 4, AO, BZSt'))
+    expect(await screen.findByText('BZSt')).toBeInTheDocument()
+    expect(field).toHaveValue('GrStG')
+  })
+
   it('locks the row menus while a change is being saved, so no change overwrites another', async () => {
     mockTranscriptionVocabulary.value = 'A, B, C'
     let release: () => void = () => undefined
@@ -187,7 +231,17 @@ describe('vocabularyTerms', () => {
   it('refuses a term that would make the list longer than 500 characters', () => {
     const terms = ['x'.repeat(495)]
     expect(vocabularyTermError(terms, 'abc')).toBeUndefined()
-    expect(vocabularyTermError(terms, 'abcd')).toMatch(/höchstens 500 Zeichen/)
+    // past the cap with „, “, the bare comma still fits
+    expect(vocabularyTermError(terms, 'abcd')).toBeUndefined()
+    expect(vocabularyTermError(terms, 'abcde')).toMatch(/höchstens 500 Zeichen/)
+  })
+
+  it('joins compactly only where „, “ would pass the cap, and the check measures the same', () => {
+    expect(joinVocabularyTerms(['AO', 'BZSt'])).toBe('AO, BZSt')
+    const terms = Array.from({ length: 100 }, (_, i) => `b${String(i).padStart(3, '0')}`)
+    expect(joinVocabularyTerms(terms)).toBe(terms.join(','))
+    expect(vocabularyTermError(terms, 'x')).toMatch(/höchstens 500 Zeichen/)
+    expect(vocabularyTermError(terms.slice(1), 'x')).toBeUndefined()
   })
 
   it('lets a term keep its own spelling when edited', () => {
