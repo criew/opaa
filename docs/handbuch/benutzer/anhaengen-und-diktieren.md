@@ -9,8 +9,10 @@ Die Datei auf das Eingabefeld ziehen oder über die **Büroklammer** wählen. Si
 Jede Frage darin kann sich auf sie stützen, und sie wird wie ein Dokument aus einer Bibliothek
 belegt. Anhänge sieht nur, wer sie hochgeladen hat; sie werden mit dem Chat gelöscht.
 
-Alle eigenen Anhänge stehen unter „Ihre Einstellungen“, Bereich „Meine Uploads“. Dort lassen sie
-sich auch in eine Bibliothek übernehmen.
+Alle eigenen Anhänge stehen unter „Ihre Einstellungen“, Reiter „Meine Uploads“. „In Bibliothek
+übernehmen“ legt dort eine Kopie in einer Bibliothek für Uploads ab, in die Sie hochladen dürfen.
+Mit dem Anlegerecht für solche Bibliotheken wählen Sie als Ziel auch „Neue Bibliothek“ und geben
+ihr einen Namen; opaa legt sie an, Sie sind ihr Eigentümer.
 
 Anhänge belegen Speicherplatz, bis sie gelöscht sind. Je Konto gilt dafür ein Kontingent, für
 noch nicht gesendete Anhänge ein kleineres. Ist es erschöpft, nimmt opaa keine weiteren Anhänge

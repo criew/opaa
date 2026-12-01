@@ -1,17 +1,23 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
+import FormControl from '@mui/material/FormControl'
+import FormControlLabel from '@mui/material/FormControlLabel'
 import MenuItem from '@mui/material/MenuItem'
+import Radio from '@mui/material/Radio'
+import RadioGroup from '@mui/material/RadioGroup'
 import Stack from '@mui/material/Stack'
 import FormField from '@/shared/ui/form/FormField'
+import FormFieldLabel from '@/shared/ui/form/FormFieldLabel'
+import { useMyCapabilities } from '@/shared/session/useMyCapabilities'
 import Typography from '@mui/material/Typography'
 import AttachFileIcon from '@mui/icons-material/AttachFile'
 import type { ChatAttachment } from '@/shared/api/types'
 import { confirmAction } from '@/shared/stores/confirmStore'
 import { notify } from '@/shared/stores/notificationStore'
 import SectionHead from '@/shared/ui/SectionHead'
-import { formatFileSize } from '@/shared/utils/labels'
+import { capabilityMissingMessage, formatFileSize } from '@/shared/utils/labels'
 import { useLibraryStore } from '@/features/library'
 import {
   copyChatAttachmentToLibrary,
@@ -23,6 +29,7 @@ import { fontSize, iconSize } from '@/shared/theme/tokens'
 import { formatDate } from '@/shared/utils/formatDate'
 import FormDialog from '@/shared/ui/dialog/FormDialog'
 import { errorMessage } from '@/shared/utils/errorMessage'
+import LoadingState from '@/shared/ui/states/LoadingState'
 
 const UPLOAD_ROLES = new Set(['EDITOR', 'MANAGER', 'OWNER'])
 
@@ -46,6 +53,28 @@ function attachmentContext(attachment: ChatAttachment): string {
   return parts.join(' · ')
 }
 
+type CopyTarget = 'existing' | 'new'
+
+/**
+ * Puts the focus on the first field once the fields replace the loading state: the chosen radio of
+ * a group, else the first input or selection. The dialog focuses its first field only on opening,
+ * when only the loading state stands.
+ */
+function FocusFirstField({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const box = ref.current
+    if (!box) return
+    const field =
+      box.querySelector<HTMLElement>('input[type="radio"]:checked') ??
+      box.querySelector<HTMLElement>(
+        'input:not([type="hidden"]):not([aria-hidden="true"]), [role="combobox"]',
+      )
+    field?.focus()
+  }, [])
+  return <Box ref={ref}>{children}</Box>
+}
+
 function CopyToLibraryDialog({
   attachment,
   onClose,
@@ -54,49 +83,109 @@ function CopyToLibraryDialog({
   onClose: () => void
 }) {
   const libraries = useLibraryStore((s) => s.libraries)
+  const librariesError = useLibraryStore((s) => s.error)
   const loadLibraries = useLibraryStore((s) => s.loadLibraries)
+  const createNewLibrary = useLibraryStore((s) => s.createNewLibrary)
+  const { capabilities, failed: capabilitiesFailed } = useMyCapabilities()
+  const [choice, setChoice] = useState<CopyTarget | null>(null)
   const [libraryId, setLibraryId] = useState('')
+  const [name, setName] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [libraryMissing, setLibraryMissing] = useState(false)
-  const targets = useMemo(
-    () =>
-      libraries.filter(
-        (library) => library.sourceType === 'UPLOAD' && UPLOAD_ROLES.has(library.myRole),
-      ),
-    [libraries],
-  )
+  const [nameMissing, setNameMissing] = useState(false)
+  // The attachment whose dialog has the answer for the libraries since it opened.
+  const [loadedFor, setLoadedFor] = useState<string | null>(null)
+  // A library created here, kept as a target even when the list could not be reloaded since.
+  const [created, setCreated] = useState<{ id: string; name: string } | null>(null)
+  const targets = useMemo(() => {
+    const writable = libraries
+      .filter((library) => library.sourceType === 'UPLOAD' && UPLOAD_ROLES.has(library.myRole))
+      .map((library) => ({ id: library.id, name: library.name }))
+    return created && !writable.some((library) => library.id === created.id)
+      ? [...writable, created]
+      : writable
+  }, [libraries, created])
+  // a failed answer offers the creation; the backend then answers the attempt
+  const canCreate = capabilitiesFailed || (capabilities?.includes('CREATE_LIBRARY') ?? false)
+  // Defaults and the empty hint follow only from this opening's answers, not from an old list.
+  const ready =
+    attachment !== null &&
+    loadedFor === attachment.id &&
+    (capabilities !== null || capabilitiesFailed)
+  const target: CopyTarget = choice ?? (targets.length > 0 || !canCreate ? 'existing' : 'new')
 
   useEffect(() => {
-    if (attachment) void loadLibraries()
+    if (!attachment) return
+    let active = true
+    void loadLibraries().then(() => {
+      if (active) setLoadedFor(attachment.id)
+    })
+    return () => {
+      active = false
+    }
   }, [attachment, loadLibraries])
 
   const close = () => {
+    setLoadedFor(null)
+    setCreated(null)
+    setChoice(null)
     setLibraryId('')
+    setName('')
     setError(null)
     setLibraryMissing(false)
+    setNameMissing(false)
     onClose()
   }
 
   const copy = async () => {
     if (!attachment) return
-    if (!libraryId) {
+    if (target === 'existing' && !libraryId) {
       setLibraryMissing(true)
+      return
+    }
+    if (target === 'new' && !name.trim()) {
+      setNameMissing(true)
       return
     }
     setBusy(true)
     setError(null)
+    let destinationId = libraryId
+    let destinationName = targets.find((library) => library.id === libraryId)?.name
     try {
-      await copyChatAttachmentToLibrary(attachment.id, libraryId)
-      const name = targets.find((library) => library.id === libraryId)?.name ?? 'die Bibliothek'
-      notify(`„${attachment.fileName}“ in ${name} übernommen`, 'success')
+      if (target === 'new') {
+        destinationName = name.trim()
+        destinationId = await createNewLibrary({ name: destinationName, sourceType: 'UPLOAD' })
+      }
+    } catch (err) {
+      setError(errorMessage(err, 'Die Bibliothek konnte nicht angelegt werden.'))
+      setBusy(false)
+      return
+    }
+    try {
+      await copyChatAttachmentToLibrary(attachment.id, destinationId)
+      notify(
+        `„${attachment.fileName}“ in ${destinationName ?? 'die Bibliothek'} übernommen`,
+        'success',
+      )
       close()
     } catch (err) {
+      // the new library exists now; a second attempt copies into it instead of creating another
+      if (target === 'new') {
+        setCreated({ id: destinationId, name: destinationName ?? name.trim() })
+        setChoice('existing')
+        setLibraryId(destinationId)
+        setName('')
+      }
       setError(errorMessage(err, 'Übernehmen fehlgeschlagen'))
     } finally {
       setBusy(false)
     }
   }
+
+  // a failed list is said as such, never as „no library“
+  const loadFailed = ready && librariesError !== null && targets.length === 0
+  const nothingToOffer = ready && !loadFailed && targets.length === 0 && !canCreate
 
   return (
     <FormDialog
@@ -107,7 +196,7 @@ function CopyToLibraryDialog({
       onClose={close}
       busy={busy}
       busyAnnouncement="Wird übernommen"
-      hideSubmit={targets.length === 0}
+      hideSubmit={!ready || nothingToOffer || (loadFailed && !canCreate)}
     >
       <Typography sx={{ fontSize: fontSize.text, color: 'text.secondary', mb: 2 }}>
         Eine Kopie von „{attachment?.fileName}“ wird in der Bibliothek indexiert und folgt danach
@@ -118,30 +207,82 @@ function CopyToLibraryDialog({
           {error}
         </Alert>
       )}
-      {targets.length === 0 ? (
+      {loadFailed && (
+        <Alert severity="error" sx={{ mb: 2 }}>
+          {librariesError}
+        </Alert>
+      )}
+      {!ready ? (
+        <LoadingState shape="lines" count={2} />
+      ) : nothingToOffer ? (
         <Typography sx={{ fontSize: fontSize.text }}>
-          Sie können in keine Upload-Bibliothek Dokumente hochladen.
+          Es gibt keine Bibliothek für Uploads, in die Sie hochladen dürfen.{' '}
+          {capabilityMissingMessage('CREATE_LIBRARY')}
         </Typography>
-      ) : (
-        <FormField
-          select
-          fullWidth
-          size="small"
-          label="Bibliothek"
-          value={libraryId}
-          onChange={(e) => {
-            setLibraryId(e.target.value)
-            setLibraryMissing(false)
-          }}
-          error={libraryMissing}
-          helperText={libraryMissing ? 'Bitte eine Bibliothek auswählen.' : undefined}
-        >
-          {targets.map((library) => (
-            <MenuItem key={library.id} value={library.id}>
-              {library.name}
-            </MenuItem>
-          ))}
-        </FormField>
+      ) : loadFailed && !canCreate ? null : (
+        <FocusFirstField>
+          {targets.length > 0 && canCreate && (
+            <FormControl sx={{ mb: 2 }}>
+              <FormFieldLabel id="copy-target-label">Ziel</FormFieldLabel>
+              <RadioGroup
+                row
+                aria-labelledby="copy-target-label"
+                value={target}
+                onChange={(event) => {
+                  setChoice(event.target.value as CopyTarget)
+                  setLibraryMissing(false)
+                  setNameMissing(false)
+                }}
+              >
+                <FormControlLabel
+                  value="existing"
+                  control={<Radio />}
+                  label="Vorhandene Bibliothek"
+                />
+                <FormControlLabel value="new" control={<Radio />} label="Neue Bibliothek" />
+              </RadioGroup>
+            </FormControl>
+          )}
+          {target === 'new' ? (
+            <FormField
+              fullWidth
+              size="small"
+              label="Name der neuen Bibliothek"
+              value={name}
+              onChange={(e) => {
+                setName(e.target.value)
+                setNameMissing(false)
+              }}
+              error={nameMissing}
+              helperText={
+                nameMissing
+                  ? 'Bitte einen Namen eingeben.'
+                  : 'opaa legt sie als Bibliothek für Uploads an.'
+              }
+              slotProps={{ htmlInput: { maxLength: 255 } }}
+            />
+          ) : (
+            <FormField
+              select
+              fullWidth
+              size="small"
+              label="Bibliothek"
+              value={libraryId}
+              onChange={(e) => {
+                setLibraryId(e.target.value)
+                setLibraryMissing(false)
+              }}
+              error={libraryMissing}
+              helperText={libraryMissing ? 'Bitte eine Bibliothek auswählen.' : undefined}
+            >
+              {targets.map((library) => (
+                <MenuItem key={library.id} value={library.id}>
+                  {library.name}
+                </MenuItem>
+              ))}
+            </FormField>
+          )}
+        </FocusFirstField>
       )}
     </FormDialog>
   )
