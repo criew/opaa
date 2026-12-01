@@ -29,6 +29,19 @@ const ARROW = 12
 const TITLE_ID = 'context-tip-title'
 const TEXT_ID = 'context-tip-text'
 const NONE: readonly Tip[] = []
+/** Input types that take no typed text; every other one (text, search, email, …) does. */
+const NOT_TYPED = new Set([
+  'button',
+  'checkbox',
+  'color',
+  'file',
+  'hidden',
+  'image',
+  'radio',
+  'range',
+  'reset',
+  'submit',
+])
 
 const pulse = keyframes`
   0%, 100% { box-shadow: 0 0 0 4px var(--tip-glow); }
@@ -46,9 +59,15 @@ function tipsMustWait(): boolean {
   if (active instanceof HTMLElement && active.isContentEditable) return true
   return (
     (active instanceof HTMLTextAreaElement ||
-      (active instanceof HTMLInputElement && active.type === 'text')) &&
+      (active instanceof HTMLInputElement && !NOT_TYPED.has(active.type))) &&
     active.value.length > 0
   )
+}
+
+/** The top of the element the card must stay above, when that element is on screen. */
+function ceilingOf(definition: ContextTipDefinition): number | null {
+  if (!definition.clearOf || !onScreen(definition.clearOf)) return null
+  return findTourAnchor(definition.clearOf)?.getBoundingClientRect().top ?? null
 }
 
 type Side = 'left' | 'top' | 'bottom'
@@ -66,8 +85,12 @@ function samePlacement(a: Placement | null, b: Placement | null): boolean {
   return a.left === b.left && a.top === b.top && a.side === b.side && a.arrow === b.arrow
 }
 
-function placeTip(ring: Rect, card: { width: number; height: number }): Placement {
-  const { left, top } = placeCard(ring, card, null, { gutter: GUTTER, pad: RING_PAD })
+function placeTip(
+  ring: Rect,
+  card: { width: number; height: number },
+  ceiling: number | null,
+): Placement {
+  const { left, top } = placeCard(ring, card, ceiling, { gutter: GUTTER, pad: RING_PAD })
   const side: Side =
     left >= ring.left + ring.width ? 'left' : top >= ring.top + ring.height ? 'top' : 'bottom'
   const clamp = (value: number, size: number) => Math.min(Math.max(value, 16), size - 16)
@@ -111,8 +134,16 @@ export default function ContextTip() {
       frame = 0
       setPicked((previous) => {
         if (tipsMustWait()) return null
-        if (previous && !seen.includes(previous.tip) && onScreen(previous.anchor)) return previous
-        return pickContextTip(seen, { pathname, isSystemAdmin })
+        const situation = { pathname, isSystemAdmin }
+        if (
+          previous &&
+          !seen.includes(previous.tip) &&
+          previous.relevant(situation) &&
+          onScreen(previous.anchor)
+        ) {
+          return previous
+        }
+        return pickContextTip(seen, situation)
       })
     }
     const schedule = () => {
@@ -150,7 +181,9 @@ export default function ContextTip() {
     const ring = element ? toCutout(element.getBoundingClientRect(), RING_PAD) : null
     const card = cardRef.current
     const placement =
-      ring && card ? placeTip(ring, { width: card.offsetWidth, height: card.offsetHeight }) : null
+      ring && card
+        ? placeTip(ring, { width: card.offsetWidth, height: card.offsetHeight }, ceilingOf(current))
+        : null
     setLayout((previous) =>
       previous &&
       previous.tip === current.tip &&

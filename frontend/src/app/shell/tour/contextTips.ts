@@ -14,6 +14,8 @@ export interface ContextTipDefinition {
   /** The text, built when the tip shows: it may name what is on screen. */
   text: () => string
   anchor: TourAnchorName
+  /** The card stays above this element while it is on screen, so the tip never covers it. */
+  clearOf?: TourAnchorName
   relevant: (situation: TipSituation) => boolean
 }
 
@@ -47,7 +49,8 @@ export const CONTEXT_TIPS: readonly ContextTipDefinition[] = [
     text: () =>
       'In diesem Space gibt es Prompts: fertige Fragen und Anweisungen. Tippen Sie am Anfang einer Zeile / und wählen Sie einen aus.',
     anchor: 'prompts',
-    relevant: () => true,
+    clearOf: 'space-knowledge',
+    relevant: () => hasTipTrigger('space-prompts'),
   },
   {
     tip: 'NOTIFICATIONS',

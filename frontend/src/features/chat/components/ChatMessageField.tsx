@@ -1,7 +1,7 @@
 import type { ChangeEvent, ClipboardEvent, KeyboardEvent, Ref, RefObject } from 'react'
 import TextField from '@mui/material/TextField'
 import { ARRIVAL_FOCUS_ATTRIBUTE } from '@/shared/ui/a11y/routeFocus'
-import { tourAnchor } from '@/shared/ui/a11y/tourAnchor'
+import { tipTrigger, tourAnchor } from '@/shared/ui/a11y/tourAnchor'
 import { INPUT_LABEL } from './chatInputText'
 
 interface ChatMessageFieldProps {
@@ -13,8 +13,8 @@ interface ChatMessageFieldProps {
   onKeyDown: (e: KeyboardEvent<HTMLDivElement>) => void
   onPaste: (e: ClipboardEvent<HTMLDivElement>) => void
   disabled: boolean
-  /** Whether the '/' actions are on; the field is then the tour's anchor for prompts. */
-  promptsAnchor: boolean
+  /** Whether the space offers prompts in the '/' menu; the field then carries the prompts tip. */
+  promptsOnOffer: boolean
   /** Id of the open listbox, absent while none is rendered. */
   listboxControls: string | undefined
   activeDescendant: string | undefined
@@ -34,7 +34,7 @@ export default function ChatMessageField({
   onKeyDown,
   onPaste,
   disabled,
-  promptsAnchor,
+  promptsOnOffer,
   listboxControls,
   activeDescendant,
   invalid,
@@ -43,7 +43,7 @@ export default function ChatMessageField({
 }: ChatMessageFieldProps) {
   return (
     <TextField
-      {...(promptsAnchor ? tourAnchor('prompts') : {})}
+      {...(promptsOnOffer ? { ...tourAnchor('prompts'), ...tipTrigger('space-prompts') } : {})}
       ref={fieldRef}
       fullWidth
       multiline

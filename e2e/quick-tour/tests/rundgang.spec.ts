@@ -266,8 +266,8 @@ test.describe("Rundgang für neue Nutzer", () => {
     await expect(catalogTip).toHaveCount(0);
 
     await page.goto("/settings");
-    const help = page.getByRole("region", { name: "Tipps anzeigen" });
-    await expect(page.getByRole("heading", { name: "Hilfe beim Einstieg" })).toBeVisible();
+    const help = page.getByRole("heading", { name: "Hilfe beim Einstieg" });
+    await expect(help).toBeVisible();
     await page.getByRole("button", { name: "Tipps zurücksetzen" }).click();
     await expect(page.getByText("Alle Tipps erscheinen wieder.")).toBeVisible();
 

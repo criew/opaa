@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { useNavigate } from 'react-router'
 import { server } from '@/test/server'
 import { renderWithProviders, setMockAuthState } from '@/test/test-utils'
 import { useAuthStore } from '@/shared/session/authStore'
@@ -34,11 +35,29 @@ interface PageProps {
   citation?: boolean
   unread?: boolean
   busy?: boolean
+  /** The chat field of a space: with prompts on offer it carries the trigger of the prompts tip. */
+  prompts?: 'none' | 'field' | 'offered'
   onCitation?: () => void
 }
 
+/** Leaves the page like a click in the rail, without touching an anchor. */
+function GoTo({ to }: { to: string }) {
+  const navigate = useNavigate()
+  return (
+    <button type="button" onClick={() => void navigate(to)}>
+      Weiter
+    </button>
+  )
+}
+
 /** The anchors of the real shell and chat the tips point at. */
-function Page({ citation = true, unread = false, busy = false, onCitation }: PageProps) {
+function Page({
+  citation = true,
+  unread = false,
+  busy = false,
+  prompts = 'none',
+  onCitation,
+}: PageProps) {
   return (
     <>
       <a href="/catalog" {...tourAnchor('catalog')}>
@@ -60,6 +79,16 @@ function Page({ citation = true, unread = false, busy = false, onCitation }: Pag
         )}
       </div>
       <textarea aria-label="Nachricht eingeben" />
+      <input type="search" aria-label="Suchen" />
+      {prompts !== 'none' && (
+        <div
+          {...tourAnchor('prompts')}
+          {...(prompts === 'offered' ? tipTrigger('space-prompts') : {})}
+        >
+          Frage
+        </div>
+      )}
+      <GoTo to="/chat/1" />
       <ContextTip />
     </>
   )
@@ -238,5 +267,40 @@ describe('context tips', () => {
     })
     await act(() => new Promise((resolve) => window.setTimeout(resolve, 50)))
     expect(tip('Systemverwaltung')).not.toBeInTheDocument()
+  })
+
+  it('waits while the person types into a search field', async () => {
+    const user = userEvent.setup()
+    signIn()
+    renderWithProviders(<Page />, { withRouter: true })
+    await screen.findByRole('dialog', { name: 'Belege prüfen' })
+
+    await user.type(screen.getByRole('searchbox', { name: 'Suchen' }), 'Bau')
+    await waitFor(() => expect(tip('Belege prüfen')).not.toBeInTheDocument())
+  })
+
+  it('names the prompts only where the space offers some', async () => {
+    signIn()
+    const { rerender } = renderWithProviders(<Page citation={false} prompts="field" />, {
+      withRouter: true,
+      initialRoute: '/chat/1',
+    })
+    await act(() => new Promise((resolve) => window.setTimeout(resolve, 50)))
+    expect(tip('Fertige Prompts nutzen')).not.toBeInTheDocument()
+
+    rerender(<Page citation={false} prompts="offered" />)
+    await screen.findByRole('dialog', { name: 'Fertige Prompts nutzen' })
+  })
+
+  it('takes a tip away when the page it belongs to is left', async () => {
+    const user = userEvent.setup()
+    signIn()
+    renderWithProviders(<Page citation={false} />, { withRouter: true, initialRoute: '/catalog' })
+    await screen.findByRole('dialog', { name: 'Wissen im Katalog' })
+
+    await user.click(screen.getByRole('button', { name: 'Weiter' }))
+
+    await waitFor(() => expect(tip('Wissen im Katalog')).not.toBeInTheDocument())
+    expect(useAuthStore.getState().user?.seenTips).toEqual([])
   })
 })

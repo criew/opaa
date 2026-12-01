@@ -47,7 +47,7 @@ export function focusChatInput(): void {
 export const TIP_TRIGGER_ATTRIBUTE = 'data-tip-trigger'
 
 /** Situations on screen that make a context tip relevant. */
-export type TipTriggerName = 'answer-without-sources' | 'unread-notifications'
+export type TipTriggerName = 'answer-without-sources' | 'unread-notifications' | 'space-prompts'
 
 /** Spread onto the element whose presence makes a tip relevant. */
 export function tipTrigger(name: TipTriggerName): Record<typeof TIP_TRIGGER_ATTRIBUTE, string> {
