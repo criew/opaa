@@ -75,7 +75,7 @@ export async function transferSpaceOwnership(spaceId: string, userId: string): P
 export async function updateSpaceDetails(
   spaceId: string,
   name: string,
-  description: string,
+  description: string | null,
   chatAutoCleanup?: boolean,
   /** Left out leaves the instruction unchanged; an empty text removes it. */
   modelInstruction?: string,

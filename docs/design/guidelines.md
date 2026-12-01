@@ -1039,10 +1039,13 @@ zitierten Belegen in Zitatreihenfolge; die geprüften, nicht zitierten blendet d
 Die Beschriftung bleibt, nur `aria-expanded` und ein Chevron wechseln; eine höfliche Statusmeldung
 („3 nicht zitierte Belege eingeblendet") sagt die neuen Zeilen an, die oberhalb des Links
 erscheinen. Eine Suche durchsucht immer alle Belege; solange sie läuft, tritt der Link zurück.
-Nicht zitierte Zeilen treten über die Farbrolle zurück (Titel in `fg-2`), nie über Deckkraft, die
-den Kontrast unter 4,5:1 drückte. Je Dokument stehen Ziffern + Titel (Gewicht 500) + Fundort und die
-Aktion „Dokument öffnen"; Rang, Indexierungsdatum, Metadatenzeile und Quelladresse zeigt das
-Belegfenster nicht — sie sind Fehlersuche, nicht Nachschlagen. Ein Klick auf eine Fußnote öffnet das
+Eingeblendete nicht zitierte Zeilen stehen nach 24 px Abstand unter der Zwischenüberschrift
+„Nicht zitierte Belege" (Typostufe `meta`, Gewicht 600, wie „Ohne Fundstelle"), auch in
+Suchergebnissen; sie tragen dieselbe Typografie wie die zitierten und werden weder über Farbe
+noch über Deckkraft ausgegraut, das las sich schlecht und wirkte deaktiviert. Je Dokument stehen
+Ziffern + Titel (Gewicht 500) + Fundort und die Aktion „Dokument öffnen"; Rang,
+Indexierungsdatum, Metadatenzeile und Quelladresse zeigt das Belegfenster nicht — sie sind
+Fehlersuche, nicht Nachschlagen. Ein Klick auf eine Fußnote öffnet das
 Belegfenster an ihrer Fundstelle und markiert sie dort (Fläche `accent` 7 %, Akzentkante links) —
 markiert wird der Beleg, nicht der Antworttext. Ein Beleg, den die Belegvalidierung nicht
 bestätigt, trägt einen dezenten Hinweis in normaler Beleg-Typografie — kein Banner, keine
@@ -1061,7 +1064,9 @@ derselben Stelle (geprüft in `e2e/tests/chat-streaming.spec.ts`).
 
 **KI-Hinweis einmal je Fläche.** Der Hinweis auf die KI-Nutzung steht im leeren Chat einmal in
 der Mitte, sobald eine Frage gestellt ist, einmal als ruhige Zeile unter dem Eingabefeld – nie an
-beiden Stellen zugleich.
+beiden Stellen zugleich. Im leeren Chat ist er eine hinterlegte Infobox: Fläche `bg-3`, Radius
+`md`, kein Randstrich, links das Info-Symbol (ⓘ) in `fg-2`, der Satz in `fg-1`. Das Roboter-Symbol
+steht dort nur einmal, groß über der Begrüßung.
 
 ### 5.9 Popup-Benachrichtigungen
 
@@ -1296,18 +1301,25 @@ angeklickte Zeile nicht unter dem Zeiger springt. Der aktive Space ist immer dab
 erscheint nur, wenn er zuletzt genutzt wurde, mit dem Hinweis „archiviert". Unter den Zeilen
 deckt ein Textknopf wie bei den Chats alle übrigen auf („3 weitere", zugänglicher Name „3 weitere
 Spaces anzeigen", `aria-expanded`); derselbe Knopf heißt dann „Weniger" und klappt zurück, der Fokus
-bleibt auf ihm. Wer aus der aufgeklappten Liste einen Space wählt, klappt sie damit wieder zu; der
-gewählte Space bleibt als aktiver Eintrag sichtbar, die Chats rücken wieder nach oben. Die Lupe im
+bleibt auf ihm. Jeder Wechsel des aktiven Space klappt die Liste wieder zu, ob aus der Liste, über
+die Suche oder einen Link anderswo; der gewählte Space bleibt als aktiver Eintrag sichtbar, die
+Chats rücken wieder nach oben. Die Lupe im
 Kopf sucht weiterhin über alle Spaces. Eine Zeile führt in einen neuen Chat des Space, bei einem
 archivierten Space auf seine Übersicht.
 
-**Einstellungen am Space, nicht am Fuß.** Jede Space-Zeile trägt rechts ein Zahnrad als Nur-Icon-Link
-nach 5.1 (`aria-label` „Einstellungen von „<Name>"", Tooltip „Einstellungen"), neben der Zeile,
-nicht in ihr; es führt auf den ersten Reiter der Einstellungen. Sind die Einstellungen eines Space
-offen, trägt sein Zahnrad `accent` und `aria-current` („page" auf dem ersten Reiter, sonst „true").
-In der Schublade steht dasselbe Zahnrad für den aktiven Space neben dem Space-Umschalter. Einen Fuß
-mit Einträgen hat die Spalte nicht. Das Zahnrad sieht jedes Mitglied; wer nicht verwalten darf,
-liest die Einstellungen nur.
+**Ein „⋯" für Space- und Chat-Zeilen.** Space- und Chat-Zeilen tragen rechts dasselbe „⋯" nach 5.6
+(`RowMenu`, dichte Form), neben der Zeile, nicht in ihr. Es erscheint beim Zeigen auf die Zeile, bei
+Tastaturfokus in der Zeile und solange sein Menü offen ist; auf Geräten ohne Zeigen
+(`hover: none`) steht es immer da. In der Tabreihenfolge bleibt es in jedem Fall
+(`rowActionsOnHoverSx`).
+Das Space-Menü bietet nur, was die Person darf: „Umbenennen" für den *Administrator* eines nicht
+archivierten Space, „Einstellungen" (erster Reiter) für jedes Mitglied; wer nicht verwalten darf,
+liest die Einstellungen nur. Ohne Rolle am Space gibt es kein „⋯", nie ein leeres Menü.
+„Umbenennen" ersetzt die Zeile durch ein Namensfeld wie bei Chats: Enter speichert, Escape verwirft,
+beide geben den Fokus an das „⋯" zurück; Verlassen des Felds speichert. In der Schublade steht das
+„⋯" des aktiven Space immer sichtbar neben dem Space-Umschalter, das Namensfeld tritt beim
+Umbenennen an die Stelle des Umschalters. Einen Fuß mit Einträgen hat die Spalte nicht, ein Zahnrad
+auch nicht.
 
 **Gleichrangige, zuklappbare Gruppenköpfe mit Zählern.** Die Köpfe „Spaces", „Angeheftet" und
 „Zuletzt verwendet" sind Disclosure-Köpfe mit Chevron, `aria-expanded` und `aria-controls`. Der

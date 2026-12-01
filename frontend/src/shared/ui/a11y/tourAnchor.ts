@@ -13,14 +13,11 @@ export type TourAnchorName =
   | 'prompts'
   | 'attach'
   | 'dictate'
-  | 'new-chat'
   | 'chats'
   | 'spaces'
   | 'catalog'
-  | 'handbook'
   | 'notifications'
   | 'admin'
-  | 'profile'
   | 'menu'
 
 /** Spread onto the element a station explains: `<Box {...tourAnchor('spaces')}>`. */

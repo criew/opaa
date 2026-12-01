@@ -6,6 +6,7 @@ import List from '@mui/material/List'
 import ListItem from '@mui/material/ListItem'
 import ListItemButton from '@mui/material/ListItemButton'
 import ListItemText from '@mui/material/ListItemText'
+import TextField from '@mui/material/TextField'
 import Tooltip from '@mui/material/Tooltip'
 import Typography from '@mui/material/Typography'
 import { useTheme } from '@mui/material/styles'
@@ -13,9 +14,7 @@ import AddIcon from '@mui/icons-material/Add'
 import ExpandLessIcon from '@mui/icons-material/ExpandLess'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import SearchIcon from '@mui/icons-material/Search'
-import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined'
-import { Link as RouterLink, useLocation } from 'react-router'
-import { spaceSettingsRoute } from '@/shared/routes'
+import { Link as RouterLink } from 'react-router'
 import type { SpaceListResponse } from '@/shared/api/types'
 import CollapsibleSectionHead from '@/shared/ui/CollapsibleSectionHead'
 import { useSectionCollapsed } from '@/shared/stores/uiStore'
@@ -27,6 +26,14 @@ import {
   labelWithHiddenRest,
   revealMoreLabel,
 } from '@/shared/ui/list/listPaging'
+import RowMenu from '@/shared/ui/RowMenu'
+import { rowActionsOnHoverSx } from '@/shared/ui/list/rowActionsOnHover'
+import {
+  SPACE_NAME_FIELD_LABEL,
+  SPACE_NAME_MAX_LENGTH,
+  spaceMenuItems,
+  useSpaceRename,
+} from './spaceRowActions'
 
 /** How many spaces the column shows as rows until „… weitere“ reveals the rest. */
 export const SPACE_ROW_COUNT = 5
@@ -47,7 +54,7 @@ function spaceTarget(space: SpaceListResponse): string {
 /**
  * The spaces of the fixed column (guidelines 5.13): up to {@link SPACE_ROW_COUNT} rows by recent
  * use, „… weitere“ reveals the rest; the active one always included and visible when folded.
- * Each row carries a gear into its settings, read-only for non-managers.
+ * Each row carries the „⋯“ of {@link spaceMenuItems}, shown on hover or focus like the chat rows.
  */
 export default function SidebarSpaceList({
   spaces,
@@ -68,7 +75,9 @@ export default function SidebarSpaceList({
     setRevealed(false)
   }
   const roles = useTheme().palette.mode === 'light' ? lightRoles : darkRoles
-  const { pathname } = useLocation()
+  const rename = useSpaceRename()
+  // the open menu keeps its row's trigger visible, which otherwise shows on hover or focus only
+  const [menuSpaceId, setMenuSpaceId] = useState<string | null>(null)
 
   // An archived space only fills a row when it was used recently; the revealed list holds them all.
   const candidates = useMemo(
@@ -96,43 +105,101 @@ export default function SidebarSpaceList({
   const count = candidates.length
   const hiddenCount = Math.max(0, count - SPACE_ROW_COUNT)
 
+  /** The initial in its small frame, accent on the active space. */
+  function renderInitial(space: SpaceListResponse, active: boolean) {
+    return (
+      <Box
+        aria-hidden
+        sx={{
+          width: 20,
+          height: 20,
+          flexShrink: 0,
+          borderRadius: '4px',
+          border: 1,
+          borderColor: active ? 'primary.main' : roles.borderStrong,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          fontSize: fontSize.label,
+          fontWeight: 600,
+          color: active ? 'primary.main' : 'text.secondary',
+        }}
+      >
+        {space.name.trim().charAt(0).toUpperCase()}
+      </Box>
+    )
+  }
+
   function renderRow(space: SpaceListResponse) {
     const active = space.id === activeSpaceId
-    const settingsRoute = spaceSettingsRoute(space.id)
-    const inSettings = pathname.startsWith(`/spaces/${space.id}/settings`)
+    const items = spaceMenuItems(space, () => rename.start(space))
+    const renaming = rename.renamingId === space.id
+    const hasMenu = items.length > 0 && !renaming
+    if (renaming) {
+      return (
+        <ListItem key={space.id} disablePadding sx={{ mb: 0.25 }}>
+          {/* The row's own box and padding, as the chat rows keep theirs around the field; not
+              the row's link, which must hold no input. */}
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 1,
+              width: '100%',
+              // the field is about as tall as the row's padded text, so the rows below stay put
+              py: 0,
+              px: 1,
+              border: 1,
+              borderColor: 'transparent',
+              borderRadius: '6px',
+            }}
+          >
+            {renderInitial(space, active)}
+            <TextField
+              // Appears only after the person chose „Umbenennen“.
+              // eslint-disable-next-line jsx-a11y-x/no-autofocus
+              autoFocus
+              size="small"
+              fullWidth
+              value={rename.value}
+              slotProps={{
+                htmlInput: {
+                  'aria-label': SPACE_NAME_FIELD_LABEL,
+                  maxLength: SPACE_NAME_MAX_LENGTH,
+                },
+              }}
+              onChange={(event) => rename.setValue(event.target.value)}
+              onKeyDown={rename.keyDown(space)}
+              onBlur={() => rename.blur(space)}
+            />
+          </Box>
+        </ListItem>
+      )
+    }
     return (
       <ListItem
         key={space.id}
         disablePadding
         secondaryAction={
-          space.userRole && (
-            <Tooltip title="Einstellungen">
-              <IconButton
-                component={RouterLink}
-                to={settingsRoute}
-                size="small"
-                aria-label={`Einstellungen von „${space.name}“`}
-                // „page" only on the own target, „true" on every other tab of the settings.
-                aria-current={
-                  inSettings ? (pathname === settingsRoute ? 'page' : 'true') : undefined
-                }
-                sx={{
-                  p: 0.5,
-                  borderRadius: '4px',
-                  color: inSettings ? 'primary.main' : 'text.secondary',
-                }}
-              >
-                <SettingsOutlinedIcon sx={{ fontSize: iconSize.sm }} />
-              </IconButton>
-            </Tooltip>
+          hasMenu && (
+            <RowMenu
+              name={space.name}
+              dense
+              items={items}
+              triggerRef={rename.triggerRef(space.id)}
+              onOpenChange={(open) => setMenuSpaceId(open ? space.id : null)}
+            />
           )
         }
-        sx={{
-          mb: 0.25,
-          '& .MuiListItemSecondaryAction-root': { right: 4 },
-          // Room for the gear, so a long name ends before it; MUI's own 48px is too wide.
-          '& > .MuiListItemButton-root': { pr: space.userRole ? 4.5 : 1 },
-        }}
+        sx={[
+          {
+            mb: 0.25,
+            '& .MuiListItemSecondaryAction-root': { right: 4 },
+            // Room for „⋯“, so a long name ends before it; MUI's own 48px is too wide.
+            '& > .MuiListItemButton-root': { pr: hasMenu ? 4.5 : 1 },
+          },
+          rowActionsOnHoverSx(menuSpaceId === space.id),
+        ]}
       >
         <ListItemButton
           component={RouterLink}
@@ -151,25 +218,7 @@ export default function SidebarSpaceList({
             '&:hover': { bgcolor: roles.bg1 },
           }}
         >
-          <Box
-            aria-hidden
-            sx={{
-              width: 20,
-              height: 20,
-              flexShrink: 0,
-              borderRadius: '4px',
-              border: 1,
-              borderColor: active ? 'primary.main' : roles.borderStrong,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontSize: fontSize.label,
-              fontWeight: 600,
-              color: active ? 'primary.main' : 'text.secondary',
-            }}
-          >
-            {space.name.trim().charAt(0).toUpperCase()}
-          </Box>
+          {renderInitial(space, active)}
           <ListItemText
             primary={space.name}
             slotProps={{

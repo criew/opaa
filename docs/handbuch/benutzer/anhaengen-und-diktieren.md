@@ -44,3 +44,5 @@ sie kennt. Unter „Ihre Einstellungen“, Bereich „Allgemein“, Abschnitt �
 sie in die „Begriffsliste“ ein, kommagetrennt oder als Beispielsatz, etwa „Referat Z 4,
 Grundsteuermessbescheid, Az. 12-345/26“. Die Liste sehen nur Sie; sie geht bei jedem Diktat mit und
 wird mit Ihrem Konto gelöscht. Ihre Systemverwaltung kann zusätzlich eine Liste für alle pflegen.
+Den Abschnitt gibt es, solange das Diktat nutzbar ist, und darüber hinaus nur, solange Sie noch
+eine Liste haben.

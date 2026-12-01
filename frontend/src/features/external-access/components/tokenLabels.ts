@@ -26,10 +26,10 @@ export const SHOWN_ONCE_HINT =
   'Dieser Wert wird nur jetzt angezeigt. Nach dem Schließen lässt er sich nicht erneut anzeigen. ' +
   'Legen Sie ihn nicht in einem Repository und nicht in einem synchronisierten Profil ab.'
 
-export const CHANNEL_OFF_HINT =
-  'Externe KI-Werkzeuge sind für diese Installation ausgeschaltet. Vorhandene Tokens wirken nicht, ' +
-  'bleiben aber erhalten und lassen sich weiterhin widerrufen. Ein neues Token kann erst angelegt ' +
-  'werden, wenn Ihre Systemverwaltung externe KI-Werkzeuge wieder zulässt.'
+/** Describes the area while the channel is closed: only the existing tokens are left to revoke. */
+export const CHANNEL_CLOSED_DESCRIPTION =
+  'Externe KI-Werkzeuge sind derzeit nicht zugelassen. Ihre Tokens wirken deshalb nicht; ' +
+  'widerrufen können Sie sie weiterhin.'
 
 export const SUSPENDED_LIBRARY_HINT =
   'Die Freigabe wurde zurückgenommen oder ist abgelaufen. Die Bibliothek wirkt in diesem Token ' +

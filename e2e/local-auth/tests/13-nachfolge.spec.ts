@@ -102,7 +102,11 @@ test.describe("Nachfolge für den Space eines gesperrten Kontos", () => {
     await signInSuccessfully(heir, successor.email, password);
     await heir.goto("/spaces");
     await heir.getByRole("link", { name: new RegExp(`^${spaceName}`) }).first().click();
-    await heir.getByRole("link", { name: `Einstellungen von „${spaceName}“` }).first().click();
+    await heir
+      .getByRole("navigation", { name: "Spaces" })
+      .getByRole("button", { name: `Weitere Aktionen für „${spaceName}“` })
+      .click();
+    await heir.getByRole("menuitem", { name: "Einstellungen" }).click();
     await heir.getByRole("tab", { name: "Mitglieder" }).click();
     const ownRow = heir
       .getByTestId("space-member-row")

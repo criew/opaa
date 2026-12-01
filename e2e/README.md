@@ -1122,9 +1122,9 @@ zu einem zweiten Tab derselben Sitzung.
 
 | Szenario | Prüft |
 | --- | --- |
-| Erster Besuch, „Nicht jetzt“ | Das Notanker-Konto sieht nach der ersten Anmeldung den Hinweis mit Fokus auf „Rundgang starten“; ein Klick daneben schließt ihn nicht; „Nicht jetzt“ sendet `PUT /api/v1/me/quick-tour-hint` (204), schließt ihn und setzt den Fokus ins Eingabefeld; ein zweiter Browser-Kontext mit neuer Anmeldung desselben Kontos sieht ihn nicht, auch nicht nach Neuladen |
-| Start über das Profil | „Rundgang starten“ im Profilmenü öffnet die erste Station mit Fokus auf „Weiter“, → und ← blättern, Escape beendet mit Fokus im Eingabefeld; aus dem Katalog öffnet der Eintrag zuerst einen neuen Chat; der volle Durchgang bis „Fertig“ enthält „Systemverwaltung“ und endet bei „Rundgang wiederholen“ |
-| „Rundgang starten“ im Hinweis | Ein neu angelegtes Konto ohne Systemverwaltung startet den Rundgang aus dem Hinweis; die Zahl der Stationen entspricht der angekündigten, „Systemverwaltung“ fehlt; nach Neuladen ist der Hinweis erledigt |
+| Erster Besuch, „Nicht jetzt“ | Das Notanker-Konto sieht nach der ersten Anmeldung den Hinweis mit Fokus auf „Rundgang starten“ und dem Text „Drei kurze Schritte …“; ein Klick daneben schließt ihn nicht; „Nicht jetzt“ sendet `PUT /api/v1/me/quick-tour-hint` (204), schließt ihn und setzt den Fokus ins Eingabefeld; ein zweiter Browser-Kontext mit neuer Anmeldung desselben Kontos sieht ihn nicht, auch nicht nach Neuladen |
+| Start über das Profil | „Rundgang starten“ im Profilmenü öffnet die erste Station „Ihr Arbeitsbereich“ mit Fokus auf „Weiter“; → führt zu „Fragen stellen“, dessen Ausschnitt den Chip „@Space-Wissen“ und das Eingabefeld gemeinsam umschließt; ← blättert zurück, Escape beendet mit Fokus im Eingabefeld; aus dem Katalog öffnet der Eintrag zuerst einen neuen Chat; der volle Durchgang bis „Fertig“ zeigt genau „Ihr Arbeitsbereich“, „Fragen stellen“, „Ihre Chats“ |
+| „Rundgang starten“ im Hinweis | Ein neu angelegtes Konto ohne Systemverwaltung sieht denselben Einladungstext und startet den Rundgang aus dem Hinweis; der Durchgang zeigt dieselben drei Stationen wie für die Systemverwaltung; nach Neuladen ist der Hinweis erledigt |
 
 Den abgeschalteten Rundgang prüft `local-auth/tests/15-rundgang-abgeschaltet.spec.ts`. Eigene Ports
 (`13009`, `18096`, `15439`, Mailpit `18027`/`11027`) und ein eigenes Subnetz (`172.16.0.0/16`); das

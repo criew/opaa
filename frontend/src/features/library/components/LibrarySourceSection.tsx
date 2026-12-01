@@ -33,6 +33,7 @@ import LibrarySourceConsent from './LibrarySourceConsent'
 import ReconnectSourceDialog from './ReconnectSourceDialog'
 import { Link as RouterLink } from 'react-router'
 import { CONNECTED_ACCOUNTS_ROUTE } from '@/shared/routes'
+import { useConnectedAccountsOffered } from '@/features/connection'
 import { sourceRegistration } from './sources/registry'
 import { LIBRARY_QUOTA_EXHAUSTED_REMEDY, QUOTA_EXHAUSTED_REMEDY } from './privateLibrary'
 import ScopeConsequence from './sources/ScopeConsequence'
@@ -100,6 +101,8 @@ export default function LibrarySourceSection({
   indexHint,
   statusUnknown = false,
 }: LibrarySourceSectionProps) {
+  // „Verbundene Konten“ exists only while the person has something to connect there.
+  const accountsOffered = useConnectedAccountsOffered()
   const [searchParams] = useSearchParams()
   const location = useLocation()
   const marks = rowMarks(library, runs, unlistedScopeKeys)
@@ -157,7 +160,7 @@ export default function LibrarySourceSection({
       case 'ASSIGN_PROFILE':
         return connectAction
       case 'CONNECT_OWN_ACCOUNT':
-        return accountAction
+        return accountsOffered === false ? undefined : accountAction
       case 'EDIT_SOURCE':
         return configuration ? editAction : undefined
       case 'CONNECT_SOURCE':
@@ -184,6 +187,10 @@ export default function LibrarySourceSection({
             </AlertTitle>
           )}
           {library.sourceBlock.notice}
+          {/* the notice names „Verbundene Konten“, which this person has no area for */}
+          {block?.action === 'CONNECT_OWN_ACCOUNT' &&
+            accountsOffered === false &&
+            ' Zugänge für verbundene Konten gibt die Systemverwaltung frei.'}
         </Alert>
       )}
       {canEditSource &&
