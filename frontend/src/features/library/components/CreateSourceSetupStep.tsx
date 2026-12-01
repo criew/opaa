@@ -1,7 +1,9 @@
 import type { Ref } from 'react'
 import Box from '@mui/material/Box'
-import type { ConnectionProfileOptionsState } from '@/features/connection'
+import { ConnectAccountPanel, type ConnectionProfileOptionsState } from '@/features/connection'
 import type {
+  ConnectableProfile,
+  ConnectedAccount,
   ConnectionProfileOption,
   PendingSourceConnection,
   SourceTypeDescriptor,
@@ -25,6 +27,13 @@ interface CreateSourceSetupStepProps {
   /** The profile whose source needs the provider's consent before the form shows. */
   consentProfile: ConnectionProfileOption | undefined
   pendingConnection: PendingSourceConnection | null
+  /** Profiles to connect an own account on, offered as private ways. */
+  unconnected: ConnectableProfile[]
+  /** The chosen private way's profile while the caller's account on it is not connected. */
+  accountProfile: ConnectableProfile | undefined
+  onAccountConnected: (account: ConnectedAccount) => void
+  onAuthorizeAccount: () => void
+  authorizingAccount: boolean
   serviceAccountConfirmed: boolean
   onServiceAccountConfirmedChange: (checked: boolean) => void
   confirmationMissing: boolean
@@ -61,6 +70,11 @@ export default function CreateSourceSetupStep({
   connectionLead,
   consentProfile,
   pendingConnection,
+  unconnected,
+  accountProfile,
+  onAccountConnected,
+  onAuthorizeAccount,
+  authorizingAccount,
   serviceAccountConfirmed,
   onServiceAccountConfirmedChange,
   confirmationMissing,
@@ -82,7 +96,7 @@ export default function CreateSourceSetupStep({
   connectionChoices,
 }: CreateSourceSetupStepProps) {
   const prelude =
-    (showConnectionSelect && descriptor) || consentProfile ? (
+    (showConnectionSelect && descriptor) || consentProfile || accountProfile ? (
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
         {showConnectionSelect && descriptor && (
           <ConnectionProfileSelect
@@ -92,7 +106,17 @@ export default function CreateSourceSetupStep({
             onChange={onChooseConnection}
             offerOwnAddress
             offerPrivate
+            unconnected={unconnected}
             idPrefix="library-create"
+          />
+        )}
+        {accountProfile && (
+          <ConnectAccountPanel
+            key={accountProfile.profileId}
+            profile={accountProfile}
+            onConnected={onAccountConnected}
+            onAuthorize={onAuthorizeAccount}
+            authorizing={authorizingAccount}
           />
         )}
         {consentProfile && (
@@ -109,7 +133,7 @@ export default function CreateSourceSetupStep({
       </Box>
     ) : undefined
   // Without a way of connection or before the consent, the fields have nothing to sign in with.
-  const ready = connectionChoice !== null && !awaitsConsent
+  const ready = connectionChoice !== null && !awaitsConsent && accountProfile === undefined
   // The type's descriptor: its address rule wins over the connector's own note.
   const described = descriptor
     ? { ...setup, fixedAddress: Boolean(descriptor.serverAddress.fixed) }
@@ -146,6 +170,7 @@ export default function CreateSourceSetupStep({
           connectionChoices === 1 &&
           connectionChoice !== null &&
           !awaitsConsent &&
+          accountProfile === undefined &&
           !(formContext.privateLibrary && descriptor && onlyPersons(descriptor))
             ? 'scope'
             : initialRow

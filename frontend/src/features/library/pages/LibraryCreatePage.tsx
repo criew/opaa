@@ -1,21 +1,21 @@
 import { useEffect, useRef, useState } from 'react'
 import Alert from '@mui/material/Alert'
-import { useNavigate } from 'react-router'
+import { useLocation, useNavigate } from 'react-router'
 import WizardLayout from '@/shared/ui/wizard/WizardLayout'
 import { useFieldError } from '@/shared/ui/wizard/useFieldError'
 import { notify } from '@/shared/stores/notificationStore'
-import { CATALOG_ROUTE } from '@/shared/routes'
+import { CATALOG_ROUTE, type NewPrivateLibraryState } from '@/shared/routes'
 import { sourceRegistration } from '../components/sources/registry'
 import type { SourceFormContext } from '../components/sourceCore/types'
 import type { SourceSetupHandle } from '../components/setup/SourceSetupRows'
 import type { SetupRowId } from '../components/sourceCore/setupTypes'
 import LibraryReviewStep from '../components/LibraryReviewStep'
 import { libraryReviewEntries } from '../components/libraryReviewEntries'
-import { profileOfChoice } from '../components/connectionChoice'
+import { privateConnection, profileOfChoice } from '../components/connectionChoice'
 import { PRIVATE_LIBRARY_NOTE } from '../components/privateLibrary'
-import { rememberConsentIntent, draftValues } from '../components/sourceConsent'
+import { rememberConsentIntent, draftValues, type WizardDraft } from '../components/sourceConsent'
 import { forgetConsentIntent } from '@/features/connection'
-import { startSourceAuthorization } from '@/features/connection'
+import { startAccountAuthorization, startSourceAuthorization } from '@/features/connection'
 import { leaveFor } from '@/shared/api/leaveApp'
 import { apiErrorCode } from '@/shared/api/apiErrorDetails'
 import {
@@ -37,8 +37,14 @@ import { useMyCapabilities } from '@/shared/session/useMyCapabilities'
 import { useAssetSharing } from '@/features/asset'
 import { applyPendingGrantsAfterCreation } from '@/features/asset'
 import { capabilityMissingMessage } from '@/shared/utils/labels'
-import type { Capability, SourceTypeKey, PendingSourceConnection } from '@/shared/api/types'
+import type {
+  Capability,
+  ConnectedAccount,
+  SourceTypeKey,
+  PendingSourceConnection,
+} from '@/shared/api/types'
 import {
+  ACCOUNT_REQUIRED,
   CONSENT_REQUIRED,
   NOTHING_CREATABLE,
   PENDING_CONNECTION_UNUSABLE,
@@ -68,13 +74,20 @@ import { errorMessage } from '@/shared/utils/errorMessage'
  */
 export default function LibraryCreatePage() {
   const navigate = useNavigate()
+  const location = useLocation()
   const createNewLibrary = useLibraryStore((s) => s.createNewLibrary)
   const triggerIndexing = useIndexingStore((s) => s.triggerIndexing)
 
   // A consent for the source leaves for the provider; the wizard comes back on „Quelle einrichten“.
   const [restored] = useState(restoredDraft)
   const draft = restored?.draft
-  const [activeStep, setActiveStep] = useState(restored ? SOURCE_SETUP_INDEX : 0)
+  // From „Verbundene Konten“: a private library on the account just connected, from Stammdaten on.
+  const [privateStart] = useState(() =>
+    restored
+      ? null
+      : ((location.state as Partial<NewPrivateLibraryState> | null)?.privateAccount ?? null),
+  )
+  const [activeStep, setActiveStep] = useState(restored ? SOURCE_SETUP_INDEX : privateStart ? 1 : 0)
   const [error, setError] = useState<string | null>(null)
   const setupRef = useRef<SourceSetupHandle>(null)
   // The open row of „Quelle“: the first, or the one „Ändern“ asked for.
@@ -98,14 +111,20 @@ export default function LibraryCreatePage() {
   })
   const { ownerType, selectedGroup, groupCheck, pendingGrants } = sharing
 
-  const [chosenType, setSourceType] = useState<SourceTypeKey>(draft?.sourceType ?? 'UPLOAD')
+  const [chosenType, setSourceType] = useState<SourceTypeKey>(
+    draft?.sourceType ?? (privateStart?.sourceType as SourceTypeKey | undefined) ?? 'UPLOAD',
+  )
   // The entered values of every source form by type key, kept across tile changes.
   const [sourceValues, setSourceValues] = useState<Record<SourceTypeKey, unknown>>(() =>
     restoredSourceValues(restored),
   )
   // The chosen profile (or OWN_ADDRESS) by type key; what stands in effect derives from it.
   const [chosenConnections, setChosenConnections] = useState<Record<SourceTypeKey, string>>(
-    draft?.chosenConnections ?? {},
+    () =>
+      draft?.chosenConnections ??
+      (privateStart
+        ? { [privateStart.sourceType]: privateConnection(privateStart.profileId) }
+        : {}),
   )
   // Default nightly, so the simple case needs no input.
   const [schedule, setSchedule] = useState<LibraryScheduleValues>(
@@ -123,6 +142,7 @@ export default function LibraryCreatePage() {
   const [serviceAccountConfirmed, setServiceAccountConfirmed] = useState(false)
   const [confirmationMissing, setConfirmationMissing] = useState(false)
   const [connectingSource, setConnectingSource] = useState(false)
+  const [authorizingAccount, setAuthorizingAccount] = useState(false)
   const [responsibleIsGroup, setResponsibleIsGroup] = useState(draft?.responsibleIsGroup ?? false)
 
   const {
@@ -157,6 +177,9 @@ export default function LibraryCreatePage() {
     consentProfile,
     pendingConnection,
     awaitsConsent,
+    unconnected,
+    accountProfile,
+    awaitsAccount,
     showConnectionSelect,
   } = useCreateConnectionChoice({
     sourceType,
@@ -248,6 +271,55 @@ export default function LibraryCreatePage() {
     navigate(CATALOG_ROUTE)
   }
 
+  /** The entries that survive the trip to the provider; never a secret. */
+  function currentDraft(): WizardDraft {
+    return {
+      sourceType,
+      chosenConnections,
+      sourceValues: draftValues(sourceValues[valuesKey], configuration?.draftFields ?? []),
+      schedule,
+      startFirstRun,
+      name,
+      description,
+      ownerType,
+      selectedGroup,
+      pendingGrants,
+      responsibleIsGroup,
+    }
+  }
+
+  /** The own account is connected in place: the private way on it is usable from now on. */
+  function handleAccountConnected(account: ConnectedAccount) {
+    setError(null)
+    setStepFailed(false)
+    notify(`Ihr Konto ist mit „${account.profileName}“ verbunden.`, 'success')
+    profileOptions.retry?.()
+  }
+
+  /** Keeps the draft and leaves for the provider's consent to the own account; it returns here. */
+  async function handleAuthorizeAccount() {
+    if (!accountProfile || authorizingAccount) return
+    setAuthorizingAccount(true)
+    setError(null)
+    rememberConsentIntent({
+      purpose: 'ACCOUNT_LIBRARY_NEW',
+      profileId: accountProfile.profileId,
+      draft: currentDraft(),
+    })
+    try {
+      const started = await startAccountAuthorization(accountProfile.profileId)
+      leaveFor(started.authorizationUrl)
+    } catch (err) {
+      forgetConsentIntent()
+      setError(
+        err instanceof Error && err.message
+          ? err.message
+          : 'Die Anmeldung beim Anbieter ließ sich nicht starten.',
+      )
+      setAuthorizingAccount(false)
+    }
+  }
+
   /** Keeps the draft for the return and leaves for the provider's consent in this tab. */
   async function handleConnectSource() {
     if (!consentProfile || connectingSource) return
@@ -260,19 +332,7 @@ export default function LibraryCreatePage() {
     rememberConsentIntent({
       purpose: 'LIBRARY_NEW',
       profileId: consentProfile.id,
-      draft: {
-        sourceType,
-        chosenConnections,
-        sourceValues: draftValues(sourceValues[valuesKey], configuration?.draftFields ?? []),
-        schedule,
-        startFirstRun,
-        name,
-        description,
-        ownerType,
-        selectedGroup,
-        pendingGrants,
-        responsibleIsGroup,
-      },
+      draft: currentDraft(),
     })
     try {
       const started = await startSourceAuthorization({
@@ -317,6 +377,11 @@ export default function LibraryCreatePage() {
       }
       if (awaitsConsent) {
         setError(CONSENT_REQUIRED)
+        setStepFailed(true)
+        return
+      }
+      if (awaitsAccount) {
+        setError(ACCOUNT_REQUIRED)
         setStepFailed(true)
         return
       }
@@ -483,6 +548,11 @@ export default function LibraryCreatePage() {
           connectionLead={connectionLead}
           consentProfile={consentProfile}
           pendingConnection={pendingConnection}
+          unconnected={unconnected}
+          accountProfile={accountProfile}
+          onAccountConnected={handleAccountConnected}
+          onAuthorizeAccount={() => void handleAuthorizeAccount()}
+          authorizingAccount={authorizingAccount}
           serviceAccountConfirmed={serviceAccountConfirmed}
           onServiceAccountConfirmedChange={(checked) => {
             setServiceAccountConfirmed(checked)

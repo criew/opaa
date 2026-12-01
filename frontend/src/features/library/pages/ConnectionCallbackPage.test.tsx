@@ -13,6 +13,7 @@ import type {
 } from '@/shared/api/types'
 import { scheduleValuesFrom } from '../utils/librarySchedule'
 import { CONSENT_INTENT_STORAGE_KEY } from '@/features/connection'
+import type { AccountConnectedState } from '@/shared/routes'
 import {
   SERVICE_ACCOUNT_CONFIRMATION,
   readConsentIntent,
@@ -34,12 +35,24 @@ function Address() {
   return <div data-testid="address">{`${location.pathname}${location.search}`}</div>
 }
 
+/** The accounts tab as far as the callback reaches it: the account it hands on. */
+function AccountsTab() {
+  const location = useLocation()
+  const connected = (location.state as AccountConnectedState | null)?.connectedAccount
+  return (
+    <div>
+      <div>Verbundene Konten</div>
+      {connected && <p>{`Übergeben: ${connected.profileName} (${connected.sourceType})`}</p>}
+    </div>
+  )
+}
+
 function renderAt(route: string) {
   const routes = (
     <>
       <Routes>
         <Route path="/connections/callback" element={<ConnectionCallbackPage />} />
-        <Route path="/settings/accounts" element={<div>Verbundene Konten</div>} />
+        <Route path="/settings/accounts" element={<AccountsTab />} />
         <Route path="/login" element={<div>Anmeldeseite</div>} />
         <Route path="/libraries/new" element={<div>Assistent</div>} />
         <Route path="/libraries/:libraryId" element={<div>Bibliothek</div>} />
@@ -73,6 +86,7 @@ const DONE = () =>
     account: {
       profileId: 'dropbox',
       profileName: 'Zugang Dropbox',
+      sourceType: 'DROPBOX',
       authMethod: 'OAUTH',
       secretForm: null,
       state: 'CONNECTED',
@@ -99,9 +113,40 @@ describe('ConnectionCallbackPage', () => {
     renderAt('/connections/callback?code=c-1&state=s-1')
 
     expect(await screen.findByText('Verbundene Konten', { selector: 'div' })).toBeInTheDocument()
-    expect(await screen.findByText('Ihr Konto ist mit „Zugang Dropbox“ verbunden.')).toBeVisible()
+    // the tab names the account and offers the next step; no popup on top
+    expect(screen.getByText('Übergeben: Zugang Dropbox (DROPBOX)')).toBeInTheDocument()
+    expect(screen.queryByText(/Ihr Konto ist mit/)).not.toBeInTheDocument()
     expect(sent).toEqual([{ state: 's-1', code: 'c-1', error: null, iss: null }])
     expect(screen.getByTestId('address')).toHaveTextContent(/^\/settings\/accounts$/)
+  })
+
+  it('returns an account consent started in the wizard to the wizard, whose draft waits', async () => {
+    rememberConsentIntent({
+      purpose: 'ACCOUNT_LIBRARY_NEW',
+      profileId: 'dropbox',
+      draft: {
+        sourceType: 'DROPBOX',
+        chosenConnections: { DROPBOX: 'private:dropbox' },
+        sourceValues: {},
+        schedule: scheduleValuesFrom(null),
+        startFirstRun: true,
+        name: 'Meine Dropbox',
+        description: '',
+        ownerType: 'USER',
+        selectedGroup: null,
+        pendingGrants: [],
+        responsibleIsGroup: false,
+      },
+    })
+    serveComplete(DONE)
+    renderAt('/connections/callback?code=c-wizard&state=s-wizard')
+
+    expect(await screen.findByText('Assistent')).toBeInTheDocument()
+    expect(await screen.findByText('Ihr Konto ist mit „Zugang Dropbox“ verbunden.')).toBeVisible()
+    // the wizard takes the draft and forgets it itself
+    expect(readConsentIntent()).toEqual(
+      expect.objectContaining({ purpose: 'ACCOUNT_LIBRARY_NEW', profileId: 'dropbox' }),
+    )
   })
 
   it('passes the issuer the provider named on unchanged, for the server to compare', async () => {

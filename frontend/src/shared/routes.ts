@@ -18,6 +18,25 @@ export const SETTINGS_ROUTE = '/settings'
 export const OWN_TOKENS_ROUTE = '/settings/tokens'
 /** The person's own connected accounts, a tab of the settings. */
 export const CONNECTED_ACCOUNTS_ROUTE = '/settings/accounts'
+/** The creation wizard of a library. */
+export const NEW_LIBRARY_ROUTE = '/libraries/new'
+
+/**
+ * Navigation state of {@link NEW_LIBRARY_ROUTE}: the wizard starts on a private library on the
+ * caller's connected account on `profileId`, of the profile's `sourceType`.
+ */
+export interface NewPrivateLibraryState {
+  privateAccount: { profileId: string; sourceType: string }
+}
+
+/**
+ * Navigation state of {@link CONNECTED_ACCOUNTS_ROUTE} after a consent at the provider: the
+ * account just connected, so the tab offers the next step with it.
+ */
+export interface AccountConnectedState {
+  connectedAccount: { profileId: string; profileName: string; sourceType: string }
+}
+
 /** The person's own self-disclosure, a tab of the settings; a forced sign-in returns here. */
 export const MY_DATA_ROUTE = '/settings/data'
 /** Where a provider returns after an OAuth consent; the server names it as the redirect URI. */

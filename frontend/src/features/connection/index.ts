@@ -1,8 +1,10 @@
 export {
   startSourceAuthorization,
+  startAccountAuthorization,
   completeConnectionAuthorization,
   ConnectAccountError,
 } from './api/connectedAccountApi'
+export { default as ConnectAccountPanel } from './components/ConnectAccountPanel'
 export { default as ConnectedAccountsSection } from './components/ConnectedAccountsSection'
 export { default as ConnectionLifecycleSection } from './components/ConnectionLifecycleSection'
 export { AUTH_METHOD_LABELS } from './components/connectionProfileLabels'
@@ -26,3 +28,4 @@ export {
 } from './hooks/useConnectionProfileOptions'
 export type { ConnectionProfileOptionsState } from './hooks/useConnectionProfileOptions'
 export { useConnectedAccountsOffered } from './hooks/useConnectedAccountsOffered'
+export { useConnectableProfiles } from './hooks/useConnectableProfiles'
