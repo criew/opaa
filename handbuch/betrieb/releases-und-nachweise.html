@@ -4533,11 +4533,11 @@ Release. Der nächtliche Scan prüft das jüngste Patch-Release jeder unterstüt
 <tbody>
 <tr>
 <td>GHCR</td>
-<td>die Images <code>ghcr.io/criew/opaa-backend:X.Y.Z</code>, <code>ghcr.io/criew/opaa-frontend:X.Y.Z</code> und <code>ghcr.io/criew/opaa-ocr:X.Y.Z</code> (Texterkennung, optional) für <code>linux/amd64</code> und <code>linux/arm64</code>, je mit SBOM, Provenance und signierter Provenance</td>
+<td>die Images <code>ghcr.io/criew/opaa-backend:X.Y.Z</code>, <code>ghcr.io/criew/opaa-frontend:X.Y.Z</code> und <code>ghcr.io/criew/opaa-ocr:X.Y.Z</code> (Texterkennung, optional) und <code>ghcr.io/criew/opaa-sandbox:X.Y.Z</code> (Sandbox für Agenten, optional) für <code>linux/amd64</code> und <code>linux/arm64</code>, je mit SBOM, Provenance und signierter Provenance</td>
 </tr>
 <tr>
 <td>GHCR</td>
-<td>das Helm-Chart <code>oci://ghcr.io/criew/charts/opaa</code> in Version <code>X.Y.Z</code>, mit signierter Provenance; es verweist per Digest auf die Images von Backend und Frontend</td>
+<td>das Helm-Chart <code>oci://ghcr.io/criew/charts/opaa</code> in Version <code>X.Y.Z</code>, mit signierter Provenance; es verweist per Digest auf die eigenen Images</td>
 </tr>
 <tr>
 <td>GitHub-Release <code>opaa vX.Y.Z</code></td>
@@ -4545,7 +4545,7 @@ Release. Der nächtliche Scan prüft das jüngste Patch-Release jeder unterstüt
 </tr>
 <tr>
 <td>GitHub-Release <code>opaa vX.Y.Z</code></td>
-<td>SBOM und Lizenzübersicht des Texterkennungs-Images, attestiert</td>
+<td>SBOM und Lizenzübersicht des Texterkennungs- und des Sandbox-Images, attestiert</td>
 </tr>
 <tr>
 <td>GitHub-Release <code>opaa vX.Y.Z</code></td>
@@ -4572,6 +4572,8 @@ Stand besteht sie nicht:</p>
 gh<span class="w"> </span>attestation<span class="w"> </span>verify<span class="w"> </span>oci://ghcr.io/criew/opaa-frontend:X.Y.Z<span class="w"> </span>--repo<span class="w"> </span>criew/opaa<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--signer-workflow<span class="w"> </span>criew/opaa/.github/workflows/publish-images.yml<span class="w"> </span>--source-ref<span class="w"> </span>refs/tags/vX.Y.Z
 gh<span class="w"> </span>attestation<span class="w"> </span>verify<span class="w"> </span>oci://ghcr.io/criew/opaa-ocr:X.Y.Z<span class="w"> </span>--repo<span class="w"> </span>criew/opaa<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--signer-workflow<span class="w"> </span>criew/opaa/.github/workflows/publish-images.yml<span class="w"> </span>--source-ref<span class="w"> </span>refs/tags/vX.Y.Z
+gh<span class="w"> </span>attestation<span class="w"> </span>verify<span class="w"> </span>oci://ghcr.io/criew/opaa-sandbox:X.Y.Z<span class="w"> </span>--repo<span class="w"> </span>criew/opaa<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--signer-workflow<span class="w"> </span>criew/opaa/.github/workflows/publish-images.yml<span class="w"> </span>--source-ref<span class="w"> </span>refs/tags/vX.Y.Z
 gh<span class="w"> </span>attestation<span class="w"> </span>verify<span class="w"> </span>oci://ghcr.io/criew/charts/opaa:X.Y.Z<span class="w"> </span>--repo<span class="w"> </span>criew/opaa<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--signer-workflow<span class="w"> </span>criew/opaa/.github/workflows/publish-images.yml<span class="w"> </span>--source-ref<span class="w"> </span>refs/tags/vX.Y.Z
@@ -4617,6 +4619,10 @@ liefert sie auf zwei Wegen:</p>
   Lizenzübersicht. Beide hängen als <code>opaa-ocr-X.Y.Z.cdx.json</code> und <code>opaa-ocr-X.Y.Z-lizenzen.md</code> am
   GitHub-Release, mit Provenance. Jede Modelldatei ist beim Bau gegen eine feste Prüfsumme geprüft,
   die mit der Herkunftsquelle des Modells abgeglichen ist.</li>
+<li><strong>Sandbox.</strong> Das Image <code>opaa-sandbox</code> bringt Python mit den Dokumentbibliotheken und LibreOffice
+  mit. Seine SBOM wird ebenso aus dem veröffentlichten Image gelesen; die Lizenzübersicht prüft die
+  Python-Pakete. Beide hängen als <code>opaa-sandbox-X.Y.Z.cdx.json</code> und
+  <code>opaa-sandbox-X.Y.Z-lizenzen.md</code> am GitHub-Release, mit Provenance.</li>
 </ul>
 <p>Eine Provenance mit Signatur, prüfbar mit <code>gh attestation verify</code>
 (<a href="#herkunft-prüfen">Herkunft prüfen</a>), liegt außerdem an jedem Image, am Chart, am Update-Paket und

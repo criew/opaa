@@ -4468,7 +4468,8 @@ Betriebsweg und gehört zum Teil Betrieb des <a href="../index.html">Handbuchs</
 beschreibt die <a href="index.html">Betriebsübersicht</a>.</p>
 <h2 id="images-und-versionen">Images und Versionen<a class="headerlink" href="#images-und-versionen" title="Permanent link">&para;</a></h2>
 <p>Die CI veröffentlicht fertige Images für <code>linux/amd64</code> und <code>linux/arm64</code>; auf dem Zielsystem wird
-nichts gebaut. Backend, Frontend und das Texterkennungs-Image laufen immer mit <strong>derselben</strong> Version.</p>
+nichts gebaut. Backend, Frontend, das Texterkennungs- und das Sandbox-Image laufen immer mit
+<strong>derselben</strong> Version.</p>
 <table>
 <thead>
 <tr>
@@ -4489,10 +4490,17 @@ nichts gebaut. Backend, Frontend und das Texterkennungs-Image laufen immer mit <
 <td><code>ghcr.io/criew/opaa-ocr</code></td>
 <td><code>X.Y.Z</code>, <code>X.Y</code>, <code>main</code>, <code>sha-&lt;commit&gt;</code></td>
 </tr>
+<tr>
+<td><code>ghcr.io/criew/opaa-sandbox</code></td>
+<td><code>X.Y.Z</code>, <code>X.Y</code>, <code>main</code>, <code>sha-&lt;commit&gt;</code></td>
+</tr>
 </tbody>
 </table>
 <p><code>opaa-ocr</code> ist der optionale Dienst für Texterkennung in gescannten Dokumenten
-(<a href="#ocr-laufzeitimage">OCR-Laufzeitimage</a>); wer ihn nicht betreibt, braucht das Image nicht.</p>
+(<a href="#ocr-laufzeitimage">OCR-Laufzeitimage</a>); wer ihn nicht betreibt, braucht das Image nicht.
+<code>opaa-sandbox</code> ist das Image, in dem Agenten Code ausführen (<a href="sandbox.html">Sandbox für Agenten</a>);
+es braucht nur, wer die Sandbox betreibt. Den Sandbox-Dienst OpenSandbox selbst liefert opaa nicht
+mit.</p>
 <ul>
 <li><strong><code>X.Y.Z</code></strong> ändert sich nie; <strong><code>X.Y</code></strong> steht für die Linie, zeigt auf ihr jüngstes Patch-Release
   und bringt bis zu ihrem Supportende Sicherheitsupdates und Behebungen kritischer Fehler mit dem
@@ -4515,7 +4523,7 @@ docker<span class="w"> </span>buildx<span class="w"> </span>imagetools<span clas
 <div class="highlight"><pre><span></span><code>gh<span class="w"> </span>attestation<span class="w"> </span>verify<span class="w"> </span>oci://ghcr.io/criew/opaa-backend:X.Y.Z<span class="w"> </span>--repo<span class="w"> </span>criew/opaa<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--signer-workflow<span class="w"> </span>criew/opaa/.github/workflows/publish-images.yml<span class="w"> </span>--source-ref<span class="w"> </span>refs/tags/vX.Y.Z
 </code></pre></div>
-<p>Dasselbe gilt für <code>opaa-frontend</code>, <code>opaa-ocr</code> und den Chart
+<p>Dasselbe gilt für <code>opaa-frontend</code>, <code>opaa-ocr</code>, <code>opaa-sandbox</code> und den Chart
   (<a href="releases-und-nachweise.html#herkunft-prüfen">Herkunft prüfen</a>).</p>
 <ul>
 <li><strong>Update-Paket:</strong> Am GitHub-Release hängt ein attestiertes Paket für Datenschutz,
@@ -4615,10 +4623,12 @@ skopeo<span class="w"> </span>copy<span class="w"> </span>--all<span class="w"> 
 <span class="w">  </span>oci-archive:images/opaa-frontend-X.Y.Z.oci.tar<span class="w"> </span>docker://registry.intern/opaa/opaa-frontend:X.Y.Z
 skopeo<span class="w"> </span>copy<span class="w"> </span>--all<span class="w"> </span>--preserve-digests<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>oci-archive:images/opaa-ocr-X.Y.Z.oci.tar<span class="w"> </span>docker://registry.intern/opaa/opaa-ocr:X.Y.Z
+skopeo<span class="w"> </span>copy<span class="w"> </span>--all<span class="w"> </span>--preserve-digests<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>oci-archive:images/opaa-sandbox-X.Y.Z.oci.tar<span class="w"> </span>docker://registry.intern/opaa/opaa-sandbox:X.Y.Z
 </code></pre></div>
 <p>Ohne Registry, etwa für Docker Compose auf einem Host, lädt
 <code>skopeo copy oci-archive:images/opaa-backend-X.Y.Z.oci.tar docker-daemon:ghcr.io/criew/opaa-backend:X.Y.Z</code>
-das Image der eigenen Architektur in den lokalen Docker; ebenso Frontend und Texterkennung.</p>
+das Image der eigenen Architektur in den lokalen Docker; ebenso Frontend, Texterkennung und Sandbox.</p>
 <p><strong>4. Installieren:</strong> unter Kubernetes mit dem Chart aus dem Bündel und den Image-Adressen der
 internen Registry (<a href="kubernetes.html#installation-ohne-internetzugang">Kubernetes</a>), unter Docker
 Compose wie gewohnt mit den geladenen Images.</p>

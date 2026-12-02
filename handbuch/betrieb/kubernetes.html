@@ -6170,9 +6170,10 @@ dann aus der Datei im Bündel, mit den Image-Adressen der internen Registry:</p>
 <span class="w">  </span>--set<span class="w"> </span>frontend.image.repository<span class="o">=</span>registry.intern/opaa/opaa-frontend
 </code></pre></div>
 <p>Mit dem <a href="#texterkennung">Texterkennungsdienst</a> kommt
-<code>--set ocr.service.image.repository=registry.intern/opaa/opaa-ocr</code> dazu. Der Chart heftet die Images
-per Digest an (<code>backend.image.digest</code>, <code>frontend.image.digest</code>, <code>ocr.service.image.digest</code>,
-dieselben Werte wie in <code>DIGESTS</code> im Bündel). Sie gelten unverändert in der internen Registry, weil
+<code>--set ocr.service.image.repository=registry.intern/opaa/opaa-ocr</code> dazu, mit der
+<a href="sandbox.html#kubernetes">Sandbox für Agenten</a> <code>--set sandbox.image.repository=registry.intern/opaa/opaa-sandbox</code>.
+Der Chart heftet die Images per Digest an (<code>backend.image.digest</code>, <code>frontend.image.digest</code>,
+<code>ocr.service.image.digest</code>, <code>sandbox.image.digest</code>, dieselben Werte wie in <code>DIGESTS</code> im Bündel). Sie gelten unverändert in der internen Registry, weil
 <code>skopeo</code> die Digests beim Einspielen behält. Verlangt die Registry eine Anmeldung, gehört ein Secret
 in <code>imagePullSecrets</code>. Die Erprobungsdatenbank und alle übrigen Drittimages kommen auf eigenem Weg in
 die Registry.</p>
