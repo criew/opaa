@@ -438,7 +438,7 @@ public final class FactSheetRenderer {
                                   orNone(entry.range()),
                                   text(entry.effect()),
                                   bearings(entry.bearings()),
-                                  texts(entry.notes())))
+                                  settingNotes(entry)))
                       .toList());
             });
 
@@ -687,6 +687,28 @@ public final class FactSheetRenderer {
     Map<String, SettingEntry> settings = new LinkedHashMap<>();
     manifest.settings().forEach(setting -> settings.put(setting.key(), setting));
     return settings;
+  }
+
+  /**
+   * The notes of a setting, led by the value the Helm chart sets when it deviates from the
+   * application's default, so a chart installation reads the value it actually gets. An empty chart
+   * value sets nothing (the application's default applies) and gets no note.
+   */
+  static String settingNotes(SettingEntry setting) {
+    List<String> notes = new ArrayList<>();
+    if (setting.helm() != null
+        && !setting.helm().defaultValue().isEmpty()
+        && !setting.helm().defaultValue().equals(setting.defaultValue())) {
+      notes.add(
+          "Helm-Chart: "
+              + code(setting.helm().values())
+              + " = "
+              + code(setting.helm().defaultValue()));
+    }
+    if (setting.notes() != null) {
+      setting.notes().stream().map(FactSheetRenderer::text).forEach(notes::add);
+    }
+    return notes.isEmpty() ? NONE : String.join("; ", notes);
   }
 
   /** The delivered value as written, followed by its reading where it is a duration. */
