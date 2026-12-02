@@ -167,6 +167,18 @@ holt die neue Prüfsumme aus der `.sha256`-Datei neben der Distribution und schr
 (dafür führt es `./gradlew wrapper` aus, `gradleWrapper` in `renovate.yml`), mergt aber nie
 automatisch.
 
+**Kurze Ausfälle von Central und Portal.** Gradle wiederholt eine Anfrage an ein Repository bei
+Zeitüberschreitung, Verbindungsabbruch, 408, 429 und 5xx und schaltet das Repository nach dem
+letzten Fehlversuch für den Rest des Builds ab; 401, 403 und 404 wiederholt es nie. Die Vorgabe
+von drei Versuchen übersteht nur rund drei Sekunden Störung, und beim Plugin-Marker meldet Gradle
+jede solche Störung nur als „Plugin … was not found“. `backend/gradle.properties` setzt deshalb
+`org.gradle.internal.repository.max.tentatives` und `org.gradle.internal.repository.initial.backoff`
+als `systemProp`: sieben Versuche mit Wartezeiten ab einer Sekunde, verdoppelt je Versuch,
+überbrücken rund eine Minute. Die Datei gilt lokal, in jedem CI-Job und im Docker-Build (das
+Dockerfile kopiert sie mit). Die Namen sind interne Gradle-Properties
+(`ErrorHandlingModuleComponentRepository`): Beim Review eines Wrapper-Updates prüfen, ob die neue
+Gradle-Version sie noch liest.
+
 **Abhängigkeiten.** `backend/gradle/verification-metadata.xml` hält für jede Datei, die der Build
 auflöst (Bibliotheken, Plugins samt Markern, POM- und Module-Dateien), die SHA-256-Prüfsumme.
 Gradle bricht jeden Bau ab, dessen heruntergeladene Datei davon abweicht: lokal, in jedem
