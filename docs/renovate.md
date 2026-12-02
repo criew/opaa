@@ -174,7 +174,8 @@ von drei Versuchen übersteht nur rund drei Sekunden Störung, und beim Plugin-M
 jede solche Störung nur als „Plugin … was not found“. `backend/gradle.properties` setzt deshalb
 `org.gradle.internal.repository.max.tentatives` und `org.gradle.internal.repository.initial.backoff`
 als `systemProp`: sieben Versuche mit Wartezeiten ab einer Sekunde, verdoppelt je Versuch,
-überbrücken rund eine Minute. Die Datei gilt lokal, in jedem CI-Job und im Docker-Build (das
+überbrücken rund eine Minute schneller Fehler. Bei einem echten Ausfall bricht der Build entsprechend
+später ab, mit Zeitüberschreitungen (je Versuch bis zu 30 s) erst nach einigen Minuten. Die Datei gilt lokal, in jedem CI-Job und im Docker-Build (das
 Dockerfile kopiert sie mit). Die Namen sind interne Gradle-Properties
 (`ErrorHandlingModuleComponentRepository`): Beim Review eines Wrapper-Updates prüfen, ob die neue
 Gradle-Version sie noch liest.
