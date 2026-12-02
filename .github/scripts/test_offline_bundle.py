@@ -136,12 +136,13 @@ def test_join_without_archive_or_parts_fails(tmp_path: Path) -> None:
     assert "neither" in result.stderr
 
 
-def test_the_bundle_carries_the_ocr_image_and_its_sbom() -> None:
+def test_the_bundle_carries_the_ocr_and_sandbox_images_and_their_sboms() -> None:
     script = SCRIPT.read_text(encoding="utf-8")
 
-    assert "for name in backend frontend ocr; do\n    source=" in script
-    assert "for name in backend frontend ocr; do\n    sbom=" in script
-    assert 'licenses="$UPDATE_PACKAGE_DIR/opaa-ocr-$version-lizenzen.md"' in script
+    assert "for name in backend frontend ocr sandbox; do\n    source=" in script
+    assert "for name in backend frontend ocr sandbox; do\n    sbom=" in script
+    assert "for name in ocr sandbox; do\n    licenses=" in script
+    assert 'licenses="$UPDATE_PACKAGE_DIR/opaa-$name-$version-lizenzen.md"' in script
     assert 'for name in "${images[@]}"; do' in script
 
 
@@ -149,7 +150,7 @@ def test_the_bundle_reads_a_private_package_with_the_token_of_its_job() -> None:
     collect = job("offline-bundle.yml", "collect")
 
     assert collect.index("skopeo login ghcr.io") < collect.index("offline_bundle.sh collect")
-    assert "--pattern 'opaa-ocr-*-lizenzen.md'" in collect
+    assert "--pattern 'opaa-*-lizenzen.md'" in collect
 
 
 def test_the_release_splits_the_bundle_after_attesting_it() -> None:
@@ -177,7 +178,7 @@ def test_the_release_carries_the_offline_bundle() -> None:
     assert "uses: ./.github/workflows/offline-bundle.yml" in bundle_job
     assert "if: startsWith(github.ref, 'refs/tags/v')" in bundle_job
     assert "update-package-from-run: true" in bundle_job
-    assert re.search(r"needs: \[prepare, image-attestation, chart-attestation, update-package-attestation, ocr-sbom-attestation\]", bundle_job)
+    assert re.search(r"needs: \[prepare, image-attestation, chart-attestation, update-package-attestation, image-sbom-attestation\]", bundle_job)
 
     release = job("publish-images.yml", "release")
     assert re.search(r"needs: \[.*\boffline-bundle\b.*\]", release)
@@ -241,17 +242,22 @@ def test_a_release_run_requires_both_image_attestations() -> None:
 
 BACKEND = "sha256:" + "1" * 64
 FRONTEND = "sha256:" + "2" * 64
+SANDBOX = "sandbox:\n  enabled: false\n  image:\n    repository: ghcr.io/criew/opaa-sandbox\n" \
+    f"    digest: \"{'sha256:' + '4' * 64}\"\n  runTimeout: \"\"\n"
 
 
-def chart_digests(bundle: Path, tmp_path: Path, backend: str, frontend: str) -> subprocess.CompletedProcess:
+def chart_digests(bundle: Path, tmp_path: Path, backend: str, frontend: str,
+                  sandbox: str = SANDBOX) -> subprocess.CompletedProcess:
     """Runs chart-digests with a helm stub whose chart values pin the given digests."""
     (bundle / "DIGESTS").write_text(
-        f"ghcr.io/criew/opaa-backend:1.2.3@{BACKEND}\nghcr.io/criew/opaa-frontend:1.2.3@{FRONTEND}\n",
+        f"ghcr.io/criew/opaa-backend:1.2.3@{BACKEND}\nghcr.io/criew/opaa-frontend:1.2.3@{FRONTEND}\n"
+        f"ghcr.io/criew/opaa-sandbox:1.2.3@sha256:{'4' * 64}\n",
         encoding="utf-8")
     values = tmp_path / "values.yaml"
     values.write_text(
         "evaluationDatabase:\n  image:\n    digest: \"\"\n"
-        f"backend:\n  image:\n    repository: ghcr.io/criew/opaa-backend\n    digest: \"{backend}\"\n"
+        + sandbox
+        + f"backend:\n  image:\n    repository: ghcr.io/criew/opaa-backend\n    digest: \"{backend}\"\n"
         "  replicas: 1\n"
         f"frontend:\n  image:\n    tag: \"\"\n    digest: \"{frontend}\"\n",
         encoding="utf-8")
@@ -269,6 +275,23 @@ def test_the_chart_digests_match_the_bundled_images(bundle: Path, tmp_path: Path
     assert result.returncode == 0, result.stderr
     assert f"pins backend to {BACKEND}" in result.stdout
     assert f"pins frontend to {FRONTEND}" in result.stdout
+    assert f"pins sandbox to sha256:{'4' * 64}" in result.stdout
+
+
+def test_a_sandbox_digest_other_than_the_bundled_image_fails(bundle: Path, tmp_path: Path) -> None:
+    result = chart_digests(bundle, tmp_path, BACKEND, FRONTEND,
+                           SANDBOX.replace("4" * 64, "5" * 64))
+
+    assert result.returncode == 1
+    assert "The chart pins sandbox to" in result.stderr
+
+
+def test_a_sandbox_image_given_as_plain_reference_pins_nothing(bundle: Path, tmp_path: Path) -> None:
+    result = chart_digests(bundle, tmp_path, BACKEND, FRONTEND,
+                           "sandbox:\n  image: registry.example/sandbox:1\n")
+
+    assert result.returncode == 0, result.stderr
+    assert "pins no digest for sandbox" in result.stdout
 
 
 def test_a_chart_digest_other_than_the_bundled_image_fails(bundle: Path, tmp_path: Path) -> None:

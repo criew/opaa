@@ -417,6 +417,37 @@ expect_refusal "sandbox.namespace is required" --values "$sandbox_values" --set-
 expect_refusal "serverPodSelector is required" --values "$sandbox_values" --set sandbox.serverPodSelector=null
 expect_refusal "sandboxApiKey" --values "$sandbox_values" --set-string secrets.sandboxApiKey=
 echo "sandbox network policy and guards as expected"
+# OPAA_SANDBOX_IMAGE: the published image by tag or digest, or a plain reference of the house verbatim.
+sandbox_image() {
+  helm template opaa "$CHART_DIR" --values "$sandbox_values" "$@" --show-only templates/backend-configmap.yaml |
+    sed -n 's/^ *OPAA_SANDBOX_IMAGE: *//p'
+}
+expect_sandbox_image() {
+  local expected="$1" actual
+  shift
+  actual="$(sandbox_image "$@")"
+  if [[ "$actual" != "$expected" ]]; then
+    echo "OPAA_SANDBOX_IMAGE is $actual instead of $expected with: $*" >&2
+    exit 1
+  fi
+}
+expect_sandbox_image '"ghcr.io/criew/opaa-sandbox:main"' --set sandbox.image.tag=main
+expect_sandbox_image "\"ghcr.io/criew/opaa-sandbox@sha256:$(printf '%064d' 4)\"" \
+  --set sandbox.image.tag=main --set "sandbox.image.digest=sha256:$(printf '%064d' 4)"
+expect_sandbox_image '"registry.example/opaa/sandbox:1"' --set-string sandbox.image=registry.example/opaa/sandbox:1
+expect_sandbox_image "\"ghcr.io/criew/opaa-sandbox:$(helm show chart "$CHART_DIR" | sed -n 's/^appVersion: *"\{0,1\}\([^"]*\)"\{0,1\}$/\1/p')\"" \
+  --set-string sandbox.image=
+if ! helm template opaa "$CHART_DIR" --values "$CHART_DIR/ci/minimal-values.yaml" --set-string sandbox.image= >/dev/null; then
+  echo "sandbox.image: \"\" from the values of 0.1 must still render with the sandbox off" >&2
+  exit 1
+fi
+if [[ -n "$(helm template opaa "$CHART_DIR" --values "$CHART_DIR/ci/minimal-values.yaml" \
+  --show-only templates/backend-configmap.yaml | grep OPAA_SANDBOX_IMAGE)" ]]; then
+  echo "Without the sandbox the backend must not name a sandbox image" >&2
+  exit 1
+fi
+expect_refusal "'^(sha256:[a-f0-9]{64})?$'" --values "$sandbox_values" --set-string sandbox.image.digest=sha256:1234
+echo "sandbox image as expected"
 
 # The release packaging of publish-images.yml without the push: a release and a pre-release tag are
 # packaged, malformed tags and versions Helm does not accept as SemVer are refused. The tag format
@@ -433,25 +464,27 @@ for tag in v1.2.3 v1.2.3-rc.1; do
   CHART_DIR="$CHART_DIR" deploy/helm/ci/package-chart.sh "$tag" "$work_dir/packages" >/dev/null
   echo "packaged as expected: $tag"
 done
-# The release passes the index digests of the three images: the packaged values pin exactly these
-# three images by digest, the evaluation database keeps its own. A malformed digest is refused.
+# The release passes the index digests of the four images: the packaged values pin exactly these
+# four images by digest, the evaluation database keeps its own. A malformed digest is refused.
 backend_digest="sha256:$(printf '%064d' 1)"
 frontend_digest="sha256:$(printf '%064d' 2)"
 ocr_digest="sha256:$(printf '%064d' 3)"
+sandbox_digest="sha256:$(printf '%064d' 4)"
 CHART_DIR="$CHART_DIR" deploy/helm/ci/package-chart.sh v1.2.3 "$work_dir/pinned" \
-  "$backend_digest" "$frontend_digest" "$ocr_digest" >/dev/null
+  "$backend_digest" "$frontend_digest" "$ocr_digest" "$sandbox_digest" >/dev/null
 pinned_values="$(helm show values "$work_dir/pinned/opaa-1.2.3.tgz")"
-if [[ "$(grep -c '^ *digest: "sha256:' <<<"$pinned_values")" != 3 ]] ||
+if [[ "$(grep -c '^ *digest: "sha256:' <<<"$pinned_values")" != 4 ]] ||
   ! grep -qxF "    digest: \"$backend_digest\"" <<<"$pinned_values" ||
   ! grep -qxF "    digest: \"$frontend_digest\"" <<<"$pinned_values" ||
-  ! grep -qxF "      digest: \"$ocr_digest\"" <<<"$pinned_values"; then
-  echo "The packaged values must pin backend, frontend and the text recognition service by digest, nothing else:" >&2
+  ! grep -qxF "      digest: \"$ocr_digest\"" <<<"$pinned_values" ||
+  ! grep -qxF "    digest: \"$sandbox_digest\"" <<<"$pinned_values"; then
+  echo "The packaged values must pin backend, frontend, the text recognition service and the sandbox image by digest, nothing else:" >&2
   grep -n 'digest:' <<<"$pinned_values" >&2
   exit 1
 fi
 echo "packaged as expected: v1.2.3 with image digests"
 if output="$(CHART_DIR="$CHART_DIR" deploy/helm/ci/package-chart.sh v1.2.3 "$work_dir/pinned" \
-  "$backend_digest" "$frontend_digest" "sha256:1234" 2>&1)" || [[ "$output" != *"is not an image digest"* ]]; then
+  "$backend_digest" "$frontend_digest" "$ocr_digest" "sha256:1234" 2>&1)" || [[ "$output" != *"is not an image digest"* ]]; then
   echo "Expected release packaging to refuse a malformed digest:" >&2
   echo "$output" >&2
   exit 1
@@ -465,7 +498,7 @@ awk -v digest="$frontend_digest" '
   { print }
 ' "$CHART_DIR/values.yaml" >"$work_dir/prefilled-chart/values.yaml"
 if output="$(CHART_DIR="$work_dir/prefilled-chart" deploy/helm/ci/package-chart.sh v1.2.3 \
-  "$work_dir/prefilled" "$backend_digest" "$frontend_digest" "$ocr_digest" 2>&1)" ||
+  "$work_dir/prefilled" "$backend_digest" "$frontend_digest" "$ocr_digest" "$sandbox_digest" 2>&1)" ||
   [[ "$output" != *"no single empty digest"* ]]; then
   echo "Expected release packaging to refuse values with a digest already set:" >&2
   echo "$output" >&2

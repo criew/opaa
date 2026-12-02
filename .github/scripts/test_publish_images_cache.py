@@ -40,13 +40,16 @@ def test_no_unconditional_gha_cache_reference_remains() -> None:
     assert all("github.ref_type != 'tag'" in line for line in lines)
 
 
-def test_the_ocr_image_never_uses_the_gha_cache() -> None:
-    # Its base layers of about 2 GB per architecture would fill the cache of the whole repository.
+def test_the_ocr_and_sandbox_images_never_use_the_gha_cache() -> None:
+    # The OCR base layers of about 2 GB per architecture would fill the cache of the whole
+    # repository; the sandbox image takes the OS security updates of the build day in its first layer.
     text = WORKFLOW.read_text(encoding="utf-8")
-    entries = re.findall(r"- name: (\w+)\n\s+dockerfile: (\S+)\n\s+cache: (true|false)", text)
+    entries = re.findall(
+        r"- name: (\w+)\n\s+dockerfile: (\S+)\n\s+context: (\S+)\n\s+cache: (true|false)", text)
 
-    assert ("ocr", "ocr/Dockerfile", "false") in entries
-    assert {name for name, _, cache in entries if cache == "true"} == {"backend", "frontend"}
+    assert ("ocr", "ocr/Dockerfile", ".", "false") in entries
+    assert ("sandbox", "sandbox/Dockerfile", "sandbox", "false") in entries
+    assert {name for name, _, _, cache in entries if cache == "true"} == {"backend", "frontend"}
 
 
 def test_every_trivy_step_turns_its_cache_off() -> None:

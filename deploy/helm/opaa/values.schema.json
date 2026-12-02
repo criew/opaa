@@ -755,8 +755,32 @@
           "description": "Port of the OpenSandbox server"
         },
         "image": {
-          "type": "string",
-          "description": "Sandbox image; empty keeps the application default"
+          "description": "Sandbox image (OPAA_SANDBOX_IMAGE): repository, tag and digest like the other images, or a plain reference used verbatim",
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "repository": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "tag": {
+                  "type": "string"
+                },
+                "digest": {
+                  "type": "string",
+                  "pattern": "^(sha256:[a-f0-9]{64})?$"
+                }
+              },
+              "required": [
+                "repository"
+              ]
+            }
+          ]
         },
         "runTimeout": {
           "type": "string",

@@ -80,10 +80,10 @@ Zu jeder Version gehören:
 
 | Ort | Inhalt |
 |---|---|
-| GHCR | die Images `ghcr.io/criew/opaa-backend:X.Y.Z`, `ghcr.io/criew/opaa-frontend:X.Y.Z` und `ghcr.io/criew/opaa-ocr:X.Y.Z` (Texterkennung, optional) für `linux/amd64` und `linux/arm64`, je mit SBOM, Provenance und signierter Provenance |
-| GHCR | das Helm-Chart `oci://ghcr.io/criew/charts/opaa` in Version `X.Y.Z`, mit signierter Provenance; es verweist per Digest auf die Images von Backend und Frontend |
+| GHCR | die Images `ghcr.io/criew/opaa-backend:X.Y.Z`, `ghcr.io/criew/opaa-frontend:X.Y.Z` und `ghcr.io/criew/opaa-ocr:X.Y.Z` (Texterkennung, optional) und `ghcr.io/criew/opaa-sandbox:X.Y.Z` (Sandbox für Agenten, optional) für `linux/amd64` und `linux/arm64`, je mit SBOM, Provenance und signierter Provenance |
+| GHCR | das Helm-Chart `oci://ghcr.io/criew/charts/opaa` in Version `X.Y.Z`, mit signierter Provenance; es verweist per Digest auf die eigenen Images |
 | GitHub-Release `opaa vX.Y.Z` | die Release-Notizen und das Update-Paket mit Prüfsummendatei |
-| GitHub-Release `opaa vX.Y.Z` | SBOM und Lizenzübersicht des Texterkennungs-Images, attestiert |
+| GitHub-Release `opaa vX.Y.Z` | SBOM und Lizenzübersicht des Texterkennungs- und des Sandbox-Images, attestiert |
 | GitHub-Release `opaa vX.Y.Z` | das Offline-Bündel für Netze ohne Internetzugang, attestiert, wegen seiner Größe in Teilen ([Installation ohne Internetzugang](images-und-laufzeit.md#installation-ohne-internetzugang)) |
 
 Die **Release-Notizen** enthalten:
@@ -108,6 +108,8 @@ gh attestation verify oci://ghcr.io/criew/opaa-backend:X.Y.Z --repo criew/opaa \
 gh attestation verify oci://ghcr.io/criew/opaa-frontend:X.Y.Z --repo criew/opaa \
   --signer-workflow criew/opaa/.github/workflows/publish-images.yml --source-ref refs/tags/vX.Y.Z
 gh attestation verify oci://ghcr.io/criew/opaa-ocr:X.Y.Z --repo criew/opaa \
+  --signer-workflow criew/opaa/.github/workflows/publish-images.yml --source-ref refs/tags/vX.Y.Z
+gh attestation verify oci://ghcr.io/criew/opaa-sandbox:X.Y.Z --repo criew/opaa \
   --signer-workflow criew/opaa/.github/workflows/publish-images.yml --source-ref refs/tags/vX.Y.Z
 gh attestation verify oci://ghcr.io/criew/charts/opaa:X.Y.Z --repo criew/opaa \
   --signer-workflow criew/opaa/.github/workflows/publish-images.yml --source-ref refs/tags/vX.Y.Z
@@ -160,6 +162,10 @@ liefert sie auf zwei Wegen:
   Lizenzübersicht. Beide hängen als `opaa-ocr-X.Y.Z.cdx.json` und `opaa-ocr-X.Y.Z-lizenzen.md` am
   GitHub-Release, mit Provenance. Jede Modelldatei ist beim Bau gegen eine feste Prüfsumme geprüft,
   die mit der Herkunftsquelle des Modells abgeglichen ist.
+- **Sandbox.** Das Image `opaa-sandbox` bringt Python mit den Dokumentbibliotheken und LibreOffice
+  mit. Seine SBOM wird ebenso aus dem veröffentlichten Image gelesen; die Lizenzübersicht prüft die
+  Python-Pakete. Beide hängen als `opaa-sandbox-X.Y.Z.cdx.json` und
+  `opaa-sandbox-X.Y.Z-lizenzen.md` am GitHub-Release, mit Provenance.
 
 Eine Provenance mit Signatur, prüfbar mit `gh attestation verify`
 ([Herkunft prüfen](#herkunft-prüfen)), liegt außerdem an jedem Image, am Chart, am Update-Paket und

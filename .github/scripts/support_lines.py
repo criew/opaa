@@ -8,7 +8,8 @@ line is supported on a day up to and including its support end (docs/releases.md
   base-branches  JSON array for Renovate: main and release/X.Y of every supported line
   scan-targets   JSON array for cve-scan.yml: backend and frontend image of the newest final
                  release of every supported line and of the line of the highest final release,
-                 and its OCR image if the release carries the OCR SBOM among its assets
+                 and its OCR and sandbox image if the release carries that image's SBOM among its
+                 assets
   check-roadmap  the released rows of the roadmap in docs/releases.md match the list
 
 Exit 1 with a message if the file is missing or malformed, or the roadmap differs.
@@ -87,15 +88,17 @@ def line_of(tag: str) -> str:
     return ".".join(tag[1:].split(".")[:2])
 
 
-# The published images. A release carries the OCR image only if its OCR SBOM is among its assets
-# ("assets" of a line of --releases: the asset names), which the releases before it lack.
-IMAGES = ("backend", "frontend", "ocr")
+# The published images. A release carries the OCR or the sandbox image only if that image's SBOM
+# is among its assets ("assets" of a line of --releases: the asset names), which the releases
+# before it lack.
+IMAGES = ("backend", "frontend", "ocr", "sandbox")
+OPTIONAL_IMAGES = ("ocr", "sandbox")
 
 
 def has_image(release: dict, image: str) -> bool:
-    if image != "ocr":
+    if image not in OPTIONAL_IMAGES:
         return True
-    return f"opaa-ocr-{release['tag_name'][1:]}.cdx.json" in (release.get("assets") or [])
+    return f"opaa-{image}-{release['tag_name'][1:]}.cdx.json" in (release.get("assets") or [])
 
 
 def scan_targets(lines: list[str], releases_path: Path, prefix: str) -> list[dict]:

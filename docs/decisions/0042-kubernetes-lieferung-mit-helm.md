@@ -2,7 +2,7 @@
 
 ## Status
 
-Akzeptiert · zuletzt geändert 2026-11-12 · ergänzt durch [ADR-0053](0053-mehrinstanzbetrieb-aktiv-aktiv.md), [ADR-0060](0060-schlanke-konfiguration-und-einrichtungsassistent.md) und [ADR-0075](0075-ein-datenspeicher-fuer-metadaten-und-abschnitte.md) · beantwortet die offene Frage nach der Helm-Lieferung aus
+Akzeptiert · zuletzt geändert 2026-12-02 · ergänzt durch [ADR-0053](0053-mehrinstanzbetrieb-aktiv-aktiv.md), [ADR-0060](0060-schlanke-konfiguration-und-einrichtungsassistent.md) und [ADR-0075](0075-ein-datenspeicher-fuer-metadaten-und-abschnitte.md) · beantwortet die offene Frage nach der Helm-Lieferung aus
 Epic #1439
 
 ## Kontext
@@ -133,7 +133,8 @@ läuft: Er braucht keinen Ausgang (Entscheidung 3).
 Ein Release-Tag `vX.Y.Z` erzeugt Images `X.Y.Z` und den Chart mit `version` und `appVersion` `X.Y.Z` in
 einem Lauf (`publish-images.yml`, `deploy/helm/ci/package-chart.sh`); die Vorgabewerte des
 veröffentlichten Charts heften genau diese Images per Index-Digest an (`backend.image.digest`,
-`frontend.image.digest`, `ocr.service.image.digest`), Images und Chart tragen je eine signierte
+`frontend.image.digest`, `ocr.service.image.digest`, `sandbox.image.digest`), Images und Chart
+tragen je eine signierte
 Provenance des Laufs. So zieht ein
 Cluster das geprüfte Image, auch wenn ein Tag in der Registry umgehängt würde. Im Repository steht
 `0.0.0-dev`; die CI prüft keine Versionssteigerung (`ct lint --check-version-increment=false`). Ein

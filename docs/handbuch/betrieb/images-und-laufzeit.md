@@ -8,16 +8,21 @@ beschreibt die [Betriebsübersicht](README.md).
 ## Images und Versionen
 
 Die CI veröffentlicht fertige Images für `linux/amd64` und `linux/arm64`; auf dem Zielsystem wird
-nichts gebaut. Backend, Frontend und das Texterkennungs-Image laufen immer mit **derselben** Version.
+nichts gebaut. Backend, Frontend, das Texterkennungs- und das Sandbox-Image laufen immer mit
+**derselben** Version.
 
 | Image | Tags |
 |-------|------|
 | `ghcr.io/criew/opaa-backend` | `X.Y.Z`, `X.Y`, `main`, `sha-<commit>` |
 | `ghcr.io/criew/opaa-frontend` | `X.Y.Z`, `X.Y`, `main`, `sha-<commit>` |
 | `ghcr.io/criew/opaa-ocr` | `X.Y.Z`, `X.Y`, `main`, `sha-<commit>` |
+| `ghcr.io/criew/opaa-sandbox` | `X.Y.Z`, `X.Y`, `main`, `sha-<commit>` |
 
 `opaa-ocr` ist der optionale Dienst für Texterkennung in gescannten Dokumenten
 ([OCR-Laufzeitimage](#ocr-laufzeitimage)); wer ihn nicht betreibt, braucht das Image nicht.
+`opaa-sandbox` ist das Image, in dem Agenten Code ausführen ([Sandbox für Agenten](sandbox.md));
+es braucht nur, wer die Sandbox betreibt. Den Sandbox-Dienst OpenSandbox selbst liefert opaa nicht
+mit.
 
 - **`X.Y.Z`** ändert sich nie; **`X.Y`** steht für die Linie, zeigt auf ihr jüngstes Patch-Release
   und bringt bis zu ihrem Supportende Sicherheitsupdates und Behebungen kritischer Fehler mit dem
@@ -43,7 +48,7 @@ nichts gebaut. Backend, Frontend und das Texterkennungs-Image laufen immer mit *
     --signer-workflow criew/opaa/.github/workflows/publish-images.yml --source-ref refs/tags/vX.Y.Z
   ```
 
-  Dasselbe gilt für `opaa-frontend`, `opaa-ocr` und den Chart
+  Dasselbe gilt für `opaa-frontend`, `opaa-ocr`, `opaa-sandbox` und den Chart
   ([Herkunft prüfen](releases-und-nachweise.md#herkunft-prüfen)).
 
 - **Update-Paket:** Am GitHub-Release hängt ein attestiertes Paket für Datenschutz,
@@ -136,11 +141,13 @@ skopeo copy --all --preserve-digests \
   oci-archive:images/opaa-frontend-X.Y.Z.oci.tar docker://registry.intern/opaa/opaa-frontend:X.Y.Z
 skopeo copy --all --preserve-digests \
   oci-archive:images/opaa-ocr-X.Y.Z.oci.tar docker://registry.intern/opaa/opaa-ocr:X.Y.Z
+skopeo copy --all --preserve-digests \
+  oci-archive:images/opaa-sandbox-X.Y.Z.oci.tar docker://registry.intern/opaa/opaa-sandbox:X.Y.Z
 ```
 
 Ohne Registry, etwa für Docker Compose auf einem Host, lädt
 `skopeo copy oci-archive:images/opaa-backend-X.Y.Z.oci.tar docker-daemon:ghcr.io/criew/opaa-backend:X.Y.Z`
-das Image der eigenen Architektur in den lokalen Docker; ebenso Frontend und Texterkennung.
+das Image der eigenen Architektur in den lokalen Docker; ebenso Frontend, Texterkennung und Sandbox.
 
 **4. Installieren:** unter Kubernetes mit dem Chart aus dem Bündel und den Image-Adressen der
 internen Registry ([Kubernetes](kubernetes.md#installation-ohne-internetzugang)), unter Docker

@@ -19,8 +19,8 @@
 #
 # collect reads IMAGE_PREFIX, CHART_REPOSITORY, GH_REPO and UPDATE_PACKAGE_DIR (update package and
 # SBOMs of the version); a missing SBOM fails it unless REQUIRE_SBOMS is false, a missing image
-# attestation unless REQUIRE_IMAGE_ATTESTATIONS is false, and with REQUIRE_SBOMS false an OCR image
-# that the version does not have is skipped. check reads GH_REPO
+# attestation unless REQUIRE_IMAGE_ATTESTATIONS is false, and with REQUIRE_SBOMS false an OCR or
+# sandbox image that the version does not have is skipped. check reads GH_REPO
 # and the expected signers: BUNDLE_SIGNER_WORKFLOW and BUNDLE_SOURCE_REF for SHA256SUMS,
 # RELEASE_SIGNER_WORKFLOW and RELEASE_SOURCE_REF for the update package.
 set -euo pipefail
@@ -73,12 +73,12 @@ collect() {
   : "${IMAGE_PREFIX:?}" "${CHART_REPOSITORY:?}" "${GH_REPO:?}" "${UPDATE_PACKAGE_DIR:?}"
   mkdir -p "$dir/images" "$dir/chart" "$dir/update-paket" "$dir/sbom" "$dir/attestations"
   : >"$dir/DIGESTS"
-  for name in backend frontend ocr; do
+  for name in backend frontend ocr sandbox; do
     source="docker://$IMAGE_PREFIX-$name:$version"
-    # Releases before the OCR image have none; a release run always requires it.
-    if [[ "$name" == ocr && "${REQUIRE_SBOMS:-true}" != true ]] &&
+    # Releases before the OCR or the sandbox image have none; a release run always requires both.
+    if [[ "$name" =~ ^(ocr|sandbox)$ && "${REQUIRE_SBOMS:-true}" != true ]] &&
       ! skopeo inspect --raw "$source" >/dev/null 2>&1; then
-      echo "::warning::$IMAGE_PREFIX-$name:$version does not exist; the bundle carries no OCR image" >&2
+      echo "::warning::$IMAGE_PREFIX-$name:$version does not exist; the bundle carries no $name image" >&2
       continue
     fi
     images+=("$name")
@@ -98,7 +98,7 @@ collect() {
   local package="$UPDATE_PACKAGE_DIR/opaa-update-paket-$version.tar.gz" sbom
   [[ -f "$package" ]] || { echo "$package is missing" >&2; exit 1; }
   cp "$package" "$dir/update-paket/"
-  for name in backend frontend ocr; do
+  for name in backend frontend ocr sandbox; do
     sbom="$UPDATE_PACKAGE_DIR/opaa-$name-$version.cdx.json"
     if [[ -f "$sbom" ]]; then
       cp "$sbom" "$dir/sbom/"
@@ -109,14 +109,18 @@ collect() {
       echo "::warning::$(basename "$sbom") is missing; the bundle carries no SBOM for $name" >&2
     fi
   done
-  # The license overview of the OCR image travels with its SBOM, attested like it.
-  local licenses="$UPDATE_PACKAGE_DIR/opaa-ocr-$version-lizenzen.md"
-  if [[ -f "$licenses" ]]; then
-    cp "$licenses" "$dir/sbom/"
-  elif [[ "${REQUIRE_SBOMS:-true}" == true ]]; then
-    echo "$licenses is missing" >&2
-    exit 1
-  fi
+  # The license overviews of the OCR and the sandbox image travel with their SBOMs, attested like
+  # them.
+  local licenses
+  for name in ocr sandbox; do
+    licenses="$UPDATE_PACKAGE_DIR/opaa-$name-$version-lizenzen.md"
+    if [[ -f "$licenses" ]]; then
+      cp "$licenses" "$dir/sbom/"
+    elif [[ "${REQUIRE_SBOMS:-true}" == true ]]; then
+      echo "$licenses is missing" >&2
+      exit 1
+    fi
+  done
 
   # The Sigstore bundles of what the release workflow attested for these files and the chart.
   local subject
@@ -137,12 +141,13 @@ collect() {
     "$HERE/offline_bundle_readme.md" >"$dir/LIESMICH.md"
 }
 
-# Compares the digest under backend.image and frontend.image of the chart's values with DIGESTS.
+# Compares the digest under backend.image, frontend.image and sandbox.image of the chart's values
+# with DIGESTS; a chart whose sandbox.image is still a plain reference pins none there.
 chart_digests() {
   local dir="$1" values name pinned line
   need helm
   values="$(helm show values "$dir"/chart/*.tgz)"
-  for name in backend frontend; do
+  for name in backend frontend sandbox; do
     pinned="$(awk -v name="$name" '
       /^[^ #]/ { top = $0; sub(/:.*/, "", top); image = 0 }
       /^  [^ #]/ { image = ($0 ~ /^  image:[ ]*$/) }
