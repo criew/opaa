@@ -758,8 +758,7 @@
           "description": "Sandbox image (OPAA_SANDBOX_IMAGE): repository, tag and digest like the other images, or a plain reference used verbatim",
           "oneOf": [
             {
-              "type": "string",
-              "minLength": 1
+              "type": "string"
             },
             {
               "type": "object",

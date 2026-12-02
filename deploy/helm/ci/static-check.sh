@@ -435,6 +435,12 @@ expect_sandbox_image '"ghcr.io/criew/opaa-sandbox:main"' --set sandbox.image.tag
 expect_sandbox_image "\"ghcr.io/criew/opaa-sandbox@sha256:$(printf '%064d' 4)\"" \
   --set sandbox.image.tag=main --set "sandbox.image.digest=sha256:$(printf '%064d' 4)"
 expect_sandbox_image '"registry.example/opaa/sandbox:1"' --set-string sandbox.image=registry.example/opaa/sandbox:1
+expect_sandbox_image "\"ghcr.io/criew/opaa-sandbox:$(helm show chart "$CHART_DIR" | sed -n 's/^appVersion: *"\{0,1\}\([^"]*\)"\{0,1\}$/\1/p')\"" \
+  --set-string sandbox.image=
+if ! helm template opaa "$CHART_DIR" --values "$CHART_DIR/ci/minimal-values.yaml" --set-string sandbox.image= >/dev/null; then
+  echo "sandbox.image: \"\" from the values of 0.1 must still render with the sandbox off" >&2
+  exit 1
+fi
 if [[ -n "$(helm template opaa "$CHART_DIR" --values "$CHART_DIR/ci/minimal-values.yaml" \
   --show-only templates/backend-configmap.yaml | grep OPAA_SANDBOX_IMAGE)" ]]; then
   echo "Without the sandbox the backend must not name a sandbox image" >&2

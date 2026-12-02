@@ -229,9 +229,10 @@ ANMELDUNG ÜBER {{ $origin }} WIRD BLOCKIERT
 {{- end }}
 {{- end }}
 {{- $images := dict "backend" .Values.backend.image "frontend" .Values.frontend.image }}
-{{- $paths := dict "backend" "backend" "frontend" "frontend" "ocr" "ocr.service" }}
+{{- $paths := dict "backend" "backend" "frontend" "frontend" "ocr" "ocr.service" "sandbox" "sandbox" }}
 {{- if .Values.ocr.service.enabled }}{{ $_ := set $images "ocr" .Values.ocr.service.image }}{{ end }}
-{{- range $name := list "backend" "frontend" "ocr" }}
+{{- if and .Values.sandbox.enabled (kindIs "map" .Values.sandbox.image) }}{{ $_ := set $images "sandbox" .Values.sandbox.image }}{{ end }}
+{{- range $name := list "backend" "frontend" "ocr" "sandbox" }}
 {{- if hasKey $images $name }}
 {{- $image := get $images $name }}
 {{- $path := get $paths $name }}

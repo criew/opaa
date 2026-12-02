@@ -191,7 +191,8 @@ sandbox:
   serverPort: 8090
   # Sandbox image with Python and the document libraries (OPAA_SANDBOX_IMAGE); the sandbox server
   # pulls it into sandbox.namespace, not this release. A plain string instead of the map names any
-  # other image verbatim, e.g. one of the house's own registry.
+  # other image verbatim, e.g. one of the house's own registry; "" (the form of 0.1) stands for the
+  # published image of the chart's version without digest.
   image:
     repository: ghcr.io/criew/opaa-sandbox
     # Defaults to the chart's appVersion, see backend.image.tag.

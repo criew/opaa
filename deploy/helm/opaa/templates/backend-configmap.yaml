@@ -85,8 +85,11 @@ data:
   {{- if .Values.sandbox.enabled }}
   OPAA_SANDBOX_ENABLED: "true"
   OPAA_SANDBOX_BASE_URL: {{ required "sandbox.baseUrl is required with sandbox.enabled" .Values.sandbox.baseUrl | quote }}
-  {{- if kindIs "string" .Values.sandbox.image }}
+  {{- if and (kindIs "string" .Values.sandbox.image) .Values.sandbox.image }}
   OPAA_SANDBOX_IMAGE: {{ .Values.sandbox.image | quote }}
+  {{- else if kindIs "string" .Values.sandbox.image }}
+  {{- /* "" as in the values of 0.1: the published image of the chart's version, without digest */}}
+  OPAA_SANDBOX_IMAGE: {{ include "opaa.image" (dict "root" . "image" (dict "repository" "ghcr.io/criew/opaa-sandbox")) | quote }}
   {{- else }}
   OPAA_SANDBOX_IMAGE: {{ include "opaa.image" (dict "root" . "image" .Values.sandbox.image) | quote }}
   {{- end }}

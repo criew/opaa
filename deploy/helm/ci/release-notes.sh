@@ -108,5 +108,5 @@ Am Release hängt \`opaa-update-paket-${version}.tar.gz\` mit Prüfsummendatei: 
 
 **Offline-Bündel**
 
-Für Netze ohne Internetzugang hängt \`opaa-offline-${version}.tar\` am Release, wegen der Größengrenze für Release-Dateien in Teilen \`opaa-offline-${version}.tar.part-00\`, \`-01\`, …, die \`cat\` wieder zusammensetzt: die drei Images für \`linux/amd64\` und \`linux/arm64\` als OCI-Archive, der Chart, das Update-Paket, die Stücklisten und ihre Attestierungen, dazu \`SHA256SUMS\` mit eigener Attestierung. Prüfen und Einspielen ohne Netz: [Installation ohne Internetzugang](${handbook}/betrieb/images-und-laufzeit.md#installation-ohne-internetzugang).
+Für Netze ohne Internetzugang hängt \`opaa-offline-${version}.tar\` am Release, wegen der Größengrenze für Release-Dateien in Teilen \`opaa-offline-${version}.tar.part-00\`, \`-01\`, …, die \`cat\` wieder zusammensetzt: die vier Images für \`linux/amd64\` und \`linux/arm64\` als OCI-Archive, der Chart, das Update-Paket, die Stücklisten und ihre Attestierungen, dazu \`SHA256SUMS\` mit eigener Attestierung. Prüfen und Einspielen ohne Netz: [Installation ohne Internetzugang](${handbook}/betrieb/images-und-laufzeit.md#installation-ohne-internetzugang).
 EOF

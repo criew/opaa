@@ -1121,7 +1121,7 @@ höchsten finalen Release. Für jede unterstützte Linie gilt:
 
 | Befund in einer unterstützten Linie | Reaktion |
 |---|---|
-| `critical` mit verfügbarem Fix | Patch-Release der Linie, Frist wie in cve-scanning.md. Liegt der Fix im Basis-Image, genügt ein neues Tag auf dem Commit des letzten Release der Linie; liegt er in einer Abhängigkeit oder im Code, kommt er per [Backport](#backport) |
+| `critical` mit verfügbarem Fix | Patch-Release der Linie, Frist wie in cve-scanning.md. Liegt der Fix im Basis-Image, genügt ein neues Tag auf dem Commit des letzten Release der Linie (außer bei OCR- und Sandbox-Image, siehe [Basis-Images](#basis-images)); liegt er in einer Abhängigkeit oder im Code, kommt er per [Backport](#backport) |
 | `high` mit verfügbarem Fix | spätestens als Patch-Release nach der wöchentlichen Triage |
 | `medium` und `low` mit verfügbarem Fix | kein eigenes Release; mit dem nächsten Patch-Release der Linie |
 | ohne verfügbaren Fix | kein Release; Triage nach [cve-scanning.md](cve-scanning.md#triage-von-image-alerts) |
@@ -1169,6 +1169,12 @@ bricht ab, wenn eine Datei abweicht oder hinzukommt. Ein gleitender Tag ließe j
 scheitern oder unbemerkt andere Modelle einbacken. Renovate schlägt neue Versionen nach drei Tagen
 als PR vor, nie mit Automerge ([renovate.md](renovate.md#ocr-image)). Ein Sicherheitsupdate des
 OCR-Images braucht deshalb einen Commit, anders als bei Backend und Frontend.
+
+**Ausnahme Sandbox-Image.** `sandbox/Dockerfile` nennt sein Python-Basis-Image ebenso mit Version
+und Digest, weil fremder Code darin läuft ([renovate.md](renovate.md#sandbox-images)). Die
+Debian-Pakete holt der Bau mit `apt-get upgrade` frisch, ein Fix dort kommt also mit einem neuen
+Tag; ein Fix im Basis-Image selbst oder in den Python-Paketen braucht einen Commit und einen
+[Backport](#backport).
 
 **Abrufe beim Bau des OCR-Images.** Außer dem Basis-Image aus GHCR lädt der Bau die PP-OCRv6-Modelle
 von ModelScope (`www.modelscope.cn`, Adressen aus dem rapidocr-Paket, Tag `v3.10.0`); ist

@@ -1,7 +1,8 @@
 # Sandbox image for the agent tools run_code and fill_template: Python plus the document libraries
 # the generated scripts may import, LibreOffice for PDF and the fixed fill_template script. The
 # OpenSandbox server injects execd at start-up, so the image needs no agent.
-# Version and index digest, kept current by Renovate; cve-scan.yml builds and scans the image.
+# Version and index digest, kept current by Renovate. publish-images.yml publishes the image,
+# sandbox-image.yml builds it before the merge and cve-scan.yml scans the published one.
 FROM python:3.13.16-slim-trixie@sha256:cf50a4f6ac4f026458b08d5222023d700ac806410dff5e9ca8728fa44f2b850f
 
 # LibreOffice Writer without GUI converts a filled template to PDF; the fonts are metric-compatible
