@@ -1,0 +1,74 @@
+/* opaa color scheme for the handbook: token values from docs/design/guidelines.md (light and dark).
+   Fonts per guidelines 3.1 (Quicksand, JetBrains Mono) are served from assets/fonts/ (OFL, licence
+   files beside them), so the site makes no request to third-party hosts. */
+@font-face{font-family:"Quicksand";font-style:normal;font-weight:300 700;font-display:swap;src:url(fonts/quicksand-latin.woff2) format("woff2")}
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:100 800;font-display:swap;src:url(fonts/jetbrains-mono-latin.woff2) format("woff2")}
+
+:root{
+  --md-text-font:"Quicksand","Inter",system-ui,sans-serif;
+  --md-code-font:"JetBrains Mono",ui-monospace,monospace;
+}
+
+[data-md-color-primary=custom]{
+  --md-primary-fg-color:#242855;
+  --md-primary-fg-color--light:#2F335E;
+  --md-primary-fg-color--dark:#1B1E40;
+  --md-primary-bg-color:#FFFFFF;
+  --md-primary-bg-color--light:rgba(255,255,255,.75);
+}
+[data-md-color-accent=custom]{
+  --md-accent-fg-color:#0055A4;
+  --md-accent-fg-color--transparent:rgba(0,85,164,.12);
+  --md-accent-bg-color:#FFFFFF;
+  --md-accent-bg-color--light:rgba(255,255,255,.75);
+}
+
+[data-md-color-scheme=default]{
+  --md-default-fg-color:#242855;
+  --md-default-fg-color--light:#3F4468;
+  --md-default-fg-color--lighter:#555A78;
+  --md-default-fg-color--lightest:#E7E8EC;
+  --md-default-bg-color:#FFFFFF;
+  --md-typeset-color:#242855;
+  --md-typeset-a-color:#0055A4;
+  --md-code-bg-color:#EEF3FB;
+  --md-code-fg-color:#242855;
+  --md-typeset-table-color:#CFD1D9;
+  --md-typeset-kbd-color:#F6F8FB;
+  --md-admonition-bg-color:#F6F8FB;
+  --md-footer-bg-color:#242855;
+  --md-footer-bg-color--dark:#1B1E40;
+}
+
+[data-md-color-scheme=slate]{
+  --md-primary-fg-color:#1B1E40;
+  --md-default-fg-color:#FFFFFF;
+  --md-default-fg-color--light:#C9DBF2;
+  --md-default-fg-color--lighter:#A9B6D6;
+  --md-default-fg-color--lightest:#2F3466;
+  --md-default-bg-color:#242855;
+  --md-typeset-color:#FFFFFF;
+  --md-typeset-a-color:#33B1E2;
+  --md-accent-fg-color:#33B1E2;
+  --md-accent-fg-color--transparent:rgba(51,177,226,.16);
+  --md-code-bg-color:#2F3466;
+  --md-code-fg-color:#FFFFFF;
+  --md-typeset-table-color:#3E4269;
+  --md-admonition-bg-color:#2F3466;
+  --md-footer-bg-color:#2F3466;
+  --md-footer-bg-color--dark:#2A2E5E;
+}
+
+.md-typeset h1,.md-typeset h2{font-weight:700;color:var(--md-default-fg-color)}
+.md-typeset h3,.md-typeset h4{font-weight:600}
+.md-typeset{font-size:.85rem;font-weight:500}
+.md-typeset strong{font-weight:700}
+.md-header__button.md-logo img{height:1.4rem}
+.md-typeset blockquote{border-left-color:var(--md-accent-fg-color);color:var(--md-default-fg-color--light)}
+
+/* Page head under the title: "Ziel" and "Wer" as quiet label rows with a thin rule on the left.
+   Markdown: one paragraph per row, each followed by "{: .kopf }". */
+.md-typeset p.kopf{margin:0;padding:.1rem 0 .1rem 3.8rem;border-left:2px solid var(--md-typeset-table-color);font-size:.72rem;line-height:1.5}
+.md-typeset p.kopf>strong:first-child{display:inline-block;width:3rem;margin-left:-3rem;font-size:.65rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--md-default-fg-color--light)}
+.md-typeset p.kopf:not(.kopf+.kopf){padding-top:.25rem}
+.md-typeset p.kopf:not(:has(+.kopf)){padding-bottom:.25rem;margin-bottom:1.2rem}
