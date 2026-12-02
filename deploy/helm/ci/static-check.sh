@@ -440,7 +440,7 @@ if [[ -n "$(helm template opaa "$CHART_DIR" --values "$CHART_DIR/ci/minimal-valu
   echo "Without the sandbox the backend must not name a sandbox image" >&2
   exit 1
 fi
-expect_refusal "/sandbox/image/digest" --values "$sandbox_values" --set-string sandbox.image.digest=sha256:1234
+expect_refusal "'^(sha256:[a-f0-9]{64})?$'" --values "$sandbox_values" --set-string sandbox.image.digest=sha256:1234
 echo "sandbox image as expected"
 
 # The release packaging of publish-images.yml without the push: a release and a pre-release tag are
