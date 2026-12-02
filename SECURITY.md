@@ -124,11 +124,9 @@ Sicherheitslücken. Rhythmus und Einzelheiten stehen in
   (neuer Konnektor, neues Dateiformat, Änderung an Anmeldung oder Rechten). Das erste Audit lief am
   29.10.2026 in acht Prüfbereichen
   ([Epic #3325](https://github.com/criew/opaa/issues/3325)).
-- **Veröffentlichung der Ergebnisse:** Bis zum ersten finalen Release behandelt das Projekt die
-  Befunde eigener Audits öffentlich als Issues und Pull Requests; bisher gibt es nur Vorab-Releases
-  (`v0.1.0-rc.N`). Ab dem ersten finalen Release gilt für alle Befunde, auch die eigener Audits, der
-  vertrauliche [Meldeweg](#meldeweg): Ausnutzbare Details erscheinen erst mit der Korrektur als
-  Security Advisory.
+- **Veröffentlichung der Ergebnisse:** Seit dem ersten finalen Release `v0.1.0` (02.12.2026) gilt
+  für alle Befunde, auch die eigener Audits, der vertrauliche [Meldeweg](#meldeweg): Ausnutzbare
+  Details erscheinen erst mit der Korrektur als Security Advisory.
 
 **Was es nicht gibt:** Eine externe Sicherheitsprüfung oder einen Penetrationstest durch Dritte
 gab es bisher nicht, und es gibt kein Bug-Bounty-Programm. Alle Prüfungen führt das Projekt selbst

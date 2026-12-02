@@ -119,11 +119,9 @@ Das erste Audit lief am 29.10.2026 (Epic #3325) in acht Prüfbereichen:
 Jeder Befund wurde ein eigenes Issue unter #3325 und wird über einen PR behoben; noch offene
 Befunde stehen dort.
 
-Bis zum ersten finalen Release behandelt das Projekt die Befunde eigener Audits öffentlich als
-Issues und Pull Requests; bisher gibt es nur Vorab-Releases (`v0.1.0-rc.N`). Ab dem ersten finalen
-Release gilt für alle Befunde, auch die eigener Audits, der vertrauliche
-[Meldeweg](../SECURITY.md#meldeweg): Ausnutzbare Details erscheinen erst mit der Korrektur als
-Security Advisory.
+Seit dem ersten finalen Release `v0.1.0` (02.12.2026) gilt für alle Befunde, auch die eigener
+Audits, der vertrauliche [Meldeweg](../SECURITY.md#meldeweg): Ausnutzbare Details erscheinen erst
+mit der Korrektur als Security Advisory.
 
 ## Was es nicht gibt
 
