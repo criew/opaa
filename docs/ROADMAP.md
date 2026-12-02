@@ -3,12 +3,13 @@
 Was im Zielbild der [Vision](./VISION.md) noch nicht gebaut ist, nach Phasen geordnet. Was gebaut ist,
 steht im [Handbuch](./handbuch/README.md) und im [Gesamtstand](./fortschritt/gesamtstand.md).
 
-Stand: 28.11.2026. Ein Punkt bekommt erst ein Epic mit Spezifikation, wenn er
+Stand: 02.12.2026. Ein Punkt bekommt erst ein Epic mit Spezifikation, wenn er
 angegangen wird. ⚑ markiert eine offene Entscheidung, die vor dem Bau fällt.
 
 ## Phase 1 — Souveräner Wissensassistent
 
-Gebaut; erscheint als erstes stabiles Release `v0.1.0`. Den Stand beschreibt das Handbuch.
+Gebaut und am 02.12.2026 als erstes stabiles Release `v0.1.0` erschienen. Den Stand beschreibt das
+Handbuch.
 
 ## Phase 2 — Agenten, Werkzeuge und teilbare Assets
 

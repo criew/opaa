@@ -1056,11 +1056,12 @@ für dieses Release geplant, nicht zugesagt. Gepflegt werden die Meilensteine im
 
 | Linie | Erscheint | Spring Boot | Art | Patch-Releases bis |
 |---|---|---|---|---|
-| erstes finales Release (aus den Kandidaten `v0.1.0-rc.N`) | vor dem ersten Release im Takt, außerhalb des Takts | 4.1 | normal | einen Monat nach dem Dezember-Release 2026 |
+| `0.1` | 02.12.2026, außerhalb des Takts | 4.1 | normal | einen Monat nach dem Dezember-Release 2026 |
 | Dezember-Release 2026 | 4–6 Wochen nach Spring Boot 4.2 (November 2026) | 4.2 | normal | einen Monat nach dem Juni-Release 2027 |
 | Juni-Release 2027 | 4–6 Wochen nach der Mai-Version 2027 von Spring Boot (noch ohne vorige LTS-Linie) | Mai-Version 2027 | erstes LTS | Ende des kostenlosen Supports dieser Spring-Boot-Version, im Regelfall 30.06.2028; Datum steht mit Erscheinen fest |
 | Dezember-Release 2027 | 4–6 Wochen nach der November-Version 2027 | November-Version 2027 | normal | einen Monat nach dem Juni-Release 2028 |
 | Juni-Release 2028 | 4–6 Wochen nach der Mai-Version 2028, spätestens zum Supportende des LTS 2027 (im Regelfall 30.06.2028); Release-Kandidat spätestens zwei Wochen nach Spring Boot | Mai-Version 2028 | LTS | Ende des kostenlosen Supports dieser Spring-Boot-Version |
+| Dezember-Release 2028 | 4–6 Wochen nach der November-Version 2028 | November-Version 2028 | normal | einen Monat nach dem Juni-Release 2029 |
 
 Der Release-Kandidat jedes LTS erscheint spätestens zwei Wochen nach der Mai-Version von Spring
 Boot, also etwa Anfang Juni und damit einige Wochen vor dem Supportende der laufenden LTS-Linie
