@@ -261,7 +261,7 @@ die die Variable nennt, ebenso bei `OPAA_SUCCESSION_DETECTION_CRON`. Deshalb lä
 | `OPAA_SANDBOX_ENABLED` | `false` | nicht gesetzt; das Overlay `docker-compose.sandbox.yml` setzt `true` | Bietet Agenten die Werkzeuge `run_code` und `fill_template` an; genutzt wird die Sandbox nur, solange Agenten unter „Administration → Agenten“ eingeschaltet sind. Eingeschaltet ohne `OPAA_SANDBOX_BASE_URL` oder `OPAA_SANDBOX_API_KEY` startet das Backend nicht (siehe [Sandbox für Agenten](../betrieb/sandbox.md)). Bei mehreren Instanzen auf allen gleich |
 | `OPAA_SANDBOX_BASE_URL` | `http://opensandbox-server:8090` | wie Vorgabe | Adresse des Sandbox-Dienstes (OpenSandbox) |
 | `OPAA_SANDBOX_API_KEY` | – | aus dem Overlay | API-Schlüssel des Sandbox-Dienstes |
-| `OPAA_SANDBOX_IMAGE` | `opaa/sandbox-python:1` | wie Vorgabe | Image einer Sandbox |
+| `OPAA_SANDBOX_IMAGE` | `opaa/sandbox-python:1` (das lokal gebaute Image des Overlays) | wie Vorgabe | Image einer Sandbox; das Helm-Chart setzt das veröffentlichte `ghcr.io/criew/opaa-sandbox` per Digest |
 | `OPAA_SANDBOX_RUN_TIMEOUT` | `60s` | nicht gesetzt | Zeitgrenze eines Skripts; die Restzeit des Agentenlaufs kann sie verkürzen |
 | `OPAA_SANDBOX_MAX_LIFETIME` | `15m` | nicht gesetzt | Längste Lebensdauer einer Sandbox, mindestens Laufzeit eines Agentenlaufs plus zweimal Schlussaufruf plus 2 Minuten; höchstens `max_sandbox_timeout_seconds` des Dienstes |
 | `OPAA_SANDBOX_CPU`, `OPAA_SANDBOX_MEMORY` | `1`, `1Gi` | nicht gesetzt | Grenzen einer Sandbox |

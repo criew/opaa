@@ -3,7 +3,7 @@ name: OCR-Image
 # Builds the OCR image opaa-ocr (ocr/Dockerfile) on a runner of each architecture without pushing
 # it, runs the smoke test without network (.github/scripts/ocr_smoke_test.sh), writes the image's
 # CycloneDX SBOM and checks the licenses of its Python packages and models
-# (.github/scripts/ocr_licenses.sh). publish-images.yml publishes the image; this workflow is the
+# (.github/scripts/image_licenses.sh). publish-images.yml publishes the image; this workflow is the
 # proof before the merge, on every pull request and main push that touches the image, and on demand.
 on:
   pull_request:
@@ -11,6 +11,7 @@ on:
     paths:
       - 'ocr/**'
       - '.github/scripts/ocr_*'
+      - '.github/scripts/image_licenses.sh'
       - '.github/scripts/check_licenses.py'
       - '.github/licenses/**'
       - '.github/workflows/ocr-image.yml'
@@ -19,6 +20,7 @@ on:
     paths:
       - 'ocr/**'
       - '.github/scripts/ocr_*'
+      - '.github/scripts/image_licenses.sh'
       - '.github/scripts/check_licenses.py'
       - '.github/licenses/**'
       - '.github/workflows/ocr-image.yml'
@@ -123,7 +125,7 @@ jobs:
         env:
           SBOM: ${{ runner.temp }}/sbom/opaa-ocr-${{ matrix.arch }}.cdx.json
           REPORT: ${{ runner.temp }}/licenses/licenses-ocr-${{ matrix.arch }}.md
-        run: .github/scripts/ocr_licenses.sh "$SBOM" "$REPORT"
+        run: .github/scripts/image_licenses.sh ocr "$SBOM" "$REPORT"
 
       - name: SBOM und Lizenzübersicht ablegen
         if: always()

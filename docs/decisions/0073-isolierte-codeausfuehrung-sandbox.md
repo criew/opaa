@@ -2,7 +2,7 @@
 
 ## Status
 
-Akzeptiert · zuletzt geändert 2026-11-27
+Akzeptiert · zuletzt geändert 2026-12-02
 
 ## Kontext
 
@@ -27,6 +27,12 @@ agent-sandbox (Kubernetes SIG Apps) als Unterbau nutzen. Das Backend spricht nur
 Schnittstelle `io.opaa.query.sandbox.Sandboxes`; der Baustein dahinter ist austauschbar, ohne ein
 Werkzeug anzufassen. Begründung: Ein gepflegter Baustein mit vielen Beitragenden zieht Sicherheits-
 und Plattformkorrekturen nach, die ein Eigenbau selbst leisten müsste.
+
+Das **Sandbox-Image** dagegen ist eigenes: Jedes Release veröffentlicht es wie die übrigen Images
+als `ghcr.io/criew/opaa-sandbox` für `linux/amd64` und `linux/arm64`, mit SBOM, Lizenzübersicht,
+signierter Provenance und im Offline-Bündel, und der Chart des Release heftet es per Digest an
+(`sandbox.image`). Den Dienst OpenSandbox liefert opaa nicht mit; der Betrieb installiert ihn aus
+dessen eigenem Chart, wie den Virenscanner ClamAV. Unter Docker Compose baut das Overlay das Image lokal.
 
 ### 2. Eine Sandbox je Agentenlauf, nie geteilt
 

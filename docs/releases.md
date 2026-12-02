@@ -14,14 +14,15 @@ Ein Git-Tag `vX.Y.Z` auf einem Commit von `main` oder des Wartungsbranches `rele
 
 | Ergebnis | Inhalt |
 |---|---|
-| `ghcr.io/criew/opaa-backend:X.Y.Z`, `ghcr.io/criew/opaa-frontend:X.Y.Z`, `ghcr.io/criew/opaa-ocr:X.Y.Z` | der Release-Stand für `linux/amd64` und `linux/arm64` (ein Manifest-Index je Image), **nie überschrieben**; der Index **attestiert** |
+| `ghcr.io/criew/opaa-backend:X.Y.Z`, `ghcr.io/criew/opaa-frontend:X.Y.Z`, `ghcr.io/criew/opaa-ocr:X.Y.Z`, `ghcr.io/criew/opaa-sandbox:X.Y.Z` | der Release-Stand für `linux/amd64` und `linux/arm64` (ein Manifest-Index je Image), **nie überschrieben**; der Index **attestiert** |
 | `…:X.Y` | wandert mit jedem Patch-Release dieser Linie mit |
-| Helm-Chart `oci://ghcr.io/criew/charts/opaa`, Version `X.Y.Z` | Chart-Version und `appVersion` sind `X.Y.Z`, die Vorgabewerte heften Backend und Frontend `X.Y.Z` per Digest an; **nie überschrieben**, **attestiert** |
+| Helm-Chart `oci://ghcr.io/criew/charts/opaa`, Version `X.Y.Z` | Chart-Version und `appVersion` sind `X.Y.Z`, die Vorgabewerte heften Backend, Frontend, Texterkennung und Sandbox `X.Y.Z` per Digest an; **nie überschrieben**, **attestiert** |
 | GitHub-Release `opaa vX.Y.Z` | Änderungsübersicht aus den gemergten PRs seit dem vorigen finalen Release, das der Commit enthält (bei einem Patch-Release das vorige Release seiner Linie), gruppiert nach Label (`.github/release.yml`), [datenrelevante Änderungen](#datenwirkung-kennzeichnen) zuerst, dazu die Image-Namen, die Installationsbefehle, die [Vorbereitung für Bestandsinstallationen](#vorbereitung-für-bestandsinstallationen) und der Hinweis auf das Update-Paket; als „Latest“ markiert nur, wenn es das höchste finale Release ist (siehe [Latest](#latest-und-vergleichsstand-der-notizen)) |
 | `opaa-update-paket-X.Y.Z.tar.gz` mit `….tar.gz.sha256`, am GitHub-Release | das [Update-Paket](#update-paket) für Behörden: Faktenblätter der Version, Delta zum vorigen finalen Release, Betriebsfolgen und Antwortqualität, [Prüfbericht Barrierefreiheit](#prüfbericht-barrierefreiheit), Lizenzübersicht, SBOMs, Vorlage Update-Vermerk; **attestiert** |
-| `opaa-offline-X.Y.Z.tar` mit `….tar.sha256` und `….tar.sigstore.json`, am GitHub-Release, über 2 GiB in Teilen `….tar.part-00`, `-01`, … | das [Offline-Bündel](#offline-bündel) für Netze ohne Internetzugang: die drei Images beider Architekturen als OCI-Archive, Chart, Update-Paket, SBOMs, ihre Attestierungen und `SHA256SUMS`; **attestiert** |
+| `opaa-offline-X.Y.Z.tar` mit `….tar.sha256` und `….tar.sigstore.json`, am GitHub-Release, über 2 GiB in Teilen `….tar.part-00`, `-01`, … | das [Offline-Bündel](#offline-bündel) für Netze ohne Internetzugang: die vier Images beider Architekturen als OCI-Archive, Chart, Update-Paket, SBOMs, ihre Attestierungen und `SHA256SUMS`; **attestiert** |
 | `opaa-backend-X.Y.Z.cdx.json`, `opaa-frontend-X.Y.Z.cdx.json`, am GitHub-Release | die CycloneDX-Stücklisten (SBOM) der ausgelieferten Abhängigkeiten von Backend und Frontend aus dem Stand des Tags ([sbom.md](sbom.md#ebene-2--ökosystem-sboms-cyclonedx)); dieselben Dateien liegen im Update-Paket; **attestiert** |
 | `opaa-ocr-X.Y.Z.cdx.json`, `opaa-ocr-X.Y.Z-lizenzen.md`, am GitHub-Release | SBOM und Lizenzübersicht des OCR-Images, aus dem veröffentlichten Image gelesen ([sbom.md](sbom.md#ocr-image)); **attestiert** |
+| `opaa-sandbox-X.Y.Z.cdx.json`, `opaa-sandbox-X.Y.Z-lizenzen.md`, am GitHub-Release | SBOM und Lizenzübersicht des Sandbox-Images, ebenso aus dem veröffentlichten Image gelesen ([sbom.md](sbom.md#sandbox-image)); **attestiert** |
 
 Wie bei `main` tragen die Images je Architektur eine SBOM- und eine Provenance-Attestierung von
 BuildKit ([sbom.md](sbom.md)); sie selbst sind nicht signiert. Signiert ist der Manifest-Index
@@ -30,7 +31,8 @@ neben dem Image in GHCR ab. Weil der Index-Digest auch die Attestierungs-Manifes
 der Index verweist, deckt die Signatur die BuildKit-SBOM und -Provenance mit ab, darunter die
 aufgelösten [Basis-Images](#basis-images). Der Chart trägt ebenso eine signierte
 Provenance-Attestierung, abgelegt bei GitHub und neben dem Chart in GHCR, und heftet die Images
-seiner Version per Digest an (`backend.image.digest`, `frontend.image.digest` in den Vorgabewerten
+seiner Version per Digest an (`backend.image.digest`, `frontend.image.digest`,
+`ocr.service.image.digest` und `sandbox.image.digest` in den Vorgabewerten
 des veröffentlichten Charts). Jede Prüfung bindet an den Release-Workflow und das Tag, nicht nur an
 das Repository; eine Attestierung aus einem anderen Workflow oder von `main` besteht sie nicht:
 
@@ -41,6 +43,8 @@ gh attestation verify oci://ghcr.io/criew/opaa-frontend:X.Y.Z --repo criew/opaa 
   --signer-workflow criew/opaa/.github/workflows/publish-images.yml --source-ref refs/tags/vX.Y.Z
 gh attestation verify oci://ghcr.io/criew/opaa-ocr:X.Y.Z --repo criew/opaa \
   --signer-workflow criew/opaa/.github/workflows/publish-images.yml --source-ref refs/tags/vX.Y.Z
+gh attestation verify oci://ghcr.io/criew/opaa-sandbox:X.Y.Z --repo criew/opaa \
+  --signer-workflow criew/opaa/.github/workflows/publish-images.yml --source-ref refs/tags/vX.Y.Z
 gh attestation verify oci://ghcr.io/criew/charts/opaa:X.Y.Z --repo criew/opaa \
   --signer-workflow criew/opaa/.github/workflows/publish-images.yml --source-ref refs/tags/vX.Y.Z
 ```
@@ -49,12 +53,12 @@ gh attestation verify oci://ghcr.io/criew/charts/opaa:X.Y.Z --repo criew/opaa \
 `oci://ghcr.io/criew/opaa-backend@sha256:…`. Images von `main` tragen dieselbe Attestierung mit
 `--source-ref refs/heads/main`.
 
-Das Update-Paket, die SBOMs und die Lizenzübersicht des OCR-Images tragen ebenso je eine signierte Provenance-Attestierung,
+Das Update-Paket, die SBOMs und die Lizenzübersichten von OCR- und Sandbox-Image tragen ebenso je eine signierte Provenance-Attestierung,
 abgelegt bei GitHub. Geprüft wird die heruntergeladene Datei:
 
 ```bash
 gh release download vX.Y.Z --repo criew/opaa --pattern 'opaa-update-paket-*' --pattern 'opaa-*.cdx.json' \
-  --pattern 'opaa-ocr-*-lizenzen.md'
+  --pattern 'opaa-*-lizenzen.md'
 gh attestation verify opaa-update-paket-X.Y.Z.tar.gz --repo criew/opaa \
   --signer-workflow criew/opaa/.github/workflows/publish-images.yml --source-ref refs/tags/vX.Y.Z
 gh attestation verify opaa-backend-X.Y.Z.cdx.json --repo criew/opaa \
@@ -64,6 +68,10 @@ gh attestation verify opaa-frontend-X.Y.Z.cdx.json --repo criew/opaa \
 gh attestation verify opaa-ocr-X.Y.Z.cdx.json --repo criew/opaa \
   --signer-workflow criew/opaa/.github/workflows/publish-images.yml --source-ref refs/tags/vX.Y.Z
 gh attestation verify opaa-ocr-X.Y.Z-lizenzen.md --repo criew/opaa \
+  --signer-workflow criew/opaa/.github/workflows/publish-images.yml --source-ref refs/tags/vX.Y.Z
+gh attestation verify opaa-sandbox-X.Y.Z.cdx.json --repo criew/opaa \
+  --signer-workflow criew/opaa/.github/workflows/publish-images.yml --source-ref refs/tags/vX.Y.Z
+gh attestation verify opaa-sandbox-X.Y.Z-lizenzen.md --repo criew/opaa \
   --signer-workflow criew/opaa/.github/workflows/publish-images.yml --source-ref refs/tags/vX.Y.Z
 ```
 
@@ -233,14 +241,15 @@ in [renovate.md](renovate.md#sicherheitsmodell-des-gha-caches).
 Der Lauf ist in Jobs gestaffelt: erst die Prüfungen (`prepare`), dann die Images (`build` je Image
 und Architektur, dann je Image `publish`, `image-digests` und `image-attestation`) und daneben die
 axe-Prüfung (`accessibility`) und nach ihr das Update-Paket (`update-package`, seine Attestierung
-in `update-package-attestation`), dann der Chart mit den bestätigten Digests, sobald alle drei
-Images attestiert sind, dann seine Attestierung. Neben dem Chart liest `ocr-sbom` SBOM und
-Lizenzübersicht aus dem veröffentlichten OCR-Image, `ocr-sbom-attestation` attestiert beide. Dann folgt das
+in `update-package-attestation`), dann der Chart mit den bestätigten Digests, sobald alle vier
+Images attestiert sind, dann seine Attestierung. Neben dem Chart liest `image-sbom` je für OCR- und
+Sandbox-Image SBOM und Lizenzübersicht aus dem veröffentlichten Image, `image-sbom-attestation`
+attestiert sie. Dann folgt das
 [Offline-Bündel](#offline-bündel) (`offline-bundle`), zuletzt das GitHub-Release mit Update-Paket und
 Bündel als Anhang. Jeder Job startet nur, wenn die vorigen gelungen sind, und ein Fehlschlag färbt
 den Lauf rot. Ausnahme sind die drei Jobs je Image: Scheitert `publish` nur für ein Image, laufen
 `image-digests` und `image-attestation` für die anderen weiter, damit kein veröffentlichtes Image
-ohne Attestierung bleibt; der Chart folgt erst, wenn alle drei attestiert sind. Ein gescheitertes Bündel
+ohne Attestierung bleibt; der Chart folgt erst, wenn alle vier attestiert sind. Ein gescheitertes Bündel
 hält das GitHub-Release auf, obwohl Images und Chart schon veröffentlicht sind. Der Chart zeigt also
 nie auf ein Image, das nicht veröffentlicht wurde, und das GitHub-Release kündigt nichts an, was
 fehlt. Wie die Images für zwei Architekturen entstehen,
@@ -503,6 +512,11 @@ Paket. Einmalig danach das Paket unter *Packages → opaa-ocr → Package settin
 stellen. Bis dahin scheitert ein Pull ohne Anmeldung, und der nächtliche CVE-Scan lässt
 `opaa-ocr:main` mit einer Warnung aus ([cve-scanning.md](cve-scanning.md)). Release-SBOM und
 Offline-Bündel lesen das Image mit dem Token ihres Laufs und gelingen auch vorher.
+
+**Erste Veröffentlichung des Sandbox-Images.** Ebenso legt der erste Lauf mit dem Sandbox-Image das
+Paket `opaa-sandbox` privat an; einmalig unter *Packages → opaa-sandbox → Package settings* auf
+**Public** stellen. Bis dahin zieht ein Sandbox-Dienst es nicht ohne Anmeldung, und der CVE-Scan
+lässt `opaa-sandbox:main` mit einer Warnung aus.
 
 ### Backport
 
@@ -886,12 +900,12 @@ wiederverwendbaren Workflow `.github/workflows/offline-bundle.yml` auf; die Logi
 
 | Datei | Inhalt |
 |---|---|
-| `images/opaa-backend-X.Y.Z.oci.tar`, `images/opaa-frontend-X.Y.Z.oci.tar`, `images/opaa-ocr-X.Y.Z.oci.tar` | die veröffentlichten Images als OCI-Archiv, je mit `linux/amd64` und `linux/arm64` und ihren SBOM- und Provenance-Manifesten; der Digest des Index ist derselbe wie in GHCR |
+| `images/opaa-backend-X.Y.Z.oci.tar`, `images/opaa-frontend-X.Y.Z.oci.tar`, `images/opaa-ocr-X.Y.Z.oci.tar`, `images/opaa-sandbox-X.Y.Z.oci.tar` | die veröffentlichten Images als OCI-Archiv, je mit `linux/amd64` und `linux/arm64` und ihren SBOM- und Provenance-Manifesten; der Digest des Index ist derselbe wie in GHCR |
 | `DIGESTS` | Image-Referenz und Digest des Index je Image |
 | `chart/opaa-X.Y.Z.tgz` | das Helm-Chart aus GHCR |
 | `update-paket/` | das [Update-Paket](#update-paket) samt Handbuch der Version |
-| `sbom/` | die CycloneDX-SBOMs, dazu die Lizenzübersicht des OCR-Images |
-| `attestations/` | die Sigstore-Bundles der Attestierungen von Update-Paket, SBOMs, Chart und den drei Images, wie sie der Release-Lauf erzeugt hat (`gh attestation download`); ein Bündel eines älteren Release ohne Image-Attestierung enthält diese nicht |
+| `sbom/` | die CycloneDX-SBOMs, dazu die Lizenzübersichten von OCR- und Sandbox-Image |
+| `attestations/` | die Sigstore-Bundles der Attestierungen von Update-Paket, SBOMs, Chart und den vier Images, wie sie der Release-Lauf erzeugt hat (`gh attestation download`); ein Bündel eines älteren Release ohne Image-Attestierung enthält diese nicht |
 | `LIESMICH.md` | Inhalt und Kurzfassung der Prüfung |
 | `SHA256SUMS`, `SHA256SUMS.sigstore.json` | Prüfsummen aller Dateien und die Attestierung dieser Datei |
 
@@ -1175,8 +1189,8 @@ bekannter Schwachstelle ersetzt der Bau über `ocr/requirements-overrides.txt`
 
 ## Mehrere Architekturen
 
-Alle drei Images erscheinen für `linux/amd64` und `linux/arm64`, bei `main`, beim wöchentlichen Neubau
-und bei Release-Tags gleichermaßen (#2401). Jeder Tag, den ein Lauf seither setzt (`main`,
+Alle vier Images erscheinen für `linux/amd64` und `linux/arm64`, bei `main`, beim wöchentlichen Neubau
+und bei Release-Tags gleichermaßen. Jeder Tag, den ein Lauf seither setzt (`main`,
 `sha-<commit>`, `X.Y.Z`, `X.Y`), zeigt auf einen Manifest-Index mit beiden Plattformen; Docker und
 Kubernetes ziehen die passende. Ältere `sha-<commit>`-Tags gibt es nur für `linux/amd64`.
 
@@ -1234,6 +1248,10 @@ die in der Bau-Stufe der jeweiligen Architektur entsteht.
   gleicht außerdem jede Modell-Prüfsumme mit einer vom Bau unabhängigen Quelle ab und prüft die
   Lizenzen ([sbom.md](sbom.md#ocr-image)). Er läuft bei Änderungen unter `ocr/` und an seinen
   Skripten.
+- `.github/workflows/sandbox-image.yml` baut das Sandbox-Image auf beiden Architekturen nativ; der
+  Bau führt die Tests von `fill_template` gegen docxtpl und LibreOffice des Images aus. Danach prüft
+  er die Lizenzen ([sbom.md](sbom.md#sandbox-image)). Er läuft bei Änderungen unter `sandbox/` und
+  an seinen Skripten.
 - Der CVE-Scan prüft jede veröffentlichte Plattform ([cve-scanning.md](cve-scanning.md)).
 - E2E-Suite und Installationstest des Charts laufen weiter nur auf amd64. Fachliche Fehler
   hängen nicht an der Architektur; was an ihr hängt, sind Start, Laufzeit und native Bibliotheken,

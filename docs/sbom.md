@@ -8,7 +8,7 @@ zusammengefasst: [Handbuch, Releases und Nachweise](handbuch/betrieb/releases-un
 ## Ebene 1 — Image-Attestierungen
 
 Jedes in GHCR veröffentlichte Image (`ghcr.io/criew/opaa-backend`, `ghcr.io/criew/opaa-frontend`,
-`ghcr.io/criew/opaa-ocr`)
+`ghcr.io/criew/opaa-ocr`, `ghcr.io/criew/opaa-sandbox`)
 trägt je Architektur (`linux/amd64`, `linux/arm64`) eine SBOM- und eine Provenance-Attestierung,
 die BuildKit beim Push erzeugt (`.github/workflows/publish-images.yml`, Job `build`,
 `sbom: true` / `provenance: mode=max`). Jede Architektur wird in einem eigenen Job auf einem Runner
@@ -130,10 +130,27 @@ Basis-Images (EasyOCR, die kleinen PP-OCRv6-Modelle, PyTorch-Checkpoints) und da
 `ray-haproxy` (GPL-2.0) entfernt der Bau, bevor er das Dateisystem in eine Schicht übernimmt; sie
 werden nicht ausgeliefert ([releases.md](releases.md#basis-images)).
 
-**Lizenzprüfung.** `.github/scripts/ocr_licenses.sh` prüft die Python-Pakete der Image-SBOM
+**Lizenzprüfung.** `.github/scripts/image_licenses.sh ocr` prüft die Python-Pakete der Image-SBOM
 (`pkg:pypi`) und die Modelle aus `ocr/models.cdx.json` mit `check_licenses.py` gegen
 `.github/licenses/`, wie bei Backend und Frontend; die Betriebssystempakete des Basis-Images sind
-ausgenommen, wie dort. Sie läuft in `ocr-image.yml` bei jedem PR und im Release-Job `ocr-sbom`.
+ausgenommen, wie dort. Sie läuft in `ocr-image.yml` bei jedem PR und im Release-Job `image-sbom`.
+
+## Sandbox-Image
+
+`ghcr.io/criew/opaa-sandbox` (`sandbox/Dockerfile`) bringt Python mit den Dokumentbibliotheken aus
+`sandbox/requirements.txt` (mit Hashes), LibreOffice Writer und Schriften aus Debian mit. Wie beim
+OCR-Image wird die Stückliste aus dem Image gelesen, weil die Debian-Pakete erst beim Bau
+feststehen:
+
+| Teil | Ort |
+|---|---|
+| CycloneDX-SBOM des Images (Betriebssystem- und Python-Pakete, Trivy) | je Release `opaa-sandbox-X.Y.Z.cdx.json` am GitHub-Release, aus dem veröffentlichten Image per Digest (`linux/amd64`), **attestiert**; bei jedem PR unter `sandbox/` als CI-Artefakt `sbom-sandbox-<arch>` von `sandbox-image.yml`, 90 Tage |
+| Lizenzübersicht | je Release `opaa-sandbox-X.Y.Z-lizenzen.md` am GitHub-Release, **attestiert**; im PR im selben CI-Artefakt |
+
+**Lizenzprüfung.** `.github/scripts/image_licenses.sh sandbox` prüft die Python-Pakete der
+Image-SBOM gegen `.github/licenses/`; LibreOffice und die übrigen Betriebssystempakete sind
+ausgenommen, wie beim OCR-Image. Sie läuft in `sandbox-image.yml` bei jedem PR, der das Image
+berührt, und im Release-Job `image-sbom`.
 
 ## Lokal erzeugen
 
@@ -163,7 +180,7 @@ muss dafür nichts.
 | Prüfung | `.github/scripts/check_licenses.py`, Selbstprobe `test_check_licenses.py` |
 | Freigabeliste (SPDX-Kennungen) | `.github/licenses/allowed.txt` |
 | Ausnahmeliste, eine Zeile je Paket mit Begründung | `.github/licenses/exceptions.txt` |
-| Lizenzübersicht (Markdown, generiert) | CI-Artefakte `license-report-backend` und `license-report-frontend`, 90 Tage; für das OCR-Image siehe [OCR-Image](#ocr-image) |
+| Lizenzübersicht (Markdown, generiert) | CI-Artefakte `license-report-backend` und `license-report-frontend`, 90 Tage; für OCR- und Sandbox-Image siehe [OCR-Image](#ocr-image) und [Sandbox-Image](#sandbox-image) |
 
 Geprüft wird derselbe Umfang wie in den SBOMs, nur Laufzeit-Abhängigkeiten:
 
@@ -178,6 +195,7 @@ Geprüft wird derselbe Umfang wie in den SBOMs, nur Laufzeit-Abhängigkeiten:
   Build, und das Image enthält ihn nicht. Wer eine Datei aus einem devDependency-Paket nach
   `public/` legt und ausliefert, muss deren Lizenz selbst prüfen.
 - **OCR-Image:** Python-Pakete und Modelle, siehe [OCR-Image](#ocr-image).
+- **Sandbox-Image:** Python-Pakete, siehe [Sandbox-Image](#sandbox-image).
 - **e2e/** wird nicht ausgeliefert und nicht geprüft.
 
 Eine Abhängigkeit besteht, wenn ihr Lizenzausdruck mit der Freigabeliste erfüllt ist (`A OR B`:

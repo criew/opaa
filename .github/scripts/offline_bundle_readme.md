@@ -8,11 +8,11 @@ ungeprüft. Wer die Befehle von hier übernimmt, gleicht sie mit dem Handbuch ab
 
 | Pfad | Inhalt |
 |---|---|
-| `images/` | `opaa-backend`, `opaa-frontend` und `opaa-ocr` (Texterkennung, optional) als OCI-Archiv, je mit `linux/amd64` und `linux/arm64` |
+| `images/` | `opaa-backend`, `opaa-frontend`, `opaa-ocr` (Texterkennung, optional) und `opaa-sandbox` (Sandbox für Agenten, optional) als OCI-Archiv, je mit `linux/amd64` und `linux/arm64` |
 | `DIGESTS` | die Images mit dem Digest ihres Index, wie in der Registry des Projekts |
 | `chart/` | das Helm-Chart |
 | `update-paket/` | das Update-Paket der Version |
-| `sbom/` | die CycloneDX-Stücklisten von Backend, Frontend und OCR-Image, dazu die Lizenzübersicht des OCR-Images |
+| `sbom/` | die CycloneDX-Stücklisten von Backend, Frontend, OCR- und Sandbox-Image, dazu die Lizenzübersichten von OCR- und Sandbox-Image |
 | `attestations/` | die Sigstore-Bundles der Attestierungen von Update-Paket, SBOMs, Chart und Images; die von Chart und Images gelten dem Manifest in der Registry, ihr Digest steht in `DIGESTS` bzw. im Chart |
 | `SHA256SUMS`, `SHA256SUMS.sigstore.json` | Prüfsummen aller Dateien und ihre Attestierung |
 
@@ -52,6 +52,9 @@ skopeo copy --all --preserve-digests \
 skopeo copy --all --preserve-digests \
   oci-archive:images/opaa-ocr-@VERSION@.oci.tar \
   docker://registry.example/opaa/opaa-ocr:@VERSION@
+skopeo copy --all --preserve-digests \
+  oci-archive:images/opaa-sandbox-@VERSION@.oci.tar \
+  docker://registry.example/opaa/opaa-sandbox:@VERSION@
 helm install opaa chart/opaa-@VERSION@.tgz -n opaa -f opaa-werte.yaml \
   --set backend.image.repository=registry.example/opaa/opaa-backend \
   --set frontend.image.repository=registry.example/opaa/opaa-frontend

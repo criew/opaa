@@ -42,7 +42,7 @@ flowchart LR
   Dieser Wert muss die Laufzeit eines Agentenlaufs, zweimal die Dauer eines Schlussaufrufs und zwei
   Minuten abdecken, sonst startet das Backend nicht. Danach entfernt der Sandbox-Dienst sie selbst,
   auch wenn das Backend ausgefallen ist.
-- **Kein Nachinstallieren:** Das Image `opaa/sandbox-python` bringt Python mit reportlab, fpdf2,
+- **Kein Nachinstallieren:** Das Sandbox-Image bringt Python mit reportlab, fpdf2,
   python-docx, openpyxl, pandas und matplotlib mit, dazu docxtpl, LibreOffice Writer ohne Oberfläche
   für die PDF-Fassung, Schriften mit den Maßen von Arial, Times New Roman, Courier New und Calibri
   sowie das feste Skript für `fill_template`. LibreOffice samt Schriften macht das Image entpackt um
@@ -60,7 +60,8 @@ Sandbox nicht.
 
 ## Docker Compose
 
-Das Overlay `docker-compose.sandbox.yml` startet den Sandbox-Dienst und baut das Image:
+Das Overlay `docker-compose.sandbox.yml` startet den Sandbox-Dienst und baut das Sandbox-Image
+lokal als `opaa/sandbox-python:1`:
 
 ```bash
 export OPAA_SANDBOX_API_KEY=$(openssl rand -hex 32)
@@ -115,7 +116,7 @@ für jeden Betrieb mit Sandbox:
 **Härtung des Dienstes:** Der Sandbox-Dienst läuft mit Read-only Filesystem, ohne Capabilities und
 mit `no-new-privileges`. Schreiben darf er nur unter `/tmp` und in sein Volume
 `opensandbox-state` mit seinem eigenen Zustand. Die Images des Dienstes und seines
-Ausführungsagenten, das Basis-Image von `opaa/sandbox-python` und dessen Python-Pakete sind auf
+Ausführungsagenten, das Basis-Image des Sandbox-Images und dessen Python-Pakete sind auf
 Version und Prüfsumme festgelegt; ein `docker compose pull` holt deshalb nie still einen anderen
 Stand. pip ist im fertigen Image nicht enthalten. Die Debian-Pakete des Images kommen aus dem
 Debian-Release des Basis-Images mit seinen Sicherheitsupdates zum Zeitpunkt des Baus. Neue
@@ -136,6 +137,16 @@ OpenSandbox wird mit seinem eigenen Chart in eigene Namespaces installiert, etwa
 | `secrets.sandboxApiKey` | derselbe Schlüssel wie beim Dienst (Schlüssel `OPAA_SANDBOX_API_KEY` im Secret) |
 | `sandbox.namespace` | Namespace der Sandbox-Pods, nie der Namespace von opaa |
 | `sandbox.serverNamespaceSelector`, `sandbox.serverPodSelector` | wo der Dienst läuft |
+| `sandbox.image.repository`, `.tag`, `.digest` | Image der Sandboxen, Vorgabe `ghcr.io/criew/opaa-sandbox` in der Version des Charts |
+
+**Image:** Jedes Release veröffentlicht das Sandbox-Image als `ghcr.io/criew/opaa-sandbox`, und der
+Chart eines Release heftet es per Digest an; das Backend nennt es dem Dienst als
+`OPAA_SANDBOX_IMAGE`. Ziehen muss es der Sandbox-Dienst im Namespace der Sandboxen, nicht opaa: Ohne
+Internetzugang kommt es aus dem Offline-Bündel in die interne Registry
+([Installation ohne Internetzugang](images-und-laufzeit.md#installation-ohne-internetzugang)), dann
+zeigt `sandbox.image.repository` dorthin; der Digest bleibt gültig. Verlangt diese Registry eine
+Anmeldung, bekommt der Sandbox-Dienst das Pull-Secret über seine eigene Konfiguration. Ein eigenes
+Image nennt `sandbox.image` statt der drei Werte als vollständige Adresse.
 
 Das Chart legt im Namespace der Sandboxen eine NetworkPolicy an, die **jeden Ausgang** sperrt und
 Eingang nur vom Dienst zulässt, unabhängig von `networkPolicy.*`. Das Release braucht dafür das

@@ -363,9 +363,10 @@ helm install opaa chart/opaa-<x.y.z>.tgz -n opaa -f opaa-werte.yaml \
 ```
 
 Mit dem [Texterkennungsdienst](#texterkennung) kommt
-`--set ocr.service.image.repository=registry.intern/opaa/opaa-ocr` dazu. Der Chart heftet die Images
-per Digest an (`backend.image.digest`, `frontend.image.digest`, `ocr.service.image.digest`,
-dieselben Werte wie in `DIGESTS` im Bündel). Sie gelten unverändert in der internen Registry, weil
+`--set ocr.service.image.repository=registry.intern/opaa/opaa-ocr` dazu, mit der
+[Sandbox für Agenten](sandbox.md#kubernetes) `--set sandbox.image.repository=registry.intern/opaa/opaa-sandbox`.
+Der Chart heftet die Images per Digest an (`backend.image.digest`, `frontend.image.digest`,
+`ocr.service.image.digest`, `sandbox.image.digest`, dieselben Werte wie in `DIGESTS` im Bündel). Sie gelten unverändert in der internen Registry, weil
 `skopeo` die Digests beim Einspielen behält. Verlangt die Registry eine Anmeldung, gehört ein Secret
 in `imagePullSecrets`. Die Erprobungsdatenbank und alle übrigen Drittimages kommen auf eigenem Weg in
 die Registry.
