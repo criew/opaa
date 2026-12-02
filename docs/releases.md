@@ -485,9 +485,6 @@ Release von Bestandsinstallationen verlangt, kommt über Schritt 3 aus dem Repos
 datenrelevante Änderungen ordnet das Label `data-impact` ein. Die Sätze zur Datenwirkung aus den
 PRs lassen sich auf Wunsch ergänzen ([Datenwirkung kennzeichnen](#datenwirkung-kennzeichnen)).
 
-Die erste Version ist `v0.1.0`. Auch sie ist ein finales `X.Y.0` und braucht deshalb
-`docs/upgrade-notes/0.1.0.md`, bevor das Tag gesetzt wird.
-
 **Erstes Release mit Chart.** Der erste Lauf legt das Paket `charts/opaa` in GHCR an. Ob das mit
 dem `GITHUB_TOKEN` des Workflows gelingt, wie GHCR die Abfrage nach dem noch fehlenden Paket
 beantwortet und ob die Attestierung landet, lässt sich nur dort prüfen. Deshalb:

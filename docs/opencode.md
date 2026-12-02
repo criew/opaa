@@ -77,7 +77,7 @@ Kontos.
 
 | Datei | Zweck | Pflege |
 |---|---|---|
-| `publiccode.yml` | Metadaten für das Softwareverzeichnis: Name, Beschreibung auf Deutsch und Englisch, Kategorien, Lizenz `AGPL-3.0-only` (ohne „or any later version“), Entwicklungsstand `beta` bis zum ersten finalen Release, der Maintainer als Kontakt | beschreibt den gebauten Stand von `main`; neue Hauptfunktionen und ein geänderter Entwicklungsstand ziehen die Datei nach. Mit dem ersten finalen Release kommen `softwareVersion` und `releaseDate` hinzu und wandern mit jedem finalen Release |
+| `publiccode.yml` | Metadaten für das Softwareverzeichnis: Name, Beschreibung auf Deutsch und Englisch, Kategorien, Lizenz `AGPL-3.0-only` (ohne „or any later version“), Entwicklungsstand `stable` seit dem ersten finalen Release `v0.1.0`, der Maintainer als Kontakt | beschreibt den gebauten Stand von `main`; neue Hauptfunktionen und ein geänderter Entwicklungsstand ziehen die Datei nach. `softwareVersion` und `releaseDate` wandern mit jedem finalen Release |
 | `.github/workflows/opencode-mirror.yml` | Spiegel von `main`, `release/*` und `v*` | aktiv erst mit Variable `OPENCODE_MIRROR_URL` und Secret `OPENCODE_MIRROR_TOKEN` in der Environment `opencode` |
 
 `url` in `publiccode.yml` zeigt auf GitHub, das Hauptrepository. Die Vorlage von openCode nennt dort

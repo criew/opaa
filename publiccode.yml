@@ -1,6 +1,5 @@
 # Metadata for the software directory of openCode (docs/opencode.md), format publiccode.yml 0.4.
-# Describes the built state of main; softwareVersion and releaseDate follow with the first final
-# release.
+# Describes the built state of main; softwareVersion and releaseDate name the latest final release.
 publiccodeYmlVersion: "0.4"
 
 name: opaa
@@ -16,7 +15,9 @@ categories:
   - document-management
   - collaboration
 
-developmentStatus: beta
+softwareVersion: "0.1.0"
+releaseDate: "2026-12-02"
+developmentStatus: stable
 softwareType: "standalone/web"
 
 intendedAudience:
