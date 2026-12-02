@@ -689,14 +689,16 @@ public final class FactSheetRenderer {
     return settings;
   }
 
-  /** The delivered value as written, followed by its reading where it is a duration. */
   /**
    * The notes of a setting, led by the value the Helm chart sets when it deviates from the
-   * application's default, so a chart installation reads the value it actually gets.
+   * application's default, so a chart installation reads the value it actually gets. An empty chart
+   * value sets nothing (the application's default applies) and gets no note.
    */
   static String settingNotes(SettingEntry setting) {
     List<String> notes = new ArrayList<>();
-    if (setting.helm() != null && !setting.helm().defaultValue().equals(setting.defaultValue())) {
+    if (setting.helm() != null
+        && !setting.helm().defaultValue().isEmpty()
+        && !setting.helm().defaultValue().equals(setting.defaultValue())) {
       notes.add(
           "Helm-Chart: "
               + code(setting.helm().values())
@@ -709,6 +711,7 @@ public final class FactSheetRenderer {
     return notes.isEmpty() ? NONE : String.join("; ", notes);
   }
 
+  /** The delivered value as written, followed by its reading where it is a duration. */
   static String defaultValue(SettingEntry setting) {
     String reading = DurationReading.of(setting.defaultValue(), setting.key());
     return code(setting.defaultValue()) + (reading == null ? "" : " = " + reading);

@@ -1,5 +1,5 @@
 ---
-stand: 2026-11-29
+stand: 2026-12-02
 gilt-fuer: main
 erzeugung: redaktionell
 rechtsstand: 2026-10-24
@@ -152,7 +152,8 @@ Behörde, Personalrat und DSB das vorher ab.
 
 - Chats bleiben, bis die Person sie löscht, sofern der Space keine automatische Bereinigung hat.
 - Protokoll, Rechtehistorie und anlassbezogene Klärungen werden nach Fristen gelöscht, die die
-  Installation in Grenzen einstellen kann.
+  Installation in Grenzen einstellen kann. Ausnahme: Ist der Personenbezug eines Kontos entfernt,
+  bleiben die noch offenen Zeiträume seiner Rechtehistorie ohne Frist an dem namenlosen Konto stehen.
 - Sicherungen enthalten gelöschte Daten, bis sie selbst ablaufen.
 
 Alle Fristen mit Voreinstellung stehen in {{faktenblatt:fristen}}; was die Installation abweichend

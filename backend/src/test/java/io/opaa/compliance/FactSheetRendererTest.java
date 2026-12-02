@@ -171,7 +171,11 @@ class FactSheetRendererTest {
     assertThat(defaults)
         .contains("| `filesystem` | filesystem oder s3 |")
         .contains("Helm-Chart: `uploads.store` = `s3`")
-        .contains("Helm-Chart: `sandbox.baseUrl` = ``");
+        // an empty chart value sets nothing, an equal one says nothing new
+        .doesNotContain("Helm-Chart: `sandbox.baseUrl`")
+        .doesNotContain("Helm-Chart: `siemExport.tls`")
+        .doesNotContain("Helm-Chart: `tracing.samplingProbability`")
+        .doesNotContain("Helm-Chart: `sandbox.enabled`");
   }
 
   @Test
