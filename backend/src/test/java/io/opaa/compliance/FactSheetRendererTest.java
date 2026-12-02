@@ -165,6 +165,16 @@ class FactSheetRendererTest {
   }
 
   @Test
+  void theDefaultsSheetNamesTheHelmValueWhereTheChartDeviates() {
+    String defaults = FactSheetRenderer.render(SHIPPED, PROVENANCE).get(FactSheet.VOREINSTELLUNGEN);
+
+    assertThat(defaults)
+        .contains("| `filesystem` | filesystem oder s3 |")
+        .contains("Helm-Chart: `uploads.store` = `s3`")
+        .contains("Helm-Chart: `sandbox.baseUrl` = ``");
+  }
+
+  @Test
   void theDataCatalogueSplitsColumnsByPersonalReference() {
     String catalogue = FactSheetRenderer.render(SHIPPED, PROVENANCE).get(FactSheet.DATENKATALOG);
 

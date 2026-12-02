@@ -227,12 +227,13 @@ data:
     storage: Anwendungsdatenbank
     retention:
       rule: >-
-        Höchstdauer der Rechtehistorie, Voreinstellung 36 Monate nach Ende des Intervalls; die
-        Zeiträume eines gelöschten Kontos gehen mit ihm
+        Höchstdauer der Rechtehistorie, Voreinstellung 36 Monate nach Ende des Intervalls; mit dem
+        Löschen eines lokalen Kontos gehen seine Zeiträume mit; nach dem Entfernen des Personenbezugs
+        (Art. 17) bleiben sie an der namenlosen Hülle, das offene Sperrintervall ohne Frist
       settings: [permission_history_retention_settings.retention_months]
     visibility: [AUDITOR über die Stichtagsauskunft, die Person selbst in ihrer Selbstauskunft]
     accessPaths: [UI, API, EXPORT, DATABASE]
-    deletion: Retention-Lauf der Rechtehistorie; mit dem Konto
+    deletion: Retention-Lauf der Rechtehistorie; mit dem Löschen eines lokalen Kontos
     evaluations: >-
       Stichtagsauskunft je Objekt: Zeiten, in denen eine dort genannte Person ihr Konto nicht
       nutzen konnte, kürzen ihre Zugriffszeiträume und sind an der Lücke ablesbar; über die
