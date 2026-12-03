@@ -8,10 +8,10 @@ COPY backend/gradle/ backend/gradle/
 COPY backend/gradlew backend/
 COPY opaa-api/build.gradle.kts opaa-api/
 WORKDIR /app/backend
-# Dependency warm-up. Its output is reduced to failed repository requests (HTTP status and URL,
-# logged by Gradle only at --info), so a resolution failure in the next step shows its cause;
-# no such line before a failure means the connection itself failed.
-RUN chmod +x gradlew && { ./gradlew dependencies --no-daemon --info 2>&1 | grep -E "Failed to get resource" || true; }
+# Dependency warm-up. Its output is reduced to repository requests answered with an error status
+# or 404 (status and URL, logged by Gradle only at --info). If this step already fails on the
+# artifact the next step fails on, these lines show the cause; none at all means no HTTP response.
+RUN chmod +x gradlew && { ./gradlew dependencies --no-daemon --info 2>&1 | grep -F -e "Failed to get resource" -e "Resource missing" || true; }
 WORKDIR /app
 COPY backend/src/ backend/src/
 COPY opaa-api/src/ opaa-api/src/
