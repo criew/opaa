@@ -178,7 +178,14 @@ als `systemProp`: sieben Versuche mit Wartezeiten ab einer Sekunde, verdoppelt j
 später ab, mit Zeitüberschreitungen (je Versuch bis zu 30 s) erst nach einigen Minuten. Die Datei gilt lokal, in jedem CI-Job und im Docker-Build (das
 Dockerfile kopiert sie mit). Die Namen sind interne Gradle-Properties
 (`ErrorHandlingModuleComponentRepository`): Beim Review eines Wrapper-Updates prüfen, ob die neue
-Gradle-Version sie noch liest.
+Gradle-Version sie noch liest. Den HTTP-Status abgewiesener Anfragen gibt Gradle nur mit `--info`
+aus; der Abhängigkeitsschritt im Backend-Dockerfile läuft deshalb mit `--info` und zeigt davon nur
+die Zeilen „Failed to get resource“ (Fehlerstatus) und „Resource missing“ (404) mit URL. Die Ursache
+nennen nur Zeilen mit der URL der Abhängigkeit, an der der spätere Build scheitert, bei dem Repository,
+das sie führt; fehlt eine solche Zeile, kam für sie keine HTTP-Antwort an (Verbindung, TLS oder
+Zeitüberschreitung). Normal und in jedem Build zu sehen sind 404 für das `.jar` eines
+Plugin-Markers (Marker sind reine POMs), für nicht veröffentlichte `.module`-Dateien und von
+Central für Plugins, die nur das Portal führt (CycloneDX, OpenAPI Generator).
 
 **Abhängigkeiten.** `backend/gradle/verification-metadata.xml` hält für jede Datei, die der Build
 auflöst (Bibliotheken, Plugins samt Markern, POM- und Module-Dateien), die SHA-256-Prüfsumme.
