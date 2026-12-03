@@ -182,10 +182,10 @@ Gradle-Version sie noch liest. Den HTTP-Status abgewiesener Anfragen gibt Gradle
 aus; der Abhängigkeitsschritt im Backend-Dockerfile läuft deshalb mit `--info` und zeigt davon nur
 die Zeilen „Failed to get resource“ (Fehlerstatus) und „Resource missing“ (404) mit URL. Die Ursache
 nennen nur Zeilen mit der URL der Abhängigkeit, an der der spätere Build scheitert, bei dem Repository,
-das sie führt; fehlt eine solche Zeile, kam für sie keine HTTP-Antwort an (Verbindung, TLS oder Zeitüberschreitung). Normal und
-in jedem Build zu sehen sind 404 für das `.jar` eines Plugin-Markers (Marker sind reine POMs), für
-nicht veröffentlichte `.module`-Dateien und von Central für Plugins, die nur das Portal führt
-(CycloneDX, OpenAPI Generator).
+das sie führt; fehlt eine solche Zeile, kam für sie keine HTTP-Antwort an (Verbindung, TLS oder
+Zeitüberschreitung). Normal und in jedem Build zu sehen sind 404 für das `.jar` eines
+Plugin-Markers (Marker sind reine POMs), für nicht veröffentlichte `.module`-Dateien und von
+Central für Plugins, die nur das Portal führt (CycloneDX, OpenAPI Generator).
 
 **Abhängigkeiten.** `backend/gradle/verification-metadata.xml` hält für jede Datei, die der Build
 auflöst (Bibliotheken, Plugins samt Markern, POM- und Module-Dateien), die SHA-256-Prüfsumme.
