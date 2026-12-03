@@ -8,7 +8,10 @@ COPY backend/gradle/ backend/gradle/
 COPY backend/gradlew backend/
 COPY opaa-api/build.gradle.kts opaa-api/
 WORKDIR /app/backend
-RUN chmod +x gradlew && ./gradlew dependencies --no-daemon || true
+# Dependency warm-up. Its output is reduced to failed repository requests (HTTP status and URL,
+# logged by Gradle only at --info), so a resolution failure in the next step shows its cause;
+# no such line before a failure means the connection itself failed.
+RUN chmod +x gradlew && { ./gradlew dependencies --no-daemon --info 2>&1 | grep -E "Failed to get resource" || true; }
 WORKDIR /app
 COPY backend/src/ backend/src/
 COPY opaa-api/src/ opaa-api/src/

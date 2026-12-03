@@ -178,7 +178,10 @@ als `systemProp`: sieben Versuche mit Wartezeiten ab einer Sekunde, verdoppelt j
 später ab, mit Zeitüberschreitungen (je Versuch bis zu 30 s) erst nach einigen Minuten. Die Datei gilt lokal, in jedem CI-Job und im Docker-Build (das
 Dockerfile kopiert sie mit). Die Namen sind interne Gradle-Properties
 (`ErrorHandlingModuleComponentRepository`): Beim Review eines Wrapper-Updates prüfen, ob die neue
-Gradle-Version sie noch liest.
+Gradle-Version sie noch liest. Den HTTP-Status abgewiesener Anfragen gibt Gradle nur mit `--info`
+aus; der Abhängigkeitsschritt im Backend-Dockerfile läuft deshalb mit `--info` und zeigt davon nur
+die Zeilen „Failed to get resource“ mit Status und URL. Fehlen sie vor einem Abbruch, ist schon der
+Verbindungsaufbau gescheitert.
 
 **Abhängigkeiten.** `backend/gradle/verification-metadata.xml` hält für jede Datei, die der Build
 auflöst (Bibliotheken, Plugins samt Markern, POM- und Module-Dateien), die SHA-256-Prüfsumme.
