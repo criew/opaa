@@ -26,6 +26,8 @@ final class HostileSeeds {
           () -> HostileFiles.docxCompressionBomb(256 * 1024),
           () -> HostileFiles.emlWithNestedMessages(8, 2),
           () -> HostileFiles.msgWithSharedAttachmentSectors(8 * 1024, 10, 512),
+          () -> HostileFiles.msgWithOversizedAttachmentDeclaration(Integer.MAX_VALUE - 16),
+          () -> HostileFiles.msgWithAliasedAttachmentData(Integer.MAX_VALUE - 16),
           () -> HostileFiles.htmlWithBacktrackingTitle(2_000),
           () -> HostileFiles.markdownWithBacktrackingHeading(5_000),
           () -> HostileFiles.htmlWithNestedTables(60, 3),
