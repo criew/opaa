@@ -122,6 +122,31 @@ class FormatHostileInputTest {
     assertThat(read.unpackedBytes()).isLessThanOrEqualTo(file.bytes().length);
   }
 
+  // regression guard for #3986: an attachment declaring more than the file stores is never read
+  @Test
+  void anOutlookMessageDeclaringAnOversizedAttachmentSkipsItUnread() {
+    HostileFile file = HostileFiles.msgWithOversizedAttachmentDeclaration(Integer.MAX_VALUE - 16);
+
+    Read read = run(file, SHORT_BOUND);
+
+    assertThat(read.outcome()).isEqualTo(Outcome.CHUNKED);
+    assertThat(read.text()).contains("Der Text der Nachricht.");
+    // only the attachment that declares what it stores
+    assertThat(read.attachments()).isEqualTo(1);
+  }
+
+  // regression guard for #3986: every stream of an attachment is checked, not only the canonical
+  @Test
+  void anOutlookMessageWithAnOversizedSecondDataStreamSkipsTheAttachmentUnread() {
+    HostileFile file = HostileFiles.msgWithAliasedAttachmentData(1_500_000_000);
+
+    Read read = run(file, SHORT_BOUND);
+
+    assertThat(read.outcome()).isEqualTo(Outcome.CHUNKED);
+    assertThat(read.text()).contains("Der Text der Nachricht.");
+    assertThat(read.attachments()).isZero();
+  }
+
   // regression guard for #3375: a title is cut to the label length before the URL cleanup scans it
   @Test
   void anHtmlTitleThatMadeTheUrlCleanupBacktrackIsCutBeforeTheScan() {
