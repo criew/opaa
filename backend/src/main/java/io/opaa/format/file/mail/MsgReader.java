@@ -14,15 +14,21 @@ import java.util.List;
 import java.util.Set;
 import org.apache.poi.hsmf.MAPIMessage;
 import org.apache.poi.hsmf.datatypes.AttachmentChunks;
+import org.apache.poi.hsmf.datatypes.ByteChunk;
 import org.apache.poi.hsmf.exceptions.ChunkNotFoundException;
+import org.apache.poi.poifs.filesystem.DirectoryEntry;
+import org.apache.poi.poifs.filesystem.DirectoryNode;
+import org.apache.poi.poifs.filesystem.DocumentEntry;
+import org.apache.poi.poifs.filesystem.Entry;
 import org.jsoup.Jsoup;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
  * Reads Outlook MSG Kopfdaten, body and attachments via POI HSMF, like {@link EmlReader} for EML.
- * {@link MAPIMessage} loads everything first, so {@link MailProperties#maxMessageBytes()} is the
- * memory bound; oversized attachments and embedded Outlook items are skipped. {@code wantedIndex}
+ * {@link MAPIMessage} loads all but attachment data first, bounded by {@link
+ * MailProperties#maxMessageBytes()}; attachment data is checked by its declared size before it is
+ * read. Oversized attachments and embedded Outlook items are skipped. {@code wantedIndex}
  * materializes one attachment, positions as unfiltered; shared sectors: see {@link StoredBytes}.
  */
 final class MsgReader {
@@ -89,7 +95,8 @@ final class MsgReader {
         budget.reserve();
         boolean materialize = wantedIndex == null || wantedIndex == position;
         ParsedMailAttachment attachment =
-            extractAttachment(chunk, properties, stored, materialize, names);
+            extractAttachment(
+                message.getDirectory(), chunk, properties, stored, materialize, names);
         if (attachment == null) {
           continue;
         }
@@ -123,17 +130,33 @@ final class MsgReader {
    * ParsedMailAttachment#tempFile()}, which the caller counts and drops.
    */
   private static ParsedMailAttachment extractAttachment(
+      DirectoryNode root,
       AttachmentChunks chunk,
       MailProperties properties,
       StoredBytes stored,
       boolean materialize,
       LoggedName names)
       throws IOException {
-    byte[] data;
+    ByteChunk dataChunk;
     String fileName;
+    long declaredSize;
     try {
-      data = chunk.getAttachData() != null ? chunk.getAttachData().getValue() : null;
+      dataChunk = chunk.getAttachData();
       fileName = resolveFilename(chunk);
+      declaredSize = dataChunk != null ? declaredSize(root, chunk) : 0;
+    } catch (IOException | RuntimeException e) {
+      log.warn("Skipping a mail attachment that could not be read", names.of(e));
+      return null;
+    }
+    if (declaredSize > properties.maxAttachmentBytes()) {
+      return skipOversized(fileName, properties, names);
+    }
+    if (!stored.fits(declaredSize)) {
+      return skipBeyondStored(fileName, names);
+    }
+    byte[] data;
+    try {
+      data = dataChunk != null ? dataChunk.getValue() : null;
     } catch (RuntimeException e) {
       log.warn("Skipping a mail attachment that could not be read", names.of(e));
       return null;
@@ -144,18 +167,10 @@ final class MsgReader {
       return null;
     }
     if (data.length > properties.maxAttachmentBytes()) {
-      log.warn(
-          "Skipping mail attachment {} exceeding the size limit of {} bytes",
-          names.of(fileName),
-          properties.maxAttachmentBytes());
-      return null;
+      return skipOversized(fileName, properties, names);
     }
     if (!stored.admit(data)) {
-      log.warn(
-          "Skipping mail attachment {}: it repeats an earlier attachment or the attachments would"
-              + " exceed the message file's own size",
-          names.of(fileName));
-      return null;
+      return skipBeyondStored(fileName, names);
     }
     if (!materialize) {
       return new ParsedMailAttachment(fileName, null);
@@ -171,6 +186,39 @@ final class MsgReader {
   }
 
   /**
+   * The largest stream size the compound file declares for any stream of the attachment. POI
+   * allocates the data buffer in one piece by the declared size, and several entry names can map to
+   * the data, so every stream of the attachment is held against the limits before any read.
+   */
+  private static long declaredSize(DirectoryNode root, AttachmentChunks chunk) throws IOException {
+    DirectoryEntry attachment = (DirectoryEntry) root.getEntry(chunk.getPOIFSName());
+    long largest = 0;
+    for (Entry entry : attachment) {
+      if (entry instanceof DocumentEntry document) {
+        largest = Math.max(largest, document.getSize());
+      }
+    }
+    return largest;
+  }
+
+  private static ParsedMailAttachment skipOversized(
+      String fileName, MailProperties properties, LoggedName names) {
+    log.warn(
+        "Skipping mail attachment {} exceeding the size limit of {} bytes",
+        names.of(fileName),
+        properties.maxAttachmentBytes());
+    return null;
+  }
+
+  private static ParsedMailAttachment skipBeyondStored(String fileName, LoggedName names) {
+    log.warn(
+        "Skipping mail attachment {}: it repeats an earlier attachment or the attachments would"
+            + " exceed the message file's own size",
+        names.of(fileName));
+    return null;
+  }
+
+  /**
    * The attachment data one message has handed out so far. POI does not notice entries sharing
    * their sectors, so a repeat of earlier data is refused, and so is data that would take the total
    * past the message file's size, which stores attachments uncompressed.
@@ -182,6 +230,11 @@ final class MsgReader {
 
     StoredBytes(long messageBytes) {
       this.remaining = messageBytes;
+    }
+
+    /** Whether {@code size} more bytes stay within the message file's size. */
+    boolean fits(long size) {
+      return size <= remaining;
     }
 
     boolean admit(byte[] data) {
