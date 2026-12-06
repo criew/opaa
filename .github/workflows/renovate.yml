@@ -35,6 +35,7 @@ jobs:
           sparse-checkout: |
             .github/support-lines.json
             .github/scripts/support_lines.py
+            .github/scripts/renovate_log_check.py
           sparse-checkout-cone-mode: false
           persist-credentials: false
 
@@ -52,16 +53,34 @@ jobs:
         env:
           RENOVATE_FORCE: ${{ steps.branches.outputs.force }}
           RENOVATE_TOKEN: ${{ secrets.RENOVATE_TOKEN }}
+          RENOVATE_LOG: ${{ runner.temp }}/renovate-run.ndjson
           # The image receives the write-capable token, so it is pinned to a release and its
           # multi-arch index digest. Renovate proposes updates of both; they never merge
           # automatically (renovate.json5, docs/renovate.md).
           # renovate: datasource=docker depName=renovate/renovate
-          IMAGE: renovate/renovate:44.161.2@sha256:30cb7c1222bfd2f75d883ef81b28a71bb9730c5e71cefbd852c0c79eb7f7e00f
+          IMAGE: renovate/renovate:44.257.9@sha256:d6b65ff3562dd499240b23d34ef806ec7e5fd2675e4236a027dfb36774f2aa75
         run: |
           if [ -z "$RENOVATE_TOKEN" ]; then
             echo "::error::Secret RENOVATE_TOKEN fehlt - PAT mit repo+workflow-Scope hinterlegen (docs/renovate.md)."
             exit 1
           fi
+          # Git up to 2.56.0 drops the credentials of the remote URL as soon as libcurl leaves them
+          # out of the effective URL, and the push then fails on the 401. This helper answers that
+          # 401 for this repository's URL only and reads the token from a read-only file, so the
+          # token stays out of the Git config and out of the job log.
+          cred_dir="$RUNNER_TEMP/renovate-git"
+          install -d -m 0700 "$cred_dir"
+          trap 'rm -f "$cred_dir/token"' EXIT
+          printf '%s' "$RENOVATE_TOKEN" >"$cred_dir/token"
+          chmod 0444 "$cred_dir/token"
+          cat >"$cred_dir/gitconfig" <<'EOF'
+          [credential "https://github.com/criew/opaa.git"]
+              helper = "!f() { test \"$1\" = get || exit 0; printf 'username=x-access-token\\npassword=%s\\n' \"$(cat /run/secrets/renovate-git-token)\"; }; f"
+          EOF
+          # The log file holds one JSON record per line from level info on; the next step fails
+          # the run on records of branches Renovate could not write.
+          : >"$RENOVATE_LOG"
+          chmod 0666 "$RENOVATE_LOG"
           # Docker Hub serves anonymous tag listings for at most 10 pages. Beyond that the lookup
           # fails, Renovate falls back to the registry tag list without timestamps and holds every
           # release back under minimumReleaseAge; stopping at page 10 keeps the timestamps.
@@ -71,11 +90,22 @@ jobs:
           # the code of an updated plugin runs here. Only for versions past minimumReleaseAge;
           # wrapper updates never merge automatically (renovate.json5).
           docker run --rm \
+            -v "$cred_dir/gitconfig:/home/ubuntu/.gitconfig:ro" \
+            -v "$cred_dir/token:/run/secrets/renovate-git-token:ro" \
+            -v "$RENOVATE_LOG:/tmp/renovate-run.ndjson" \
             -e RENOVATE_TOKEN \
             -e RENOVATE_PLATFORM=github \
             -e RENOVATE_REPOSITORIES=criew/opaa \
             -e RENOVATE_ALLOWED_UNSAFE_EXECUTIONS=gradleWrapper \
             -e RENOVATE_DOCKER_MAX_PAGES=10 \
             -e RENOVATE_FORCE \
+            -e LOG_FILE=/tmp/renovate-run.ndjson \
+            -e LOG_FILE_LEVEL=info \
             -e LOG_LEVEL=info \
             "$IMAGE"
+
+      # Renovate exits 0 even if it could not push a single branch; only its log says so.
+      - name: Renovate-Log auswerten
+        env:
+          RENOVATE_LOG: ${{ runner.temp }}/renovate-run.ndjson
+        run: python3 .github/scripts/renovate_log_check.py "$RENOVATE_LOG"
