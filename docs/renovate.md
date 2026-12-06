@@ -199,7 +199,8 @@ weiterzugehen; durch die dreitägige Wartefrist von Renovate ist das unwahrschei
 **Kurze Ausfälle von Spiegel, Central und Portal.** Gradle wiederholt eine Anfrage an ein
 Repository bei Zeitüberschreitung, Verbindungsabbruch, 408, 429 und 5xx und schaltet das
 Repository nach dem letzten Fehlversuch für den Rest des Builds ab; 401, 403 und 404 wiederholt es
-nie. Die Vorgabe von drei Versuchen übersteht nur rund drei Sekunden Störung, und beim Plugin-Marker meldet Gradle
+nie. Die Vorgabe von drei Versuchen übersteht nur rund drei Sekunden Störung, und beim Plugin-Marker
+meldet Gradle
 jede solche Störung nur als „Plugin … was not found“. `backend/gradle.properties` setzt deshalb
 `org.gradle.internal.repository.max.tentatives` und `org.gradle.internal.repository.initial.backoff`
 als `systemProp`: sieben Versuche mit Wartezeiten ab einer Sekunde, verdoppelt je Versuch,
@@ -234,7 +235,8 @@ mit). Ausgenommen sind nur Quellen- und Javadoc-JARs, die allein die IDE lädt
 - **Andere Dateien je Repository.** Gradle legt `gradlePluginPortal()` mit der Metadatenquelle
   `mavenPom()` an, `mavenCentral()` und ein selbst deklariertes `maven { }` wie der Spiegel
   dagegen mit Gradle-Modul-Metadaten zuerst. Über das Portal liest der Build für dieselbe
-  Komponente die POM samt Eltern-POM, über Central nur die `.module`-Datei. Erzeugt wird über die Repositories des
+  Komponente die POM samt Eltern-POM, über Central nur die `.module`-Datei. Erzeugt wird über die
+  Repositories des
   Builds selbst, wie im Workflow unten; die Datei enthält für die Plugin-Komponenten POM- und
   Module-Datei, damit auch ein Rückfall aufs Portal baut.
 - **Renovate pflegt die Datei mit.** Bei jedem Update des `gradle`-Managers führt Renovate selbst
@@ -272,7 +274,8 @@ mit). Ausgenommen sind nur Quellen- und Javadoc-JARs, die allein die IDE lädt
   wählbaren Branch) leert die Komponenten, lädt alles ohne Gradle-Cache über die Repositories des
   Builds (Spiegel, Central, Portal), führt `help spotlessCheck cyclonedxBom bootJar javadoc` aus,
   ergänzt die Portal-Fassungen und listet im Job-Summary jede geänderte Prüfsumme, jede
-  entfallene Datei und jede Abweichung außerhalb von `<components>` als Diff. Danach sind auch veraltete Einträge weg. Lokal derselbe
+  entfallene Datei und jede Abweichung außerhalb von `<components>` als Diff. Danach sind auch
+  veraltete Einträge weg. Lokal derselbe
   Ablauf aus `backend/`:
 
   ```bash

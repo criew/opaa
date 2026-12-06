@@ -878,7 +878,8 @@ eigenen Messung beruht und nicht auf Herstellerangaben.
 Hinter einem Ausgangsproxy braucht Gradle ihn in `gradle.properties` (`systemProp.https.proxyHost`
 und `systemProp.https.proxyPort`), Docker in seinen eigenen Proxy-Einstellungen. Ein hauseigener
 Spiegel (Artifactory, Nexus) ersetzt per Gradle-Init-Skript auf Ebene der Settings die URLs der
-Repositories für Plugins und Abhängigkeiten; als zusätzliches Projekt-Repository lehnt der Build ihn ab. Den
+Repositories für Plugins und Abhängigkeiten; als zusätzliches Projekt-Repository lehnt der Build ihn
+ab. Den
 Download des Embedding-Modells führt der Ollama-Container selbst aus; er bekommt keinen Proxy mit,
 im Zweifel den Lauf einmal außerhalb des Proxys oder mit einem eigenen Ollama über
 `-Dopaa.eval.ollamaBaseUrl` starten. Die laufende Installation wird nicht berührt: Die Messung startet
