@@ -2,9 +2,9 @@ package io.opaa.format.shared;
 
 /**
  * A document crossed one of the configured parser ceilings ({@link ParserLimitProperties}).
- * Unchecked on purpose: it is raised from inside library callbacks (a PDFBox text stripper) that
- * swallow checked exceptions of some operators, and {@code DocumentFormatRunner} maps it to a parse
- * failure like any other exception out of a format.
+ * Unchecked on purpose: it is raised from inside library callbacks (a PDFBox text stripper, the ODF
+ * SAX handlers) that swallow or wrap checked exceptions, and {@code DocumentFormatRunner} maps it
+ * to a parse failure like any other exception out of a format.
  */
 public final class ParserLimitExceededException extends RuntimeException {
 

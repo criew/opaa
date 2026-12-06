@@ -345,6 +345,28 @@ class OdpDocumentFormatTest {
   }
 
   @Test
+  void aMasterSlidePastTheTextLimitOnlyForfeitsTheMasterSlideChunkNotThePresentation()
+      throws IOException {
+    OdpDocumentFormat limited =
+        new OdpDocumentFormat(
+            new OdfProperties(0, 0, 0, 0, 30), HeadingSectionSplitterFixture.DEFAULT);
+    Path file = tempDir.resolve("lange-masterfolie.odp");
+    writeOdpWithStyles(
+        file,
+        odpSlide(odpFrame("title", "Einfuehrung") + odpFrame(null, "Willkommen.")),
+        "<draw:frame><draw:text-box><text:p>"
+            + "Stadt Musterstadt, Fachbereich Buergerdienste, Az. 12-34/2026"
+            + "</text:p></draw:text-box></draw:frame>");
+
+    DocumentFormatResult result =
+        limited.run(DocumentFormatSource.ofFile(file, "lange-masterfolie.odp", ".odp"));
+
+    assertThat(result.outcome()).isEqualTo(DocumentFormatResult.Outcome.CHUNKED);
+    assertThat(result.chunks()).hasSize(1);
+    assertThat(result.chunks().getFirst().getText()).startsWith("Einfuehrung");
+  }
+
+  @Test
   void aStylesXmlWithADoctypeOnlyForfeitsTheMasterSlideChunkNotTheWholePresentation()
       throws IOException {
     // regression guard for #1145.

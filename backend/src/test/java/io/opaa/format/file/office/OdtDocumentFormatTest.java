@@ -439,6 +439,28 @@ class OdtDocumentFormatTest {
   }
 
   @Test
+  void aHeaderPastTheTextLimitOnlyForfeitsTheHeaderFooterChunkNotTheWholeDocument()
+      throws IOException {
+    OdtDocumentFormat limited =
+        new OdtDocumentFormat(
+            new OdfProperties(0, 0, 0, 0, 40), HeadingSectionSplitterFixture.DEFAULT);
+    Path file = tempDir.resolve("lange-kopfzeile.odt");
+    writeOdtWithStyles(
+        file,
+        odtHeading(1, "Antrag") + odtParagraph("Fachlicher Inhalt des Antrags."),
+        "<style:header><text:p>"
+            + "Stadt Musterstadt, Fachbereich Buergerdienste, Az. 12-34/2026"
+            + "</text:p></style:header>");
+
+    DocumentFormatResult result =
+        limited.run(DocumentFormatSource.ofFile(file, "lange-kopfzeile.odt", ".odt"));
+
+    assertThat(result.outcome()).isEqualTo(DocumentFormatResult.Outcome.CHUNKED);
+    assertThat(result.chunks()).hasSize(1);
+    assertThat(result.chunks().getFirst().getText()).startsWith("Antrag");
+  }
+
+  @Test
   void aStylesXmlWithADoctypeOnlyForfeitsTheHeaderFooterChunkNotTheWholeDocument()
       throws IOException {
     // XXE hardening applies to styles.xml exactly as it does to content.xml - but unlike

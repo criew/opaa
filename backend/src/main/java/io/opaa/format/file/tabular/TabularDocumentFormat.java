@@ -483,7 +483,8 @@ public class TabularDocumentFormat implements DocumentFormat {
 
   /**
    * Reads ODS {@code content.xml} via {@link OdfPackage}, bounded by {@link #maxOdsContentXmlBytes}
-   * and {@link #maxOdsRows}; either aborts with an {@link IOException} naming the limit.
+   * and {@link #maxOdsRows}; either aborts with an {@link IOException} naming the limit. The text
+   * character limit aborts with {@link ParserLimitExceededException} instead.
    */
   private List<Document> readOds(DocumentFormatSource source) throws IOException {
     if (source.file() == null) {

@@ -1158,6 +1158,22 @@ class TabularDocumentFormatTest {
   }
 
   @Test
+  void anOdsSpreadsheetPastTheTextLimitFailsToParse() throws IOException {
+    var limited =
+        new TabularDocumentFormat(
+            new TabularProperties(0, 0, 0, 0),
+            HeadingSectionSplitterFixture.DEFAULT,
+            new ParserLimitProperties(8, 0, 0, 0, 0, 0, 0, 0, 0, 0));
+    Path file = tempDir.resolve("viel-text.ods");
+    writeOds(file, odsTable("Blatt1", odsRow("Name", "Amt"), odsRow("Müller", "Bauamt")));
+
+    DocumentFormatResult result =
+        DocumentFormatRunner.run(limited, DocumentFormatSource.ofFile(file, "viel-text.ods"));
+
+    assertThat(result.outcome()).isEqualTo(DocumentFormatResult.Outcome.PARSE_FAILED);
+  }
+
+  @Test
   void theOdsTextCharacterBudgetThrowsTheSharedTextLimitException() throws IOException {
     Path file = tempDir.resolve("viel-text-direkt.ods");
     writeOds(file, odsTable("Blatt1", odsRow("Name", "Amt"), odsRow("Müller", "Bauamt")));
