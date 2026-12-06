@@ -866,8 +866,10 @@ eigenen Messung beruht und nicht auf Herstellerangaben.
 - ein Rechner mit JDK 21 und einem laufenden Docker, dazu der Quellstand der installierten Version
   (das Repository auf dem Tag der Version, etwa `v0.1.0`);
 - Netzzugang zum Endpunkt des Modells;
-- beim ersten Lauf Internetzugang für die Downloads: die Gradle-Distribution und die Bibliotheken aus
-  Maven Central, die Container-Images der Datenbank (`pgvector/pgvector`), von Ollama
+- beim ersten Lauf Internetzugang für die Downloads: die Gradle-Distribution (`services.gradle.org`),
+  die Bibliotheken aus Maven Central über Googles Spiegel
+  (`maven-central.storage-download.googleapis.com`) und, für dort fehlende, `repo.maven.apache.org`
+  sowie einige Build-Plugins aus dem Gradle Plugin Portal (`plugins.gradle.org`), die Container-Images der Datenbank (`pgvector/pgvector`), von Ollama
   (`ollama/ollama`) und das Hilfs-Image von Testcontainers (`testcontainers/ryuk`) aus Docker Hub
   sowie das Embedding-Modell aus der Ollama-Registry.
 

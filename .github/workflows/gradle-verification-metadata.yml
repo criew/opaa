@@ -1,8 +1,9 @@
 name: Gradle-Verifikationsdatei erzeugen
 
-# Regenerates backend/gradle/verification-metadata.xml from scratch on the selected branch, straight
-# from the Gradle Plugin Portal and Maven Central without any cache or mirror, and uploads the result
-# as an artifact for a maintainer to commit (docs/renovate.md, "Gradle-Prüfsummen"). Used when an
+# Regenerates backend/gradle/verification-metadata.xml from scratch on the selected branch through
+# the build's own repositories (Google's Central mirror, Central, Plugin Portal) without any cache,
+# and uploads the result as an artifact for a maintainer to commit (docs/renovate.md,
+# "Gradle-Prüfsummen"). Used when an
 # update needs entries that Renovate's own refresh does not resolve, and to drop stale entries.
 on:
   workflow_dispatch:
@@ -44,7 +45,8 @@ jobs:
           EOF
 
       # help resolves every resolvable configuration of both projects; plugins come through the
-      # pluginManagement repositories of settings.gradle.kts (Central first) as in every other job.
+      # pluginManagement repositories of settings.gradle.kts (Central mirror, Central, then the
+      # Portal) as in every other job.
       # spotlessCheck and cyclonedxBom resolve further artifacts only while executing
       # (the formatter, POMs read for license data), bootJar and javadoc cover the image build and
       # the CI step; hence --rerun-tasks without build cache.
