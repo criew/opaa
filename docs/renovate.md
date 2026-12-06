@@ -171,22 +171,34 @@ automatisch.
 Abhängigkeiten zuerst über Googles Spiegel von Maven Central auf
 (`https://maven-central.storage-download.googleapis.com/maven2/`), danach über Central selbst und
 nur für Plugins zuletzt über das Plugin Portal. `backend/settings.gradle.kts` legt das an einer
-Stelle fest: `pluginManagement` für Plugins und Buildscript-Classpath, `dependencyResolutionManagement`
-für die Abhängigkeiten von `backend` und `opaa-api`; eigene `repositories { }` in einem Projekt
-lehnt der Build ab (`FAIL_ON_PROJECT_REPOS`). Der Spiegel steht vorn, weil Central
-GitHub-Runnern zeitweise mit 403 antwortet und Gradle eine 403 weder wiederholt noch zum nächsten
-Repository weitergeht; der Build scheiterte dann an einer einzigen Datei, mal als „Plugin … was
-not found“, mal an einer POM des Buildscript-Classpath. Zum nächsten Repository geht Gradle nur
-bei 404 („Resource missing“): Central bedient, was der Spiegel noch nicht hat (frische
-Releases), das Portal die Plugins, die Central nicht führt. Der Spiegel liefert dieselben Bytes
-wie Central; die Prüfsummen in `verification-metadata.xml` gelten unverändert, egal welches
-Repository eine Datei liefert. Eine 403 von Central kann den Build weiterhin brechen, aber nur
-noch für die wenigen Dateien, die der Spiegel nicht hat: frische Releases und die Plugins, die
-nur das Portal führt (CycloneDX, OpenAPI Generator), weil Central vor dem Portal gefragt wird.
+Stelle fest: `pluginManagement` für Plugins und Buildscript-Classpath,
+`dependencyResolutionManagement` für die Abhängigkeiten von `backend` und `opaa-api`; eigene
+`repositories { }` in einem Projekt lehnt der Build ab (`FAIL_ON_PROJECT_REPOS`). Ein hauseigener
+Spiegel (Artifactory, Nexus) gehört deshalb ebenfalls auf die Ebene der Settings, etwa per
+Init-Skript mit `settingsEvaluated { }`, das ihn in `pluginManagement.repositories` und
+`dependencyResolutionManagement.repositories` einträgt oder deren URLs umschreibt; ein Init-Skript,
+das ihn über `allprojects { repositories { … } }` als Projekt-Repository ergänzt, bricht den Build
+ab. Der Spiegel steht vorn, weil Central GitHub-Runnern zeitweise mit 403 antwortet und Gradle
+eine 403 weder wiederholt noch zum nächsten Repository weitergeht; der Build scheiterte dann an
+einer einzigen Datei, mal als „Plugin … was not found“, mal an einer POM des
+Buildscript-Classpath. Zum nächsten Repository geht Gradle nur bei 404 („Resource missing“):
+Central bedient, was der Spiegel noch nicht hat (frische Releases), das Portal die Plugins, die
+Central nicht führt. Der Spiegel liefert dieselben Bytes wie Central; die Prüfsummen in
+`verification-metadata.xml` gelten unverändert, egal welches Repository eine Datei liefert. Neue
+Prüfsummen, die Renovate mit `--write-verification-metadata` oder der Workflow
+„Gradle-Verifikationsdatei erzeugen“ schreibt, stammen damit aus Googles Spiegel; ihm wird als
+bytegleiche Kopie von Central vertraut. Bestehende Einträge schützt weiterhin
+`check_gradle_verification_metadata.py` (siehe unten). Eine 403 von Central kann den Build
+weiterhin brechen, aber nur noch für die wenigen Dateien, die der Spiegel nicht hat: frische
+Releases und die Plugins, die nur das Portal führt (CycloneDX, OpenAPI Generator), weil Central
+vor dem Portal gefragt wird. Hat der Spiegel von einem frischen Release schon die Metadaten,
+aber noch nicht das JAR, scheitert der Build mit „Could not find“, statt zu Central
+weiterzugehen; durch die dreitägige Wartefrist von Renovate ist das unwahrscheinlich.
 
-**Kurze Ausfälle von Spiegel, Central und Portal.** Gradle wiederholt eine Anfrage an ein Repository bei
-Zeitüberschreitung, Verbindungsabbruch, 408, 429 und 5xx und schaltet das Repository nach dem
-letzten Fehlversuch für den Rest des Builds ab; 401, 403 und 404 wiederholt es nie. Die Vorgabe
+**Kurze Ausfälle von Spiegel, Central und Portal.** Gradle wiederholt eine Anfrage an ein
+Repository bei Zeitüberschreitung, Verbindungsabbruch, 408, 429 und 5xx und schaltet das
+Repository nach dem letzten Fehlversuch für den Rest des Builds ab; 401, 403 und 404 wiederholt es
+nie. Die Vorgabe
 von drei Versuchen übersteht nur rund drei Sekunden Störung, und beim Plugin-Marker meldet Gradle
 jede solche Störung nur als „Plugin … was not found“. `backend/gradle.properties` setzt deshalb
 `org.gradle.internal.repository.max.tentatives` und `org.gradle.internal.repository.initial.backoff`
@@ -220,8 +232,8 @@ mit). Ausgenommen sind nur Quellen- und Javadoc-JARs, die allein die IDE lädt
   die zweite als `also-trust`. Das ergänzt `.github/scripts/gradle_verification_variants.py`; es
   vergleicht direkt Portal und Central, nie einen Spiegel.
 - **Andere Dateien je Repository.** Gradle legt `gradlePluginPortal()` mit der Metadatenquelle
-  `mavenPom()` an, `mavenCentral()` und ein selbst deklariertes `maven { }` wie der Spiegel dagegen mit
-  Gradle-Modul-Metadaten zuerst. Über das Portal liest der Build für dieselbe Komponente die POM
+  `mavenPom()` an, `mavenCentral()` und ein selbst deklariertes `maven { }` wie der Spiegel
+  dagegen mit Gradle-Modul-Metadaten zuerst. Über das Portal liest der Build für dieselbe Komponente die POM
   samt Eltern-POM, über Central nur die `.module`-Datei. Erzeugt wird über die Repositories des
   Builds selbst, wie im Workflow unten; die Datei enthält für die Plugin-Komponenten POM- und
   Module-Datei, damit auch ein Rückfall aufs Portal baut.
@@ -234,9 +246,9 @@ mit). Ausgenommen sind nur Quellen- und Javadoc-JARs, die allein die IDE lädt
   Risiko ist bewusst in Kauf genommen: Plugins kommen wie Bibliotheken nach drei Tagen Wartefrist
   und mergen wie diese automatisch (Majors ausgenommen).
 - **Nach einem Plugin-Update die Portal-Fassungen ergänzen.** Renovate löst Plugins wie der Build
-  zuerst über Spiegel und Central auf und schreibt nur diese Fassung. Für einen Rückfall aufs Portal vor dem
-  Merge `gradle_verification_variants.py` laufen lassen oder den Workflow unten auf dem Branch
-  starten.
+  zuerst über Spiegel und Central auf und schreibt nur diese Fassung. Für einen Rückfall aufs
+  Portal vor dem Merge `gradle_verification_variants.py` laufen lassen oder den Workflow unten auf
+  dem Branch starten.
 - **Was Renovate nicht erfasst.** Der Aufruf löst die Konfigurationen auf, führt aber keine Tasks
   aus. Dateien, die erst ein Task lädt, fehlen danach: der Formatierer von Spotless
   (`google-java-format`, seine Version hängt am Spotless-Plugin) und POM-Dateien, die das
@@ -258,8 +270,8 @@ mit). Ausgenommen sind nur Quellen- und Javadoc-JARs, die allein die IDE lädt
   übernehmen, nachdem die Datei gegen die `.sha1`/`.sha256` des Repositorys geprüft ist.
 - **Neu erzeugen.** Der Workflow „Gradle-Verifikationsdatei erzeugen“ (nur manuell, auf einem
   wählbaren Branch) leert die Komponenten, lädt alles ohne Gradle-Cache über die Repositories des
-  Builds (Spiegel, Central, Portal), führt `help spotlessCheck cyclonedxBom bootJar javadoc` aus, ergänzt die Portal-Fassungen und listet
-  im Job-Summary jede geänderte Prüfsumme, jede entfallene Datei und jede Abweichung außerhalb
+  Builds (Spiegel, Central, Portal), führt `help spotlessCheck cyclonedxBom bootJar javadoc` aus,
+  ergänzt die Portal-Fassungen und listet im Job-Summary jede geänderte Prüfsumme, jede entfallene Datei und jede Abweichung außerhalb
   von `<components>` als Diff. Danach sind auch veraltete Einträge weg. Lokal derselbe
   Ablauf aus `backend/`:
 
