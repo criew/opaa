@@ -194,8 +194,8 @@ Provenance am Image ab, darunter die genauen Basis-Images, aus denen es gebaut i
   Fassung anbieten.
 - **Abhängigkeiten:** Die CI lässt nur Lizenzen zu, die mit der GPLv3 verträglich sind, sonst eine
   begründete Ausnahme. Die Lizenzübersicht liegt im Update-Paket unter `lizenzen/`. Für das
-  Texterkennungs-Image gilt dieselbe Prüfung für seine Python-Pakete und die eingebauten Modelle;
-  seine Übersicht hängt am GitHub-Release.
+  Texterkennungs-Image gilt dieselbe Prüfung für seine Python-Pakete und die eingebauten Modelle,
+  für das Sandbox-Image für seine Python-Pakete; beide Übersichten hängen am GitHub-Release.
 - **Beiträge:** Wer Änderungen ins Projekt einbringen will, unterzeichnet einmalig das Contributor
   License Agreement (CLA). Ohne CLA pflegt die Behörde eine eigene Abweichung bei jedem Update
   selbst.

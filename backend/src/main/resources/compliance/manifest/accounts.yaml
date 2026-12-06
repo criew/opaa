@@ -411,7 +411,7 @@ data:
       settings: [io.opaa.externalaccess.ExternalAccessAlertRetention#RETENTION]
     visibility: [die empfangende Person]
     accessPaths: [UI, API, EXPORT, DATABASE]
-    deletion: Durch die Person selbst im Panel „Benachrichtigungen“, mit dem Konto (ON DELETE CASCADE) oder beim Entfernen des Personenbezugs, auch die an andere über das Konto, mit dem Objekt, Alarme täglich nach Frist
+    deletion: Durch die Person selbst im Fenster „Benachrichtigungen“, mit dem Konto (ON DELETE CASCADE) oder beim Entfernen des Personenbezugs, auch die an andere über das Konto, mit dem Objekt, Alarme täglich nach Frist
     evaluations: keine
   - id: self-disclosure
     title: Stand der Selbstauskunft
