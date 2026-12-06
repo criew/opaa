@@ -66,6 +66,8 @@ public final class OdfPackage implements Closeable {
    *     untouched
    * @throws IOException the entry exceeds {@code maxEntryBytes}, the XML is malformed or rejected,
    *     or {@code handler} raised a limit as {@code SAXException}
+   * @throws io.opaa.format.shared.ParserLimitExceededException {@code handler} hit the text
+   *     character limit; passed on unwrapped
    */
   public boolean parse(String entryName, long maxEntryBytes, DefaultHandler handler)
       throws IOException {

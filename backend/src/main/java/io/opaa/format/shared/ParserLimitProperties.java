@@ -96,9 +96,7 @@ public record ParserLimitProperties(
     for (Document chunk : chunks) {
       String text = chunk.getText();
       total += text == null ? 0 : text.length();
-      if (total > maxTextCharacters) {
-        throw ParserLimitExceededException.textCharacters(subject, maxTextCharacters);
-      }
+      ParserLimitExceededException.requireTextCharactersWithin(total, maxTextCharacters, subject);
     }
   }
 }

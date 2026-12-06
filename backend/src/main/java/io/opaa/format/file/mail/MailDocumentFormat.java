@@ -157,9 +157,10 @@ public class MailDocumentFormat implements DocumentFormat {
     String headerContext = headerContextText(message);
     // checked before the splitter runs, which appends whatever is left past its chunk count to
     // the last chunk
-    if ((long) headerContext.length() + message.bodyText().length() > limits.maxTextCharacters()) {
-      throw ParserLimitExceededException.textCharacters("Mail message", limits.maxTextCharacters());
-    }
+    ParserLimitExceededException.requireTextCharactersWithin(
+        (long) headerContext.length() + message.bodyText().length(),
+        limits.maxTextCharacters(),
+        "Mail message");
     List<Document> chunks = bodyChunks(message, logName, headerContext);
     limits.requireTextWithinLimit(chunks, "Mail message");
     List<DiscoveredAttachment> discovered = discoveredAttachments(message.attachments());

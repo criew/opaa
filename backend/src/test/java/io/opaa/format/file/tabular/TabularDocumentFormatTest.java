@@ -16,6 +16,8 @@ import io.opaa.format.file.office.CountingOdfOpener;
 import io.opaa.format.file.office.OdfPackage;
 import io.opaa.format.shared.HeadingSectionSplitter;
 import io.opaa.format.shared.HeadingSectionSplitterFixture;
+import io.opaa.format.shared.ParserLimitExceededException;
+import io.opaa.format.shared.ParserLimitProperties;
 import io.opaa.format.shared.RepeatedContext;
 import java.io.IOException;
 import java.nio.charset.Charset;
@@ -1153,6 +1155,58 @@ class TabularDocumentFormatTest {
         .isInstanceOf(IOException.class)
         .rootCause()
         .hasMessageContaining("row limit");
+  }
+
+  @Test
+  void anOdsSpreadsheetPastTheTextLimitFailsToParse() throws IOException {
+    var limited =
+        new TabularDocumentFormat(
+            new TabularProperties(0, 0, 0, 0),
+            HeadingSectionSplitterFixture.DEFAULT,
+            new ParserLimitProperties(8, 0, 0, 0, 0, 0, 0, 0, 0, 0));
+    Path file = tempDir.resolve("viel-text.ods");
+    writeOds(file, odsTable("Blatt1", odsRow("Name", "Amt"), odsRow("Müller", "Bauamt")));
+
+    DocumentFormatResult result =
+        DocumentFormatRunner.run(limited, DocumentFormatSource.ofFile(file, "viel-text.ods"));
+
+    assertThat(result.outcome()).isEqualTo(DocumentFormatResult.Outcome.PARSE_FAILED);
+  }
+
+  @Test
+  void theOdsTextCharacterBudgetThrowsTheSharedTextLimitException() throws IOException {
+    Path file = tempDir.resolve("viel-text-direkt.ods");
+    writeOds(file, odsTable("Blatt1", odsRow("Name", "Amt"), odsRow("Müller", "Bauamt")));
+    TabularDocumentFormat.OdsContentHandler handler =
+        new TabularDocumentFormat.OdsContentHandler(1_000, 1_000, 1_000, 8);
+
+    assertThatThrownBy(() -> OdfPackage.parse(file, 10_485_760L, handler))
+        .isInstanceOf(ParserLimitExceededException.class)
+        .hasMessage("ODS spreadsheet exceeds the configured text character limit of 8");
+  }
+
+  @Test
+  void anXlsxWorkbookPastTheTextLimitFailsRowByRowWithTheSharedTextLimitException()
+      throws IOException {
+    Path file = tempDir.resolve("viel-text.xlsx");
+    try (XSSFWorkbook workbook = new XSSFWorkbook()) {
+      Sheet data = workbook.createSheet("Blatt1");
+      writeRow(data, 0, "Leistung", "Gebühr");
+      writeRow(data, 1, "Personalausweis", "37 Euro");
+      writeRow(data, 2, "Reisepass", "70 Euro");
+      try (var out = Files.newOutputStream(file)) {
+        workbook.write(out);
+      }
+    }
+    var limited =
+        new TabularDocumentFormat(
+            new TabularProperties(0, 0, 0, 0),
+            HeadingSectionSplitterFixture.DEFAULT,
+            new ParserLimitProperties(20, 0, 0, 0, 0, 0, 0, 0, 0, 0));
+
+    assertThatThrownBy(() -> limited.run(DocumentFormatSource.ofFile(file, "viel-text.xlsx")))
+        .isInstanceOf(ParserLimitExceededException.class)
+        .hasMessage("XLSX workbook exceeds the configured text character limit of 20");
   }
 
   private static void writeOds(Path file, String spreadsheetBodyXml) throws IOException {

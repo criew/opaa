@@ -10,6 +10,7 @@ import io.opaa.format.DocumentFormatSource;
 import io.opaa.format.PassthroughMetadataKeysTestSupport;
 import io.opaa.format.chunk.ChunkMetadataKeys;
 import io.opaa.format.shared.HeadingSectionSplitterFixture;
+import io.opaa.format.shared.ParserLimitExceededException;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -438,6 +439,28 @@ class OdtDocumentFormatTest {
   }
 
   @Test
+  void aHeaderPastTheTextLimitOnlyForfeitsTheHeaderFooterChunkNotTheWholeDocument()
+      throws IOException {
+    OdtDocumentFormat limited =
+        new OdtDocumentFormat(
+            new OdfProperties(0, 0, 0, 0, 40), HeadingSectionSplitterFixture.DEFAULT);
+    Path file = tempDir.resolve("lange-kopfzeile.odt");
+    writeOdtWithStyles(
+        file,
+        odtHeading(1, "Antrag") + odtParagraph("Fachlicher Inhalt des Antrags."),
+        "<style:header><text:p>"
+            + "Stadt Musterstadt, Fachbereich Buergerdienste, Az. 12-34/2026"
+            + "</text:p></style:header>");
+
+    DocumentFormatResult result =
+        limited.run(DocumentFormatSource.ofFile(file, "lange-kopfzeile.odt", ".odt"));
+
+    assertThat(result.outcome()).isEqualTo(DocumentFormatResult.Outcome.CHUNKED);
+    assertThat(result.chunks()).hasSize(1);
+    assertThat(result.chunks().getFirst().getText()).startsWith("Antrag");
+  }
+
+  @Test
   void aStylesXmlWithADoctypeOnlyForfeitsTheHeaderFooterChunkNotTheWholeDocument()
       throws IOException {
     // XXE hardening applies to styles.xml exactly as it does to content.xml - but unlike
@@ -650,8 +673,7 @@ class OdtDocumentFormatTest {
   }
 
   @Test
-  void theTextCharacterBudgetDirectlyThrowsASaxExceptionNamingWhichLimitWasHit()
-      throws IOException {
+  void theTextCharacterBudgetDirectlyThrowsTheSharedTextLimitException() throws IOException {
     // See theByteLimitDirectlyThrowsAnIOExceptionNamingWhichLimitWasHit's own Javadoc.
     Path file = tempDir.resolve("viele-leerzeichen-direkt.odt");
     writeOdt(
@@ -663,9 +685,8 @@ class OdtDocumentFormatTest {
         new OdtDocumentFormat.OdtContentHandler(50_000, 5, 12);
 
     assertThatThrownBy(() -> OdfPackage.parse(file, 10_485_760L, handler))
-        .isInstanceOf(IOException.class)
-        .rootCause()
-        .hasMessageContaining("text character limit");
+        .isInstanceOf(ParserLimitExceededException.class)
+        .hasMessage("ODT document exceeds the configured text character limit of 12");
   }
 
   @Test

@@ -193,9 +193,8 @@ public class DocumentService {
       new AutoDetectParser().parse(in, handler, new Metadata(), context);
     } catch (IOException | SAXException | TikaException e) {
       if (WriteLimitReachedException.isWriteLimitReached(e)) {
-        throw new ParserLimitExceededException(
-            "Extracted text exceeds the configured text character limit of "
-                + limits.maxTextCharacters());
+        throw ParserLimitExceededException.textCharacters(
+            "Extracted text", limits.maxTextCharacters());
       }
       throw new IllegalStateException("Could not parse " + file.getFileName(), e);
     } catch (NoClassDefFoundError e) {

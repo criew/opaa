@@ -1,8 +1,8 @@
 package io.opaa.format.file.office;
 
+import io.opaa.format.shared.ParserLimitExceededException;
 import java.util.Set;
 import org.xml.sax.Attributes;
-import org.xml.sax.SAXException;
 
 /**
  * Shared {@code text:h}/{@code text:p} accumulation of the ODF handlers ({@code text:s}, {@code
@@ -48,7 +48,7 @@ final class OdfParagraphTextCollector {
     return paragraphDepth > 0;
   }
 
-  void startElement(String qName, Attributes attributes) throws SAXException {
+  void startElement(String qName, Attributes attributes) {
     if (excludeFieldText && FIELD_ELEMENTS.contains(qName)) {
       fieldDepth++;
     }
@@ -76,7 +76,7 @@ final class OdfParagraphTextCollector {
     }
   }
 
-  void characters(char[] ch, int start, int length) throws SAXException {
+  void characters(char[] ch, int start, int length) {
     if (collecting()) {
       checkTextCharacterBudget(length);
       text.append(ch, start, length);
@@ -102,7 +102,7 @@ final class OdfParagraphTextCollector {
     return paragraphDepth > 0 && fieldDepth == 0;
   }
 
-  private void appendRepeatedSpace(Attributes attributes) throws SAXException {
+  private void appendRepeatedSpace(Attributes attributes) {
     if (!collecting()) {
       return;
     }
@@ -112,12 +112,10 @@ final class OdfParagraphTextCollector {
     text.append(" ".repeat(repeated));
   }
 
-  private void checkTextCharacterBudget(int added) throws SAXException {
+  private void checkTextCharacterBudget(int added) {
     textCharacterCount += added;
-    if (textCharacterCount > maxTextCharacters) {
-      throw new SAXException(
-          subject + " exceeds the configured text character limit of " + maxTextCharacters);
-    }
+    ParserLimitExceededException.requireTextCharactersWithin(
+        textCharacterCount, maxTextCharacters, subject);
   }
 
   /** A non-positive or unparseable repeat count is the attribute's own absence. */

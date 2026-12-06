@@ -449,11 +449,8 @@ public class TabularDocumentFormat implements DocumentFormat {
       for (String value : values) {
         characters[0] += value == null ? 0 : value.length();
       }
-      if (characters[0] > limits.maxTextCharacters()) {
-        throw new ParserLimitExceededException(
-            "XLSX workbook exceeds the configured text character limit of "
-                + limits.maxTextCharacters());
-      }
+      ParserLimitExceededException.requireTextCharactersWithin(
+          characters[0], limits.maxTextCharacters(), "XLSX workbook");
       // the widths of the rows below follow the header, never a single-cell title row above it
       if (header == null && filledCells(values) >= 2) {
         header = values;
@@ -486,7 +483,8 @@ public class TabularDocumentFormat implements DocumentFormat {
 
   /**
    * Reads ODS {@code content.xml} via {@link OdfPackage}, bounded by {@link #maxOdsContentXmlBytes}
-   * and {@link #maxOdsRows}; either aborts with an {@link IOException} naming the limit.
+   * and {@link #maxOdsRows}; either aborts with an {@link IOException} naming the limit. The text
+   * character limit aborts with {@link ParserLimitExceededException} instead.
    */
   private List<Document> readOds(DocumentFormatSource source) throws IOException {
     if (source.file() == null) {
@@ -638,11 +636,8 @@ public class TabularDocumentFormat implements DocumentFormat {
             }
             for (int i = 0; i < toAdd && currentRow.size() < maxRowColumns; i++) {
               textCharacters += text.length();
-              if (textCharacters > maxTextCharacters) {
-                throw new SAXException(
-                    "ODS spreadsheet exceeds the configured text character limit of "
-                        + maxTextCharacters);
-              }
+              ParserLimitExceededException.requireTextCharactersWithin(
+                  textCharacters, maxTextCharacters, "ODS spreadsheet");
               currentRow.add(text);
             }
           }
