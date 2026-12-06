@@ -167,10 +167,40 @@ holt die neue Prüfsumme aus der `.sha256`-Datei neben der Distribution und schr
 (dafür führt es `./gradlew wrapper` aus, `gradleWrapper` in `renovate.yml`), mergt aber nie
 automatisch.
 
-**Kurze Ausfälle von Central und Portal.** Gradle wiederholt eine Anfrage an ein Repository bei
-Zeitüberschreitung, Verbindungsabbruch, 408, 429 und 5xx und schaltet das Repository nach dem
-letzten Fehlversuch für den Rest des Builds ab; 401, 403 und 404 wiederholt es nie. Die Vorgabe
-von drei Versuchen übersteht nur rund drei Sekunden Störung, und beim Plugin-Marker meldet Gradle
+**Reihenfolge der Repositories.** Der Build löst Plugins, den Buildscript-Classpath und alle
+Abhängigkeiten zuerst über Googles Spiegel von Maven Central auf
+(`https://maven-central.storage-download.googleapis.com/maven2/`), danach über Central selbst und
+nur für Plugins zuletzt über das Plugin Portal. `backend/settings.gradle.kts` legt das an einer
+Stelle fest: `pluginManagement` für Plugins und Buildscript-Classpath,
+`dependencyResolutionManagement` für die Abhängigkeiten von `backend` und `opaa-api`; eigene
+`repositories { }` in einem Projekt lehnt der Build ab (`FAIL_ON_PROJECT_REPOS`). Ein hauseigener
+Spiegel (Artifactory, Nexus) gehört deshalb ebenfalls auf die Ebene der Settings, etwa per
+Init-Skript mit `settingsEvaluated { }`, das in `pluginManagement.repositories` und
+`dependencyResolutionManagement.repositories` die URLs auf ihn umschreibt; nur anhängen genügt
+nicht, weil ein gesperrter Spiegel oder Central davor nicht mit 404 scheitert. Ein Init-Skript,
+das ihn über `allprojects { repositories { … } }` als Projekt-Repository ergänzt, bricht den Build
+ab. Der Spiegel steht vorn, weil Central GitHub-Runnern zeitweise mit 403 antwortet und Gradle
+eine 403 weder wiederholt noch zum nächsten Repository weitergeht; der Build scheiterte dann an
+einer einzigen Datei, mal als „Plugin … was not found“, mal an einer POM des
+Buildscript-Classpath. Zum nächsten Repository geht Gradle nur bei 404 („Resource missing“):
+Central bedient, was der Spiegel noch nicht hat (frische Releases), das Portal die Plugins, die
+Central nicht führt. Der Spiegel liefert dieselben Bytes wie Central; die Prüfsummen in
+`verification-metadata.xml` gelten unverändert, egal welches Repository eine Datei liefert. Neue
+Prüfsummen, die Renovate mit `--write-verification-metadata` oder der Workflow
+„Gradle-Verifikationsdatei erzeugen“ schreibt, stammen damit aus Googles Spiegel; ihm wird als
+bytegleiche Kopie von Central vertraut. Bestehende Einträge schützt weiterhin
+`check_gradle_verification_metadata.py` (siehe unten). Eine 403 von Central kann den Build
+weiterhin brechen, aber nur noch für die wenigen Dateien, die der Spiegel nicht hat: frische
+Releases und die Plugins, die nur das Portal führt (CycloneDX, OpenAPI Generator), weil Central
+vor dem Portal gefragt wird. Hat der Spiegel von einem frischen Release schon die Metadaten,
+aber noch nicht das JAR, scheitert der Build mit „Could not find“, statt zu Central
+weiterzugehen; durch die dreitägige Wartefrist von Renovate ist das unwahrscheinlich.
+
+**Kurze Ausfälle von Spiegel, Central und Portal.** Gradle wiederholt eine Anfrage an ein
+Repository bei Zeitüberschreitung, Verbindungsabbruch, 408, 429 und 5xx und schaltet das
+Repository nach dem letzten Fehlversuch für den Rest des Builds ab; 401, 403 und 404 wiederholt es
+nie. Die Vorgabe von drei Versuchen übersteht nur rund drei Sekunden Störung, und beim Plugin-Marker
+meldet Gradle
 jede solche Störung nur als „Plugin … was not found“. `backend/gradle.properties` setzt deshalb
 `org.gradle.internal.repository.max.tentatives` und `org.gradle.internal.repository.initial.backoff`
 als `systemProp`: sieben Versuche mit Wartezeiten ab einer Sekunde, verdoppelt je Versuch,
@@ -185,7 +215,7 @@ nennen nur Zeilen mit der URL der Abhängigkeit, an der der spätere Build schei
 das sie führt; fehlt eine solche Zeile, kam für sie keine HTTP-Antwort an (Verbindung, TLS oder
 Zeitüberschreitung). Normal und in jedem Build zu sehen sind 404 für das `.jar` eines
 Plugin-Markers (Marker sind reine POMs), für nicht veröffentlichte `.module`-Dateien und von
-Central für Plugins, die nur das Portal führt (CycloneDX, OpenAPI Generator).
+Spiegel und Central für Plugins, die nur das Portal führt (CycloneDX, OpenAPI Generator).
 
 **Abhängigkeiten.** `backend/gradle/verification-metadata.xml` hält für jede Datei, die der Build
 auflöst (Bibliotheken, Plugins samt Markern, POM- und Module-Dateien), die SHA-256-Prüfsumme.
@@ -196,16 +226,17 @@ mit). Ausgenommen sind nur Quellen- und Javadoc-JARs, die allein die IDE lädt
 
 - **Zwei echte Fassungen.** Das Plugin Portal leitet die meisten Anfragen an Maven Central weiter,
   liefert Plugin-Marker und einzelne POM- und Module-Dateien aber in eigener Fassung mit anderer
-  Prüfsumme. `backend/settings.gradle.kts` fragt im `pluginManagement` zuerst `mavenCentral()`,
-  danach `gradlePluginPortal()`: CI, Docker-Build, Renovate und eine Umgebung mit Central-Spiegel
-  bekommen damit die Central-Fassung, das Portal nur, was Central nicht hat. Für jede Datei, die
-  das Portal selbst ausliefert, stehen trotzdem beide Prüfsummen in der Datei, die zweite als
-  `also-trust`. Das ergänzt `.github/scripts/gradle_verification_variants.py`; es fragt
-  nur Portal und Central, nie einen Spiegel.
+  Prüfsumme. `backend/settings.gradle.kts` fragt im `pluginManagement` zuerst den Central-Spiegel
+  und `mavenCentral()`, danach `gradlePluginPortal()`: CI, Docker-Build und Renovate bekommen
+  damit die Central-Fassung (der Spiegel zählt als Central), das Portal nur, was Central nicht hat.
+  Für jede Datei, die das Portal selbst ausliefert, stehen trotzdem beide Prüfsummen in der Datei,
+  die zweite als `also-trust`. Das ergänzt `.github/scripts/gradle_verification_variants.py`; es
+  vergleicht direkt Portal und Central, nie einen Spiegel.
 - **Andere Dateien je Repository.** Gradle legt `gradlePluginPortal()` mit der Metadatenquelle
-  `mavenPom()` an, `mavenCentral()` und ein selbst deklariertes `maven { }` dagegen mit
-  Gradle-Modul-Metadaten zuerst. Über das Portal liest der Build für dieselbe Komponente die POM
-  samt Eltern-POM, über Central nur die `.module`-Datei. Erzeugt wird über die Repositories des
+  `mavenPom()` an, `mavenCentral()` und ein selbst deklariertes `maven { }` wie der Spiegel
+  dagegen mit Gradle-Modul-Metadaten zuerst. Über das Portal liest der Build für dieselbe
+  Komponente die POM samt Eltern-POM, über Central nur die `.module`-Datei. Erzeugt wird über die
+  Repositories des
   Builds selbst, wie im Workflow unten; die Datei enthält für die Plugin-Komponenten POM- und
   Module-Datei, damit auch ein Rückfall aufs Portal baut.
 - **Renovate pflegt die Datei mit.** Bei jedem Update des `gradle`-Managers führt Renovate selbst
@@ -217,9 +248,9 @@ mit). Ausgenommen sind nur Quellen- und Javadoc-JARs, die allein die IDE lädt
   Risiko ist bewusst in Kauf genommen: Plugins kommen wie Bibliotheken nach drei Tagen Wartefrist
   und mergen wie diese automatisch (Majors ausgenommen).
 - **Nach einem Plugin-Update die Portal-Fassungen ergänzen.** Renovate löst Plugins wie der Build
-  zuerst über Central auf und schreibt nur diese Fassung. Für einen Rückfall aufs Portal vor dem
-  Merge `gradle_verification_variants.py` laufen lassen oder den Workflow unten auf dem Branch
-  starten.
+  zuerst über Spiegel und Central auf und schreibt nur diese Fassung. Für einen Rückfall aufs
+  Portal vor dem Merge `gradle_verification_variants.py` laufen lassen oder den Workflow unten auf
+  dem Branch starten.
 - **Was Renovate nicht erfasst.** Der Aufruf löst die Konfigurationen auf, führt aber keine Tasks
   aus. Dateien, die erst ein Task lädt, fehlen danach: der Formatierer von Spotless
   (`google-java-format`, seine Version hängt am Spotless-Plugin) und POM-Dateien, die das
@@ -240,10 +271,11 @@ mit). Ausgenommen sind nur Quellen- und Javadoc-JARs, die allein die IDE lädt
   Dateien sind immer ein Fehler, weil Gradle doppelte Blöcke vereinigt. Eine solche Änderung nur
   übernehmen, nachdem die Datei gegen die `.sha1`/`.sha256` des Repositorys geprüft ist.
 - **Neu erzeugen.** Der Workflow „Gradle-Verifikationsdatei erzeugen“ (nur manuell, auf einem
-  wählbaren Branch) leert die Komponenten, lädt alles ohne Gradle-Cache direkt von Portal und
-  Central, führt `help spotlessCheck cyclonedxBom bootJar javadoc` aus, ergänzt die Portal-Fassungen und listet
-  im Job-Summary jede geänderte Prüfsumme, jede entfallene Datei und jede Abweichung außerhalb
-  von `<components>` als Diff. Danach sind auch veraltete Einträge weg. Lokal derselbe
+  wählbaren Branch) leert die Komponenten, lädt alles ohne Gradle-Cache über die Repositories des
+  Builds (Spiegel, Central, Portal), führt `help spotlessCheck cyclonedxBom bootJar javadoc` aus,
+  ergänzt die Portal-Fassungen und listet im Job-Summary jede geänderte Prüfsumme, jede
+  entfallene Datei und jede Abweichung außerhalb von `<components>` als Diff. Danach sind auch
+  veraltete Einträge weg. Lokal derselbe
   Ablauf aus `backend/`:
 
   ```bash
@@ -252,9 +284,10 @@ mit). Ausgenommen sind nur Quellen- und Javadoc-JARs, die allein die IDE lädt
   python3 ../.github/scripts/gradle_verification_variants.py gradle/verification-metadata.xml
   ```
 
-  Ohne vorheriges Leeren ergänzt der Aufruf nur. Ein Gradle-Init-Skript, das Plugins über einen
-  Spiegel holt, verfälscht das Ergebnis (siehe oben). Prüfsummen aus einem Spiegel oder einem
-  fremden Gradle-Cache nicht ungeprüft übernehmen, sondern gegen Central abgleichen.
+  Ohne vorheriges Leeren ergänzt der Aufruf nur. Ein Gradle-Init-Skript, das die Repositories des
+  Builds umstellt oder einen anderen Spiegel einsetzt, verfälscht das Ergebnis (siehe oben).
+  Prüfsummen aus einem anderen Spiegel oder einem fremden Gradle-Cache nicht ungeprüft übernehmen,
+  sondern gegen Central abgleichen.
 - **Dependency Graph.** Der Workflow `dependency-graph.yml` spielt per Init-Skript das Plugin
   `org.gradle:github-dependency-graph-gradle-plugin` ein. Genau dessen Version steht in
   `trusted-artifacts`; hebt ein Update der Action die Version an, scheitert der Job `generate`
