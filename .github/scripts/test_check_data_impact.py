@@ -4,8 +4,8 @@ paths pass. For the real path list: every pattern matches a tracked file, every 
 outgoing client, a model call, a system prompt or a retention period matches a pattern, the absence
 recheck, the API authorization rules and every file declaring a SecurityFilterChain match a
 pattern, every Helm template with a network policy, a volume claim, an OPAA_ variable or sslmode
-and every Compose file at the repository root match a pattern, and the Renovate exception of data-impact.yml names the account of gitAuthor in
-renovate.json5. For the real PR template: every impact box, the AI classification included, needs
+and every Compose file at the repository root match a pattern, and the Renovate exception of
+data-impact.yml names the account of gitAuthor in renovate.json5. For the real PR template: every impact box, the AI classification included, needs
 the label."""
 
 import json
