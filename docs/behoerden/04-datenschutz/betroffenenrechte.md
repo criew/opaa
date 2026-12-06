@@ -1,5 +1,5 @@
 ---
-stand: 2026-11-05
+stand: 2026-12-06
 gilt-fuer: main
 erzeugung: redaktionell
 rechtsstand: 2026-10-13
@@ -80,8 +80,11 @@ Antwort am:           [Datum]          durch: [ ]
   weil Rechtehistorie und Protokoll darauf verweisen. „Personenbezug entfernen“ nimmt ihm Name,
   Adresse und Kennung beim Anbieter und löscht Chats, persönlichen Space, private Bibliotheken,
   Anmeldedaten und Tokens. Übrig bleibt eine namenlose Kennung, die sich ohne weiteres Wissen keiner
-  Person mehr zuordnen lässt. Eine laufende oder beantragte Anhaltung der Chat-Löschung oder eine offene
-  anlassbezogene Klärung hält den Schritt auf.
+  Person mehr zuordnen lässt. Die abgeschlossenen Zeiträume der Rechtehistorie laufen nach ihrer
+  Frist ab; Ausnahme: Die noch offenen Zeiträume, etwa die Sperre des Kontos, bleiben ohne Frist an
+  der namenlosen Kennung stehen ({{faktenblatt:datenkatalog#permission-history}},
+  {{faktenblatt:datenkatalog#account-state-history}}). Eine laufende oder beantragte Anhaltung der
+  Chat-Löschung oder eine offene anlassbezogene Klärung hält den Schritt auf.
 - **Das Protokoll kennt Pseudonyme**, also Kennungen statt Namen
   ({{faktenblatt:datenkatalog#audit-pseudonyms}}); Klarnamen sieht die Revision nur in den Grenzen
   der {{faktenblatt:rollensicht#auditor}}. Wird der Personenbezug des Kontos entfernt, bleibt das

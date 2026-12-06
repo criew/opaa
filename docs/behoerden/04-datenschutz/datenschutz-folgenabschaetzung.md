@@ -1,5 +1,5 @@
 ---
-stand: 2026-11-06
+stand: 2026-12-06
 gilt-fuer: main
 erzeugung: redaktionell
 rechtsstand: 2026-10-13
@@ -70,7 +70,7 @@ zeigt die [Auskunft über die Datenerhebung](../../handbuch/betrieb/nachvollzieh
 | Ganze Seiten gescannter Dokumente gehen an einen Texterkennungsdienst | Texterkennung zweistufig ab Werk aus ({{faktenblatt:voreinstellungen#opaa-ocr-enabled}}, {{faktenblatt:datenfluesse#text-recognition-model}}), Original bleibt maßgeblich ({{faktenblatt:voreinstellungen#ki-funktion-text-recognition}}) | Auch beim mitgelieferten OCR-Container: wer ihn betreibt (eigener Betrieb oder Dienstleister), in welchem Netz er läuft und wer ihn erreicht, keine Ablage und keine Logs der Seiten; ein externer Dienst nur nach Abstimmung mit DSB und Personalvertretung ([Texterkennung einschalten](../../handbuch/betrieb/modell-endpunkte.md#texterkennung-einschalten)) | [ ] |
 | Falsche Aussagen über Personen in Antworten | Antworten mit Fundstellen ([Suche](../../handbuch/referenz/wie-die-suche-arbeitet.md)) | Regel „Antwort ist ein Entwurf“, keine Entscheidungen über Personen | [ ] |
 | Daten bleiben länger als nötig | Fristen und Löschung je Datum ({{faktenblatt:fristen}}) | gewählte Fristen | [ ] |
-| Beschäftigte sollen ihre Selbstauskunft vorlegen, etwa bei Vorgesetzten | Hinweis gegen die Vorlage in Oberfläche und Auskunft, keine Signatur, Download nur nach erneuter Anmeldung, Benachrichtigung bei jedem Start ([Selbstauskunft](../../handbuch/benutzer/meine-daten.md#eigene-daten-herunterladen)) | Regel in [Nutzungsrichtlinie](../08-nutzung/nutzungsrichtlinie.md) oder [Dienstvereinbarung](../05-mitbestimmung/dienstvereinbarung.md) | [ ] |
+| Beschäftigte sollen ihre Selbstauskunft vorlegen, etwa bei Vorgesetzten | Hinweis gegen die Vorlage in Oberfläche und Auskunft, keine Signatur, Download nur nach erneuter Anmeldung, Meldung an die Person bei jedem Start als Benachrichtigung, die sie löschen kann, und bei eingerichtetem Mailversand zusätzlich als Mail; der Start steht unabhängig davon im Protokoll ({{faktenblatt:protokollereignisse#self-disclosure-export-started}}, [Selbstauskunft](../../handbuch/benutzer/meine-daten.md#eigene-daten-herunterladen)) | Regel in [Nutzungsrichtlinie](../08-nutzung/nutzungsrichtlinie.md) oder [Dienstvereinbarung](../05-mitbestimmung/dienstvereinbarung.md) | [ ] |
 | Unbefugter Zugriff auf Datenbank oder Sicherungen | [Technische und organisatorische Maßnahmen](./technische-und-organisatorische-massnahmen.md) des Produkts | Sicherheitskonzept, Betrieb | [ ] |
 
 ## Ergebnis festhalten

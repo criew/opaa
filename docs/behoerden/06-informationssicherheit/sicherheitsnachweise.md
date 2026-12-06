@@ -1,5 +1,5 @@
 ---
-stand: 2026-11-23
+stand: 2026-12-06
 gilt-fuer: main
 erzeugung: redaktionell
 rechtsstand: 2026-10-13
@@ -25,9 +25,9 @@ Code. Die Nachweise belegen das Verfahren des Projekts, sie sind keine Zertifizi
 | Protokollierung | Log, Nachweisprotokoll über Handlungen von Personen, Metriken und Alarme | [Logs und Metriken](../../handbuch/betrieb/ueberwachung-und-fehlerbehebung.md#logs-und-metriken), {{faktenblatt:protokollereignisse}}, {{faktenblatt:fristen}} |
 | Integrität des Revisionsprotokolls | Prüfsummenkette je Protokollmonat mit Siegel, das an das Sicherheitsmonitoring geht; Prüfweg der Revision je Monat ohne Datenbankzugang | [Prüfsummenkette und Monatssiegel](../../handbuch/betrieb/nachvollziehbarkeit.md#prüfsummenkette-und-monatssiegel), {{faktenblatt:protokollereignisse#audit-log-month-sealed}} |
 | Agenten und Sandbox | Werkzeuge der Agenten in Rechteklassen: lesend mit den Rechten der aufrufenden Person, isoliert in einer Sandbox ohne Zugriff auf den Bestand, unter Kubernetes mit einem CNI, das NetworkPolicies durchsetzt, ohne Internetzugang, nur mit Verbindungen vom Sandbox-Dienst und von anderen Sandboxen getrennt, unter Docker Compose ohne Internetzugang, aber gleichzeitige Sandboxen erreichen sich gegenseitig; ein schreibendes Werkzeug gibt es nicht. Code des Modells und das Füllen von Vorlagen laufen nur dort, Ausgaben werden wie ein Upload geprüft; die Isolationsstärke legt die Plattform des Betriebs fest | [Sandbox für Agenten](../../handbuch/betrieb/sandbox.md), [Agenten betreiben](../../handbuch/betrieb/agenten-betreiben.md), [Schutz gegen Prompt-Injection](../../handbuch/betrieb/netz-und-sicherheit.md#schutz-gegen-prompt-injection), {{faktenblatt:datenfluesse#code-sandbox}} |
-| Software-Stückliste (SBOM) | woraus jedes Image besteht, auch das optionale Image für Texterkennung mit seinen eingebauten Modellen; Provenance, Lizenzprüfung | [Provenance und Software-Stückliste](../../handbuch/betrieb/releases-und-nachweise.md#provenance-und-software-stückliste), [Was ein Release liefert](../../handbuch/betrieb/releases-und-nachweise.md#was-ein-release-liefert) |
+| Software-Stückliste (SBOM) | woraus jedes Image besteht, auch die optionalen Images für Texterkennung mit ihren eingebauten Modellen und für die Sandbox der Agenten; Provenance, Lizenzprüfung | [Provenance und Software-Stückliste](../../handbuch/betrieb/releases-und-nachweise.md#provenance-und-software-stückliste), [Was ein Release liefert](../../handbuch/betrieb/releases-und-nachweise.md#was-ein-release-liefert) |
 | Prüfung des Codes | Review jeder Änderung vor dem Merge, automatische Prüfungen in jedem Pull Request, wöchentliche Prüfung der Änderungen, Tiefen-Audit zweimal im Jahr und bei Anlass; bisher keine Prüfung durch Dritte | [Wie das Projekt seinen Code prüft](../../../SECURITY.md#wie-das-projekt-seinen-code-prüft), [Prüfrhythmus](../../security-pruefung.md#prüfrhythmus), [Schwachstellen](../../handbuch/betrieb/releases-und-nachweise.md#schwachstellen) |
-| Schwachstellen | Erkennung in Abhängigkeiten und Images, das Image für Texterkennung eingeschlossen; Reaktionszeiten nach Schwere | [Schwachstellen](../../handbuch/betrieb/releases-und-nachweise.md#schwachstellen), [`SECURITY.md`](../../../SECURITY.md#ablauf) |
+| Schwachstellen | Erkennung in Abhängigkeiten und Images, die Images für Texterkennung und Sandbox eingeschlossen; Reaktionszeiten nach Schwere | [Schwachstellen](../../handbuch/betrieb/releases-und-nachweise.md#schwachstellen), [`SECURITY.md`](../../../SECURITY.md#ablauf) |
 | Sicherheitsupdates | Patch-Releases je unterstützter Linie, Supportzeiträume, veröffentlichte Lücken | [Sicherheitsupdates](../../handbuch/betrieb/releases-und-nachweise.md#sicherheitsupdates), [Linien und Supportzeiträume](../../handbuch/betrieb/releases-und-nachweise.md#linien-und-supportzeiträume), [Security Advisories](https://github.com/criew/opaa/security/advisories) |
 | Pflichten des Projekts | Rolle nach dem Cyber Resilience Act | [Rollenklärung](rollenklaerung-cra.md) |
 
@@ -53,9 +53,9 @@ Code. Die Nachweise belegen das Verfahren des Projekts, sie sind keine Zertifizi
   länger festhalten muss oder Fristen braucht, vereinbart das mit einem Dienstleister.
 - Ältere Linien bekommen Korrekturen über eigene Wartungsbranches; der Schwachstellen-Scan prüft
   `main` und das jüngste Patch-Release jeder unterstützten Linie.
-- Geprüfte Artefakte eines Release sind die Images von Backend, Frontend und Texterkennung, das
-  Helm-Chart, das Update-Paket, die SBOMs und das Offline-Bündel; jedes trägt eine signierte
-  Provenance ([Was ein Release liefert](../../handbuch/betrieb/releases-und-nachweise.md#was-ein-release-liefert)).
+- Geprüfte Artefakte eines Release sind die Images von Backend, Frontend, Texterkennung und
+  Sandbox, das Helm-Chart, das Update-Paket, die SBOMs und das Offline-Bündel; jedes trägt eine
+  signierte Provenance ([Was ein Release liefert](../../handbuch/betrieb/releases-und-nachweise.md#was-ein-release-liefert)).
 - Schreibt das Log ausführlicher als auf Stufe `INFO`, kann es Inhalte enthalten und
   ist entsprechend zu schützen ([Logs und Metriken](../../handbuch/betrieb/ueberwachung-und-fehlerbehebung.md#logs-und-metriken)).
 - Das Nachweisprotokoll lässt sich an ein zentrales Sicherheitsmonitoring ausleiten, als Syslog mit
