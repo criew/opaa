@@ -175,8 +175,9 @@ Stelle fest: `pluginManagement` für Plugins und Buildscript-Classpath,
 `dependencyResolutionManagement` für die Abhängigkeiten von `backend` und `opaa-api`; eigene
 `repositories { }` in einem Projekt lehnt der Build ab (`FAIL_ON_PROJECT_REPOS`). Ein hauseigener
 Spiegel (Artifactory, Nexus) gehört deshalb ebenfalls auf die Ebene der Settings, etwa per
-Init-Skript mit `settingsEvaluated { }`, das ihn in `pluginManagement.repositories` und
-`dependencyResolutionManagement.repositories` einträgt oder deren URLs umschreibt; ein Init-Skript,
+Init-Skript mit `settingsEvaluated { }`, das in `pluginManagement.repositories` und
+`dependencyResolutionManagement.repositories` die URLs auf ihn umschreibt; nur anhängen genügt
+nicht, weil ein gesperrter Spiegel oder Central davor nicht mit 404 scheitert. Ein Init-Skript,
 das ihn über `allprojects { repositories { … } }` als Projekt-Repository ergänzt, bricht den Build
 ab. Der Spiegel steht vorn, weil Central GitHub-Runnern zeitweise mit 403 antwortet und Gradle
 eine 403 weder wiederholt noch zum nächsten Repository weitergeht; der Build scheiterte dann an
@@ -198,8 +199,7 @@ weiterzugehen; durch die dreitägige Wartefrist von Renovate ist das unwahrschei
 **Kurze Ausfälle von Spiegel, Central und Portal.** Gradle wiederholt eine Anfrage an ein
 Repository bei Zeitüberschreitung, Verbindungsabbruch, 408, 429 und 5xx und schaltet das
 Repository nach dem letzten Fehlversuch für den Rest des Builds ab; 401, 403 und 404 wiederholt es
-nie. Die Vorgabe
-von drei Versuchen übersteht nur rund drei Sekunden Störung, und beim Plugin-Marker meldet Gradle
+nie. Die Vorgabe von drei Versuchen übersteht nur rund drei Sekunden Störung, und beim Plugin-Marker meldet Gradle
 jede solche Störung nur als „Plugin … was not found“. `backend/gradle.properties` setzt deshalb
 `org.gradle.internal.repository.max.tentatives` und `org.gradle.internal.repository.initial.backoff`
 als `systemProp`: sieben Versuche mit Wartezeiten ab einer Sekunde, verdoppelt je Versuch,
@@ -233,8 +233,8 @@ mit). Ausgenommen sind nur Quellen- und Javadoc-JARs, die allein die IDE lädt
   vergleicht direkt Portal und Central, nie einen Spiegel.
 - **Andere Dateien je Repository.** Gradle legt `gradlePluginPortal()` mit der Metadatenquelle
   `mavenPom()` an, `mavenCentral()` und ein selbst deklariertes `maven { }` wie der Spiegel
-  dagegen mit Gradle-Modul-Metadaten zuerst. Über das Portal liest der Build für dieselbe Komponente die POM
-  samt Eltern-POM, über Central nur die `.module`-Datei. Erzeugt wird über die Repositories des
+  dagegen mit Gradle-Modul-Metadaten zuerst. Über das Portal liest der Build für dieselbe
+  Komponente die POM samt Eltern-POM, über Central nur die `.module`-Datei. Erzeugt wird über die Repositories des
   Builds selbst, wie im Workflow unten; die Datei enthält für die Plugin-Komponenten POM- und
   Module-Datei, damit auch ein Rückfall aufs Portal baut.
 - **Renovate pflegt die Datei mit.** Bei jedem Update des `gradle`-Managers führt Renovate selbst
@@ -271,8 +271,8 @@ mit). Ausgenommen sind nur Quellen- und Javadoc-JARs, die allein die IDE lädt
 - **Neu erzeugen.** Der Workflow „Gradle-Verifikationsdatei erzeugen“ (nur manuell, auf einem
   wählbaren Branch) leert die Komponenten, lädt alles ohne Gradle-Cache über die Repositories des
   Builds (Spiegel, Central, Portal), führt `help spotlessCheck cyclonedxBom bootJar javadoc` aus,
-  ergänzt die Portal-Fassungen und listet im Job-Summary jede geänderte Prüfsumme, jede entfallene Datei und jede Abweichung außerhalb
-  von `<components>` als Diff. Danach sind auch veraltete Einträge weg. Lokal derselbe
+  ergänzt die Portal-Fassungen und listet im Job-Summary jede geänderte Prüfsumme, jede
+  entfallene Datei und jede Abweichung außerhalb von `<components>` als Diff. Danach sind auch veraltete Einträge weg. Lokal derselbe
   Ablauf aus `backend/`:
 
   ```bash
