@@ -5884,15 +5884,22 @@ eigenen Messung beruht und nicht auf Herstellerangaben.</p>
 <li>ein Rechner mit JDK 21 und einem laufenden Docker, dazu der Quellstand der installierten Version
   (das Repository auf dem Tag der Version, etwa <code>v0.1.0</code>);</li>
 <li>Netzzugang zum Endpunkt des Modells;</li>
-<li>beim ersten Lauf Internetzugang für die Downloads: die Gradle-Distribution und die Bibliotheken aus
-  Maven Central, die Container-Images der Datenbank (<code>pgvector/pgvector</code>), von Ollama
-  (<code>ollama/ollama</code>) und das Hilfs-Image von Testcontainers (<code>testcontainers/ryuk</code>) aus Docker Hub
-  sowie das Embedding-Modell aus der Ollama-Registry.</li>
+<li>beim ersten Lauf Internetzugang für die Downloads: die Gradle-Distribution (<code>services.gradle.org</code>
+  mit Weiterleitung zu <code>github.com</code> und <code>release-assets.githubusercontent.com</code>), die Bibliotheken
+  aus Maven Central über Googles Spiegel (<code>maven-central.storage-download.googleapis.com</code>) und, für
+  dort fehlende Bibliotheken, <code>repo.maven.apache.org</code>, einige Build-Plugins aus dem Gradle Plugin
+  Portal (<code>plugins.gradle.org</code> mit Weiterleitung zu <code>plugins-artifacts.gradle.org</code>), die
+  Container-Images der Datenbank (<code>pgvector/pgvector</code>), von Ollama (<code>ollama/ollama</code>) und das
+  Hilfs-Image von Testcontainers (<code>testcontainers/ryuk</code>) aus Docker Hub sowie das Embedding-Modell
+  aus der Ollama-Registry.</li>
 </ul>
 <p>Hinter einem Ausgangsproxy braucht Gradle ihn in <code>gradle.properties</code> (<code>systemProp.https.proxyHost</code>
-und <code>systemProp.https.proxyPort</code>), Docker in seinen eigenen Proxy-Einstellungen. Den Download des
-Embedding-Modells führt der Ollama-Container selbst aus; er bekommt keinen Proxy mit, im Zweifel
-den Lauf einmal außerhalb des Proxys oder mit einem eigenen Ollama über
+und <code>systemProp.https.proxyPort</code>), Docker in seinen eigenen Proxy-Einstellungen. Ein hauseigener
+Spiegel (Artifactory, Nexus) ersetzt per Gradle-Init-Skript auf Ebene der Settings die URLs der
+Repositories für Plugins und Abhängigkeiten; als zusätzliches Projekt-Repository lehnt der Build ihn
+ab. Den
+Download des Embedding-Modells führt der Ollama-Container selbst aus; er bekommt keinen Proxy mit,
+im Zweifel den Lauf einmal außerhalb des Proxys oder mit einem eigenen Ollama über
 <code>-Dopaa.eval.ollamaBaseUrl</code> starten. Die laufende Installation wird nicht berührt: Die Messung startet
 eine eigene Datenbank und ein eigenes Embedding-Modell in Containern.</p>
 <p><strong>Aufruf</strong> aus dem Verzeichnis <code>backend/</code> des Quellstands, für einen OpenAI-kompatiblen Endpunkt:</p>
@@ -5936,8 +5943,8 @@ Zeichen), zuletzt jede Antwort im Wortlaut.</p>
 </ul>
 <p><strong>Datenfluss:</strong> Die Testdokumente und Fragen sind frei erfunden und enthalten keine Daten des Hauses.
 Sie gehen an den angegebenen Endpunkt und an sonst niemanden. Beim ersten Lauf kommen die
-Downloads aus den Voraussetzungen dazu: Gradle und Maven Central, Docker Hub und die
-Ollama-Registry; danach liegt alles im lokalen Zwischenspeicher.</p>
+Downloads aus den Voraussetzungen dazu: Gradle, Maven Central samt Googles Spiegel, das Gradle
+Plugin Portal, Docker Hub und die Ollama-Registry; danach liegt alles im lokalen Zwischenspeicher.</p>
 <h2 id="modell-auf-werkzeugaufrufe-messen">Modell auf Werkzeugaufrufe messen<a class="headerlink" href="#modell-auf-werkzeugaufrufe-messen" title="Permanent link">&para;</a></h2>
 <p>Ob ein Modell ein Werkzeug verlässlich aufruft, hängt nicht am Modell allein, sondern an der
 Kombination aus Modell, Quantisierung, Laufzeit und deren Einstellungen. Dasselbe Modell kann unter
@@ -5951,8 +5958,10 @@ bleibt für Messungen vor der Installation, für Kombinationen außerhalb der Mo
 Messreihen mit Ausgabe im Fluss oder der Definition der Agenten-Suche
 (<code>-Dopaa.eval.toolCalling.tool=production</code>).</p>
 <p><strong>Voraussetzungen:</strong> ein Rechner mit JDK 21 und dem Quellstand der installierten Version, Netzzugang
-zum Endpunkt des Modells, beim ersten Lauf Internetzugang für Gradle und Maven Central. Docker ist
-nicht nötig.</p>
+zum Endpunkt des Modells, beim ersten Lauf Internetzugang für Gradle, Maven Central samt Googles
+Spiegel und das Gradle Plugin Portal (Hosts wie unter
+<a href="#modell-gegen-prompt-injection-messen">Modell gegen Prompt-Injection messen</a>). Docker ist nicht
+nötig.</p>
 <p><strong>Aufruf</strong> aus dem Verzeichnis <code>backend/</code> des Quellstands:</p>
 <div class="highlight"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">OPAA_EVAL_CHAT_API_KEY</span><span class="o">=</span>...<span class="w">    </span><span class="c1"># nur, wenn der Endpunkt einen Schlüssel verlangt</span>
 ./gradlew<span class="w"> </span>evaluateToolCalling<span class="w"> </span><span class="se">\</span>
