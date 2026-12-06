@@ -6,7 +6,10 @@
 # cdxgen pins glob 13.0.6 exactly (GHSA-3g3m-2fjr-6pw4), which brings minimatch 10
 # (GHSA-g3hv-75wg-m249); both are fixed only in the next major. The frontend SBOM lists the same
 # components with glob 14 and minimatch 11; drop both overrides once cdxgen depends on glob 14.
+# glob 14 itself accepts minimatch ^11.0.5, and 11.0.3 to 11.0.7 are affected by
+# GHSA-hqmv-qgp3-jx75; drop the minimatch@11 override once glob requires 11.0.8 or later.
 overrides:
   body-parser: 2.4.0
   glob@13: 14.0.6
-  minimatch@10: 11.0.5
+  minimatch@10: 11.0.8
+  minimatch@11: 11.0.8
