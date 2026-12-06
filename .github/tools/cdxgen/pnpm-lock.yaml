@@ -166,6 +166,7 @@ overrides:
   body-parser: 2.4.0
   glob@13: 14.0.6
   minimatch@10: 11.0.8
+  minimatch@11: 11.0.8
 
 importers:
 
