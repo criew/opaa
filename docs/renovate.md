@@ -611,6 +611,24 @@ auch nicht ändern. Fehlt das Secret, bricht der Lauf mit einer klaren Fehlermel
 Token-Rotation: neues PAT erzeugen, `gh secret set RENOVATE_TOKEN` erneut ausführen, altes
 Token widerrufen.
 
+**Rot bei Branch-Fehlern.** Renovate meldet einen Branch, den es nicht pushen oder aktualisieren
+kann, nur als `WARN` und endet trotzdem mit Exit-Code 0. Deshalb schreibt der Lauf sein Log
+zusätzlich als JSON-Zeilen (`LOG_FILE`, ab Level `info`), und der Schritt „Renovate-Log
+auswerten“ (`.github/scripts/renovate_log_check.py`) macht den Workflow rot, wenn ein Eintrag
+`Error updating branch` oder `Error ensuring PR` lautet, ein Eintrag Level `error`/`fatal` hat
+oder `Repository finished` fehlt bzw. nicht `result: done` meldet. Nachsehen: in der
+Zusammenfassung des Laufs (Annotationen mit Branch und erster Fehlerzeile, Zugangsdaten in URLs
+als `***`), im Detail im Schritt „Run Renovate“ und im Abschnitt „Errored“ der
+Abhängigkeits-Übersicht.
+
+**Token für den Git-Push.** Renovate pusht über eine Remote-URL mit dem Token darin. Zusätzlich
+legt der Workflow eine schreibgeschützte `~/.gitconfig` in den Container, deren
+Credential-Helper nur für `https://github.com/criew/opaa.git` das Token aus einer ebenfalls
+schreibgeschützten Datei liefert. Er springt ein, wenn Git die Zugangsdaten aus der URL verliert
+(siehe [Typische Fehlerbilder](#typische-fehlerbilder), `could not read Username`). Die Datei
+liegt nur während des Schritts auf dem Runner; im Container ist sie wie die Umgebung des
+Renovate-Prozesses für denselben Benutzer lesbar, also auch für den Wrapper-Aufruf von Gradle.
+
 ## Renovate-Image und Token des Workflows
 
 ### Image auf Version und Digest festgelegt
@@ -806,6 +824,17 @@ docker run --rm -v "$(pwd)":/usr/src/app -w /usr/src/app \
   Default-Branch — erst mergen, dann laufen lassen.
 - **403/401 beim echten Lauf:** Token abgelaufen oder Zuschnitt zu eng (siehe
   [Token: minimale Rechte](#token-minimale-rechte)).
+- **`Error updating branch` mit `warning: redirecting to https://github.com/criew/opaa.git/` und
+  `fatal: could not read Username for 'https://github.com'`:** Git bis 2.56.0 vergleicht die
+  angefragte URL (mit Token) mit der „effektiven“ URL von libcurl. Seit dem Sicherheitsupdate
+  CVE-2026-94266 (curl 8.23.0, in Ubuntu 24.04 ab `libcurl3t64-gnutls 8.5.0-2ubuntu10.16`) lässt
+  libcurl die Zugangsdaten dort weg; Git hält das für eine Umleitung, übernimmt die URL ohne Token
+  und scheitert beim Push an der 401. Behoben in Git 2.56.1 (`match_effective_url` in `http.c`)
+  und im Ubuntu-Paket `git 1:2.43.0-1ubuntu7.4`, nicht aber im Git aus dem `git-core`-PPA, das das
+  Renovate-Image mitbringt. Betroffen sind Images mit PPA-Git unter 2.56.1 und dem neuen libcurl,
+  hier `44.161.2` bis zum Wechsel auf `44.257.9` (Git 2.56.1). Der Credential-Helper des Workflows
+  fängt den Fall unabhängig vom Image ab; scheitert ein Push trotzdem, wird der Lauf rot. Beim [manuellen Lauf](#manueller-lauf-erzeugt-branches-und-prs)
+  ein Image mit Git ab 2.56.1 verwenden (ab `44.257.9`).
 - **Gradle-Updates fehlen im Log:** Der `gradle`-Manager braucht die
   `libs.versions.toml`-Einträge in Standardform (`[versions]`/`[libraries]`-Referenzen) —
   direkt in `build.gradle.kts` eingetragene Versionen sind ohnehin verboten (AGENTS.md). Ein
