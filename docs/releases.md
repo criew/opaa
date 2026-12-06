@@ -140,7 +140,8 @@ standardmäßig ausgeschaltet; sie werden sichtbar gemacht.
   wenn sich Labels oder Beschreibung ändern. Er schlägt fehl, wenn die Beschreibung eine Wirkung
   ankreuzt, das Label aber fehlt, oder wenn der PR eine Datei aus
   `.github/data-impact-paths.txt` ändert (Datenbankmigrationen, Protokollereignisse und Rollen,
-  OpenAPI-Spezifikation, Konfigurationsklassen und Vorgabewerte, Konnektoren und Modellanbieter,
+  OpenAPI-Spezifikation, Konfigurationsklassen und Vorgabewerte, Helm-Templates und
+  Compose-Dateien, Konnektoren und Modellanbieter,
   Installationsassistent, Texterkennung und Chat-Anhänge, Prompts, Fristen, Löschung des
   Personenbezugs, Dienstkonten, Agenten und Dokumentvorlagen, Exporte, Auswertungen,
   Anfrageprotokoll und Betriebsmetriken) und weder das Label
@@ -149,7 +150,9 @@ standardmäßig ausgeschaltet; sie werden sichtbar gemacht.
 - **Pflege der Pfadliste:** Neue Pfade kommen in `.github/data-impact-paths.txt`. Derselbe
   Workflow führt `.github/scripts/test_check_data_impact.py` aus: Jedes Muster muss eine vorhandene
   Datei treffen, und jede Backend-Datei mit ausgehendem Client (HTTP, Mail, S3, MCP), Modellaufruf,
-  System-Prompt oder Aufbewahrungsfrist muss von einem Muster getroffen werden. Fehlt eine, ist der
+  System-Prompt oder Aufbewahrungsfrist muss von einem Muster getroffen werden, ebenso jedes
+  Helm-Template mit Netzwerkregel, Volume-Anforderung, `OPAA_`-Variable oder `sslmode` und jede
+  Compose-Datei im Wurzelverzeichnis. Fehlt eine, ist der
   Check rot und nennt die Datei; eine neue Datenfluss-Datei kann so nicht unbemerkt hinzukommen.
   PRs von Renovate (Branch `renovate/`, Konto aus `gitAuthor` in `renovate.json5`) prüft der
   Workflow nicht, in einer Merge-Queue läuft er ohne Prüfung durch.

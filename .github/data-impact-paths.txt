@@ -2,9 +2,8 @@
 # Read by .github/scripts/check_data_impact.sh (workflow data-impact.yml): a pull request touching
 # one of them carries the label data-impact or ticks "Keine Wirkung" in its description.
 # One git glob pathspec per line ('**' spans directories, '*' stays within one); '#' starts a
-# comment. Every pattern must match at least one tracked file, and every backend file with an
-# outgoing client, a model call, a system prompt or a retention period must match a pattern; both
-# are checked by test_check_data_impact.py, which names the file to add.
+# comment. Every pattern must match at least one tracked file, and every file found by the content
+# checks in test_check_data_impact.py must match a pattern; the test names the file to add.
 
 # Database schema: new or changed stored data
 backend/src/main/resources/db/migration/**
@@ -48,8 +47,11 @@ backend/src/main/java/**/*Properties.java
 backend/src/main/resources/META-INF/additional-spring-configuration-metadata.json
 deploy/helm/opaa/values.yaml
 deploy/helm/opaa/values.schema.json
-docker-compose.yml
-docker-compose.sandbox.yml
+# Helm templates: preset configuration, database URL with sslmode, network policies, volumes,
+# dashboards and alert rules
+deploy/helm/opaa/templates/**
+# Compose files of every variant, monitoring included: environment presets and services
+docker-compose*.yml
 sandbox/**
 .env*.example
 
@@ -89,8 +91,6 @@ backend/src/main/java/io/opaa/knowledge/MalwareScan*.java
 backend/src/main/java/io/opaa/health/ChatHealthIndicator.java
 backend/src/main/java/io/opaa/health/EmbeddingsHealthIndicator.java
 backend/src/main/java/io/opaa/health/VectorStoreHealthIndicator.java
-deploy/helm/opaa/templates/networkpolicies.yaml
-deploy/helm/opaa/templates/sandbox-networkpolicy.yaml
 backend/src/main/java/io/opaa/security/TargetAddressValidator.java
 backend/src/main/java/io/opaa/security/PinnedAddressResolverProvider.java
 backend/src/main/java/io/opaa/security/ResolutionPins.java
@@ -169,8 +169,4 @@ backend/src/main/java/io/opaa/auth/QuickTourHint.java
 # Operational metrics as evaluation (ADR-0071): series, tags, dashboards and retention
 backend/src/main/java/io/opaa/observability/**/*.java
 backend/src/main/java/**/*Metrics*.java
-deploy/helm/opaa/templates/grafana-dashboards.yaml
-deploy/helm/opaa/templates/prometheusrule.yaml
-deploy/helm/opaa/templates/servicemonitor.yaml
 deploy/monitoring/**
-docker-compose.monitoring.yml
