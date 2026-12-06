@@ -1,5 +1,5 @@
 ---
-stand: 2026-10-24
+stand: 2026-12-06
 gilt-fuer: main
 erzeugung: redaktionell
 rechtsstand: 2026-10-13
@@ -25,7 +25,7 @@ und wie es mit Sicherheitslücken umgeht. Die Bewertung des Risikos liegt bei de
 | Ablage | öffentliches Repository auf GitHub mit Quellcode, Handbuch, Architekturentscheidungen, Issues und Pull Requests | [criew/opaa](https://github.com/criew/opaa) |
 | Wer das Projekt führt | die Maintainer mit Schreibrechten am Repository; nur sie übernehmen Änderungen und legen Releases an | [Mitwirken](../../../CONTRIBUTING.md#wie-ein-pr-nach-main-kommt) |
 | Beiträge | offen für alle; Voraussetzung für eine Übernahme ist die unterzeichnete CLA | [Lizenzen](../../handbuch/betrieb/releases-und-nachweise.md#lizenzen) |
-| Release-Zyklus | geplant sind zwei Funktionsreleases im Jahr, das Juni-Release als LTS; die Regeln gelten ab dem ersten finalen Release, bis dahin gibt es nur Vorab-Releases | [Linien und Supportzeiträume](../../handbuch/betrieb/releases-und-nachweise.md#linien-und-supportzeiträume) |
+| Release-Zyklus | zwei Funktionsreleases im Jahr, das Juni-Release als LTS, je Linie mit festem Supportzeitraum; die Regeln gelten seit dem ersten finalen Release 0.1.0 vom Dezember 2026, das die normale Linie 0.1 eröffnet hat | [Linien und Supportzeiträume](../../handbuch/betrieb/releases-und-nachweise.md#linien-und-supportzeiträume) |
 | Sicherheitsupdates | Patch-Releases für jede unterstützte Linie bis zu ihrem Supportende, ältere Linien über eigene Wartungsbranches; der Schwachstellen-Scan prüft jede Linie | [Sicherheitsupdates](../../handbuch/betrieb/releases-und-nachweise.md#sicherheitsupdates) |
 | Meldestelle für Sicherheitslücken | vertraulich über das Private Vulnerability Reporting von GitHub, einziger Meldeweg; Bearbeitung nach bestem Bemühen | [Meldeweg](../../../SECURITY.md#meldeweg), [Ablauf](../../../SECURITY.md#ablauf) |
 | Rolle nach dem Cyber Resilience Act | ordnet sich nach bestem Wissen als Open-Source-Steward ein, obwohl der CRA dafür eine juristische Person voraussetzt und es keine gibt; nicht rechtlich geprüft; `SECURITY.md` ist die Cybersicherheitsstrategie | [Rollenklärung](../06-informationssicherheit/rollenklaerung-cra.md) |

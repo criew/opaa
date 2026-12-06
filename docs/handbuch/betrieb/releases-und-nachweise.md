@@ -180,7 +180,7 @@ Provenance am Image ab, darunter die genauen Basis-Images, aus denen es gebaut i
   Eine Prüfung durch Dritte gab es bisher nicht; Einzelheiten in `SECURITY.md` im Repository.
 - **Erkennen:** GitHub meldet bekannte Schwachstellen in den Bibliotheken; ein nächtlicher Scan
   prüft die Images von `main` und des jüngsten Patch-Release jeder unterstützten Linie, bis zu
-  deren Supportende, das Texterkennungs-Image eingeschlossen.
+  deren Supportende, die Images für Texterkennung und Sandbox eingeschlossen.
 - **Behandeln:** Jeder Befund wird behoben oder mit Begründung zurückgestellt; wie schnell ein
   Release folgt, steht unter [Sicherheitsupdates](#sicherheitsupdates).
 - **Melden:** Lücken in opaa vertraulich über das Private Vulnerability Reporting von GitHub
