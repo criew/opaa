@@ -5,8 +5,8 @@ outgoing client, a model call, a system prompt or a retention period matches a p
 recheck, the API authorization rules and every file declaring a SecurityFilterChain match a
 pattern, every Helm template with a network policy, a volume claim, an OPAA_ variable or sslmode
 and every Compose file at the repository root match a pattern, and the Renovate exception of
-data-impact.yml names the account of gitAuthor in renovate.json5. For the real PR template: every impact box, the AI classification included, needs
-the label."""
+data-impact.yml names the account of gitAuthor in renovate.json5. For the real PR template: every
+impact box, the AI classification included, needs the label."""
 
 import json
 import os
@@ -36,8 +36,10 @@ RETENTION = re.compile(
 )
 # A security filter chain declared or returned: it decides who may call what and how they sign in.
 FILTER_CHAIN = re.compile(r"\bSecurityFilterChain\s+\w+\s*[(=;]")
-# A Helm template (it reads .Values) and what in it decides data flows, storage or presets.
-HELM_TEMPLATE = re.compile(r"\{\{-?[^}]*\.Values\.")
+# A Helm template (it contains a template action) and what in it decides data flows, storage or
+# presets. Only text files are read.
+HELM_TEMPLATE = re.compile(r"\{\{")
+HELM_SUFFIXES = (".yaml", ".yml", ".tpl", ".txt")
 HELM_DATA = re.compile(
     r"^kind:\s*(NetworkPolicy|PersistentVolumeClaim)\b|\bOPAA_[A-Z0-9_]+|sslmode", re.M
 )
@@ -248,7 +250,8 @@ def test_helm_templates_and_compose_files_are_covered() -> None:
     helm = {
         path
         for path in tracked(":(glob)deploy/**")
-        if HELM_TEMPLATE.search(text := (REPO_ROOT / path).read_text(encoding="utf-8"))
+        if path.endswith(HELM_SUFFIXES)
+        and HELM_TEMPLATE.search(text := (REPO_ROOT / path).read_text(encoding="utf-8"))
         and HELM_DATA.search(text)
     }
     compose = {
@@ -265,8 +268,10 @@ def test_helm_templates_and_compose_files_are_covered() -> None:
         "deploy/helm/opaa/templates/uploads-pvc.yaml",
         "docker-compose.ocr.yml",
     ):
-        assert path in required, path
-    assert "deploy/helm/opaa/templates/backend-service.yaml" not in required
+        assert path in required, f"content selection no longer finds {path}"
+    assert (
+        "deploy/helm/opaa/templates/backend-service.yaml" not in required
+    ), "content selection takes every template, it no longer tells data-relevant ones apart"
     missing = sorted(required - covered)
     assert missing == [], f"add a pattern to {PATHS.name} for: {missing}"
 
