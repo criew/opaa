@@ -272,7 +272,8 @@ class DocumentServiceTest {
     var limited = new DocumentService(new ParserLimitProperties(500, 0, 0, 0, 0, 0, 0, 0, 0, 0));
 
     assertThatThrownBy(() -> limited.parseDocument(file))
-        .isInstanceOf(ParserLimitExceededException.class);
+        .isInstanceOf(ParserLimitExceededException.class)
+        .hasMessage("Extracted text exceeds the configured text character limit of 500");
     assertThat(service.parseDocument(file).getFirst().getText()).contains("Wort Wort");
   }
 

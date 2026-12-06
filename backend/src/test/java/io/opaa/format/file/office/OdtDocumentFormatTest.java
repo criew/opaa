@@ -10,6 +10,7 @@ import io.opaa.format.DocumentFormatSource;
 import io.opaa.format.PassthroughMetadataKeysTestSupport;
 import io.opaa.format.chunk.ChunkMetadataKeys;
 import io.opaa.format.shared.HeadingSectionSplitterFixture;
+import io.opaa.format.shared.ParserLimitExceededException;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -650,8 +651,7 @@ class OdtDocumentFormatTest {
   }
 
   @Test
-  void theTextCharacterBudgetDirectlyThrowsASaxExceptionNamingWhichLimitWasHit()
-      throws IOException {
+  void theTextCharacterBudgetDirectlyThrowsTheSharedTextLimitException() throws IOException {
     // See theByteLimitDirectlyThrowsAnIOExceptionNamingWhichLimitWasHit's own Javadoc.
     Path file = tempDir.resolve("viele-leerzeichen-direkt.odt");
     writeOdt(
@@ -663,9 +663,8 @@ class OdtDocumentFormatTest {
         new OdtDocumentFormat.OdtContentHandler(50_000, 5, 12);
 
     assertThatThrownBy(() -> OdfPackage.parse(file, 10_485_760L, handler))
-        .isInstanceOf(IOException.class)
-        .rootCause()
-        .hasMessageContaining("text character limit");
+        .isInstanceOf(ParserLimitExceededException.class)
+        .hasMessage("ODT document exceeds the configured text character limit of 12");
   }
 
   @Test

@@ -176,8 +176,7 @@ final class PdfReadBudget {
   /** Throws when {@code pageGlyphs} more characters would exceed the budget. */
   private void requireRoomFor(long pageGlyphs) {
     if (pageGlyphs > maxCharacters - usedCharacters) {
-      throw new ParserLimitExceededException(
-          "PDF text exceeds the configured text character limit of " + maxCharacters);
+      throw ParserLimitExceededException.textCharacters("PDF text", maxCharacters);
     }
   }
 

@@ -155,6 +155,20 @@ class PdfDocumentFormatLimitsTest {
   }
 
   @Test
+  void textPastTheLimitThrowsTheSharedTextLimitException() throws IOException {
+    Path file = tempDir.resolve("fanout-direkt.pdf");
+    writeFormFanout(file, 200);
+    var limited =
+        new PdfDocumentFormat(
+            HeadingSectionSplitterFixture.DEFAULT,
+            new ParserLimitProperties(50_000, 0, 0, 0, 0, 0, 0, 0, 0, 0));
+
+    assertThatThrownBy(() -> limited.run(DocumentFormatSource.ofFile(file, "fanout-direkt.pdf")))
+        .isInstanceOf(ParserLimitExceededException.class)
+        .hasMessage("PDF text exceeds the configured text character limit of 50000");
+  }
+
+  @Test
   void textWithinTheLimitIsReadAsBefore() throws IOException {
     Path file = tempDir.resolve("fanout-small.pdf");
     writeFormFanout(file, 3);

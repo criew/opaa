@@ -12,6 +12,17 @@ public final class ParserLimitExceededException extends RuntimeException {
     super(message);
   }
 
+  /**
+   * Throws {@link #textCharacters} when {@code characters}, the text a reader has counted so far
+   * for one document, exceed {@code maxTextCharacters}; {@code subject} names the format.
+   */
+  public static void requireTextCharactersWithin(
+      long characters, long maxTextCharacters, String subject) {
+    if (characters > maxTextCharacters) {
+      throw textCharacters(subject, maxTextCharacters);
+    }
+  }
+
   public static ParserLimitExceededException textCharacters(
       String subject, long maxTextCharacters) {
     return new ParserLimitExceededException(
