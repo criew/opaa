@@ -22,4 +22,4 @@ peerDependencyRules:
 # fixed only in 11. ESLint lints the same files with 11; drop the override once eslint,
 # @eslint/config-array and @typescript-eslint/typescript-estree depend on minimatch 11.
 overrides:
-  minimatch@10: 11.0.5
+  minimatch@10: 11.0.8
