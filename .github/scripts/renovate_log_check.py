@@ -1,11 +1,11 @@
-"""Fails a Renovate run whose JSON log (RENOVATE_LOG_FILE) shows branches it could not write.
+"""Fails a Renovate run whose JSON log (LOG_FILE) shows branches it could not write.
 
 Renovate logs a branch it cannot push or update as a WARN record and still exits 0. This script
 reads the log file of one run, one JSON record per line, and exits 1 if
 
   - a record says "Error updating branch" (also ": update failure") or "Error ensuring PR",
   - a record has level error or fatal (bunyan level >= 50),
-  - no "Repository finished" record exists or its result is not "done",
+  - no "Repository finished" record exists or its result is not a success (SUCCESS_RESULTS),
   - the file is missing, empty or holds a line that is no JSON object.
 
 Each finding becomes a GitHub error annotation with branch and the first line of the error. URL
@@ -23,6 +23,12 @@ ERROR_LEVEL = 50
 BRANCH_FAILURES = ("Error updating branch", "Error ensuring PR")
 URL_CREDENTIALS = re.compile(r"(?i)\b([a-z][a-z0-9+.-]*://)[^/\s@]+@")
 MAX_DETAIL = 300
+# Repository results of lib/workers/repository/result.ts that mean the run did its work: "done",
+# and "automerged" when Renovate merged a branch itself a second time in one run (npm with
+# platformAutomerge: false). "onboarding" and the RepositoryErrors ("disabled", "empty",
+# "no-package-files", ...) stay failures: this repository has its config on main and package
+# files, so each of them means Renovate skipped the updates.
+SUCCESS_RESULTS = ("done", "automerged")
 
 
 def redact(text: str) -> str:
@@ -64,7 +70,7 @@ def findings(records: list[dict]) -> list[str]:
     if not finished:
         found.append("Renovate hat kein Repository abgeschlossen (kein 'Repository finished').")
     for record in finished:
-        if record.get("result") != "done":
+        if record.get("result") not in SUCCESS_RESULTS:
             found.append(
                 f"Repository {record.get('repository', '?')} endete mit result={record.get('result')!r}."
             )
@@ -92,7 +98,7 @@ def main(argv: list[str]) -> int:
         return 2
     path = Path(argv[1])
     if not path.is_file():
-        print(f"::error::Renovate-Log {annotation(str(path))} fehlt; RENOVATE_LOG_FILE wurde nicht geschrieben.")
+        print(f"::error::Renovate-Log {annotation(str(path))} fehlt; LOG_FILE wurde nicht geschrieben.")
         return 1
     try:
         records = read_records(path)

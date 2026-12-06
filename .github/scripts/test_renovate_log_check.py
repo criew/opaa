@@ -87,6 +87,19 @@ def test_a_run_without_finished_repository_fails(tmp_path: Path) -> None:
     assert run_check(tmp_path, BRANCH_CREATED).returncode == 1
 
 
+def test_a_repository_that_automerged_a_second_time_passes(tmp_path: Path) -> None:
+    # After one branch automerge Renovate restarts the repository once; a second one in the
+    # restarted job ends the run with result "automerged" (npm merges Renovate-side here).
+    finished = dict(FINISHED, result="automerged")
+
+    assert run_check(tmp_path, BRANCH_CREATED, finished).returncode == 0
+
+
+def test_onboarding_and_disabled_results_fail(tmp_path: Path) -> None:
+    for result in ("onboarding", "disabled", "disabled-by-config", "empty", "no-package-files"):
+        assert run_check(tmp_path, dict(FINISHED, result=result)).returncode == 1, result
+
+
 def test_a_repository_that_did_not_finish_with_done_fails(tmp_path: Path) -> None:
     finished = dict(FINISHED, result="authentication-error")
 

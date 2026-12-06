@@ -616,10 +616,13 @@ kann, nur als `WARN` und endet trotzdem mit Exit-Code 0. Deshalb schreibt der La
 zusätzlich als JSON-Zeilen (`LOG_FILE`, ab Level `info`), und der Schritt „Renovate-Log
 auswerten“ (`.github/scripts/renovate_log_check.py`) macht den Workflow rot, wenn ein Eintrag
 `Error updating branch` oder `Error ensuring PR` lautet, ein Eintrag Level `error`/`fatal` hat
-oder `Repository finished` fehlt bzw. nicht `result: done` meldet. Nachsehen: in der
-Zusammenfassung des Laufs (Annotationen mit Branch und erster Fehlerzeile, Zugangsdaten in URLs
-als `***`), im Detail im Schritt „Run Renovate“ und im Abschnitt „Errored“ der
-Abhängigkeits-Übersicht.
+oder `Repository finished` fehlt bzw. kein Erfolgsergebnis meldet. Als Erfolg gelten nur `done`
+und `automerged` (Renovate hat im Lauf ein zweites Mal selbst gemergt, Normalfall bei den
+npm-Branches mit `platformAutomerge: false`). `onboarding`, `disabled`, `empty` und die übrigen
+Ergebnisse bleiben rot: Mit Konfiguration auf `main` heißt jedes davon, dass keine Updates liefen.
+Nachsehen: in der Zusammenfassung des Laufs (Annotationen mit Branch und erster Fehlerzeile,
+Zugangsdaten in URLs als `***`), im Detail im Schritt „Run Renovate“ und im Abschnitt „Errored“
+der Abhängigkeits-Übersicht.
 
 **Token für den Git-Push.** Renovate pusht über eine Remote-URL mit dem Token darin. Zusätzlich
 legt der Workflow eine schreibgeschützte `~/.gitconfig` in den Container, deren
@@ -833,8 +836,9 @@ docker run --rm -v "$(pwd)":/usr/src/app -w /usr/src/app \
   und im Ubuntu-Paket `git 1:2.43.0-1ubuntu7.4`, nicht aber im Git aus dem `git-core`-PPA, das das
   Renovate-Image mitbringt. Betroffen sind Images mit PPA-Git unter 2.56.1 und dem neuen libcurl,
   hier `44.161.2` bis zum Wechsel auf `44.257.9` (Git 2.56.1). Der Credential-Helper des Workflows
-  fängt den Fall unabhängig vom Image ab; scheitert ein Push trotzdem, wird der Lauf rot. Beim [manuellen Lauf](#manueller-lauf-erzeugt-branches-und-prs)
-  ein Image mit Git ab 2.56.1 verwenden (ab `44.257.9`).
+  fängt den Fall unabhängig vom Image ab; scheitert ein Push trotzdem, wird der Lauf rot. Beim
+  [manuellen Lauf](#manueller-lauf-erzeugt-branches-und-prs) ein Image mit Git ab 2.56.1
+  verwenden (ab `44.257.9`).
 - **Gradle-Updates fehlen im Log:** Der `gradle`-Manager braucht die
   `libs.versions.toml`-Einträge in Standardform (`[versions]`/`[libraries]`-Referenzen) —
   direkt in `build.gradle.kts` eingetragene Versionen sind ohnehin verboten (AGENTS.md). Ein
