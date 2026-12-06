@@ -39,10 +39,6 @@ java {
     }
 }
 
-repositories {
-    mavenCentral()
-}
-
 sourceSets {
     // Retrieval-quality evaluation harness. Deliberately its own source set, not part of `test`: it
     // needs Docker (pgvector + Ollama Testcontainers), pulls a ~275 MB embedding model and indexes

@@ -1,9 +1,22 @@
-// Central is asked first for every plugin marker and plugin dependency; the Plugin Portal only
-// serves what Central does not host, so an outage of the Portal's Central proxy cannot break the build.
+// Plugins, the buildscript classpath and dependencies come from Google's byte-identical Maven
+// Central mirror first: Central answers CI runners with 403 at times, and Gradle neither retries a
+// 403 nor falls through to the next repository. Only a 404 moves on, to Central for releases the
+// mirror lacks, then to the Plugin Portal for plugins Central does not host. Checksums are pinned
+// in gradle/verification-metadata.xml whichever repository serves a file.
 pluginManagement {
     repositories {
+        maven("https://maven-central.storage-download.googleapis.com/maven2/")
         mavenCentral()
         gradlePluginPortal()
+    }
+}
+
+// The only project repositories, in the order above without the Portal.
+dependencyResolutionManagement {
+    repositoriesMode = RepositoriesMode.FAIL_ON_PROJECT_REPOS
+    repositories {
+        maven("https://maven-central.storage-download.googleapis.com/maven2/")
+        mavenCentral()
     }
 }
 
