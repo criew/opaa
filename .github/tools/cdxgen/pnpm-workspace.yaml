@@ -8,5 +8,5 @@
 # components with glob 14 and minimatch 11; drop both overrides once cdxgen depends on glob 14.
 overrides:
   body-parser: 2.4.0
-  glob@13: 14.0.4
+  glob@13: 14.0.6
   minimatch@10: 11.0.5
