@@ -4636,7 +4636,7 @@ Provenance am Image ab, darunter die genauen Basis-Images, aus denen es gebaut i
   Eine Prüfung durch Dritte gab es bisher nicht; Einzelheiten in <code>SECURITY.md</code> im Repository.</li>
 <li><strong>Erkennen:</strong> GitHub meldet bekannte Schwachstellen in den Bibliotheken; ein nächtlicher Scan
   prüft die Images von <code>main</code> und des jüngsten Patch-Release jeder unterstützten Linie, bis zu
-  deren Supportende, das Texterkennungs-Image eingeschlossen.</li>
+  deren Supportende, die Images für Texterkennung und Sandbox eingeschlossen.</li>
 <li><strong>Behandeln:</strong> Jeder Befund wird behoben oder mit Begründung zurückgestellt; wie schnell ein
   Release folgt, steht unter <a href="#sicherheitsupdates">Sicherheitsupdates</a>.</li>
 <li><strong>Melden:</strong> Lücken in opaa vertraulich über das Private Vulnerability Reporting von GitHub
@@ -4650,8 +4650,8 @@ Provenance am Image ab, darunter die genauen Basis-Images, aus denen es gebaut i
   Fassung anbieten.</li>
 <li><strong>Abhängigkeiten:</strong> Die CI lässt nur Lizenzen zu, die mit der GPLv3 verträglich sind, sonst eine
   begründete Ausnahme. Die Lizenzübersicht liegt im Update-Paket unter <code>lizenzen/</code>. Für das
-  Texterkennungs-Image gilt dieselbe Prüfung für seine Python-Pakete und die eingebauten Modelle;
-  seine Übersicht hängt am GitHub-Release.</li>
+  Texterkennungs-Image gilt dieselbe Prüfung für seine Python-Pakete und die eingebauten Modelle,
+  für das Sandbox-Image für seine Python-Pakete; beide Übersichten hängen am GitHub-Release.</li>
 <li><strong>Beiträge:</strong> Wer Änderungen ins Projekt einbringen will, unterzeichnet einmalig das Contributor
   License Agreement (CLA). Ohne CLA pflegt die Behörde eine eigene Abweichung bei jedem Update
   selbst.</li>
