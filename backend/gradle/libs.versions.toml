@@ -64,7 +64,7 @@ pgvector = "0.1.6"
 # interceptor into them. Already on the classpath transitively via spring-ai-openai; declared
 # explicitly because io.opaa now calls okhttp3 directly. Must stay on the version spring-ai-openai
 # resolves to (`./gradlew dependencyInsight --dependency okhttp`), not a newer major line.
-okhttp = "4.12.0"
+okhttp = "4.12.1"
 # XLSX reader for io.opaa.format.file.tabular.TabularDocumentFormat (the format chapter of the Handbuch). Already on the classpath transitively via
 # spring-ai-tika-document-reader's tika-parsers-standard-package; declared explicitly because this
 # module now reads workbooks directly through org.apache.poi.ss.usermodel instead of only through
