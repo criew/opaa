@@ -164,7 +164,7 @@ jobs:
       # actions/cache-Musters, das bei exaktem Key-Treffer nie neu
       # speicherte. Configuration-Cache-Daten werden bewusst nicht
       # persistiert (braeuchte cache-encryption-key + build-root-directory).
-      - uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6 # v6.4.0
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
 
       # Named Docker volume that RetrievalEvaluationHarnessTest bind-mounts into the Ollama
       # container (see its OLLAMA_MODEL_VOLUME javadoc). On a developer machine this volume
@@ -567,7 +567,7 @@ jobs:
           distribution: temurin
           java-version: '25.0.4+101.0.LTS'
 
-      - uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6 # v6.4.0
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
 
       # Derselbe Cache-Schlüssel wie im Job `evaluate` — dort steht auch die vollständige
       # Begründung des restore/save-Musters. Dieser Pfad zieht dieselben zwei Modelle.
