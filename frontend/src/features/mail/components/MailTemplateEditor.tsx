@@ -12,7 +12,7 @@ import { useMailStore } from '../stores/mailStore'
 import { confirmAction } from '@/shared/stores/confirmStore'
 import { notify } from '@/shared/stores/notificationStore'
 import { useMailTemplatePreview } from '../hooks/useMailTemplatePreview'
-import { fontSize, radius, formWidth } from '@/shared/theme/tokens'
+import { fontFamily, fontSize, radius, formWidth } from '@/shared/theme/tokens'
 import PageSection from '@/shared/ui/PageSection'
 import MetaBadge from '@/shared/ui/MetaBadge'
 import SectionHead from '@/shared/ui/SectionHead'
@@ -150,7 +150,7 @@ export default function MailTemplateEditor({ template }: MailTemplateEditorProps
         <MetaBadge>{template.source === 'DATABASE' ? 'angepasst' : 'Standard'}</MetaBadge>
         <Typography
           component="code"
-          sx={{ fontFamily: 'monospace', fontSize: fontSize.meta, color: 'text.secondary' }}
+          sx={{ fontFamily: fontFamily.mono, fontSize: fontSize.meta, color: 'text.secondary' }}
         >
           {template.key}
         </Typography>
@@ -210,7 +210,7 @@ export default function MailTemplateEditor({ template }: MailTemplateEditorProps
                     variant="outlined"
                     onClick={() => insertPlaceholder(name)}
                     aria-label={`Platzhalter ${name} einfügen`}
-                    sx={{ fontFamily: 'monospace' }}
+                    sx={{ fontFamily: fontFamily.mono }}
                   />
                 </Tooltip>
               ))}
@@ -313,7 +313,7 @@ function ComparisonColumn({
       <Typography
         component="pre"
         sx={{
-          fontFamily: 'monospace',
+          fontFamily: fontFamily.mono,
           fontSize: fontSize.meta,
           whiteSpace: 'pre-wrap',
           wordBreak: 'break-word',

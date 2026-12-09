@@ -10,7 +10,7 @@ import { confirmAction } from '@/shared/stores/confirmStore'
 import { useAuthStore } from '@/shared/session/authStore'
 import { useGroupStore } from '../stores/groupStore'
 import StewardAppointRow from './StewardAppointRow'
-import { fontSize } from '@/shared/theme/tokens'
+import { fontFamily, fontSize } from '@/shared/theme/tokens'
 import { errorMessage } from '@/shared/utils/errorMessage'
 
 interface GroupStewardsSectionProps {
@@ -102,7 +102,7 @@ export default function GroupStewardsSection({
           >
             <Typography
               variant="body2"
-              sx={steward.displayName ? undefined : { fontFamily: 'monospace' }}
+              sx={steward.displayName ? undefined : { fontFamily: fontFamily.mono }}
             >
               {steward.displayName ?? steward.userId}
               {steward.userId === currentUserId ? ' (Sie)' : ''}

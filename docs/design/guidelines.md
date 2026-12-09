@@ -239,18 +239,23 @@ dort ist `fg-3` als Text ausgeschlossen, nicht nachgewiesen. Details regelt die 
 
 ### 3.1 Schriftentscheidung
 
-| Rolle                            | Schrift            | Lizenz                                                      |
-| -------------------------------- | ------------------ | ----------------------------------------------------------- |
-| Fließtext & Überschriften        | **Quicksand**      | SIL Open Font License — im Repo via `@fontsource/quicksand` |
-| Rückfall im Stapel               | Inter              | SIL Open Font License                                       |
-| Mono (Aktenzeichen, Werte, Code) | **JetBrains Mono** | SIL Open Font License                                       |
+| Rolle                            | Schrift            | Lizenz                                                   |
+| -------------------------------- | ------------------ | -------------------------------------------------------- |
+| Fließtext & Überschriften        | **Barlow**         | SIL Open Font License — im Repo via `@fontsource/barlow` |
+| Mono (Aktenzeichen, Werte, Code) | **JetBrains Mono** | SIL Open Font License                                    |
 
-Das Zielbild verwendet „Sklow", eine Firmenschrift ohne freie Lizenz. **Sie wird nicht
-ins Repository aufgenommen.** Quicksand (#658) ist ihre freie Entsprechung — rund-geometrisch,
-einstöckiges g, monolineare Strichführung — und damit Standard der offenen Codebasis; Inter
-bleibt als Rückfall im Stapel. Eine Firmenschrift kann ein Betreiber
-später über die Branding-Konfiguration nachladen; die Schriftstapel enden deshalb immer in
-`system-ui, sans-serif`.
+Barlow ist die Produktschrift nach dem Style Guide des Markenkonzepts: leicht gerundete
+Groteske mit ruhiger Laufweite, gut lesbar auch in 11–12 px. Sie gilt in der Anwendung, im
+Handbuch und auf der Homepage, jeweils aus eigenen Dateien ausgeliefert (kein Abruf bei
+Fremdservern, Air-Gap-tauglich); der OFL-Text liegt neben jeder Schriftdatei außerhalb von
+npm-Paketen. Die Anwendung lädt die Schnitte 400, 500, 600, 700 und 400 kursiv.
+
+**Kennungen stehen in Mono.** Barlow unterscheidet I, l und 1 kaum. Aktenzeichen, IDs,
+Kontokennungen ohne Anzeigenamen, Schlüssel, Prüfsummen, Platzhalter und Code setzen deshalb
+`fontFamily.mono` (JetBrains Mono, Nullstrich), nie Barlow und nie das generische `monospace`.
+
+Eine Firmenschrift kann ein Betreiber später über die Branding-Konfiguration nachladen; die
+Schriftstapel enden deshalb immer in `system-ui, sans-serif`.
 
 ### 3.2 Skala
 
@@ -280,8 +285,7 @@ steht ungekürzt und trennt lange Wörter (`hyphens: auto`), reserviert aber kei
 
 - **Gewichte:** 400 (Regular, Fließtext) · 500 (Medium, Betonung, Schaltflächen,
   Tabellenköpfe) · 600 (SemiBold, Überschriften in Arbeitsflächen) · 700 (Bold, Seitentitel,
-  Markenblock). Keine Gewichte über 700. Das Sklow-Zwischengewicht 450 wird mit Inter 500
-  wiedergegeben.
+  Markenblock). Keine Gewichte über 700.
 - **Zeilenhöhen:** 1.1 (Überschriften ab 2xl) · 1.25 (Überschriften bis xl, mehrzeilige
   UI-Texte) · 1.5 (Fließtext) · 1.7 (lange Lesetexte, z. B. Chat-Antworten).
 - **Laufweiten:** −0.02em (Überschriften ab xl) · −0.005em (Fließtext) · +0.08em

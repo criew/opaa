@@ -4,7 +4,7 @@ import Typography from '@mui/material/Typography'
 import Button from '@mui/material/Button'
 import Collapse from '@mui/material/Collapse'
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutlineOutlined'
-import { fontSize, iconSize } from '@/shared/theme/tokens'
+import { fontFamily, fontSize, iconSize } from '@/shared/theme/tokens'
 
 interface Props {
   children: ReactNode
@@ -90,7 +90,7 @@ export default class ErrorBoundary extends Component<Props, State> {
                   sx={{
                     whiteSpace: 'pre-wrap',
                     wordBreak: 'break-word',
-                    fontFamily: 'monospace',
+                    fontFamily: fontFamily.mono,
                     fontSize: fontSize.meta,
                     color: 'text.secondary',
                     m: 0,
