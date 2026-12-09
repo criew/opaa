@@ -14,6 +14,6 @@ Quelle der Wahrheit für das opaa-UI-Design sind die **Design-Guidelines**. Die 
 ## Designsystem in Kürze
 
 - **Farben:** aus dem Markenkonzept: Dunkelblau `#242855`, Mittelblau `#0055A4` als Aktionsfarbe, Hellblau `#009DDB` als Akzent, dazu Weiß; helles und dunkles Schema (auf Dunkelblau) gleichrangig
-- **Schrift:** Quicksand mit Inter als Rückfall (Sklow ist Firmenschrift ohne freie Lizenz und bleibt außerhalb des Repos)
+- **Schrift:** Barlow für die Oberfläche, JetBrains Mono für Kennungen, Werte und Code (beide OFL, lokal ausgeliefert)
 - **Flächen:** flach, 1-px-Rahmen statt Schatten, 10-px-Standardradius
 - **Branding:** Produktname, Logo und Akzentfarbe sind Betreiber-Konfiguration, nicht Code

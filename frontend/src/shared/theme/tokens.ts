@@ -277,12 +277,12 @@ export const railRoles: SchemeRoles = {
 }
 
 /**
- * Font stacks (guidelines 3.1): Quicksand (relative of the Sklow brand face) with Inter as
- * fallback, JetBrains Mono; all ship with the repo (SIL OFL). The stacks end in system fonts so
- * a brand font can be prepended later.
+ * Font stacks (guidelines 3.1): Barlow as product face, JetBrains Mono for identifiers, file
+ * numbers, values and code (Barlow barely tells I, l and 1 apart). Both ship with the repo
+ * (SIL OFL); the stacks end in system fonts.
  */
 export const fontFamily = {
-  sans: "'Quicksand', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, system-ui, sans-serif",
+  sans: "'Barlow', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, system-ui, sans-serif",
   mono: "'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace",
 } as const
 
@@ -326,7 +326,7 @@ export const controlHeight = {
   compact: 32,
 } as const
 
-/** Inter weights (guidelines 3.3). Nothing above 700. */
+/** Barlow weights (guidelines 3.3). Nothing above 700. */
 export const fontWeight = {
   regular: 400,
   medium: 500,

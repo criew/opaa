@@ -45,7 +45,7 @@ import {
   groupMemberCountLabel,
   permissionSubjectTypeLabel,
 } from './assetLabels'
-import { fieldWidth, fontSize } from '@/shared/theme/tokens'
+import { fieldWidth, fontFamily, fontSize } from '@/shared/theme/tokens'
 import { formatDate } from '@/shared/utils/formatDate'
 import EmptyState from '@/shared/ui/states/EmptyState'
 import LoadError from '@/shared/ui/states/LoadError'
@@ -493,7 +493,13 @@ export default function AssetGrantsSection({ assetType, assetId }: AssetGrantsSe
                   <Typography
                     noWrap
                     title={subjectName}
-                    sx={{ fontSize: fontSize.text, fontWeight: 600 }}
+                    sx={{
+                      fontSize: fontSize.text,
+                      fontWeight: 600,
+                      ...(!grant.protectedGroup && !grant.subjectDisplayName && grant.subjectId
+                        ? { fontFamily: fontFamily.mono }
+                        : {}),
+                    }}
                   >
                     {subjectName}
                   </Typography>
