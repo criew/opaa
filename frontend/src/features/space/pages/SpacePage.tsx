@@ -24,6 +24,7 @@ import { SuccessionStateNote } from '@/features/succession'
 import SpaceKnowledgeNotice from '../components/SpaceKnowledgeNotice'
 import { spaceKnowledgeGap } from '../components/spaceKnowledge'
 import LoadingState from '@/shared/ui/states/LoadingState'
+import { fontFamily } from '@/shared/theme/tokens'
 
 // The owner is not always ADMIN, and a system admin may have no membership (userRole null);
 // both still manage the space, as in SpaceService#requireMemberListViewer.
@@ -210,7 +211,7 @@ export default function SpacePage({ renderChats }: SpacePageProps) {
                             ? { fontStyle: 'italic' }
                             : member.displayName
                               ? undefined
-                              : { fontFamily: 'monospace' }
+                              : { fontFamily: fontFamily.mono }
                         }
                       >
                         {member.protectedGroup

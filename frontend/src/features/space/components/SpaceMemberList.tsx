@@ -21,7 +21,7 @@ import { TextAction } from '@/shared/ui/DetailSection'
 import MetaBadge from '@/shared/ui/MetaBadge'
 import RowMenu from '@/shared/ui/RowMenu'
 import { memberLabelOf } from './memberLabel'
-import { fieldWidth, fontSize, iconSize } from '@/shared/theme/tokens'
+import { fontFamily, fieldWidth, fontSize, iconSize } from '@/shared/theme/tokens'
 
 const editableRoles: SpaceRole[] = ['MEMBER', 'CURATOR', 'ADMIN']
 
@@ -187,7 +187,7 @@ export default function SpaceMemberList({
                     data-testid="space-member-name"
                     sx={{
                       fontSize: fontSize.text,
-                      ...(namelessRow ? { fontFamily: 'monospace' } : {}),
+                      ...(namelessRow ? { fontFamily: fontFamily.mono } : {}),
                       ...(member.protectedGroup ? { fontStyle: 'italic' } : {}),
                     }}
                   >

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import Box from '@mui/material/Box'
-import { fontSize } from '../theme/tokens'
+import { fontFamily, fontSize } from '../theme/tokens'
 
 export interface KeyValueEntry {
   /** The label on the left; stays secondary, the value carries the weight. */
@@ -49,7 +49,9 @@ export default function KeyValueList({ entries, valueFont = 'text', sx }: KeyVal
             sx={{
               m: 0,
               overflowWrap: 'anywhere',
-              ...(valueFont === 'mono' ? { fontFamily: 'monospace', fontSize: fontSize.meta } : {}),
+              ...(valueFont === 'mono'
+                ? { fontFamily: fontFamily.mono, fontSize: fontSize.meta }
+                : {}),
             }}
           >
             {entry.value}

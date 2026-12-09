@@ -34,7 +34,7 @@ import { useMyCapabilities } from '@/shared/session/useMyCapabilities'
 import EmptyState from '@/shared/ui/states/EmptyState'
 import LoadError from '@/shared/ui/states/LoadError'
 import LoadingState from '@/shared/ui/states/LoadingState'
-import { fontSize, readingWidth } from '@/shared/theme/tokens'
+import { fontFamily, fontSize, readingWidth } from '@/shared/theme/tokens'
 import { errorMessage } from '@/shared/utils/errorMessage'
 
 function StewardedGroupCard({ group }: { group: GroupListResponse }) {
@@ -256,7 +256,7 @@ function StewardedGroupCard({ group }: { group: GroupListResponse }) {
             >
               <Typography
                 variant="body2"
-                sx={member.displayName ? undefined : { fontFamily: 'monospace' }}
+                sx={member.displayName ? undefined : { fontFamily: fontFamily.mono }}
               >
                 {member.displayName ?? member.userId}
               </Typography>

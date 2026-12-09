@@ -323,7 +323,7 @@ function makeComponents(
             py: 0.25,
             borderRadius: 0.5,
             fontSize: 'inherit',
-            fontFamily: 'monospace',
+            fontFamily: fontFamily.mono,
           }}
         >
           {children}
