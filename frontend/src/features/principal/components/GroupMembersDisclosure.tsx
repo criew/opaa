@@ -3,7 +3,7 @@ import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import type { GroupMemberDisclosureResponse } from '@/shared/api/types'
 import { TextAction } from '@/shared/ui/DetailSection'
-import { fontSize } from '@/shared/theme/tokens'
+import { fontFamily, fontSize } from '@/shared/theme/tokens'
 import LoadError from '@/shared/ui/states/LoadError'
 import LoadingState from '@/shared/ui/states/LoadingState'
 import { errorMessage } from '@/shared/utils/errorMessage'
@@ -109,7 +109,14 @@ export default function GroupMembersDisclosure({
             </Typography>
             <Stack component="ul" spacing={0.25} sx={{ m: 0, pl: 2.5 }}>
               {disclosure.members.map((member) => (
-                <Typography component="li" key={member.userId} sx={{ fontSize: fontSize.text }}>
+                <Typography
+                  component="li"
+                  key={member.userId}
+                  sx={{
+                    fontSize: fontSize.text,
+                    ...(member.displayName ? {} : { fontFamily: fontFamily.mono }),
+                  }}
+                >
                   {member.displayName ?? member.userId}
                 </Typography>
               ))}
