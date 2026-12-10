@@ -124,7 +124,7 @@ jmustache = "1.16"
 # In-JVM SMTP server for the mail integration tests. Started inside the test JVM rather
 # than as a container, so a send is proved end to end - STARTTLS negotiation, AUTH, the MIME parts
 # - without Docker being required for that particular test. Not managed by the Spring Boot BOM.
-greenmail = "2.1.16"
+greenmail = "2.1.17"
 # Bytecode-level architecture rules for the logical modules and the package layering of the backend
 # (io.opaa.architecture.ModularArchitectureTest). Test-only; not managed by the Spring Boot BOM.
 archunit = "1.5.1"
