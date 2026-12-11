@@ -46,7 +46,7 @@ jobs:
 
       # help resolves every resolvable configuration of both projects; plugins come through the
       # pluginManagement repositories of settings.gradle.kts (Central mirror, Central, then the
-      # Portal) as in every other job.
+      # Portal; Portal-only plugins from the Portal alone) as in every other job.
       # spotlessCheck and cyclonedxBom resolve further artifacts only while executing
       # (the formatter, POMs read for license data), bootJar and javadoc cover the image build and
       # the CI step; hence --rerun-tasks without build cache.
