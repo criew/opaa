@@ -173,8 +173,8 @@ importers:
   .:
     dependencies:
       '@cyclonedx/cdxgen':
-        specifier: 12.9.0
-        version: 12.9.0
+        specifier: 12.9.3
+        version: 12.9.3
 
 packages:
 
@@ -341,8 +341,8 @@ packages:
     engines: {node: '>=20.0.0'}
     hasBin: true
 
-  '@cyclonedx/cdxgen@12.9.0':
-    resolution: {integrity: sha512-+LWBiyTgdSWdprdsA7xpNEhD9NV/Wo3TvqaVYQHjP3kEeNEZTV+08U8CYh+P2+2CHycwKFWHhtSREN+p/r6Sgw==}
+  '@cyclonedx/cdxgen@12.9.3':
+    resolution: {integrity: sha512-kKJ0EnP4kdGjRXfX105jmkTYVidwdIomUPyNtKkLpyqfDruU56/iKzG+Mn203jwjkrCrg0KsVEgvdzrQouSNwg==}
     engines: {node: ^20 || ^22 || ^24 || ^25 || ^26, pnpm: '>=10'}
     hasBin: true
 
@@ -1114,7 +1114,7 @@ snapshots:
       '@cdxgen/safer-exec-linux-arm64': 0.15.0
     optional: true
 
-  '@cyclonedx/cdxgen@12.9.0':
+  '@cyclonedx/cdxgen@12.9.3':
     dependencies:
       '@babel/parser': 7.29.9
       '@babel/traverse': 7.29.8
