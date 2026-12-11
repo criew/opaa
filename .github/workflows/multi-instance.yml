@@ -154,7 +154,7 @@ jobs:
         if: matrix.platform == 'kind'
         with:
           # renovate: datasource=github-releases depName=helm/helm
-          version: v4.3.1
+          version: v4.3.3
 
       - name: Szenarien auf kind
         if: matrix.platform == 'kind'
