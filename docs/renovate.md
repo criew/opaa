@@ -170,7 +170,9 @@ automatisch.
 **Reihenfolge der Repositories.** Der Build löst Plugins, den Buildscript-Classpath und alle
 Abhängigkeiten zuerst über Googles Spiegel von Maven Central auf
 (`https://maven-central.storage-download.googleapis.com/maven2/`), danach über Central selbst und
-nur für Plugins zuletzt über das Plugin Portal. `backend/settings.gradle.kts` legt das an einer
+nur für Plugins zuletzt über das Plugin Portal. Die Plugins, die nur das Portal führt (CycloneDX,
+OpenAPI Generator, je Marker und Plugin-Modul), kommen ausschließlich aus dem Portal
+(`exclusiveContent`); Spiegel und Central werden für sie gar nicht gefragt. `backend/settings.gradle.kts` legt das an einer
 Stelle fest: `pluginManagement` für Plugins und Buildscript-Classpath,
 `dependencyResolutionManagement` für die Abhängigkeiten von `backend` und `opaa-api`; eigene
 `repositories { }` in einem Projekt lehnt der Build ab (`FAIL_ON_PROJECT_REPOS`). Ein hauseigener
@@ -189,10 +191,11 @@ Central nicht führt. Der Spiegel liefert dieselben Bytes wie Central; die Prüf
 Prüfsummen, die Renovate mit `--write-verification-metadata` oder der Workflow
 „Gradle-Verifikationsdatei erzeugen“ schreibt, stammen damit aus Googles Spiegel; ihm wird als
 bytegleiche Kopie von Central vertraut. Bestehende Einträge schützt weiterhin
-`check_gradle_verification_metadata.py` (siehe unten). Eine 403 von Central kann den Build
-weiterhin brechen, aber nur noch für die wenigen Dateien, die der Spiegel nicht hat: frische
-Releases und die Plugins, die nur das Portal führt (CycloneDX, OpenAPI Generator), weil Central
-vor dem Portal gefragt wird. Hat der Spiegel von einem frischen Release schon die Metadaten,
+`check_gradle_verification_metadata.py` (siehe unten). Eine 403 oder ein erschöpftes 429 von
+Central kann den Build weiterhin brechen, aber nur noch für frische Releases, die der Spiegel noch
+nicht hat. Kommt ein Plugin hinzu, das nur das Portal führt, gehört es in die Liste unter
+`exclusiveContent`; sonst fragt der Build für es erst Spiegel und Central, und eine 429 von
+Central bricht ihn (so geschehen am 10.12.2026 mit sieben 429 für das CycloneDX-Plugin). Hat der Spiegel von einem frischen Release schon die Metadaten,
 aber noch nicht das JAR, scheitert der Build mit „Could not find“, statt zu Central
 weiterzugehen; durch die dreitägige Wartefrist von Renovate ist das unwahrscheinlich.
 
@@ -214,8 +217,7 @@ die Zeilen „Failed to get resource“ (Fehlerstatus) und „Resource missing�
 nennen nur Zeilen mit der URL der Abhängigkeit, an der der spätere Build scheitert, bei dem Repository,
 das sie führt; fehlt eine solche Zeile, kam für sie keine HTTP-Antwort an (Verbindung, TLS oder
 Zeitüberschreitung). Normal und in jedem Build zu sehen sind 404 für das `.jar` eines
-Plugin-Markers (Marker sind reine POMs), für nicht veröffentlichte `.module`-Dateien und von
-Spiegel und Central für Plugins, die nur das Portal führt (CycloneDX, OpenAPI Generator).
+Plugin-Markers (Marker sind reine POMs) und für nicht veröffentlichte `.module`-Dateien.
 
 **Abhängigkeiten.** `backend/gradle/verification-metadata.xml` hält für jede Datei, die der Build
 auflöst (Bibliotheken, Plugins samt Markern, POM- und Module-Dateien), die SHA-256-Prüfsumme.
@@ -228,7 +230,8 @@ mit). Ausgenommen sind nur Quellen- und Javadoc-JARs, die allein die IDE lädt
   liefert Plugin-Marker und einzelne POM- und Module-Dateien aber in eigener Fassung mit anderer
   Prüfsumme. `backend/settings.gradle.kts` fragt im `pluginManagement` zuerst den Central-Spiegel
   und `mavenCentral()`, danach `gradlePluginPortal()`: CI, Docker-Build und Renovate bekommen
-  damit die Central-Fassung (der Spiegel zählt als Central), das Portal nur, was Central nicht hat.
+  damit die Central-Fassung (der Spiegel zählt als Central), das Portal nur, was Central nicht hat,
+  und die per `exclusiveContent` dem Portal zugewiesenen Plugins.
   Für jede Datei, die das Portal selbst ausliefert, stehen trotzdem beide Prüfsummen in der Datei,
   die zweite als `also-trust`. Das ergänzt `.github/scripts/gradle_verification_variants.py`; es
   vergleicht direkt Portal und Central, nie einen Spiegel.
