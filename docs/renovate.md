@@ -172,32 +172,32 @@ Abhängigkeiten zuerst über Googles Spiegel von Maven Central auf
 (`https://maven-central.storage-download.googleapis.com/maven2/`), danach über Central selbst und
 nur für Plugins zuletzt über das Plugin Portal. Die Plugins, die nur das Portal führt (CycloneDX,
 OpenAPI Generator, je Marker und Plugin-Modul), kommen ausschließlich aus dem Portal
-(`exclusiveContent`); Spiegel und Central werden für sie gar nicht gefragt. `backend/settings.gradle.kts` legt das an einer
-Stelle fest: `pluginManagement` für Plugins und Buildscript-Classpath,
-`dependencyResolutionManagement` für die Abhängigkeiten von `backend` und `opaa-api`; eigene
-`repositories { }` in einem Projekt lehnt der Build ab (`FAIL_ON_PROJECT_REPOS`). Ein hauseigener
-Spiegel (Artifactory, Nexus) gehört deshalb ebenfalls auf die Ebene der Settings, etwa per
-Init-Skript mit `settingsEvaluated { }`, das in `pluginManagement.repositories` und
+(`exclusiveContent`); Spiegel und Central werden für sie gar nicht gefragt.
+`backend/settings.gradle.kts` legt das an einer Stelle fest: `pluginManagement` für Plugins und
+Buildscript-Classpath, `dependencyResolutionManagement` für die Abhängigkeiten von `backend` und
+`opaa-api`; eigene `repositories { }` in einem Projekt lehnt der Build ab (`FAIL_ON_PROJECT_REPOS`).
+Ein hauseigener Spiegel (Artifactory, Nexus) gehört deshalb ebenfalls auf die Ebene der Settings,
+etwa per Init-Skript mit `settingsEvaluated { }`, das in `pluginManagement.repositories` und
 `dependencyResolutionManagement.repositories` die URLs auf ihn umschreibt; nur anhängen genügt
-nicht, weil ein gesperrter Spiegel oder Central davor nicht mit 404 scheitert. Ein Init-Skript,
-das ihn über `allprojects { repositories { … } }` als Projekt-Repository ergänzt, bricht den Build
-ab. Der Spiegel steht vorn, weil Central GitHub-Runnern zeitweise mit 403 antwortet und Gradle
-eine 403 weder wiederholt noch zum nächsten Repository weitergeht; der Build scheiterte dann an
-einer einzigen Datei, mal als „Plugin … was not found“, mal an einer POM des
-Buildscript-Classpath. Zum nächsten Repository geht Gradle nur bei 404 („Resource missing“):
-Central bedient, was der Spiegel noch nicht hat (frische Releases), das Portal die Plugins, die
-Central nicht führt. Der Spiegel liefert dieselben Bytes wie Central; die Prüfsummen in
-`verification-metadata.xml` gelten unverändert, egal welches Repository eine Datei liefert. Neue
-Prüfsummen, die Renovate mit `--write-verification-metadata` oder der Workflow
-„Gradle-Verifikationsdatei erzeugen“ schreibt, stammen damit aus Googles Spiegel; ihm wird als
-bytegleiche Kopie von Central vertraut. Bestehende Einträge schützt weiterhin
-`check_gradle_verification_metadata.py` (siehe unten). Eine 403 oder ein erschöpftes 429 von
-Central kann den Build weiterhin brechen, aber nur noch für frische Releases, die der Spiegel noch
-nicht hat. Kommt ein Plugin hinzu, das nur das Portal führt, gehört es in die Liste unter
-`exclusiveContent`; sonst fragt der Build für es erst Spiegel und Central, und eine 429 von
-Central bricht ihn (so geschehen am 10.12.2026 mit sieben 429 für das CycloneDX-Plugin). Hat der Spiegel von einem frischen Release schon die Metadaten,
-aber noch nicht das JAR, scheitert der Build mit „Could not find“, statt zu Central
-weiterzugehen; durch die dreitägige Wartefrist von Renovate ist das unwahrscheinlich.
+nicht, weil ein gesperrter Spiegel oder Central davor nicht mit 404 scheitert. Ein Init-Skript, das
+ihn über `allprojects { repositories { … } }` als Projekt-Repository ergänzt, bricht den Build ab.
+Der Spiegel steht vorn, weil Central GitHub-Runnern zeitweise mit 403 antwortet und Gradle eine 403
+weder wiederholt noch zum nächsten Repository weitergeht; der Build scheiterte dann an einer
+einzigen Datei, mal als „Plugin … was not found“, mal an einer POM des Buildscript-Classpath. Zum
+nächsten Repository geht Gradle nur bei 404 („Resource missing“): Central bedient, was der Spiegel
+noch nicht hat (frische Releases), das Portal die Plugins, die Central nicht führt. Der Spiegel
+liefert dieselben Bytes wie Central; die Prüfsummen in `verification-metadata.xml` gelten
+unverändert, egal welches Repository eine Datei liefert. Neue Prüfsummen, die Renovate mit
+`--write-verification-metadata` oder der Workflow „Gradle-Verifikationsdatei erzeugen“ schreibt,
+stammen damit aus Googles Spiegel; ihm wird als bytegleiche Kopie von Central vertraut. Bestehende
+Einträge schützt weiterhin `check_gradle_verification_metadata.py` (siehe unten). Eine 403 oder ein
+erschöpftes 429 von Central kann den Build weiterhin brechen, aber nur noch für frische Releases,
+die der Spiegel noch nicht hat. Kommt ein Plugin hinzu, das nur das Portal führt, gehört es in die
+Liste unter `exclusiveContent`; sonst fragt der Build für es erst Spiegel und Central, und eine 429
+von Central bricht ihn (so geschehen am 10.12.2026 mit sieben 429 für das CycloneDX-Plugin). Hat der
+Spiegel von einem frischen Release schon die Metadaten, aber noch nicht das JAR, scheitert der Build
+mit „Could not find“, statt zu Central weiterzugehen; durch die dreitägige Wartefrist von Renovate
+ist das unwahrscheinlich.
 
 **Kurze Ausfälle von Spiegel, Central und Portal.** Gradle wiederholt eine Anfrage an ein
 Repository bei Zeitüberschreitung, Verbindungsabbruch, 408, 429 und 5xx und schaltet das
