@@ -1,9 +1,10 @@
 // Plugins, the buildscript classpath and dependencies come from Google's byte-identical Maven
 // Central mirror first: Central answers CI runners with 403 at times, and Gradle neither retries a
 // 403 nor falls through to the next repository. Only a 404 moves on, to Central for releases the
-// mirror lacks, then to the Plugin Portal for plugins Central does not host. The plugins only the
-// Portal hosts come from it exclusively, so a Central 403/429 cannot fail them. Checksums are
-// pinned in gradle/verification-metadata.xml whichever repository serves a file.
+// mirror lacks, then to the Plugin Portal. The plugins listed under exclusiveContent are not on
+// Central and come from the Portal exclusively, so a Central 403/429 cannot fail them; a newly
+// added Portal-only plugin (marker and module) belongs there. Checksums are pinned in
+// gradle/verification-metadata.xml whichever repository serves a file.
 pluginManagement {
     repositories {
         exclusiveContent {
