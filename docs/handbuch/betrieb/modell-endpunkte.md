@@ -866,15 +866,22 @@ eigenen Messung beruht und nicht auf Herstellerangaben.
 - ein Rechner mit JDK 21 und einem laufenden Docker, dazu der Quellstand der installierten Version
   (das Repository auf dem Tag der Version, etwa `v0.1.0`);
 - Netzzugang zum Endpunkt des Modells;
-- beim ersten Lauf Internetzugang für die Downloads: die Gradle-Distribution und die Bibliotheken aus
-  Maven Central, die Container-Images der Datenbank (`pgvector/pgvector`), von Ollama
-  (`ollama/ollama`) und das Hilfs-Image von Testcontainers (`testcontainers/ryuk`) aus Docker Hub
-  sowie das Embedding-Modell aus der Ollama-Registry.
+- beim ersten Lauf Internetzugang für die Downloads: die Gradle-Distribution (`services.gradle.org`
+  mit Weiterleitung zu `github.com` und `release-assets.githubusercontent.com`), die Bibliotheken
+  aus Maven Central über Googles Spiegel (`maven-central.storage-download.googleapis.com`) und, für
+  dort fehlende Bibliotheken, `repo.maven.apache.org`, einige Build-Plugins aus dem Gradle Plugin
+  Portal (`plugins.gradle.org` mit Weiterleitung zu `plugins-artifacts.gradle.org`), die
+  Container-Images der Datenbank (`pgvector/pgvector`), von Ollama (`ollama/ollama`) und das
+  Hilfs-Image von Testcontainers (`testcontainers/ryuk`) aus Docker Hub sowie das Embedding-Modell
+  aus der Ollama-Registry.
 
 Hinter einem Ausgangsproxy braucht Gradle ihn in `gradle.properties` (`systemProp.https.proxyHost`
-und `systemProp.https.proxyPort`), Docker in seinen eigenen Proxy-Einstellungen. Den Download des
-Embedding-Modells führt der Ollama-Container selbst aus; er bekommt keinen Proxy mit, im Zweifel
-den Lauf einmal außerhalb des Proxys oder mit einem eigenen Ollama über
+und `systemProp.https.proxyPort`), Docker in seinen eigenen Proxy-Einstellungen. Ein hauseigener
+Spiegel (Artifactory, Nexus) ersetzt per Gradle-Init-Skript auf Ebene der Settings die URLs der
+Repositories für Plugins und Abhängigkeiten; als zusätzliches Projekt-Repository lehnt der Build ihn
+ab. Den
+Download des Embedding-Modells führt der Ollama-Container selbst aus; er bekommt keinen Proxy mit,
+im Zweifel den Lauf einmal außerhalb des Proxys oder mit einem eigenen Ollama über
 `-Dopaa.eval.ollamaBaseUrl` starten. Die laufende Installation wird nicht berührt: Die Messung startet
 eine eigene Datenbank und ein eigenes Embedding-Modell in Containern.
 
@@ -927,8 +934,8 @@ Zeichen), zuletzt jede Antwort im Wortlaut.
 
 **Datenfluss:** Die Testdokumente und Fragen sind frei erfunden und enthalten keine Daten des Hauses.
 Sie gehen an den angegebenen Endpunkt und an sonst niemanden. Beim ersten Lauf kommen die
-Downloads aus den Voraussetzungen dazu: Gradle und Maven Central, Docker Hub und die
-Ollama-Registry; danach liegt alles im lokalen Zwischenspeicher.
+Downloads aus den Voraussetzungen dazu: Gradle, Maven Central samt Googles Spiegel, das Gradle
+Plugin Portal, Docker Hub und die Ollama-Registry; danach liegt alles im lokalen Zwischenspeicher.
 
 ## Modell auf Werkzeugaufrufe messen
 
@@ -946,8 +953,10 @@ Messreihen mit Ausgabe im Fluss oder der Definition der Agenten-Suche
 (`-Dopaa.eval.toolCalling.tool=production`).
 
 **Voraussetzungen:** ein Rechner mit JDK 21 und dem Quellstand der installierten Version, Netzzugang
-zum Endpunkt des Modells, beim ersten Lauf Internetzugang für Gradle und Maven Central. Docker ist
-nicht nötig.
+zum Endpunkt des Modells, beim ersten Lauf Internetzugang für Gradle, Maven Central samt Googles
+Spiegel und das Gradle Plugin Portal (Hosts wie unter
+[Modell gegen Prompt-Injection messen](#modell-gegen-prompt-injection-messen)). Docker ist nicht
+nötig.
 
 **Aufruf** aus dem Verzeichnis `backend/` des Quellstands:
 
