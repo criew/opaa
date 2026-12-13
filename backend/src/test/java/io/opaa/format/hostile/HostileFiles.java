@@ -271,6 +271,78 @@ public final class HostileFiles {
   }
 
   /**
+   * An Outlook message with a body and two small attachments; the compound-file entry of the first
+   * one declares {@code declaredBytes} as its stream size - far more than the file stores. POI
+   * sizes the buffer for the attachment data by that declaration alone.
+   */
+  public static HostileFile msgWithOversizedAttachmentDeclaration(int declaredBytes) {
+    byte[] oversized = "Inhalt gross".getBytes(StandardCharsets.UTF_8);
+    byte[] bytes;
+    try (POIFSFileSystem fs = new POIFSFileSystem()) {
+      fs.createDocument(
+          new ByteArrayInputStream("Groesse".getBytes(StandardCharsets.UTF_16LE)),
+          "__substg1.0_0037001F");
+      fs.createDocument(
+          new ByteArrayInputStream("Der Text der Nachricht.".getBytes(StandardCharsets.UTF_16LE)),
+          "__substg1.0_1000001F");
+      msgAttachment(fs, 0, "gross.bin", oversized);
+      msgAttachment(fs, 1, "klein.txt", "Inhalt".getBytes(StandardCharsets.UTF_8));
+      ByteArrayOutputStream out = new ByteArrayOutputStream();
+      fs.writeFilesystem(out);
+      bytes = out.toByteArray();
+    } catch (IOException e) {
+      throw new UncheckedIOException(e);
+    }
+    ByteBuffer buffer = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN);
+    // a directory entry holds the stream size at offset 120
+    int entry =
+        directoryEntries(bytes, "__substg1.0_37010102").stream()
+            .filter(at -> buffer.getInt(at + 120) == oversized.length)
+            .findFirst()
+            .orElseThrow();
+    buffer.putInt(entry + 120, declaredBytes);
+    return new HostileFile("deklarierte-groesse.msg", bytes);
+  }
+
+  /**
+   * An Outlook message with a body and one attachment whose data stream is stored twice: under its
+   * canonical entry name with its real size and under a second name POI reads as the same data,
+   * whose entry declares {@code declaredBytes}. POI hands out the second one.
+   */
+  public static HostileFile msgWithAliasedAttachmentData(int declaredBytes) {
+    String alias = "__substg1.0_3701+102";
+    byte[] bytes;
+    try (POIFSFileSystem fs = new POIFSFileSystem()) {
+      fs.createDocument(
+          new ByteArrayInputStream("Doppelt".getBytes(StandardCharsets.UTF_16LE)),
+          "__substg1.0_0037001F");
+      fs.createDocument(
+          new ByteArrayInputStream("Der Text der Nachricht.".getBytes(StandardCharsets.UTF_16LE)),
+          "__substg1.0_1000001F");
+      DirectoryEntry dir = fs.createDirectory("__attach_version1.0_#00000000");
+      dir.createDocument(
+          "__substg1.0_37010102",
+          new ByteArrayInputStream("Inhalt".getBytes(StandardCharsets.UTF_8)));
+      dir.createDocument(
+          alias, new ByteArrayInputStream("Zweiter".getBytes(StandardCharsets.UTF_8)));
+      dir.createDocument(
+          "__substg1.0_3707001F",
+          new ByteArrayInputStream("doppelt.bin".getBytes(StandardCharsets.UTF_16LE)));
+      ByteArrayOutputStream out = new ByteArrayOutputStream();
+      fs.writeFilesystem(out);
+      bytes = out.toByteArray();
+    } catch (IOException e) {
+      throw new UncheckedIOException(e);
+    }
+    ByteBuffer buffer = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN);
+    // a directory entry holds the stream size at offset 120
+    for (int entry : directoryEntries(bytes, alias)) {
+      buffer.putInt(entry + 120, declaredBytes);
+    }
+    return new HostileFile("doppelter-anhang.msg", bytes);
+  }
+
+  /**
    * An HTML page whose title repeats {@code "http://?a"} {@code repeats} times - quadratic
    * backtracking for a URL pattern scanning for query parameters.
    */
