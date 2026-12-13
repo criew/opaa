@@ -1,5 +1,5 @@
 import Box from '@mui/material/Box'
-import { fontSize } from '@/shared/theme/tokens'
+import { fontFamily, fontSize } from '@/shared/theme/tokens'
 
 /** Monospace, line breaks preserved: the chunk exactly as the index holds it, prefix included. */
 export default function ChunkContent({ content }: { content: string }) {
@@ -9,7 +9,7 @@ export default function ChunkContent({ content }: { content: string }) {
       sx={{
         m: 0,
         p: 1.5,
-        fontFamily: 'monospace',
+        fontFamily: fontFamily.mono,
         fontSize: fontSize.text,
         whiteSpace: 'pre-wrap',
         wordBreak: 'break-word',

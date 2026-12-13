@@ -282,7 +282,7 @@ describe('createAppTheme', () => {
     const theme = createAppTheme('light')
 
     expect(theme.shape.borderRadius).toBe(radius.md)
-    expect(theme.typography.fontFamily).toContain('Inter')
+    expect(theme.typography.fontFamily).toMatch(/^'Barlow',/)
     expect(theme.typography.button.textTransform).toBe('none')
     expect(theme.typography.button.fontWeight).toBe(500)
   })

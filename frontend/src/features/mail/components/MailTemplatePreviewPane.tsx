@@ -2,7 +2,7 @@ import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import type { MailTemplatePreviewResponse } from '@/shared/api/types'
-import { fontSize, radius } from '@/shared/theme/tokens'
+import { fontFamily, fontSize, radius } from '@/shared/theme/tokens'
 import SectionHead from '@/shared/ui/SectionHead'
 import LoadingState from '@/shared/ui/states/LoadingState'
 
@@ -46,7 +46,7 @@ export default function MailTemplatePreviewPane({
           <Box
             component="pre"
             sx={{
-              fontFamily: 'monospace',
+              fontFamily: fontFamily.mono,
               fontSize: fontSize.meta,
               whiteSpace: 'pre-wrap',
               wordBreak: 'break-word',

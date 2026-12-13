@@ -1,11 +1,15 @@
 /* opaa color scheme for the handbook: token values from docs/design/guidelines.md (light and dark).
-   Fonts per guidelines 3.1 (Quicksand, JetBrains Mono) are served from assets/fonts/ (OFL, licence
+   Fonts per guidelines 3.1 (Barlow, JetBrains Mono) are served from assets/fonts/ (OFL, licence
    files beside them), so the site makes no request to third-party hosts. */
-@font-face{font-family:"Quicksand";font-style:normal;font-weight:300 700;font-display:swap;src:url(fonts/quicksand-latin.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/barlow-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/barlow-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/barlow-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/barlow-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-style:italic;font-weight:500;font-display:swap;src:url(fonts/barlow-latin-500-italic.woff2) format("woff2")}
 @font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:100 800;font-display:swap;src:url(fonts/jetbrains-mono-latin.woff2) format("woff2")}
 
 :root{
-  --md-text-font:"Quicksand","Inter",system-ui,sans-serif;
+  --md-text-font:"Barlow",system-ui,sans-serif;
   --md-code-font:"JetBrains Mono",ui-monospace,monospace;
 }
 
