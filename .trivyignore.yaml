@@ -2023,7 +2023,7 @@ vulnerabilities:
       Personen ohne Vorlagenrecht eingebracht werden können oder sobald eine Beschreibung erscheint,
       nach der die Lücke ohne Verbindung zu einem Server auslösbar ist, etwa beim Lesen lokaler
       Dateien oder beim Laden der Bibliothek.
-    expired_at: 2027-02-15
+    expired_at: 2027-01-15
   - id: CVE-2026-111481
     purls:
       - pkg:deb/debian/libcurl3t64-gnutls
@@ -2050,7 +2050,7 @@ vulnerabilities:
       Personen ohne Vorlagenrecht eingebracht werden können oder sobald eine Beschreibung erscheint,
       nach der die Lücke ohne Verbindung zu einem Server auslösbar ist, etwa beim Lesen lokaler
       Dateien oder beim Laden der Bibliothek.
-    expired_at: 2027-02-15
+    expired_at: 2027-01-15
   - id: CVE-2026-111482
     purls:
       - pkg:deb/debian/libcurl3t64-gnutls
@@ -2077,7 +2077,7 @@ vulnerabilities:
       Personen ohne Vorlagenrecht eingebracht werden können oder sobald eine Beschreibung erscheint,
       nach der die Lücke ohne Verbindung zu einem Server auslösbar ist, etwa beim Lesen lokaler
       Dateien oder beim Laden der Bibliothek.
-    expired_at: 2027-02-15
+    expired_at: 2027-01-15
   - id: CVE-2026-111878
     purls:
       - pkg:deb/debian/libcurl3t64-gnutls
@@ -2104,7 +2104,7 @@ vulnerabilities:
       Personen ohne Vorlagenrecht eingebracht werden können oder sobald eine Beschreibung erscheint,
       nach der die Lücke ohne Verbindung zu einem Server auslösbar ist, etwa beim Lesen lokaler
       Dateien oder beim Laden der Bibliothek.
-    expired_at: 2027-02-15
+    expired_at: 2027-01-15
   - id: CVE-2026-111950
     purls:
       - pkg:deb/debian/libcurl3t64-gnutls
@@ -2131,7 +2131,7 @@ vulnerabilities:
       Personen ohne Vorlagenrecht eingebracht werden können oder sobald eine Beschreibung erscheint,
       nach der die Lücke ohne Verbindung zu einem Server auslösbar ist, etwa beim Lesen lokaler
       Dateien oder beim Laden der Bibliothek.
-    expired_at: 2027-02-15
+    expired_at: 2027-01-15
   - id: CVE-2026-111951
     purls:
       - pkg:deb/debian/libcurl3t64-gnutls
@@ -2158,7 +2158,7 @@ vulnerabilities:
       Personen ohne Vorlagenrecht eingebracht werden können oder sobald eine Beschreibung erscheint,
       nach der die Lücke ohne Verbindung zu einem Server auslösbar ist, etwa beim Lesen lokaler
       Dateien oder beim Laden der Bibliothek.
-    expired_at: 2027-02-15
+    expired_at: 2027-01-15
   - id: CVE-2026-111952
     purls:
       - pkg:deb/debian/libcurl3t64-gnutls
@@ -2185,7 +2185,7 @@ vulnerabilities:
       Personen ohne Vorlagenrecht eingebracht werden können oder sobald eine Beschreibung erscheint,
       nach der die Lücke ohne Verbindung zu einem Server auslösbar ist, etwa beim Lesen lokaler
       Dateien oder beim Laden der Bibliothek.
-    expired_at: 2027-02-15
+    expired_at: 2027-01-15
   - id: CVE-2026-111954
     purls:
       - pkg:deb/debian/libcurl3t64-gnutls
@@ -2212,7 +2212,7 @@ vulnerabilities:
       Personen ohne Vorlagenrecht eingebracht werden können oder sobald eine Beschreibung erscheint,
       nach der die Lücke ohne Verbindung zu einem Server auslösbar ist, etwa beim Lesen lokaler
       Dateien oder beim Laden der Bibliothek.
-    expired_at: 2027-02-15
+    expired_at: 2027-01-15
   - id: CVE-2026-115528
     purls:
       - pkg:deb/debian/libcurl3t64-gnutls
@@ -2239,7 +2239,7 @@ vulnerabilities:
       Personen ohne Vorlagenrecht eingebracht werden können oder sobald eine Beschreibung erscheint,
       nach der die Lücke ohne Verbindung zu einem Server auslösbar ist, etwa beim Lesen lokaler
       Dateien oder beim Laden der Bibliothek.
-    expired_at: 2027-02-15
+    expired_at: 2027-01-15
   - id: CVE-2026-124333
     purls:
       - pkg:deb/debian/libcurl3t64-gnutls
@@ -2266,7 +2266,7 @@ vulnerabilities:
       Personen ohne Vorlagenrecht eingebracht werden können oder sobald eine Beschreibung erscheint,
       nach der die Lücke ohne Verbindung zu einem Server auslösbar ist, etwa beim Lesen lokaler
       Dateien oder beim Laden der Bibliothek.
-    expired_at: 2027-02-15
+    expired_at: 2027-01-15
   - id: CVE-2026-124334
     purls:
       - pkg:deb/debian/libcurl3t64-gnutls
@@ -2293,7 +2293,7 @@ vulnerabilities:
       Personen ohne Vorlagenrecht eingebracht werden können oder sobald eine Beschreibung erscheint,
       nach der die Lücke ohne Verbindung zu einem Server auslösbar ist, etwa beim Lesen lokaler
       Dateien oder beim Laden der Bibliothek.
-    expired_at: 2027-02-15
+    expired_at: 2027-01-15
   - id: CVE-2026-124335
     purls:
       - pkg:deb/debian/libcurl3t64-gnutls
@@ -2320,7 +2320,7 @@ vulnerabilities:
       Personen ohne Vorlagenrecht eingebracht werden können oder sobald eine Beschreibung erscheint,
       nach der die Lücke ohne Verbindung zu einem Server auslösbar ist, etwa beim Lesen lokaler
       Dateien oder beim Laden der Bibliothek.
-    expired_at: 2027-02-15
+    expired_at: 2027-01-15
   - id: CVE-2026-125700
     purls:
       - pkg:deb/debian/libcurl3t64-gnutls
@@ -2347,7 +2347,7 @@ vulnerabilities:
       Personen ohne Vorlagenrecht eingebracht werden können oder sobald eine Beschreibung erscheint,
       nach der die Lücke ohne Verbindung zu einem Server auslösbar ist, etwa beim Lesen lokaler
       Dateien oder beim Laden der Bibliothek.
-    expired_at: 2027-02-15
+    expired_at: 2027-01-15
   - id: CVE-2026-145576
     purls:
       - pkg:deb/debian/libsqlite3-0
