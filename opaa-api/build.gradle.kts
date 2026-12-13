@@ -24,10 +24,6 @@ java {
     }
 }
 
-repositories {
-    mavenCentral()
-}
-
 // The generated DTOs live in this module's own build directory and are never checked in - same
 // rationale as backend/build.gradle.kts. Consuming modules (currently only :backend) get them
 // transitively through this module's main sourceSet, so a spec-only change only invalidates this
