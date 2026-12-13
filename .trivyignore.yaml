@@ -1993,3 +1993,422 @@ vulnerabilities:
       mit dieser Bibliothek baut oder die Sandbox ihren Filter nicht mehr von der Container-Laufzeit
       erhält.
     expired_at: 2027-02-15
+
+  # Sandbox image, Debian trixie without a fix (triage of 13.12.2026, one statement per package
+  # group). Every entry is bound to the Debian packages of the group by purl. The glibc findings
+  # of the same scan (libc6, libc-bin) stay without an entry, see docs/cve-scanning.md.
+  - id: CVE-2026-111480
+    purls:
+      - pkg:deb/debian/libcurl3t64-gnutls
+      - pkg:deb/debian/libcurl4t64
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang
+      und ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code
+      führt dort ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). libcurl kommt nur als Bibliothek von LibreOffice mit, das
+      Werkzeug curl ist nicht installiert. Zu diesen CVEs führt Trivy weder Titel noch Beschreibung
+      (Stand 13.12.2026); die Bewertung hängt deshalb nicht an der einzelnen Lücke, sondern daran,
+      was libcurl hier verarbeitet: libcurl ist ein Client und bekommt fremde Daten nur über eine
+      Verbindung, die ein Aufrufer öffnet. Python nutzt libcurl nicht, soffice wandelt in
+      fill_template eine lokale Datei, und einen Verweis auf entfernte Inhalte darin kann nur
+      einbringen, wer das Recht „Vorlagen anlegen“ hat. Ein Netz nach außen gibt es nicht; unter
+      Compose erreichen sich gleichzeitige Sandboxen, aber kein Prozess des Images öffnet von sich
+      aus Verbindungen über libcurl. Ein Skript, das libcurl selbst aufruft, etwa über ctypes,
+      gewinnt nichts über run_code hinaus. Debian trixie hat keinen Fix (Stand 13.12.2026). Neu zu
+      bewerten, sobald Debian einen Fix liefert (dann neu bauen, Eintrag entfällt), das Paket in
+      einem Image außerhalb der Sandbox auftaucht (der purl gilt in jedem Debian-Image; heute ist
+      das außer der Sandbox nur das Backend auf distroless, das keines dieser Pakete trägt), die
+      Sandbox Ausgang oder Geheimnisse erhält oder die Härtung entfällt, sobald Vorlagen von
+      Personen ohne Vorlagenrecht eingebracht werden können oder sobald eine Beschreibung erscheint,
+      nach der die Lücke ohne Verbindung zu einem Server auslösbar ist, etwa beim Lesen lokaler
+      Dateien oder beim Laden der Bibliothek.
+    expired_at: 2027-02-15
+  - id: CVE-2026-111481
+    purls:
+      - pkg:deb/debian/libcurl3t64-gnutls
+      - pkg:deb/debian/libcurl4t64
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang
+      und ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code
+      führt dort ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). libcurl kommt nur als Bibliothek von LibreOffice mit, das
+      Werkzeug curl ist nicht installiert. Zu diesen CVEs führt Trivy weder Titel noch Beschreibung
+      (Stand 13.12.2026); die Bewertung hängt deshalb nicht an der einzelnen Lücke, sondern daran,
+      was libcurl hier verarbeitet: libcurl ist ein Client und bekommt fremde Daten nur über eine
+      Verbindung, die ein Aufrufer öffnet. Python nutzt libcurl nicht, soffice wandelt in
+      fill_template eine lokale Datei, und einen Verweis auf entfernte Inhalte darin kann nur
+      einbringen, wer das Recht „Vorlagen anlegen“ hat. Ein Netz nach außen gibt es nicht; unter
+      Compose erreichen sich gleichzeitige Sandboxen, aber kein Prozess des Images öffnet von sich
+      aus Verbindungen über libcurl. Ein Skript, das libcurl selbst aufruft, etwa über ctypes,
+      gewinnt nichts über run_code hinaus. Debian trixie hat keinen Fix (Stand 13.12.2026). Neu zu
+      bewerten, sobald Debian einen Fix liefert (dann neu bauen, Eintrag entfällt), das Paket in
+      einem Image außerhalb der Sandbox auftaucht (der purl gilt in jedem Debian-Image; heute ist
+      das außer der Sandbox nur das Backend auf distroless, das keines dieser Pakete trägt), die
+      Sandbox Ausgang oder Geheimnisse erhält oder die Härtung entfällt, sobald Vorlagen von
+      Personen ohne Vorlagenrecht eingebracht werden können oder sobald eine Beschreibung erscheint,
+      nach der die Lücke ohne Verbindung zu einem Server auslösbar ist, etwa beim Lesen lokaler
+      Dateien oder beim Laden der Bibliothek.
+    expired_at: 2027-02-15
+  - id: CVE-2026-111482
+    purls:
+      - pkg:deb/debian/libcurl3t64-gnutls
+      - pkg:deb/debian/libcurl4t64
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang
+      und ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code
+      führt dort ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). libcurl kommt nur als Bibliothek von LibreOffice mit, das
+      Werkzeug curl ist nicht installiert. Zu diesen CVEs führt Trivy weder Titel noch Beschreibung
+      (Stand 13.12.2026); die Bewertung hängt deshalb nicht an der einzelnen Lücke, sondern daran,
+      was libcurl hier verarbeitet: libcurl ist ein Client und bekommt fremde Daten nur über eine
+      Verbindung, die ein Aufrufer öffnet. Python nutzt libcurl nicht, soffice wandelt in
+      fill_template eine lokale Datei, und einen Verweis auf entfernte Inhalte darin kann nur
+      einbringen, wer das Recht „Vorlagen anlegen“ hat. Ein Netz nach außen gibt es nicht; unter
+      Compose erreichen sich gleichzeitige Sandboxen, aber kein Prozess des Images öffnet von sich
+      aus Verbindungen über libcurl. Ein Skript, das libcurl selbst aufruft, etwa über ctypes,
+      gewinnt nichts über run_code hinaus. Debian trixie hat keinen Fix (Stand 13.12.2026). Neu zu
+      bewerten, sobald Debian einen Fix liefert (dann neu bauen, Eintrag entfällt), das Paket in
+      einem Image außerhalb der Sandbox auftaucht (der purl gilt in jedem Debian-Image; heute ist
+      das außer der Sandbox nur das Backend auf distroless, das keines dieser Pakete trägt), die
+      Sandbox Ausgang oder Geheimnisse erhält oder die Härtung entfällt, sobald Vorlagen von
+      Personen ohne Vorlagenrecht eingebracht werden können oder sobald eine Beschreibung erscheint,
+      nach der die Lücke ohne Verbindung zu einem Server auslösbar ist, etwa beim Lesen lokaler
+      Dateien oder beim Laden der Bibliothek.
+    expired_at: 2027-02-15
+  - id: CVE-2026-111878
+    purls:
+      - pkg:deb/debian/libcurl3t64-gnutls
+      - pkg:deb/debian/libcurl4t64
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang
+      und ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code
+      führt dort ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). libcurl kommt nur als Bibliothek von LibreOffice mit, das
+      Werkzeug curl ist nicht installiert. Zu diesen CVEs führt Trivy weder Titel noch Beschreibung
+      (Stand 13.12.2026); die Bewertung hängt deshalb nicht an der einzelnen Lücke, sondern daran,
+      was libcurl hier verarbeitet: libcurl ist ein Client und bekommt fremde Daten nur über eine
+      Verbindung, die ein Aufrufer öffnet. Python nutzt libcurl nicht, soffice wandelt in
+      fill_template eine lokale Datei, und einen Verweis auf entfernte Inhalte darin kann nur
+      einbringen, wer das Recht „Vorlagen anlegen“ hat. Ein Netz nach außen gibt es nicht; unter
+      Compose erreichen sich gleichzeitige Sandboxen, aber kein Prozess des Images öffnet von sich
+      aus Verbindungen über libcurl. Ein Skript, das libcurl selbst aufruft, etwa über ctypes,
+      gewinnt nichts über run_code hinaus. Debian trixie hat keinen Fix (Stand 13.12.2026). Neu zu
+      bewerten, sobald Debian einen Fix liefert (dann neu bauen, Eintrag entfällt), das Paket in
+      einem Image außerhalb der Sandbox auftaucht (der purl gilt in jedem Debian-Image; heute ist
+      das außer der Sandbox nur das Backend auf distroless, das keines dieser Pakete trägt), die
+      Sandbox Ausgang oder Geheimnisse erhält oder die Härtung entfällt, sobald Vorlagen von
+      Personen ohne Vorlagenrecht eingebracht werden können oder sobald eine Beschreibung erscheint,
+      nach der die Lücke ohne Verbindung zu einem Server auslösbar ist, etwa beim Lesen lokaler
+      Dateien oder beim Laden der Bibliothek.
+    expired_at: 2027-02-15
+  - id: CVE-2026-111950
+    purls:
+      - pkg:deb/debian/libcurl3t64-gnutls
+      - pkg:deb/debian/libcurl4t64
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang
+      und ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code
+      führt dort ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). libcurl kommt nur als Bibliothek von LibreOffice mit, das
+      Werkzeug curl ist nicht installiert. Zu diesen CVEs führt Trivy weder Titel noch Beschreibung
+      (Stand 13.12.2026); die Bewertung hängt deshalb nicht an der einzelnen Lücke, sondern daran,
+      was libcurl hier verarbeitet: libcurl ist ein Client und bekommt fremde Daten nur über eine
+      Verbindung, die ein Aufrufer öffnet. Python nutzt libcurl nicht, soffice wandelt in
+      fill_template eine lokale Datei, und einen Verweis auf entfernte Inhalte darin kann nur
+      einbringen, wer das Recht „Vorlagen anlegen“ hat. Ein Netz nach außen gibt es nicht; unter
+      Compose erreichen sich gleichzeitige Sandboxen, aber kein Prozess des Images öffnet von sich
+      aus Verbindungen über libcurl. Ein Skript, das libcurl selbst aufruft, etwa über ctypes,
+      gewinnt nichts über run_code hinaus. Debian trixie hat keinen Fix (Stand 13.12.2026). Neu zu
+      bewerten, sobald Debian einen Fix liefert (dann neu bauen, Eintrag entfällt), das Paket in
+      einem Image außerhalb der Sandbox auftaucht (der purl gilt in jedem Debian-Image; heute ist
+      das außer der Sandbox nur das Backend auf distroless, das keines dieser Pakete trägt), die
+      Sandbox Ausgang oder Geheimnisse erhält oder die Härtung entfällt, sobald Vorlagen von
+      Personen ohne Vorlagenrecht eingebracht werden können oder sobald eine Beschreibung erscheint,
+      nach der die Lücke ohne Verbindung zu einem Server auslösbar ist, etwa beim Lesen lokaler
+      Dateien oder beim Laden der Bibliothek.
+    expired_at: 2027-02-15
+  - id: CVE-2026-111951
+    purls:
+      - pkg:deb/debian/libcurl3t64-gnutls
+      - pkg:deb/debian/libcurl4t64
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang
+      und ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code
+      führt dort ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). libcurl kommt nur als Bibliothek von LibreOffice mit, das
+      Werkzeug curl ist nicht installiert. Zu diesen CVEs führt Trivy weder Titel noch Beschreibung
+      (Stand 13.12.2026); die Bewertung hängt deshalb nicht an der einzelnen Lücke, sondern daran,
+      was libcurl hier verarbeitet: libcurl ist ein Client und bekommt fremde Daten nur über eine
+      Verbindung, die ein Aufrufer öffnet. Python nutzt libcurl nicht, soffice wandelt in
+      fill_template eine lokale Datei, und einen Verweis auf entfernte Inhalte darin kann nur
+      einbringen, wer das Recht „Vorlagen anlegen“ hat. Ein Netz nach außen gibt es nicht; unter
+      Compose erreichen sich gleichzeitige Sandboxen, aber kein Prozess des Images öffnet von sich
+      aus Verbindungen über libcurl. Ein Skript, das libcurl selbst aufruft, etwa über ctypes,
+      gewinnt nichts über run_code hinaus. Debian trixie hat keinen Fix (Stand 13.12.2026). Neu zu
+      bewerten, sobald Debian einen Fix liefert (dann neu bauen, Eintrag entfällt), das Paket in
+      einem Image außerhalb der Sandbox auftaucht (der purl gilt in jedem Debian-Image; heute ist
+      das außer der Sandbox nur das Backend auf distroless, das keines dieser Pakete trägt), die
+      Sandbox Ausgang oder Geheimnisse erhält oder die Härtung entfällt, sobald Vorlagen von
+      Personen ohne Vorlagenrecht eingebracht werden können oder sobald eine Beschreibung erscheint,
+      nach der die Lücke ohne Verbindung zu einem Server auslösbar ist, etwa beim Lesen lokaler
+      Dateien oder beim Laden der Bibliothek.
+    expired_at: 2027-02-15
+  - id: CVE-2026-111952
+    purls:
+      - pkg:deb/debian/libcurl3t64-gnutls
+      - pkg:deb/debian/libcurl4t64
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang
+      und ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code
+      führt dort ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). libcurl kommt nur als Bibliothek von LibreOffice mit, das
+      Werkzeug curl ist nicht installiert. Zu diesen CVEs führt Trivy weder Titel noch Beschreibung
+      (Stand 13.12.2026); die Bewertung hängt deshalb nicht an der einzelnen Lücke, sondern daran,
+      was libcurl hier verarbeitet: libcurl ist ein Client und bekommt fremde Daten nur über eine
+      Verbindung, die ein Aufrufer öffnet. Python nutzt libcurl nicht, soffice wandelt in
+      fill_template eine lokale Datei, und einen Verweis auf entfernte Inhalte darin kann nur
+      einbringen, wer das Recht „Vorlagen anlegen“ hat. Ein Netz nach außen gibt es nicht; unter
+      Compose erreichen sich gleichzeitige Sandboxen, aber kein Prozess des Images öffnet von sich
+      aus Verbindungen über libcurl. Ein Skript, das libcurl selbst aufruft, etwa über ctypes,
+      gewinnt nichts über run_code hinaus. Debian trixie hat keinen Fix (Stand 13.12.2026). Neu zu
+      bewerten, sobald Debian einen Fix liefert (dann neu bauen, Eintrag entfällt), das Paket in
+      einem Image außerhalb der Sandbox auftaucht (der purl gilt in jedem Debian-Image; heute ist
+      das außer der Sandbox nur das Backend auf distroless, das keines dieser Pakete trägt), die
+      Sandbox Ausgang oder Geheimnisse erhält oder die Härtung entfällt, sobald Vorlagen von
+      Personen ohne Vorlagenrecht eingebracht werden können oder sobald eine Beschreibung erscheint,
+      nach der die Lücke ohne Verbindung zu einem Server auslösbar ist, etwa beim Lesen lokaler
+      Dateien oder beim Laden der Bibliothek.
+    expired_at: 2027-02-15
+  - id: CVE-2026-111954
+    purls:
+      - pkg:deb/debian/libcurl3t64-gnutls
+      - pkg:deb/debian/libcurl4t64
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang
+      und ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code
+      führt dort ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). libcurl kommt nur als Bibliothek von LibreOffice mit, das
+      Werkzeug curl ist nicht installiert. Zu diesen CVEs führt Trivy weder Titel noch Beschreibung
+      (Stand 13.12.2026); die Bewertung hängt deshalb nicht an der einzelnen Lücke, sondern daran,
+      was libcurl hier verarbeitet: libcurl ist ein Client und bekommt fremde Daten nur über eine
+      Verbindung, die ein Aufrufer öffnet. Python nutzt libcurl nicht, soffice wandelt in
+      fill_template eine lokale Datei, und einen Verweis auf entfernte Inhalte darin kann nur
+      einbringen, wer das Recht „Vorlagen anlegen“ hat. Ein Netz nach außen gibt es nicht; unter
+      Compose erreichen sich gleichzeitige Sandboxen, aber kein Prozess des Images öffnet von sich
+      aus Verbindungen über libcurl. Ein Skript, das libcurl selbst aufruft, etwa über ctypes,
+      gewinnt nichts über run_code hinaus. Debian trixie hat keinen Fix (Stand 13.12.2026). Neu zu
+      bewerten, sobald Debian einen Fix liefert (dann neu bauen, Eintrag entfällt), das Paket in
+      einem Image außerhalb der Sandbox auftaucht (der purl gilt in jedem Debian-Image; heute ist
+      das außer der Sandbox nur das Backend auf distroless, das keines dieser Pakete trägt), die
+      Sandbox Ausgang oder Geheimnisse erhält oder die Härtung entfällt, sobald Vorlagen von
+      Personen ohne Vorlagenrecht eingebracht werden können oder sobald eine Beschreibung erscheint,
+      nach der die Lücke ohne Verbindung zu einem Server auslösbar ist, etwa beim Lesen lokaler
+      Dateien oder beim Laden der Bibliothek.
+    expired_at: 2027-02-15
+  - id: CVE-2026-115528
+    purls:
+      - pkg:deb/debian/libcurl3t64-gnutls
+      - pkg:deb/debian/libcurl4t64
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang
+      und ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code
+      führt dort ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). libcurl kommt nur als Bibliothek von LibreOffice mit, das
+      Werkzeug curl ist nicht installiert. Zu diesen CVEs führt Trivy weder Titel noch Beschreibung
+      (Stand 13.12.2026); die Bewertung hängt deshalb nicht an der einzelnen Lücke, sondern daran,
+      was libcurl hier verarbeitet: libcurl ist ein Client und bekommt fremde Daten nur über eine
+      Verbindung, die ein Aufrufer öffnet. Python nutzt libcurl nicht, soffice wandelt in
+      fill_template eine lokale Datei, und einen Verweis auf entfernte Inhalte darin kann nur
+      einbringen, wer das Recht „Vorlagen anlegen“ hat. Ein Netz nach außen gibt es nicht; unter
+      Compose erreichen sich gleichzeitige Sandboxen, aber kein Prozess des Images öffnet von sich
+      aus Verbindungen über libcurl. Ein Skript, das libcurl selbst aufruft, etwa über ctypes,
+      gewinnt nichts über run_code hinaus. Debian trixie hat keinen Fix (Stand 13.12.2026). Neu zu
+      bewerten, sobald Debian einen Fix liefert (dann neu bauen, Eintrag entfällt), das Paket in
+      einem Image außerhalb der Sandbox auftaucht (der purl gilt in jedem Debian-Image; heute ist
+      das außer der Sandbox nur das Backend auf distroless, das keines dieser Pakete trägt), die
+      Sandbox Ausgang oder Geheimnisse erhält oder die Härtung entfällt, sobald Vorlagen von
+      Personen ohne Vorlagenrecht eingebracht werden können oder sobald eine Beschreibung erscheint,
+      nach der die Lücke ohne Verbindung zu einem Server auslösbar ist, etwa beim Lesen lokaler
+      Dateien oder beim Laden der Bibliothek.
+    expired_at: 2027-02-15
+  - id: CVE-2026-124333
+    purls:
+      - pkg:deb/debian/libcurl3t64-gnutls
+      - pkg:deb/debian/libcurl4t64
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang
+      und ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code
+      führt dort ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). libcurl kommt nur als Bibliothek von LibreOffice mit, das
+      Werkzeug curl ist nicht installiert. Zu diesen CVEs führt Trivy weder Titel noch Beschreibung
+      (Stand 13.12.2026); die Bewertung hängt deshalb nicht an der einzelnen Lücke, sondern daran,
+      was libcurl hier verarbeitet: libcurl ist ein Client und bekommt fremde Daten nur über eine
+      Verbindung, die ein Aufrufer öffnet. Python nutzt libcurl nicht, soffice wandelt in
+      fill_template eine lokale Datei, und einen Verweis auf entfernte Inhalte darin kann nur
+      einbringen, wer das Recht „Vorlagen anlegen“ hat. Ein Netz nach außen gibt es nicht; unter
+      Compose erreichen sich gleichzeitige Sandboxen, aber kein Prozess des Images öffnet von sich
+      aus Verbindungen über libcurl. Ein Skript, das libcurl selbst aufruft, etwa über ctypes,
+      gewinnt nichts über run_code hinaus. Debian trixie hat keinen Fix (Stand 13.12.2026). Neu zu
+      bewerten, sobald Debian einen Fix liefert (dann neu bauen, Eintrag entfällt), das Paket in
+      einem Image außerhalb der Sandbox auftaucht (der purl gilt in jedem Debian-Image; heute ist
+      das außer der Sandbox nur das Backend auf distroless, das keines dieser Pakete trägt), die
+      Sandbox Ausgang oder Geheimnisse erhält oder die Härtung entfällt, sobald Vorlagen von
+      Personen ohne Vorlagenrecht eingebracht werden können oder sobald eine Beschreibung erscheint,
+      nach der die Lücke ohne Verbindung zu einem Server auslösbar ist, etwa beim Lesen lokaler
+      Dateien oder beim Laden der Bibliothek.
+    expired_at: 2027-02-15
+  - id: CVE-2026-124334
+    purls:
+      - pkg:deb/debian/libcurl3t64-gnutls
+      - pkg:deb/debian/libcurl4t64
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang
+      und ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code
+      führt dort ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). libcurl kommt nur als Bibliothek von LibreOffice mit, das
+      Werkzeug curl ist nicht installiert. Zu diesen CVEs führt Trivy weder Titel noch Beschreibung
+      (Stand 13.12.2026); die Bewertung hängt deshalb nicht an der einzelnen Lücke, sondern daran,
+      was libcurl hier verarbeitet: libcurl ist ein Client und bekommt fremde Daten nur über eine
+      Verbindung, die ein Aufrufer öffnet. Python nutzt libcurl nicht, soffice wandelt in
+      fill_template eine lokale Datei, und einen Verweis auf entfernte Inhalte darin kann nur
+      einbringen, wer das Recht „Vorlagen anlegen“ hat. Ein Netz nach außen gibt es nicht; unter
+      Compose erreichen sich gleichzeitige Sandboxen, aber kein Prozess des Images öffnet von sich
+      aus Verbindungen über libcurl. Ein Skript, das libcurl selbst aufruft, etwa über ctypes,
+      gewinnt nichts über run_code hinaus. Debian trixie hat keinen Fix (Stand 13.12.2026). Neu zu
+      bewerten, sobald Debian einen Fix liefert (dann neu bauen, Eintrag entfällt), das Paket in
+      einem Image außerhalb der Sandbox auftaucht (der purl gilt in jedem Debian-Image; heute ist
+      das außer der Sandbox nur das Backend auf distroless, das keines dieser Pakete trägt), die
+      Sandbox Ausgang oder Geheimnisse erhält oder die Härtung entfällt, sobald Vorlagen von
+      Personen ohne Vorlagenrecht eingebracht werden können oder sobald eine Beschreibung erscheint,
+      nach der die Lücke ohne Verbindung zu einem Server auslösbar ist, etwa beim Lesen lokaler
+      Dateien oder beim Laden der Bibliothek.
+    expired_at: 2027-02-15
+  - id: CVE-2026-124335
+    purls:
+      - pkg:deb/debian/libcurl3t64-gnutls
+      - pkg:deb/debian/libcurl4t64
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang
+      und ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code
+      führt dort ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). libcurl kommt nur als Bibliothek von LibreOffice mit, das
+      Werkzeug curl ist nicht installiert. Zu diesen CVEs führt Trivy weder Titel noch Beschreibung
+      (Stand 13.12.2026); die Bewertung hängt deshalb nicht an der einzelnen Lücke, sondern daran,
+      was libcurl hier verarbeitet: libcurl ist ein Client und bekommt fremde Daten nur über eine
+      Verbindung, die ein Aufrufer öffnet. Python nutzt libcurl nicht, soffice wandelt in
+      fill_template eine lokale Datei, und einen Verweis auf entfernte Inhalte darin kann nur
+      einbringen, wer das Recht „Vorlagen anlegen“ hat. Ein Netz nach außen gibt es nicht; unter
+      Compose erreichen sich gleichzeitige Sandboxen, aber kein Prozess des Images öffnet von sich
+      aus Verbindungen über libcurl. Ein Skript, das libcurl selbst aufruft, etwa über ctypes,
+      gewinnt nichts über run_code hinaus. Debian trixie hat keinen Fix (Stand 13.12.2026). Neu zu
+      bewerten, sobald Debian einen Fix liefert (dann neu bauen, Eintrag entfällt), das Paket in
+      einem Image außerhalb der Sandbox auftaucht (der purl gilt in jedem Debian-Image; heute ist
+      das außer der Sandbox nur das Backend auf distroless, das keines dieser Pakete trägt), die
+      Sandbox Ausgang oder Geheimnisse erhält oder die Härtung entfällt, sobald Vorlagen von
+      Personen ohne Vorlagenrecht eingebracht werden können oder sobald eine Beschreibung erscheint,
+      nach der die Lücke ohne Verbindung zu einem Server auslösbar ist, etwa beim Lesen lokaler
+      Dateien oder beim Laden der Bibliothek.
+    expired_at: 2027-02-15
+  - id: CVE-2026-125700
+    purls:
+      - pkg:deb/debian/libcurl3t64-gnutls
+      - pkg:deb/debian/libcurl4t64
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang
+      und ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code
+      führt dort ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). libcurl kommt nur als Bibliothek von LibreOffice mit, das
+      Werkzeug curl ist nicht installiert. Zu diesen CVEs führt Trivy weder Titel noch Beschreibung
+      (Stand 13.12.2026); die Bewertung hängt deshalb nicht an der einzelnen Lücke, sondern daran,
+      was libcurl hier verarbeitet: libcurl ist ein Client und bekommt fremde Daten nur über eine
+      Verbindung, die ein Aufrufer öffnet. Python nutzt libcurl nicht, soffice wandelt in
+      fill_template eine lokale Datei, und einen Verweis auf entfernte Inhalte darin kann nur
+      einbringen, wer das Recht „Vorlagen anlegen“ hat. Ein Netz nach außen gibt es nicht; unter
+      Compose erreichen sich gleichzeitige Sandboxen, aber kein Prozess des Images öffnet von sich
+      aus Verbindungen über libcurl. Ein Skript, das libcurl selbst aufruft, etwa über ctypes,
+      gewinnt nichts über run_code hinaus. Debian trixie hat keinen Fix (Stand 13.12.2026). Neu zu
+      bewerten, sobald Debian einen Fix liefert (dann neu bauen, Eintrag entfällt), das Paket in
+      einem Image außerhalb der Sandbox auftaucht (der purl gilt in jedem Debian-Image; heute ist
+      das außer der Sandbox nur das Backend auf distroless, das keines dieser Pakete trägt), die
+      Sandbox Ausgang oder Geheimnisse erhält oder die Härtung entfällt, sobald Vorlagen von
+      Personen ohne Vorlagenrecht eingebracht werden können oder sobald eine Beschreibung erscheint,
+      nach der die Lücke ohne Verbindung zu einem Server auslösbar ist, etwa beim Lesen lokaler
+      Dateien oder beim Laden der Bibliothek.
+    expired_at: 2027-02-15
+  - id: CVE-2026-145576
+    purls:
+      - pkg:deb/debian/libsqlite3-0
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang
+      und ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code
+      führt dort ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). SQLite nutzen Pythons sqlite3-Modul, gpg und liblastlog2.
+      CVE-2026-145576 liegt in der zipfile-Erweiterung, einer virtuellen Tabelle der Kommandozeile
+      sqlite3, die libsqlite3-0 nicht mitbringt und die das Image nicht installiert; ausgelöst wird
+      sie erst, wenn ein präpariertes ZIP-Archiv über diese Tabelle geändert und zurückgeschrieben
+      wird. Die Vorlage von fill_template ist zwar ein ZIP-Archiv, erreicht SQLite aber nicht. Folge
+      wäre ein Abfluss von Heap-Speicher des einen Laufs in das neu geschriebene Archiv; ein Skript,
+      das die Erweiterung selbst lädt, gewinnt nichts über run_code hinaus. Debian trixie hat keinen
+      Fix (Stand 13.12.2026). Neu zu bewerten, sobald Debian einen Fix liefert (dann neu bauen,
+      Eintrag entfällt), das Paket in einem Image außerhalb der Sandbox auftaucht (der purl gilt in
+      jedem Debian-Image; heute ist das außer der Sandbox nur das Backend auf distroless, das keines
+      dieser Pakete trägt), die Sandbox Ausgang oder Geheimnisse erhält oder die Härtung entfällt,
+      oder sobald die Sandbox Datenbankdateien von außen annimmt oder ein Prozess des Images die
+      zipfile-Erweiterung lädt.
+    expired_at: 2027-02-15
+  - id: CVE-2026-145577
+    purls:
+      - pkg:deb/debian/libsqlite3-0
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang
+      und ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code
+      führt dort ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). SQLite nutzen Pythons sqlite3-Modul, gpg und liblastlog2.
+      CVE-2026-145577 umgeht den Authorizer (sqlite3_set_authorizer) einer Anwendung, die fremdes
+      SQL ausführt und damit Tabellen sperrt. Kein Prozess des Images führt fremdes SQL unter einem
+      Authorizer aus: gpg und liblastlog2 setzen eigene Anweisungen ab, und ein Skript von run_code,
+      das SQL ausführt, hat ohnehin vollen Zugriff auf jede Datenbank, die es öffnen kann. In die
+      Sandbox gelangt keine Datenbank von außen, nur das Skript des Modells und die Vorlage. Debian
+      trixie hat keinen Fix (Stand 13.12.2026). Neu zu bewerten, sobald Debian einen Fix liefert
+      (dann neu bauen, Eintrag entfällt), das Paket in einem Image außerhalb der Sandbox auftaucht
+      (der purl gilt in jedem Debian-Image; heute ist das außer der Sandbox nur das Backend auf
+      distroless, das keines dieser Pakete trägt), die Sandbox Ausgang oder Geheimnisse erhält oder
+      die Härtung entfällt, oder sobald die Sandbox Datenbankdateien von außen annimmt oder ein
+      Prozess des Images fremdes SQL unter einem Authorizer ausführt.
+    expired_at: 2027-02-15
+  - id: CVE-2026-148636
+    purls:
+      - pkg:deb/debian/perl-base
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang
+      und ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code
+      führt dort ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). perl-base gehört zum Debian-Grundsystem und läuft nur in
+      den Paket-Skripten beim Bau des Images; zur Laufzeit startet kein Prozess Perl. Die Lücke
+      liegt in CPAN::Meta::YAML, das nicht in perl-base liegt, sondern in perl-modules-5.40, und das
+      ist nicht installiert; Trivy meldet perl-base über die gemeinsame Version des Quellpakets
+      perl. Folge wäre CPU-Last beim Laden eines präparierten YAML-Dokuments im einen Lauf; ein
+      Skript, das selbst einen YAML-Parser in Perl mitbringt, gewinnt nichts über run_code hinaus.
+      Debian trixie hat keinen Fix (Stand 13.12.2026). Neu zu bewerten, sobald Debian einen Fix
+      liefert (dann neu bauen, Eintrag entfällt), das Paket in einem Image außerhalb der Sandbox
+      auftaucht (der purl gilt in jedem Debian-Image; heute ist das außer der Sandbox nur das
+      Backend auf distroless, das keines dieser Pakete trägt), die Sandbox Ausgang oder Geheimnisse
+      erhält oder die Härtung entfällt, oder sobald perl-modules-5.40 ins Image gelangt oder ein
+      Prozess des Images zur Laufzeit Perl startet.
+    expired_at: 2027-02-15
