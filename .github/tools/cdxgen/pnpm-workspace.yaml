@@ -8,8 +8,17 @@
 # components with glob 14 and minimatch 11; drop both overrides once cdxgen depends on glob 14.
 # glob 14 itself accepts minimatch ^11.0.5, and 11.0.3 to 11.0.7 are affected by
 # GHSA-hqmv-qgp3-jx75; drop the minimatch@11 override once glob requires 11.0.8 or later.
+# cdxgen pins tar 7.5.22 exactly (GHSA-9239-v992-p74f, GHSA-343g-5v7x-x325, GHSA-5qxq-cgm8-6j7r),
+# fixed only in 8; drop the override once cdxgen depends on tar 8. tar 8 changed the extract API,
+# so cdxgen's container image extraction (lib/managers/docker.js) fails with it; the pnpm scan of
+# sbom.yml and update_package.py never extracts an archive.
+# cheerio-select and css-select accept css-what ^6.1.0 (GHSA-9j36-46c5-8qff, GHSA-2xp8-p559-r942,
+# GHSA-4x64-245j-54h4), fixed only in 8.1.0, which keeps parse, isTraversal and the selector enums;
+# drop the override once both accept css-what 8.1.0 or later.
 overrides:
   body-parser: 2.4.0
+  css-what@6: 8.1.0
   glob@13: 14.0.6
   minimatch@10: 11.0.8
   minimatch@11: 11.0.8
+  tar@7: 8.1.6
