@@ -1141,7 +1141,7 @@ class TabularDocumentFormatTest {
   }
 
   @Test
-  void theOdsRowLimitDirectlyThrowsASaxExceptionNamingWhichLimitWasHit() throws IOException {
+  void theOdsRowLimitPassesThroughUnwrappedNamingWhichLimitWasHit() throws IOException {
     // See theOdsByteLimitDirectlyThrowsAnIOExceptionNamingWhichLimitWasHit's own Javadoc.
     Path file = tempDir.resolve("viele-zeilen-direkt.ods");
     writeOds(
@@ -1152,8 +1152,7 @@ class TabularDocumentFormatTest {
         new TabularDocumentFormat.OdsContentHandler(1_000, 1_000, 2);
 
     assertThatThrownBy(() -> OdfPackage.parse(file, 10_485_760L, handler))
-        .isInstanceOf(IOException.class)
-        .rootCause()
+        .isInstanceOf(ParserLimitExceededException.class)
         .hasMessageContaining("row limit");
   }
 

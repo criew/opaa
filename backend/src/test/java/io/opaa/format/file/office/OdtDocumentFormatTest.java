@@ -706,7 +706,7 @@ class OdtDocumentFormatTest {
   }
 
   @Test
-  void theParagraphLimitDirectlyThrowsASaxExceptionNamingWhichLimitWasHit() throws IOException {
+  void theParagraphLimitPassesThroughUnwrappedNamingWhichLimitWasHit() throws IOException {
     // See theByteLimitDirectlyThrowsAnIOExceptionNamingWhichLimitWasHit's own Javadoc.
     Path file = tempDir.resolve("viele-absaetze-direkt.odt");
     writeOdt(file, odtParagraph("Erster Absatz.") + odtParagraph("Zweiter Absatz."));
@@ -714,8 +714,7 @@ class OdtDocumentFormatTest {
         new OdtDocumentFormat.OdtContentHandler(1, 1_000, 10_000_000L);
 
     assertThatThrownBy(() -> OdfPackage.parse(file, 10_485_760L, handler))
-        .isInstanceOf(IOException.class)
-        .rootCause()
+        .isInstanceOf(ParserLimitExceededException.class)
         .hasMessageContaining("paragraph limit");
   }
 

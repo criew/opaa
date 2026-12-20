@@ -696,7 +696,7 @@ class OdpDocumentFormatTest {
   }
 
   @Test
-  void theSlideLimitDirectlyThrowsASaxExceptionNamingWhichLimitWasHit() throws IOException {
+  void theSlideLimitPassesThroughUnwrappedNamingWhichLimitWasHit() throws IOException {
     // See theByteLimitDirectlyThrowsAnIOExceptionNamingWhichLimitWasHit's own Javadoc.
     Path file = tempDir.resolve("viele-folien-direkt.odp");
     writeOdp(
@@ -706,8 +706,7 @@ class OdpDocumentFormatTest {
             HeadingSectionSplitterFixture.DEFAULT, 1, 1_000, 10_000_000L);
 
     assertThatThrownBy(() -> OdfPackage.parse(file, 10_485_760L, handler))
-        .isInstanceOf(IOException.class)
-        .rootCause()
+        .isInstanceOf(ParserLimitExceededException.class)
         .hasMessageContaining("slide limit");
   }
 

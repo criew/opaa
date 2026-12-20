@@ -10,6 +10,7 @@ import io.opaa.format.chunk.ChunkAnchors;
 import io.opaa.format.chunk.ChunkMetadataKeys;
 import io.opaa.format.shared.DeduplicatedLines;
 import io.opaa.format.shared.HeadingSectionSplitter;
+import io.opaa.format.shared.ParserLimitExceededException;
 import io.opaa.format.shared.RepeatingHeaderChunk;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -21,7 +22,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.document.Document;
 import org.xml.sax.Attributes;
-import org.xml.sax.SAXException;
 import org.xml.sax.helpers.DefaultHandler;
 
 /**
@@ -268,18 +268,15 @@ public class OdpDocumentFormat extends FileDocumentFormat<OdpDocumentFormat.OdpC
     }
 
     @Override
-    public void startElement(String uri, String localName, String qName, Attributes attributes)
-        throws SAXException {
+    public void startElement(String uri, String localName, String qName, Attributes attributes) {
       switch (qName) {
         case "draw:page" -> {
           if (!insideNotes) {
             flushCurrentSlide();
             slideNumber++;
             slideCount++;
-            if (slideCount > maxSlides) {
-              throw new SAXException(
-                  "ODP presentation exceeds the configured slide limit of " + maxSlides);
-            }
+            ParserLimitExceededException.requireWithin(
+                slideCount, maxSlides, "ODP presentation", "slide");
             currentTitle = new StringBuilder();
             currentBody = new StringBuilder();
             currentNotes = new StringBuilder();
@@ -300,7 +297,7 @@ public class OdpDocumentFormat extends FileDocumentFormat<OdpDocumentFormat.OdpC
     }
 
     @Override
-    public void characters(char[] ch, int start, int length) throws SAXException {
+    public void characters(char[] ch, int start, int length) {
       collector.characters(ch, start, length);
     }
 
@@ -410,8 +407,7 @@ public class OdpDocumentFormat extends FileDocumentFormat<OdpDocumentFormat.OdpC
     }
 
     @Override
-    public void startElement(String uri, String localName, String qName, Attributes attributes)
-        throws SAXException {
+    public void startElement(String uri, String localName, String qName, Attributes attributes) {
       switch (qName) {
         case "style:master-page" -> insideMasterPage = true;
         case "draw:frame" -> currentFrameClass = attributes.getValue("presentation:class");
@@ -423,7 +419,7 @@ public class OdpDocumentFormat extends FileDocumentFormat<OdpDocumentFormat.OdpC
     }
 
     @Override
-    public void characters(char[] ch, int start, int length) throws SAXException {
+    public void characters(char[] ch, int start, int length) {
       collector.characters(ch, start, length);
     }
 
