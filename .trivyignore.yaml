@@ -294,6 +294,162 @@ vulnerabilities:
       oder Geheimnisse erhält oder die Härtung entfällt, oder sobald dort ein Kerberos-Dienst oder
       eine Kerberos-Anmeldung hinzukommt.
     expired_at: 2027-02-15
+  # krb5 findings of 20.12.2026 (MIT krb5 before 1.22.4), same reasoning.
+  - id: CVE-2026-131917
+    purls:
+      - pkg:deb/debian/libgssapi-krb5-2
+      - pkg:deb/debian/libk5crypto3
+      - pkg:deb/debian/libkrb5-3
+      - pkg:deb/debian/libkrb5support0
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). Die MIT-krb5-Bibliotheken kommen nur als Abhängigkeit von
+      libcurl und LibreOffice mit. Die Lücken liegen in KDC, kadmind und den RPC-Diensten; das Image
+      enthält keinen davon und keine Kerberos-Konfiguration. Ein Netz nach außen gibt es nicht; unter
+      Compose erreichen sich gleichzeitige Sandboxen, aber kein Prozess des Images öffnet von sich aus
+      Kerberos-Verbindungen zu einem KDC. Debian trixie hat keinen Fix (Stand 20.12.2026). Neu zu
+      bewerten, sobald Debian einen Fix liefert (dann neu bauen, Eintrag entfällt), das Paket in einem
+      Image außerhalb der Sandbox auftaucht (der purl gilt in jedem Debian-Image; heute ist das außer
+      der Sandbox nur das Backend auf distroless, das keines dieser Pakete trägt), die Sandbox Ausgang
+      oder Geheimnisse erhält oder die Härtung entfällt, oder sobald dort ein Kerberos-Dienst oder
+      eine Kerberos-Anmeldung hinzukommt.
+    expired_at: 2027-03-15
+  - id: CVE-2026-131918
+    purls:
+      - pkg:deb/debian/libgssapi-krb5-2
+      - pkg:deb/debian/libk5crypto3
+      - pkg:deb/debian/libkrb5-3
+      - pkg:deb/debian/libkrb5support0
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). Die MIT-krb5-Bibliotheken kommen nur als Abhängigkeit von
+      libcurl und LibreOffice mit. Die Lücken liegen in KDC, kadmind und den RPC-Diensten; das Image
+      enthält keinen davon und keine Kerberos-Konfiguration. Ein Netz nach außen gibt es nicht; unter
+      Compose erreichen sich gleichzeitige Sandboxen, aber kein Prozess des Images öffnet von sich aus
+      Kerberos-Verbindungen zu einem KDC. Debian trixie hat keinen Fix (Stand 20.12.2026). Neu zu
+      bewerten, sobald Debian einen Fix liefert (dann neu bauen, Eintrag entfällt), das Paket in einem
+      Image außerhalb der Sandbox auftaucht (der purl gilt in jedem Debian-Image; heute ist das außer
+      der Sandbox nur das Backend auf distroless, das keines dieser Pakete trägt), die Sandbox Ausgang
+      oder Geheimnisse erhält oder die Härtung entfällt, oder sobald dort ein Kerberos-Dienst oder
+      eine Kerberos-Anmeldung hinzukommt.
+    expired_at: 2027-03-15
+  - id: CVE-2026-137717
+    purls:
+      - pkg:deb/debian/libgssapi-krb5-2
+      - pkg:deb/debian/libk5crypto3
+      - pkg:deb/debian/libkrb5-3
+      - pkg:deb/debian/libkrb5support0
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). Die MIT-krb5-Bibliotheken kommen nur als Abhängigkeit von
+      libcurl und LibreOffice mit. Die Lücken liegen in KDC, kadmind und den RPC-Diensten; das Image
+      enthält keinen davon und keine Kerberos-Konfiguration. Ein Netz nach außen gibt es nicht; unter
+      Compose erreichen sich gleichzeitige Sandboxen, aber kein Prozess des Images öffnet von sich aus
+      Kerberos-Verbindungen zu einem KDC. Debian trixie hat keinen Fix (Stand 20.12.2026). Neu zu
+      bewerten, sobald Debian einen Fix liefert (dann neu bauen, Eintrag entfällt), das Paket in einem
+      Image außerhalb der Sandbox auftaucht (der purl gilt in jedem Debian-Image; heute ist das außer
+      der Sandbox nur das Backend auf distroless, das keines dieser Pakete trägt), die Sandbox Ausgang
+      oder Geheimnisse erhält oder die Härtung entfällt, oder sobald dort ein Kerberos-Dienst oder
+      eine Kerberos-Anmeldung hinzukommt.
+    expired_at: 2027-03-15
+  - id: CVE-2026-138338
+    purls:
+      - pkg:deb/debian/libgssapi-krb5-2
+      - pkg:deb/debian/libk5crypto3
+      - pkg:deb/debian/libkrb5-3
+      - pkg:deb/debian/libkrb5support0
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). Die MIT-krb5-Bibliotheken kommen nur als Abhängigkeit von
+      libcurl und LibreOffice mit. Die Lücken liegen in KDC, kadmind und den RPC-Diensten; das Image
+      enthält keinen davon und keine Kerberos-Konfiguration. Ein Netz nach außen gibt es nicht; unter
+      Compose erreichen sich gleichzeitige Sandboxen, aber kein Prozess des Images öffnet von sich aus
+      Kerberos-Verbindungen zu einem KDC. Debian trixie hat keinen Fix (Stand 20.12.2026). Neu zu
+      bewerten, sobald Debian einen Fix liefert (dann neu bauen, Eintrag entfällt), das Paket in einem
+      Image außerhalb der Sandbox auftaucht (der purl gilt in jedem Debian-Image; heute ist das außer
+      der Sandbox nur das Backend auf distroless, das keines dieser Pakete trägt), die Sandbox Ausgang
+      oder Geheimnisse erhält oder die Härtung entfällt, oder sobald dort ein Kerberos-Dienst oder
+      eine Kerberos-Anmeldung hinzukommt.
+    expired_at: 2027-03-15
+  - id: CVE-2026-144713
+    purls:
+      - pkg:deb/debian/libgssapi-krb5-2
+      - pkg:deb/debian/libk5crypto3
+      - pkg:deb/debian/libkrb5-3
+      - pkg:deb/debian/libkrb5support0
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). Die MIT-krb5-Bibliotheken kommen nur als Abhängigkeit von
+      libcurl und LibreOffice mit. CVE-2026-144713 liegt in der Zuordnung von Kerberos-Principals zu
+      lokalen Konten (auth_to_local), die nur ein Dienst durchläuft, der Kerberos-Anmeldungen annimmt;
+      das Image enthält keinen solchen Dienst und keine Kerberos-Konfiguration. Ein Netz nach außen
+      gibt es nicht, und ein Skript, das die Bibliothek selbst aufruft, gewinnt nichts über run_code
+      hinaus. Debian trixie hat keinen Fix (Stand 20.12.2026). Neu zu bewerten, sobald Debian einen
+      Fix liefert (dann neu bauen, Eintrag entfällt), das Paket in einem Image außerhalb der Sandbox
+      auftaucht (der purl gilt in jedem Debian-Image; heute ist das außer der Sandbox nur das Backend
+      auf distroless, das keines dieser Pakete trägt), die Sandbox Ausgang oder Geheimnisse erhält
+      oder die Härtung entfällt, oder sobald dort ein Kerberos-Dienst oder eine Kerberos-Anmeldung
+      hinzukommt.
+    expired_at: 2027-03-15
+  - id: CVE-2026-144714
+    purls:
+      - pkg:deb/debian/libgssapi-krb5-2
+      - pkg:deb/debian/libk5crypto3
+      - pkg:deb/debian/libkrb5-3
+      - pkg:deb/debian/libkrb5support0
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). Die MIT-krb5-Bibliotheken kommen nur als Abhängigkeit von
+      libcurl und LibreOffice mit. Die Lücken liegen in KDC, kadmind und den RPC-Diensten; das Image
+      enthält keinen davon und keine Kerberos-Konfiguration. Ein Netz nach außen gibt es nicht; unter
+      Compose erreichen sich gleichzeitige Sandboxen, aber kein Prozess des Images öffnet von sich aus
+      Kerberos-Verbindungen zu einem KDC. Debian trixie hat keinen Fix (Stand 20.12.2026). Neu zu
+      bewerten, sobald Debian einen Fix liefert (dann neu bauen, Eintrag entfällt), das Paket in einem
+      Image außerhalb der Sandbox auftaucht (der purl gilt in jedem Debian-Image; heute ist das außer
+      der Sandbox nur das Backend auf distroless, das keines dieser Pakete trägt), die Sandbox Ausgang
+      oder Geheimnisse erhält oder die Härtung entfällt, oder sobald dort ein Kerberos-Dienst oder
+      eine Kerberos-Anmeldung hinzukommt.
+    expired_at: 2027-03-15
+  - id: CVE-2026-144716
+    purls:
+      - pkg:deb/debian/libgssapi-krb5-2
+      - pkg:deb/debian/libk5crypto3
+      - pkg:deb/debian/libkrb5-3
+      - pkg:deb/debian/libkrb5support0
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). Die MIT-krb5-Bibliotheken kommen nur als Abhängigkeit von
+      libcurl und LibreOffice mit. Die Lücken liegen in KDC, kadmind und den RPC-Diensten; das Image
+      enthält keinen davon und keine Kerberos-Konfiguration. Ein Netz nach außen gibt es nicht; unter
+      Compose erreichen sich gleichzeitige Sandboxen, aber kein Prozess des Images öffnet von sich aus
+      Kerberos-Verbindungen zu einem KDC. Debian trixie hat keinen Fix (Stand 20.12.2026). Neu zu
+      bewerten, sobald Debian einen Fix liefert (dann neu bauen, Eintrag entfällt), das Paket in einem
+      Image außerhalb der Sandbox auftaucht (der purl gilt in jedem Debian-Image; heute ist das außer
+      der Sandbox nur das Backend auf distroless, das keines dieser Pakete trägt), die Sandbox Ausgang
+      oder Geheimnisse erhält oder die Härtung entfällt, oder sobald dort ein Kerberos-Dienst oder
+      eine Kerberos-Anmeldung hinzukommt.
+    expired_at: 2027-03-15
   - id: CVE-2026-71199
     purls:
       - pkg:deb/debian/libgssapi-krb5-2
@@ -951,6 +1107,83 @@ vulnerabilities:
       Debian-Image; heute ist das außer der Sandbox nur das Backend auf distroless, das keines dieser
       Pakete trägt), die Sandbox Ausgang oder Geheimnisse erhält oder die Härtung entfällt.
     expired_at: 2027-02-15
+  # perl-base findings of 20.12.2026 in File::Path, same reasoning.
+  - id: CVE-2026-139841
+    purls:
+      - pkg:deb/debian/perl-base
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). perl-base gehört zum Debian-Grundsystem und läuft nur in den
+      Paket-Skripten beim Bau des Images. Die Lücken liegen in File::Path (make_path, remove_tree) und
+      verlangen jemanden, der den Pfad bestimmt oder den Verzeichnisbaum während des Aufrufs
+      verändert; beim Bau arbeitet nur root auf festen Pfaden. Zur Laufzeit startet kein Prozess Perl
+      oder File::Path; ein Skript, das es selbst tut, gewinnt nichts über run_code hinaus. Debian
+      trixie hat keinen Fix (Stand 20.12.2026). Neu zu bewerten, sobald Debian einen Fix liefert (dann
+      neu bauen, Eintrag entfällt), das Paket in einem Image außerhalb der Sandbox auftaucht (der purl
+      gilt in jedem Debian-Image; heute ist das außer der Sandbox nur das Backend auf distroless, das
+      keines dieser Pakete trägt), die Sandbox Ausgang oder Geheimnisse erhält oder die Härtung
+      entfällt, oder sobald ein Prozess des Images zur Laufzeit Perl startet.
+    expired_at: 2027-03-15
+  - id: CVE-2026-139842
+    purls:
+      - pkg:deb/debian/perl-base
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). perl-base gehört zum Debian-Grundsystem und läuft nur in den
+      Paket-Skripten beim Bau des Images. Die Lücken liegen in File::Path (make_path, remove_tree) und
+      verlangen jemanden, der den Pfad bestimmt oder den Verzeichnisbaum während des Aufrufs
+      verändert; beim Bau arbeitet nur root auf festen Pfaden. Zur Laufzeit startet kein Prozess Perl
+      oder File::Path; ein Skript, das es selbst tut, gewinnt nichts über run_code hinaus. Debian
+      trixie hat keinen Fix (Stand 20.12.2026). Neu zu bewerten, sobald Debian einen Fix liefert (dann
+      neu bauen, Eintrag entfällt), das Paket in einem Image außerhalb der Sandbox auftaucht (der purl
+      gilt in jedem Debian-Image; heute ist das außer der Sandbox nur das Backend auf distroless, das
+      keines dieser Pakete trägt), die Sandbox Ausgang oder Geheimnisse erhält oder die Härtung
+      entfällt, oder sobald ein Prozess des Images zur Laufzeit Perl startet.
+    expired_at: 2027-03-15
+  - id: CVE-2026-139843
+    purls:
+      - pkg:deb/debian/perl-base
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). perl-base gehört zum Debian-Grundsystem und läuft nur in den
+      Paket-Skripten beim Bau des Images. Die Lücken liegen in File::Path (make_path, remove_tree) und
+      verlangen jemanden, der den Pfad bestimmt oder den Verzeichnisbaum während des Aufrufs
+      verändert; beim Bau arbeitet nur root auf festen Pfaden. Zur Laufzeit startet kein Prozess Perl
+      oder File::Path; ein Skript, das es selbst tut, gewinnt nichts über run_code hinaus. Debian
+      trixie hat keinen Fix (Stand 20.12.2026). Neu zu bewerten, sobald Debian einen Fix liefert (dann
+      neu bauen, Eintrag entfällt), das Paket in einem Image außerhalb der Sandbox auftaucht (der purl
+      gilt in jedem Debian-Image; heute ist das außer der Sandbox nur das Backend auf distroless, das
+      keines dieser Pakete trägt), die Sandbox Ausgang oder Geheimnisse erhält oder die Härtung
+      entfällt, oder sobald ein Prozess des Images zur Laufzeit Perl startet.
+    expired_at: 2027-03-15
+  - id: CVE-2026-139845
+    purls:
+      - pkg:deb/debian/perl-base
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). perl-base gehört zum Debian-Grundsystem und läuft nur in den
+      Paket-Skripten beim Bau des Images. Die Lücken liegen in File::Path (make_path, remove_tree) und
+      verlangen jemanden, der den Pfad bestimmt oder den Verzeichnisbaum während des Aufrufs
+      verändert; beim Bau arbeitet nur root auf festen Pfaden. Zur Laufzeit startet kein Prozess Perl
+      oder File::Path; ein Skript, das es selbst tut, gewinnt nichts über run_code hinaus. Debian
+      trixie hat keinen Fix (Stand 20.12.2026). Neu zu bewerten, sobald Debian einen Fix liefert (dann
+      neu bauen, Eintrag entfällt), das Paket in einem Image außerhalb der Sandbox auftaucht (der purl
+      gilt in jedem Debian-Image; heute ist das außer der Sandbox nur das Backend auf distroless, das
+      keines dieser Pakete trägt), die Sandbox Ausgang oder Geheimnisse erhält oder die Härtung
+      entfällt, oder sobald ein Prozess des Images zur Laufzeit Perl startet.
+    expired_at: 2027-03-15
 
   # Sandbox image, Debian trixie without a fix (triage of 22.11.2026, one statement per package
   # group). Every entry is bound to the Debian packages of the group by purl.
@@ -2412,3 +2645,313 @@ vulnerabilities:
       erhält oder die Härtung entfällt, oder sobald perl-modules-5.40 ins Image gelangt oder ein
       Prozess des Images zur Laufzeit Perl startet.
     expired_at: 2027-02-15
+
+  # Sandbox image, Debian trixie without a fix (triage of 20.12.2026, one statement per package
+  # group). Every entry is bound to the Debian packages of the group by purl.
+  - id: CVE-2026-91094
+    purls:
+      - pkg:deb/debian/dpkg
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). dpkg gehört zum Debian-Grundsystem und läuft nur beim Bau des
+      Images. CVE-2026-91094 liegt im Entpacken von Quellpaketen im Format 3.0 (quilt) durch
+      dpkg-source, das nicht in dpkg liegt, sondern in dpkg-dev und libdpkg-perl, und beide sind nicht
+      installiert; Trivy meldet dpkg über die gemeinsame Version des Quellpakets dpkg. Zur Laufzeit
+      ruft kein Prozess dpkg auf; ein Skript, das selbst ein Quellpaket entpackt, gewinnt nichts über
+      run_code hinaus. Debian trixie hat keinen Fix (Stand 20.12.2026). Neu zu bewerten, sobald Debian
+      einen Fix liefert (dann neu bauen, Eintrag entfällt), das Paket in einem Image außerhalb der
+      Sandbox auftaucht (der purl gilt in jedem Debian-Image; heute ist das außer der Sandbox nur das
+      Backend auf distroless, das keines dieser Pakete trägt), die Sandbox Ausgang oder Geheimnisse
+      erhält oder die Härtung entfällt, oder sobald dpkg-dev ins Image gelangt oder ein Prozess des
+      Images zur Laufzeit Quellpakete entpackt.
+    expired_at: 2027-03-15
+  - id: CVE-2026-131842
+    purls:
+      - pkg:deb/debian/libpoppler147
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). libpoppler147 kommt nur als Abhängigkeit von LibreOffice mit,
+      das damit PDF-Dateien importiert; fill_template öffnet mit soffice nur die DOCX-Vorlage und
+      schreibt ein PDF, liest aber keines. Die Werkzeuge aus poppler-utils (pdfdetach, pdftohtml,
+      pdfinfo, pdfsig) sind nicht installiert, und kein Python-Paket des Images bindet poppler ein.
+      CVE-2026-131842 liegt in pdfdetach. Ein Skript, das die Bibliothek selbst aufruft, etwa über
+      ctypes, gewinnt nichts über run_code hinaus. Debian trixie hat keinen Fix (Stand 20.12.2026).
+      Neu zu bewerten, sobald Debian einen Fix liefert (dann neu bauen, Eintrag entfällt), das Paket
+      in einem Image außerhalb der Sandbox auftaucht (der purl gilt in jedem Debian-Image; heute ist
+      das außer der Sandbox nur das Backend auf distroless, das keines dieser Pakete trägt), die
+      Sandbox Ausgang oder Geheimnisse erhält oder die Härtung entfällt, oder sobald poppler-utils ins
+      Image gelangt oder ein Prozess des Images PDF-Dateien liest.
+    expired_at: 2027-03-15
+  - id: CVE-2026-131843
+    purls:
+      - pkg:deb/debian/libpoppler147
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). libpoppler147 kommt nur als Abhängigkeit von LibreOffice mit,
+      das damit PDF-Dateien importiert; fill_template öffnet mit soffice nur die DOCX-Vorlage und
+      schreibt ein PDF, liest aber keines. Die Werkzeuge aus poppler-utils (pdfdetach, pdftohtml,
+      pdfinfo, pdfsig) sind nicht installiert, und kein Python-Paket des Images bindet poppler ein.
+      CVE-2026-131843 liegt in pdftohtml. Ein Skript, das die Bibliothek selbst aufruft, etwa über
+      ctypes, gewinnt nichts über run_code hinaus. Debian trixie hat keinen Fix (Stand 20.12.2026).
+      Neu zu bewerten, sobald Debian einen Fix liefert (dann neu bauen, Eintrag entfällt), das Paket
+      in einem Image außerhalb der Sandbox auftaucht (der purl gilt in jedem Debian-Image; heute ist
+      das außer der Sandbox nur das Backend auf distroless, das keines dieser Pakete trägt), die
+      Sandbox Ausgang oder Geheimnisse erhält oder die Härtung entfällt, oder sobald poppler-utils ins
+      Image gelangt oder ein Prozess des Images PDF-Dateien liest.
+    expired_at: 2027-03-15
+  - id: CVE-2026-131844
+    purls:
+      - pkg:deb/debian/libpoppler147
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). libpoppler147 kommt nur als Abhängigkeit von LibreOffice mit,
+      das damit PDF-Dateien importiert; fill_template öffnet mit soffice nur die DOCX-Vorlage und
+      schreibt ein PDF, liest aber keines. Die Werkzeuge aus poppler-utils (pdfdetach, pdftohtml,
+      pdfinfo, pdfsig) sind nicht installiert, und kein Python-Paket des Images bindet poppler ein.
+      CVE-2026-131844 liegt im Laden entfernter PDF-Dateien über libcurl; ein Netz nach außen gibt es
+      nicht, und kein Prozess des Images lädt ein PDF über eine URL. Ein Skript, das die Bibliothek
+      selbst aufruft, etwa über ctypes, gewinnt nichts über run_code hinaus. Debian trixie hat keinen
+      Fix (Stand 20.12.2026). Neu zu bewerten, sobald Debian einen Fix liefert (dann neu bauen,
+      Eintrag entfällt), das Paket in einem Image außerhalb der Sandbox auftaucht (der purl gilt in
+      jedem Debian-Image; heute ist das außer der Sandbox nur das Backend auf distroless, das keines
+      dieser Pakete trägt), die Sandbox Ausgang oder Geheimnisse erhält oder die Härtung entfällt,
+      oder sobald poppler-utils ins Image gelangt oder ein Prozess des Images PDF-Dateien liest.
+    expired_at: 2027-03-15
+  - id: CVE-2026-131845
+    purls:
+      - pkg:deb/debian/libpoppler147
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). libpoppler147 kommt nur als Abhängigkeit von LibreOffice mit,
+      das damit PDF-Dateien importiert; fill_template öffnet mit soffice nur die DOCX-Vorlage und
+      schreibt ein PDF, liest aber keines. Die Werkzeuge aus poppler-utils (pdfdetach, pdftohtml,
+      pdfinfo, pdfsig) sind nicht installiert, und kein Python-Paket des Images bindet poppler ein.
+      CVE-2026-131845 liegt im Signieren von PDF-Dateien; kein Prozess des Images signiert eines. Ein
+      Skript, das die Bibliothek selbst aufruft, etwa über ctypes, gewinnt nichts über run_code
+      hinaus. Debian trixie hat keinen Fix (Stand 20.12.2026). Neu zu bewerten, sobald Debian einen
+      Fix liefert (dann neu bauen, Eintrag entfällt), das Paket in einem Image außerhalb der Sandbox
+      auftaucht (der purl gilt in jedem Debian-Image; heute ist das außer der Sandbox nur das Backend
+      auf distroless, das keines dieser Pakete trägt), die Sandbox Ausgang oder Geheimnisse erhält
+      oder die Härtung entfällt, oder sobald poppler-utils ins Image gelangt oder ein Prozess des
+      Images PDF-Dateien liest.
+    expired_at: 2027-03-15
+  - id: CVE-2026-131846
+    purls:
+      - pkg:deb/debian/libpoppler147
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). libpoppler147 kommt nur als Abhängigkeit von LibreOffice mit,
+      das damit PDF-Dateien importiert; fill_template öffnet mit soffice nur die DOCX-Vorlage und
+      schreibt ein PDF, liest aber keines. Die Werkzeuge aus poppler-utils (pdfdetach, pdftohtml,
+      pdfinfo, pdfsig) sind nicht installiert, und kein Python-Paket des Images bindet poppler ein.
+      CVE-2026-131846 liegt im Rendern eines PDF; kein Prozess des Images rendert eines mit poppler.
+      Ein Skript, das die Bibliothek selbst aufruft, etwa über ctypes, gewinnt nichts über run_code
+      hinaus. Debian trixie hat keinen Fix (Stand 20.12.2026). Neu zu bewerten, sobald Debian einen
+      Fix liefert (dann neu bauen, Eintrag entfällt), das Paket in einem Image außerhalb der Sandbox
+      auftaucht (der purl gilt in jedem Debian-Image; heute ist das außer der Sandbox nur das Backend
+      auf distroless, das keines dieser Pakete trägt), die Sandbox Ausgang oder Geheimnisse erhält
+      oder die Härtung entfällt, oder sobald poppler-utils ins Image gelangt oder ein Prozess des
+      Images PDF-Dateien liest.
+    expired_at: 2027-03-15
+  - id: CVE-2026-131847
+    purls:
+      - pkg:deb/debian/libpoppler147
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). libpoppler147 kommt nur als Abhängigkeit von LibreOffice mit,
+      das damit PDF-Dateien importiert; fill_template öffnet mit soffice nur die DOCX-Vorlage und
+      schreibt ein PDF, liest aber keines. Die Werkzeuge aus poppler-utils (pdfdetach, pdftohtml,
+      pdfinfo, pdfsig) sind nicht installiert, und kein Python-Paket des Images bindet poppler ein.
+      CVE-2026-131847 liegt in der Prüfung von PDF-Signaturen; kein Prozess des Images prüft eine. Ein
+      Skript, das die Bibliothek selbst aufruft, etwa über ctypes, gewinnt nichts über run_code
+      hinaus. Debian trixie hat keinen Fix (Stand 20.12.2026). Neu zu bewerten, sobald Debian einen
+      Fix liefert (dann neu bauen, Eintrag entfällt), das Paket in einem Image außerhalb der Sandbox
+      auftaucht (der purl gilt in jedem Debian-Image; heute ist das außer der Sandbox nur das Backend
+      auf distroless, das keines dieser Pakete trägt), die Sandbox Ausgang oder Geheimnisse erhält
+      oder die Härtung entfällt, oder sobald poppler-utils ins Image gelangt oder ein Prozess des
+      Images PDF-Dateien liest.
+    expired_at: 2027-03-15
+  - id: CVE-2026-119586
+    purls:
+      - pkg:deb/debian/libsqlite3-0
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). SQLite nutzen Pythons sqlite3-Modul, gpg und liblastlog2.
+      CVE-2026-119586 liegt im Befehl .recover der Kommandozeile sqlite3, die libsqlite3-0 nicht
+      mitbringt und die das Image nicht installiert. Ein Skript, das SQL über Python ausführt, gewinnt
+      nichts über run_code hinaus. Debian trixie hat keinen Fix (Stand 20.12.2026). Neu zu bewerten,
+      sobald Debian einen Fix liefert (dann neu bauen, Eintrag entfällt), das Paket in einem Image
+      außerhalb der Sandbox auftaucht (der purl gilt in jedem Debian-Image; heute ist das außer der
+      Sandbox nur das Backend auf distroless, das keines dieser Pakete trägt), die Sandbox Ausgang
+      oder Geheimnisse erhält oder die Härtung entfällt, oder sobald die Kommandozeile sqlite3 ins
+      Image gelangt oder die Sandbox Datenbankdateien von außen annimmt.
+    expired_at: 2027-03-15
+  - id: CVE-2026-152923
+    purls:
+      - pkg:deb/debian/libsqlite3-0
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). SQLite nutzen Pythons sqlite3-Modul, gpg und liblastlog2.
+      CVE-2026-152923 liegt in der Volltexterweiterung FTS5 und verlangt, dass ein Angreifer SQL
+      ausführt oder eine präparierte Datenbank öffnen lässt. gpg und liblastlog2 setzen nur eigene
+      Anweisungen auf eigene Dateien ab und nutzen kein FTS5. Der einzige Prozess, der fremdes SQL
+      ausführen kann, ist das Skript von run_code, und dort läuft ohnehin beliebiger Code; in die
+      Sandbox gelangt keine Datenbank von außen, nur das Skript des Modells und die Vorlage. Debian
+      trixie hat keinen Fix (Stand 20.12.2026). Neu zu bewerten, sobald Debian einen Fix liefert (dann
+      neu bauen, Eintrag entfällt), das Paket in einem Image außerhalb der Sandbox auftaucht (der purl
+      gilt in jedem Debian-Image; heute ist das außer der Sandbox nur das Backend auf distroless, das
+      keines dieser Pakete trägt), die Sandbox Ausgang oder Geheimnisse erhält oder die Härtung
+      entfällt, oder sobald die Sandbox Datenbankdateien von außen annimmt oder ein Prozess des Images
+      fremdes SQL ausführt.
+    expired_at: 2027-03-15
+  - id: CVE-2026-154739
+    purls:
+      - pkg:deb/debian/libsqlite3-0
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). SQLite nutzen Pythons sqlite3-Modul, gpg und liblastlog2.
+      CVE-2026-154739 liegt in der Volltexterweiterung FTS5 und verlangt, dass ein Angreifer SQL
+      ausführt oder eine präparierte Datenbank öffnen lässt. gpg und liblastlog2 setzen nur eigene
+      Anweisungen auf eigene Dateien ab und nutzen kein FTS5. Der einzige Prozess, der fremdes SQL
+      ausführen kann, ist das Skript von run_code, und dort läuft ohnehin beliebiger Code; in die
+      Sandbox gelangt keine Datenbank von außen, nur das Skript des Modells und die Vorlage. Debian
+      trixie hat keinen Fix (Stand 20.12.2026). Neu zu bewerten, sobald Debian einen Fix liefert (dann
+      neu bauen, Eintrag entfällt), das Paket in einem Image außerhalb der Sandbox auftaucht (der purl
+      gilt in jedem Debian-Image; heute ist das außer der Sandbox nur das Backend auf distroless, das
+      keines dieser Pakete trägt), die Sandbox Ausgang oder Geheimnisse erhält oder die Härtung
+      entfällt, oder sobald die Sandbox Datenbankdateien von außen annimmt oder ein Prozess des Images
+      fremdes SQL ausführt.
+    expired_at: 2027-03-15
+  - id: CVE-2026-154740
+    purls:
+      - pkg:deb/debian/libsqlite3-0
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). SQLite nutzen Pythons sqlite3-Modul, gpg und liblastlog2.
+      CVE-2026-154740 liegt in der Volltexterweiterung FTS5 und verlangt, dass ein Angreifer SQL
+      ausführt oder eine präparierte Datenbank öffnen lässt. gpg und liblastlog2 setzen nur eigene
+      Anweisungen auf eigene Dateien ab und nutzen kein FTS5. Der einzige Prozess, der fremdes SQL
+      ausführen kann, ist das Skript von run_code, und dort läuft ohnehin beliebiger Code; in die
+      Sandbox gelangt keine Datenbank von außen, nur das Skript des Modells und die Vorlage. Debian
+      trixie hat keinen Fix (Stand 20.12.2026). Neu zu bewerten, sobald Debian einen Fix liefert (dann
+      neu bauen, Eintrag entfällt), das Paket in einem Image außerhalb der Sandbox auftaucht (der purl
+      gilt in jedem Debian-Image; heute ist das außer der Sandbox nur das Backend auf distroless, das
+      keines dieser Pakete trägt), die Sandbox Ausgang oder Geheimnisse erhält oder die Härtung
+      entfällt, oder sobald die Sandbox Datenbankdateien von außen annimmt oder ein Prozess des Images
+      fremdes SQL ausführt.
+    expired_at: 2027-03-15
+  - id: CVE-2026-154741
+    purls:
+      - pkg:deb/debian/libsqlite3-0
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). SQLite nutzen Pythons sqlite3-Modul, gpg und liblastlog2.
+      CVE-2026-154741 liegt in der Volltexterweiterung FTS5 und verlangt, dass ein Angreifer SQL
+      ausführt oder eine präparierte Datenbank öffnen lässt. gpg und liblastlog2 setzen nur eigene
+      Anweisungen auf eigene Dateien ab und nutzen kein FTS5. Der einzige Prozess, der fremdes SQL
+      ausführen kann, ist das Skript von run_code, und dort läuft ohnehin beliebiger Code; in die
+      Sandbox gelangt keine Datenbank von außen, nur das Skript des Modells und die Vorlage. Debian
+      trixie hat keinen Fix (Stand 20.12.2026). Neu zu bewerten, sobald Debian einen Fix liefert (dann
+      neu bauen, Eintrag entfällt), das Paket in einem Image außerhalb der Sandbox auftaucht (der purl
+      gilt in jedem Debian-Image; heute ist das außer der Sandbox nur das Backend auf distroless, das
+      keines dieser Pakete trägt), die Sandbox Ausgang oder Geheimnisse erhält oder die Härtung
+      entfällt, oder sobald die Sandbox Datenbankdateien von außen annimmt oder ein Prozess des Images
+      fremdes SQL ausführt.
+    expired_at: 2027-03-15
+  - id: CVE-2026-154742
+    purls:
+      - pkg:deb/debian/libsqlite3-0
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). SQLite nutzen Pythons sqlite3-Modul, gpg und liblastlog2.
+      CVE-2026-154742 liegt in der Volltexterweiterung FTS5 und verlangt, dass ein Angreifer SQL
+      ausführt oder eine präparierte Datenbank öffnen lässt. gpg und liblastlog2 setzen nur eigene
+      Anweisungen auf eigene Dateien ab und nutzen kein FTS5. Der einzige Prozess, der fremdes SQL
+      ausführen kann, ist das Skript von run_code, und dort läuft ohnehin beliebiger Code; in die
+      Sandbox gelangt keine Datenbank von außen, nur das Skript des Modells und die Vorlage. Debian
+      trixie hat keinen Fix (Stand 20.12.2026). Neu zu bewerten, sobald Debian einen Fix liefert (dann
+      neu bauen, Eintrag entfällt), das Paket in einem Image außerhalb der Sandbox auftaucht (der purl
+      gilt in jedem Debian-Image; heute ist das außer der Sandbox nur das Backend auf distroless, das
+      keines dieser Pakete trägt), die Sandbox Ausgang oder Geheimnisse erhält oder die Härtung
+      entfällt, oder sobald die Sandbox Datenbankdateien von außen annimmt oder ein Prozess des Images
+      fremdes SQL ausführt.
+    expired_at: 2027-03-15
+  - id: CVE-2026-151128
+    purls:
+      - pkg:deb/debian/perl-base
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). perl-base gehört zum Debian-Grundsystem und läuft nur in den
+      Paket-Skripten beim Bau des Images; zur Laufzeit startet kein Prozess Perl. Die Lücke liegt in
+      Module::Load, das nicht in perl-base liegt, sondern in perl-modules-5.40, und das ist nicht
+      installiert; Trivy meldet perl-base über die gemeinsame Version des Quellpakets perl. Ein
+      Skript, das selbst Perl-Code lädt, gewinnt nichts über run_code hinaus. Debian trixie hat keinen
+      Fix (Stand 20.12.2026). Neu zu bewerten, sobald Debian einen Fix liefert (dann neu bauen,
+      Eintrag entfällt), das Paket in einem Image außerhalb der Sandbox auftaucht (der purl gilt in
+      jedem Debian-Image; heute ist das außer der Sandbox nur das Backend auf distroless, das keines
+      dieser Pakete trägt), die Sandbox Ausgang oder Geheimnisse erhält oder die Härtung entfällt,
+      oder sobald perl-modules-5.40 ins Image gelangt oder ein Prozess des Images zur Laufzeit Perl
+      startet.
+    expired_at: 2027-03-15
+  - id: CVE-2026-151129
+    purls:
+      - pkg:deb/debian/perl-base
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). perl-base gehört zum Debian-Grundsystem und läuft nur in den
+      Paket-Skripten beim Bau des Images; zur Laufzeit startet kein Prozess Perl. Die Lücke liegt in
+      Module::Load, das nicht in perl-base liegt, sondern in perl-modules-5.40, und das ist nicht
+      installiert; Trivy meldet perl-base über die gemeinsame Version des Quellpakets perl. Ein
+      Skript, das selbst Perl-Code lädt, gewinnt nichts über run_code hinaus. Debian trixie hat keinen
+      Fix (Stand 20.12.2026). Neu zu bewerten, sobald Debian einen Fix liefert (dann neu bauen,
+      Eintrag entfällt), das Paket in einem Image außerhalb der Sandbox auftaucht (der purl gilt in
+      jedem Debian-Image; heute ist das außer der Sandbox nur das Backend auf distroless, das keines
+      dieser Pakete trägt), die Sandbox Ausgang oder Geheimnisse erhält oder die Härtung entfällt,
+      oder sobald perl-modules-5.40 ins Image gelangt oder ein Prozess des Images zur Laufzeit Perl
+      startet.
+    expired_at: 2027-03-15

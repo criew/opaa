@@ -15,10 +15,14 @@
 # cheerio-select and css-select accept css-what ^6.1.0 (GHSA-9j36-46c5-8qff, GHSA-2xp8-p559-r942,
 # GHSA-4x64-245j-54h4), fixed only in 8.1.0, which keeps parse, isTraversal and the selector enums;
 # drop the override once both accept css-what 8.1.0 or later.
+# cdxgen pins semver 7.8.5 exactly (GHSA-rfgr-cjwv-66j6, ReDoS in range parsing), fixed in 7.8.6;
+# the selector is limited to the advisory range and leaves other majors and 7.8.6+ alone. Drop the override once cdxgen depends on semver 7.8.6
+# or later.
 overrides:
   body-parser: 2.4.0
   css-what@6: 8.1.0
   glob@13: 14.0.6
   minimatch@10: 11.0.10
   minimatch@11: 11.0.10
+  "semver@>=7.0.0 <7.8.6": 7.8.6
   tar@7: 8.1.6
