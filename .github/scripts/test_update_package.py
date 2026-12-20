@@ -753,7 +753,7 @@ def test_mermaid_diagrams_of_the_handbook_show_as_the_svg_they_render_to(
 
     assert asked == [[source]]
     page = package_files(archive)["handbuch/betrieb/kapitel.html"]
-    assert '<svg aria-describedby="' in page and ' id="gezeichnet"></svg></figure>' in page
+    assert '<svg aria-label="Diagramm" aria-describedby="' in page and ' id="gezeichnet"></svg></figure>' in page
 
 
 def test_a_diagram_that_does_not_render_fails_the_package(tmp_path: Path, monkeypatch) -> None:
