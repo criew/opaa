@@ -1223,6 +1223,11 @@ def drawn(files: dict[str, bytes]) -> list[str]:
                             or path == "update-vermerk.md"})
 
 
+# Mermaid 13 ships no sanitizer; the package embeds the SVG as is, so active content fails the run.
+UNSAFE_SVG = re.compile(r"<script|<foreignObject|\son[a-z]+\s*=|javascript:|url\(\s*['\"]?https?:",
+                        re.IGNORECASE)
+
+
 def render_diagrams(sources: list[str]) -> dict[str, str]:
     """The SVG of every Mermaid source, by source, drawn by render.mjs; a diagram that does not
     render fails the run."""
@@ -1240,6 +1245,9 @@ def render_diagrams(sources: list[str]) -> dict[str, str]:
         results = json.loads(taken.read_text(encoding="utf-8"))
     failed = [f"{source.splitlines()[0] if source else ''!r}: {result['error']}"
               for source, result in zip(sources, results) if "error" in result]
+    failed += [f"{source.splitlines()[0] if source else ''!r}: active content in SVG"
+               for source, result in zip(sources, results)
+               if "svg" in result and UNSAFE_SVG.search(result["svg"])]
     if failed or len(results) != len(sources):
         raise PackageError("Mermaid diagrams do not render: " + "; ".join(failed or ["result incomplete"]))
     return {source: result["svg"] for source, result in zip(sources, results)}

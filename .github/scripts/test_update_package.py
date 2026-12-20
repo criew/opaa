@@ -772,6 +772,26 @@ def test_a_diagram_that_does_not_render_fails_the_package(tmp_path: Path, monkey
         update_package.render_diagrams(["flowchart LR\n  A --> B\n", "flowchart TD\n  A -->\n"])
 
 
+@pytest.mark.parametrize("svg", ['<svg><script>alert(1)</script></svg>',
+                                 '<svg><foreignObject><div/></foreignObject></svg>',
+                                 '<svg><g onclick="x()"/></svg>',
+                                 '<svg><a href="javascript:x()"/></svg>',
+                                 '<svg><style>g{fill:url("https://example.org/x")}</style></svg>'])
+def test_a_diagram_with_active_content_fails_the_package(tmp_path: Path, monkeypatch, svg: str) -> None:
+    (tmp_path / update_package.MERMAID_TOOL / "node_modules").mkdir(parents=True)
+    monkeypatch.setattr(update_package, "ROOT", tmp_path)
+
+    def renderer(args: list[str], cwd: Path, stdout=None) -> str:
+        given = json.loads(Path(args[2]).read_text(encoding="utf-8"))
+        Path(args[3]).write_text(json.dumps([{"id": given[0]["id"], "svg": svg}]))
+        return ""
+
+    monkeypatch.setattr(update_package, "run", renderer)
+
+    with pytest.raises(update_package.PackageError, match="active content in SVG"):
+        update_package.render_diagrams(["flowchart LR\n  A --> B\n"])
+
+
 def test_without_the_mermaid_tool_diagrams_do_not_render(tmp_path: Path, monkeypatch) -> None:
     monkeypatch.setattr(update_package, "ROOT", tmp_path)
 
