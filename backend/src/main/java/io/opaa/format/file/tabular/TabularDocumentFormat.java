@@ -500,7 +500,7 @@ public class TabularDocumentFormat implements DocumentFormat {
       // Not a genuine ODF ZIP (no content.xml entry at all) - the same "could not be parsed" case
       // OdtDocumentFormat/OdpDocumentFormat report for a corrupt .odt/.odp, distinct from a
       // well-formed but empty spreadsheet below. Thrown, not returned
-      // as an empty list, so the outer catch below reports it as NO_CONTENT the same way it
+      // as an empty list, so the outer catch below reports it as PARSE_FAILED the same way it
       // already does for a corrupt XLSX workbook POI rejects outright.
       throw new IOException("No content.xml entry in ODS file " + source.fileName());
     }

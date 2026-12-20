@@ -605,7 +605,7 @@ class OdpDocumentFormatTest {
   @Test
   void theByteLimitDirectlyThrowsAnIOExceptionNamingWhichLimitWasHit() throws IOException {
     // the pipeline's own catch-all collapses every parse failure into the
-    // same NO_CONTENT outcome, so a wrong-reason failure would stay green there. This test goes
+    // same PARSE_FAILED outcome, so a wrong-reason failure would stay green there. This test goes
     // straight at OdfPackage.parse instead, the one place the byte limit's own message survives.
     Path file = tempDir.resolve("gross-direkt.odp");
     writeOdp(file, odpSlide(odpFrame("title", "Titel") + odpFrame(null, "Ein laengerer Text.")));
