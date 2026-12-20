@@ -111,7 +111,8 @@ def test_a_rendered_mermaid_diagram_shows_as_svg_with_its_source_beside_it() -> 
                 diagrams={source: '<svg id="d"></svg>'})["a.html"]
 
     text = package_html.diagram_id(source) + "-source-text"
-    assert f'<figure class="diagram"><svg aria-describedby="{text}" id="d"></svg></figure>' in page
+    assert (f'<figure class="diagram"><svg aria-label="Diagramm" aria-describedby="{text}" id="d"></svg>'
+            '</figure>') in page
     assert ('<details class="diagram-source"><summary>Diagramm als Text</summary>'
             f'<pre id="{text}"><code class="language-mermaid">flowchart LR\n  A --&gt; B\n</code></pre>'
             '</details>') in page
@@ -199,5 +200,25 @@ def test_a_diagram_with_its_own_description_keeps_it_beside_the_source_text() ->
                 diagrams={source: '<svg id="d" aria-describedby="chart-desc-d"><desc id="chart-desc-d"/></svg>'})["a.html"]
 
     text = package_html.diagram_id(source) + "-source-text"
-    assert f'<svg id="d" aria-describedby="{text} chart-desc-d">' in page
+    assert f'<svg aria-label="Diagramm" id="d" aria-describedby="{text} chart-desc-d">' in page
     assert page.count("aria-describedby") == 1
+
+
+def test_a_diagram_without_its_own_title_is_named_as_a_diagram() -> None:
+    # Mermaid 13 marks every diagram role="img", which needs an accessible name; the source text
+    # beside it stays the description.
+    source = "flowchart LR\n  A --> B\n"
+    page = site({"a.md": f"# Titel\n\n```mermaid\n{source}```\n"},
+                diagrams={source: '<svg id="d" role="img"></svg>'})["a.html"]
+
+    text = package_html.diagram_id(source) + "-source-text"
+    assert f'<svg aria-label="Diagramm" aria-describedby="{text}" id="d" role="img">' in page
+
+
+def test_a_diagram_with_its_own_title_keeps_it_as_its_name() -> None:
+    source = "flowchart LR\n  accTitle: Ablauf\n  A --> B\n"
+    svg = '<svg id="d" role="img" aria-labelledby="d-title"><title id="d-title">Ablauf</title></svg>'
+    page = site({"a.md": f"# Titel\n\n```mermaid\n{source}```\n"}, diagrams={source: svg})["a.html"]
+
+    assert "aria-label=" not in page
+    assert 'aria-labelledby="d-title"' in page

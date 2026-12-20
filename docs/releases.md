@@ -732,8 +732,10 @@ kleiner Kasten. Links auf Markdown-Dateien führen auf deren HTML-Seite, Links a
 seine `README`. Die Seiten laden nichts aus dem Internet und enthalten kein Skript. Mermaid-Diagramme
 zeichnet der Lauf vorab in einem Headless-Chromium zu SVG (`.github/tools/mermaid/render.mjs`,
 Mermaid und playwright-core aus der Lockfile daneben, ohne Netz im Browser) und bettet sie in die
-Seite ein, den Diagrammtext aufklappbar darunter; ein Diagramm, das nicht rendert, bricht den Lauf
-ab. Gezeichnet werden die Diagramme von Vorlagen, Update-Vermerk, Handbuch und Faktenblättern
+Seite ein, den Diagrammtext aufklappbar darunter; ein Diagramm, das nicht rendert oder zu dem
+Mermaid eine Warnung meldet (etwa einen wirkungslosen Konfigurationsschlüssel oder HTML im Label),
+bricht den Lauf ab. Ohne eigenen Titel (`accTitle`) trägt das SVG den zugänglichen Namen „Diagramm“.
+Gezeichnet werden die Diagramme von Vorlagen, Update-Vermerk, Handbuch und Faktenblättern
 (das Datenflussdiagramm prüft erst der Release-Lauf, weil es die Faktenblätter nur dort gibt), in anderen Teilen wie
 den Upgrade-Hinweisen bleibt ein Diagramm Code, außer es gleicht wörtlich einem gezeichneten. Jede `id` steht auf einer Seite nur einmal, sonst
 bricht der Lauf ab. Gezeichnet wird mit Google Chrome des Runners, lokal mit dem Browser aus `CHROMIUM`. Ein

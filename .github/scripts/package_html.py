@@ -92,13 +92,16 @@ def mermaid_sources(files: dict[str, bytes]) -> list[str]:
 
 def diagram(source: str, svg: str) -> str:
     """A rendered diagram, followed by its source text for copying and for readers without
-    graphics; the SVG names that text as its description."""
+    graphics; the SVG names that text as its description and, without a title of its own
+    (accTitle), is named "Diagramm"."""
     text = diagram_id(source) + "-source-text"
     opening = re.match(r"\s*<svg\b[^>]*>", svg)
     if opening:
         tag = opening.group(0)
         tag = (tag.replace('aria-describedby="', f'aria-describedby="{text} ', 1) if 'aria-describedby="' in tag
                else tag.replace("<svg", f'<svg aria-describedby="{text}"', 1))
+        if not re.search(r"\saria-label(ledby)?=", tag):
+            tag = tag.replace("<svg", '<svg aria-label="Diagramm"', 1)
         svg = tag + svg[opening.end():]
     return (f'<figure class="diagram">{svg}</figure>\n'
             '<details class="diagram-source"><summary>Diagramm als Text</summary>'

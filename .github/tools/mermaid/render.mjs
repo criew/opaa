@@ -23,23 +23,26 @@ try {
     path: fileURLToPath(import.meta.resolve('mermaid/dist/mermaid.min.js')),
   });
   const results = await page.evaluate(async (list) => {
-    // Plain SVG text instead of HTML in foreignObject, so the result also prints and shows in
-    // viewers without HTML support; strict keeps scripts and links out of the labels.
-    // Arial and Liberation Sans share their metrics, so text measured on the runner fits the
-    // boxes wherever the page is read.
+    // Without the HTML labels plugin Mermaid draws labels as plain SVG text, so the result also
+    // prints and shows in viewers without HTML support; strict keeps scripts and click handlers
+    // out of the diagrams. Text is measured in this browser: Arial and Liberation Sans share
+    // their metrics, so text measured on the runner fits the boxes wherever the page is read.
     mermaid.initialize({
       startOnLoad: false,
       securityLevel: 'strict',
       theme: 'default',
       themeVariables: { fontFamily: 'Arial, "Liberation Sans", Helvetica, sans-serif' },
-      htmlLabels: false,
-      flowchart: { htmlLabels: false },
       deterministicIds: true,
     });
     const rendered = [];
     for (const { id, source } of list) {
       try {
-        const { svg } = await mermaid.render(id, source);
+        // A warning, such as a config key Mermaid ignores, counts as an error, so a diagram
+        // never ships drawn differently from what the source and this config say.
+        const { svg, warnings } = await mermaid.render(id, source);
+        if (warnings?.length) {
+          throw new Error(warnings.map((w) => `${w.code}: ${w.message}`).join('; '));
+        }
         rendered.push({ id, svg });
       } catch (error) {
         rendered.push({ id, error: String(error?.message ?? error) });
