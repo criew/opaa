@@ -64,10 +64,10 @@ public final class OdfPackage implements Closeable {
   /**
    * @return {@code false} when the package has no {@code entryName}; {@code handler} is then
    *     untouched
-   * @throws IOException the entry exceeds {@code maxEntryBytes}, the XML is malformed or rejected,
-   *     or {@code handler} raised a limit as {@code SAXException}
-   * @throws io.opaa.format.shared.ParserLimitExceededException {@code handler} hit the text
-   *     character limit; passed on unwrapped
+   * @throws IOException the entry exceeds {@code maxEntryBytes}, or the XML is malformed or
+   *     rejected
+   * @throws io.opaa.format.shared.ParserLimitExceededException {@code handler} hit one of its
+   *     parser limits (text characters, rows, paragraphs, slides); passed on unwrapped
    */
   public boolean parse(String entryName, long maxEntryBytes, DefaultHandler handler)
       throws IOException {

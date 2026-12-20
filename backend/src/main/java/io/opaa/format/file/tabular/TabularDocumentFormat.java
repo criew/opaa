@@ -50,7 +50,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.document.Document;
 import org.xml.sax.Attributes;
-import org.xml.sax.SAXException;
 import org.xml.sax.helpers.DefaultHandler;
 
 /**
@@ -483,8 +482,8 @@ public class TabularDocumentFormat implements DocumentFormat {
 
   /**
    * Reads ODS {@code content.xml} via {@link OdfPackage}, bounded by {@link #maxOdsContentXmlBytes}
-   * and {@link #maxOdsRows}; either aborts with an {@link IOException} naming the limit. The text
-   * character limit aborts with {@link ParserLimitExceededException} instead.
+   * (aborts with an {@link IOException} naming the limit), {@link #maxOdsRows} and the text
+   * character limit (both abort with {@link ParserLimitExceededException}).
    */
   private List<Document> readOds(DocumentFormatSource source) throws IOException {
     if (source.file() == null) {
@@ -501,7 +500,7 @@ public class TabularDocumentFormat implements DocumentFormat {
       // Not a genuine ODF ZIP (no content.xml entry at all) - the same "could not be parsed" case
       // OdtDocumentFormat/OdpDocumentFormat report for a corrupt .odt/.odp, distinct from a
       // well-formed but empty spreadsheet below. Thrown, not returned
-      // as an empty list, so the outer catch below reports it as NO_CONTENT the same way it
+      // as an empty list, so the outer catch below reports it as PARSE_FAILED the same way it
       // already does for a corrupt XLSX workbook POI rejects outright.
       throw new IOException("No content.xml entry in ODS file " + source.fileName());
     }
@@ -605,7 +604,7 @@ public class TabularDocumentFormat implements DocumentFormat {
     }
 
     @Override
-    public void endElement(String uri, String localName, String qName) throws SAXException {
+    public void endElement(String uri, String localName, String qName) {
       switch (qName) {
         case "table:table" -> {
           if (currentSheetName != null && currentSheetRows != null) {
@@ -617,10 +616,8 @@ public class TabularDocumentFormat implements DocumentFormat {
         case "table:table-row" -> {
           if (currentSheetRows != null && currentRow != null) {
             totalRows++;
-            if (totalRows > maxRows) {
-              throw new SAXException(
-                  "ODS spreadsheet exceeds the configured row limit of " + maxRows);
-            }
+            ParserLimitExceededException.requireWithin(
+                totalRows, maxRows, "ODS spreadsheet", "row");
             currentSheetRows.add(new RawRow(currentRowNumber + 1, currentRow));
           }
           currentRowNumber += pendingRowRepeat;

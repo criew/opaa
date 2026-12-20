@@ -9,6 +9,7 @@ import io.opaa.format.shared.DeduplicatedLines;
 import io.opaa.format.shared.DocumentHeadText;
 import io.opaa.format.shared.DocumentTitleLine;
 import io.opaa.format.shared.HeadingSectionSplitter;
+import io.opaa.format.shared.ParserLimitExceededException;
 import io.opaa.format.shared.RepeatingHeaderChunk;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -18,7 +19,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.document.Document;
 import org.xml.sax.Attributes;
-import org.xml.sax.SAXException;
 import org.xml.sax.helpers.DefaultHandler;
 
 /**
@@ -222,8 +222,7 @@ public class OdtDocumentFormat extends FileDocumentFormat<OdtDocumentFormat.OdtC
     }
 
     @Override
-    public void startElement(String uri, String localName, String qName, Attributes attributes)
-        throws SAXException {
+    public void startElement(String uri, String localName, String qName, Attributes attributes) {
       if (insideTrackedChanges) {
         return;
       }
@@ -245,14 +244,14 @@ public class OdtDocumentFormat extends FileDocumentFormat<OdtDocumentFormat.OdtC
     }
 
     @Override
-    public void characters(char[] ch, int start, int length) throws SAXException {
+    public void characters(char[] ch, int start, int length) {
       if (!insideTrackedChanges) {
         collector.characters(ch, start, length);
       }
     }
 
     @Override
-    public void endElement(String uri, String localName, String qName) throws SAXException {
+    public void endElement(String uri, String localName, String qName) {
       if (insideTrackedChanges) {
         if ("text:tracked-changes".equals(qName)) {
           insideTrackedChanges = false;
@@ -276,7 +275,7 @@ public class OdtDocumentFormat extends FileDocumentFormat<OdtDocumentFormat.OdtC
       }
     }
 
-    private void recordParagraphOrHeading(String qName, String value) throws SAXException {
+    private void recordParagraphOrHeading(String qName, String value) {
       if ("text:h".equals(qName)) {
         incrementParagraphCount();
         events.add(new HeadingSectionSplitter.Heading(headingLevel, value));
@@ -286,12 +285,10 @@ public class OdtDocumentFormat extends FileDocumentFormat<OdtDocumentFormat.OdtC
       }
     }
 
-    private void incrementParagraphCount() throws SAXException {
+    private void incrementParagraphCount() {
       paragraphCount++;
-      if (paragraphCount > maxParagraphs) {
-        throw new SAXException(
-            "ODT document exceeds the configured paragraph limit of " + maxParagraphs);
-      }
+      ParserLimitExceededException.requireWithin(
+          paragraphCount, maxParagraphs, "ODT document", "paragraph");
     }
   }
 
@@ -324,8 +321,7 @@ public class OdtDocumentFormat extends FileDocumentFormat<OdtDocumentFormat.OdtC
     }
 
     @Override
-    public void startElement(String uri, String localName, String qName, Attributes attributes)
-        throws SAXException {
+    public void startElement(String uri, String localName, String qName, Attributes attributes) {
       switch (qName) {
         case "style:header", "style:header-left", "style:header-first" -> insideHeader = true;
         case "style:footer", "style:footer-left", "style:footer-first" -> insideFooter = true;
@@ -337,7 +333,7 @@ public class OdtDocumentFormat extends FileDocumentFormat<OdtDocumentFormat.OdtC
     }
 
     @Override
-    public void characters(char[] ch, int start, int length) throws SAXException {
+    public void characters(char[] ch, int start, int length) {
       collector.characters(ch, start, length);
     }
 

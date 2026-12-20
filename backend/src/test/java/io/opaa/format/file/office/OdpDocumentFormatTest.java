@@ -605,7 +605,7 @@ class OdpDocumentFormatTest {
   @Test
   void theByteLimitDirectlyThrowsAnIOExceptionNamingWhichLimitWasHit() throws IOException {
     // the pipeline's own catch-all collapses every parse failure into the
-    // same NO_CONTENT outcome, so a wrong-reason failure would stay green there. This test goes
+    // same PARSE_FAILED outcome, so a wrong-reason failure would stay green there. This test goes
     // straight at OdfPackage.parse instead, the one place the byte limit's own message survives.
     Path file = tempDir.resolve("gross-direkt.odp");
     writeOdp(file, odpSlide(odpFrame("title", "Titel") + odpFrame(null, "Ein laengerer Text.")));
@@ -696,7 +696,7 @@ class OdpDocumentFormatTest {
   }
 
   @Test
-  void theSlideLimitDirectlyThrowsASaxExceptionNamingWhichLimitWasHit() throws IOException {
+  void theSlideLimitPassesThroughUnwrappedNamingWhichLimitWasHit() throws IOException {
     // See theByteLimitDirectlyThrowsAnIOExceptionNamingWhichLimitWasHit's own Javadoc.
     Path file = tempDir.resolve("viele-folien-direkt.odp");
     writeOdp(
@@ -706,8 +706,7 @@ class OdpDocumentFormatTest {
             HeadingSectionSplitterFixture.DEFAULT, 1, 1_000, 10_000_000L);
 
     assertThatThrownBy(() -> OdfPackage.parse(file, 10_485_760L, handler))
-        .isInstanceOf(IOException.class)
-        .rootCause()
+        .isInstanceOf(ParserLimitExceededException.class)
         .hasMessageContaining("slide limit");
   }
 
