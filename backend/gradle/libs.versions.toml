@@ -1,16 +1,16 @@
 [versions]
-spring-boot = "4.1.3"
+spring-boot = "4.1.4"
 spring-dependency-management = "1.1.7"
 spring-ai = "2.0.3"
 # Override of the Jackson BOMs spring-boot-dependencies imports (see the dependencyManagement
-# block in build.gradle.kts). Spring Boot 4.1.3 pins jackson-bom 3.1.8 and jackson-2-bom 2.21.8;
+# block in build.gradle.kts). Spring Boot 4.1.4 pins jackson-bom 3.1.9 and jackson-2-bom 2.21.9;
 # the override keeps the newer 3.2.x / 2.22.x lines the build runs on, so removing it would
 # downgrade Jackson. Remove these entries, their [libraries] entries and the override once
 # Spring Boot pins jackson-bom and jackson-2-bom at least as new as jackson3 and jackson2 below.
 jackson3 = "3.2.3"
 jackson2 = "2.22.4"
 # Override of the OpenTelemetry BOM spring-boot-dependencies imports (see the dependencyManagement
-# block in build.gradle.kts). Spring Boot 4.1.3 pins opentelemetry-bom 1.62.0, whose
+# block in build.gradle.kts). Spring Boot 4.1.4 pins opentelemetry-bom 1.62.0, whose
 # opentelemetry-api is affected by CVE-2026-118259 (GHSA-ccrj-gw8r-854m, quadratic tracestate
 # parsing). Remove this entry, its [libraries] entry and the override once Spring Boot pins
 # opentelemetry-bom >= 1.67.0. The alpha BOM moves with it, so an alpha artifact added later
