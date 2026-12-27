@@ -3836,7 +3836,7 @@ vulnerabilities:
       docling-core, docling-parse, docling-ibm-models, docling-jobkit, docling-mcp, docling-serve,
       transformers, torchvision und rapidocr importiert ImageMath (geprüft an ihren Quellen von PyPI
       in den Fassungen, die docling-serve 1.38.2 zulässt und die bis zu seinem Erscheinen
-      veröffentlicht waren). Ein fremdes Bild erreicht die Operatoren dort also nicht. In der Sandbox
+      veröffentlicht waren, sowie in denen aus ocr/requirements-overrides.txt). Ein fremdes Bild erreicht die Operatoren dort also nicht. In der Sandbox
       importiert kein installiertes Paket ImageMath, auch fill_template nicht; ein Skript von
       run_code, das ImageMath selbst aufruft, beendet nur seinen eigenen Lauf und gewinnt nichts über
       run_code hinaus. Folge wäre in beiden Images ein Absturz (Denial of Service). Pillow hat keine
