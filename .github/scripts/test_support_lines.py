@@ -185,13 +185,33 @@ def test_maintenance_branches_propose_patches_apart_from_minor_versions() -> Non
     assert all("separateMinorPatch" not in r for i, r in enumerate(rules) if i != separating[0])
 
 
+SECURITY_EXCEPTION = {
+    "matchBaseBranches": [RELEASE_PATTERN],
+    "matchJsonata": ["isVulnerabilityAlert = true"],
+    "matchUpdateTypes": ["minor"],
+    "enabled": True,
+    "automerge": False,
+}
+
+
+def test_maintenance_branches_take_security_fixes_in_a_minor_version() -> None:
+    # Renovate appends the rules of Dependabot and OSV alerts after all others; they set
+    # isVulnerabilityAlert but not enabled, so the disabling rule would drop a fix that exists
+    # only as a new minor version. The exception must follow it to win.
+    rules = package_rules()
+    matches = [i for i, r in enumerate(rules) if r == SECURITY_EXCEPTION]
+
+    assert len(matches) == 1
+    assert matches[0] > disabling_index(rules)
+
+
 def test_only_explicit_exceptions_follow_the_disabling_rule() -> None:
     # An update beyond patch versions comes only by a later rule for the maintenance branches that
-    # names its packages and never merges automatically.
+    # names its packages, or is a security fix, and never merges automatically.
     rules = package_rules()
     for rule in rules[disabling_index(rules) + 1:]:
         assert rule.get("matchBaseBranches")
-        assert rule.get("matchPackageNames")
+        assert rule == SECURITY_EXCEPTION or rule.get("matchPackageNames")
         assert rule.get("automerge") is False
 
 

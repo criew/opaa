@@ -312,10 +312,10 @@ Entscheidung 7), dort aber nur mit Updates, die eine Linie nach
 
 | | `main` | `release/X.Y` |
 |---|---|---|
-| Update-Arten | alle, Majors ohne Auto-Merge | `patch`, `digest`, `pin`; `minor`, `major`, `replacement`, `rollback`, `bump` und `lockFileMaintenance` sind aus. Patch- und Minor-Versionen kommen getrennt (`separateMinorPatch`), damit eine neuere Minor-Version den Patch nicht mitnimmt |
+| Update-Arten | alle, Majors ohne Auto-Merge | `patch`, `digest`, `pin`; `minor`, `major`, `replacement`, `rollback`, `bump` und `lockFileMaintenance` sind aus, außer `minor` für Sicherheits-PRs ([unten](#sicherheits-prs-auf-den-wartungsbranches)). Patch- und Minor-Versionen kommen getrennt (`separateMinorPatch`), damit eine neuere Minor-Version den Patch nicht mitnimmt |
 | Spring Boot | jede neue Version | nur Patch-Versionen der Minor-Version der Linie |
 | Basis-Images | neue Tags; der Stand des Tags kommt mit jedem Bau | Tag-Wechsel nur innerhalb der Patch-Versionen; aktuelle Pakete der Basis-Images bringt ein Patch-Release ohne Codeänderung ([Versionsnummern](releases.md#versionsnummern)) |
-| Auto-Merge | wie in den Regeln unten | dieselben Regeln: Was auf `main` automatisch mergt, mergt auch dort, sobald die Required Checks des Rulesets `release-branches` grün sind; wie auf `main` verlangt es keine Freigabe ([releases.md](releases.md#wer-ein-release-anlegt)). Majors, Minors und Ausnahmen nie |
+| Auto-Merge | wie in den Regeln unten | dieselben Regeln: Was auf `main` automatisch mergt, mergt auch dort, sobald die Required Checks des Rulesets `release-branches` grün sind; wie auf `main` verlangt es keine Freigabe ([releases.md](releases.md#wer-ein-release-anlegt)). Majors, Minors, Sicherheits-PRs und Ausnahmen nie |
 | Branch-Name, PR-Titel | `renovate/main-<Thema>`, Titel mit „(main)“ | `renovate/release/0.2-<Thema>`, Titel mit „(release/0.2)“ |
 
 **Welche Linien.** Die einzige Liste der Linien mit ihrem Supportende ist
@@ -347,10 +347,46 @@ Update einer Linie so in der Abhängigkeits-Übersicht, legt der Maintainer es d
 sofort an oder bringt es als [Backport](releases.md#backport). Die Übersicht führt die anstehenden
 Updates je Basis-Branch.
 
-**Ausnahme für Sicherheitsupdates.** Braucht eine Linie eine Sicherheitskorrektur, die es nur mit
-einer neuen Minor-Version einer Abhängigkeit gibt, und ist das kein
-[Bruch](releases.md#versionsnummern), schaltet der Maintainer sie mit einer ausdrücklichen Regel
-frei, die hinter der Sperrregel am Ende von `packageRules` steht (ADR-0054, Restrisiken):
+### Sicherheits-PRs auf den Wartungsbranches
+
+Sicherheits-PRs ([oben](#sicherheits-prs-und-lockfile-pflege)) entstehen auch für jede Linie, und
+gibt es den Fix nur als neue Minor-Version, kommt er trotz Sperre als PR. Das leistet eine Regel
+direkt hinter der Sperrregel am Ende von `packageRules`:
+
+```json5
+{
+  matchBaseBranches: ['/^release\\/\\d+\\.\\d+$/'],
+  matchJsonata: ['isVulnerabilityAlert = true'],
+  matchUpdateTypes: ['minor'],
+  enabled: true,
+  automerge: false,
+}
+```
+
+Renovate hängt die Regeln, die es aus Dependabot- und OSV-Meldungen erzeugt, hinter alle Regeln der
+Datei. Sie markieren das Update mit `isVulnerabilityAlert` und begrenzen es auf die korrigierte
+Version, setzen aber kein `enabled`; ohne die Regel oben verwürfe die Sperre den Fix ohne PR und ohne
+Eintrag in der Übersicht. Der PR mergt nie automatisch: Ob die Minor-Version in der Linie ein
+[Bruch](releases.md#versionsnummern) ist, entscheidet der Maintainer vor dem Merge (ADR-0054,
+Restrisiken), sonst schließt er den PR und bringt den Fix als [Backport](releases.md#backport) oder
+nennt die Lücke in den Release-Notizen. Majors bleiben auf den Linien gesperrt, auch für
+Sicherheitskorrekturen.
+
+**Woher die Meldungen kommen.** Zwei Quellen mit verschiedener Reichweite:
+
+- **OSV** (`osvVulnerabilityAlerts`) fragt Renovate je Basis-Branch ab, mit den Versionen aus dessen
+  Paketdateien. Für die direkten Abhängigkeiten der Datasources `maven`, `npm` und `pypi` sieht eine
+  Linie damit ihre Lücken selbst, auch wenn `main` sie längst behoben hat.
+- **Dependabot-Alerts** berechnet GitHub nur für `main`. Renovate wendet ihre Regeln zwar auf jeden
+  Basis-Branch an, auf dem die betroffene Version steht, aber nur, solange der Alert offen ist: Ist
+  die Lücke auf `main` behoben, ist der Alert geschlossen, und für die Linie bleibt nur OSV.
+
+Was keine der beiden Quellen erreicht, etwa rein transitive Pakete oder Bibliotheken ohne
+OSV-Eintrag, meldet der nächtliche [CVE-Scan](cve-scanning.md) des jüngsten Patch-Release jeder
+Linie. Er sieht, was im Image steckt, auch die Java-Bibliotheken des Backends, nicht aber
+Frontend-Bibliotheken, die im gebündelten JavaScript aufgehen. Einen solchen Fix bringt der
+Maintainer als Backport, oder er schaltet ihn mit einer ausdrücklichen Regel hinter der Sperrregel
+frei, die das Paket nennt und mit dem Supportende der Linie wieder entfällt:
 
 ```json5
 {
@@ -362,19 +398,11 @@ frei, die hinter der Sperrregel am Ende von `packageRules` steht (ADR-0054, Rest
 }
 ```
 
-**Woher der Anlass kommt.** Renovate selbst meldet einen solchen Fall nicht. Seine
-Sicherheits-PRs (`vulnerabilityAlerts`) entstehen aus den offenen Dependabot-Alerts, und die
-berechnet GitHub nur für `main`: Ist eine Lücke dort behoben, ist der Alert geschlossen, und für
-eine Linie entsteht kein Sicherheits-PR mehr. Gibt es den Fix nur als neue Minor-Version, verwirft
-ihn die Sperre ohne PR und ohne Eintrag in der Übersicht. Der Anlass kommt deshalb aus dem
-nächtlichen [CVE-Scan](cve-scanning.md) des jüngsten Patch-Release jeder Linie; er sieht, was im
-Image steckt, auch die Java-Bibliotheken des Backends, nicht aber Frontend-Bibliotheken, die im
-gebündelten JavaScript aufgehen.
-Die Regel wird mit dem Supportende der Linie wieder entfernt. `test_support_lines.py` liest `renovate.json5` mit Node und prüft, dass die
-Sperrregel die Update-Arten oben abdeckt, dass `separateMinorPatch` nur für die Wartungsbranches und
-vor der Sperre gilt, dass nach ihr nur solche Ausnahmen mit `matchPackageNames` und
-`automerge: false` stehen,
-dass `renovate.json5` nur `main` als Basis-Branch nennt und dass `renovate.yml` die Liste übergibt.
+`test_support_lines.py` liest `renovate.json5` mit Node und prüft, dass die Sperrregel die
+Update-Arten oben abdeckt, dass `separateMinorPatch` nur für die Wartungsbranches und vor der Sperre
+gilt, dass die Regel für Sicherheits-PRs genau einmal hinter ihr steht, dass dort sonst nur
+Ausnahmen mit `matchPackageNames` und alle mit `automerge: false` stehen, dass `renovate.json5` nur
+`main` als Basis-Branch nennt und dass `renovate.yml` die Liste übergibt.
 
 ## Actions per Commit-SHA
 

@@ -685,12 +685,23 @@
       separateMinorPatch: true,
     },
     // Die Sperre steht zuletzt, damit keine spätere Regel sie aufhebt; danach folgen nur
-    // ausdrückliche Ausnahmen für Sicherheitsupdates ohne Bruch, je mit matchPackageNames und
-    // automerge: false (docs/renovate.md, test_support_lines.py).
+    // die Ausnahme für Sicherheitsupdates unten und ausdrückliche Ausnahmen je mit
+    // matchPackageNames, alle mit automerge: false (docs/renovate.md, test_support_lines.py).
     {
       matchBaseBranches: ['/^release\\/\\d+\\.\\d+$/'],
       matchUpdateTypes: ['major', 'minor', 'replacement', 'rollback', 'bump', 'lockFileMaintenance'],
       enabled: false,
+    },
+    // Gibt es den Fix einer Dependabot- oder OSV-Meldung nur als neue Minor-Version, kommt er auf
+    // einer Linie trotzdem als PR; ob er ein Bruch ist, entscheidet ein Mensch vor dem Merge.
+    // Renovate hängt die Regeln der Meldungen hinter alle anderen; sie setzen isVulnerabilityAlert,
+    // aber kein enabled, und höben die Sperre allein nicht auf. Majors bleiben gesperrt.
+    {
+      matchBaseBranches: ['/^release\\/\\d+\\.\\d+$/'],
+      matchJsonata: ['isVulnerabilityAlert = true'],
+      matchUpdateTypes: ['minor'],
+      enabled: true,
+      automerge: false,
     },
   ],
 }
