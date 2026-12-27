@@ -53,9 +53,9 @@ filelock==4.3.3 \
     --hash=sha256:91d2427a74e2a5e78a1c94fc348dc8803b5f3f64dc5d6e6bab10bad29278650f
 # transformers 5.20.2: CVE-2026-145808. Every fixed release needs huggingface-hub>=2.4 and kernels,
 # so the group moves together: hub 2.x with the hf-xet it requires, kernels with tomlkit (both new
-# to the image), and the first docling-slim and docling-ibm-models that accept hub 2.x (2.142.1 and
-# 4.0.4 cap it below 2). Versions as in the lock file of docling-serve v1.43.0, except docling-slim,
-# which stays at the oldest release that fits so docling's converter moves as little as possible.
+# to the image), and the first docling-slim and docling-ibm-models that accept hub 2.x (2.143.1 and
+# 4.0.5; 2.142.1 and 4.0.4 cap it below 2). Versions as in the lock file of docling-serve v1.43.0,
+# except docling-slim, which stays at the oldest release that fits so the converter moves least.
 transformers==5.27.1 \
     --hash=sha256:fa82934c056b7cbec8f5db14b2a9ed6ea80ca9e61594f35e434ce208ed5f3ca8 \
     --hash=sha256:856be8089a0902c0f5e4fdeadd1b45ce214d91b1a4ade4fb7ad99d262e4e0c4f
@@ -73,9 +73,9 @@ kernels==0.19.1 \
 tomlkit==0.15.3 \
     --hash=sha256:a83ce6de3b648e68dd9b50aabadad749ba823eb58b1d026f3c0a283c4767a9c1 \
     --hash=sha256:b3c3020ec1a4bd469d12e31fb4da938e7f6ba758cdbec3fd9047db63120eaf81
-docling-slim==2.144.0 \
-    --hash=sha256:beea693f88ad21ba4b11cd54794d4d8020337ba862bc0cdc26651fa5034ede8e \
-    --hash=sha256:41011453dc18bf35f367fd0c7479d1e00e2ebf537a9d06248637bdc66a4d015e
+docling-slim==2.143.1 \
+    --hash=sha256:fd25feb3ef9d55131cae08a7e4d483713770356cd55448041f25a617d97b6864 \
+    --hash=sha256:4bb1c0b18e47df95f3a1d6e02457fb2bd847be01e1134129e27fed1dda798609
 docling-ibm-models==4.0.5 \
     --hash=sha256:76790479dd6439b6240e1e6fae30038f1dd9c975d45413dff9ab8267e8ebbdc3 \
     --hash=sha256:7fbeb513e2a8d59b03e799711d90ab2f7821c8c07b7415bf5a61542d50b31bed
