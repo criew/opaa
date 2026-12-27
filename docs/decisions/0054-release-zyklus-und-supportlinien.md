@@ -2,7 +2,7 @@
 
 ## Status
 
-Akzeptiert · zuletzt geändert 2026-11-02
+Akzeptiert · zuletzt geändert 2026-12-27
 
 ## Kontext
 
@@ -98,9 +98,10 @@ Repository-Lektüre.
 Eine Linie wird auf dem Branch `release/X.Y` gepflegt, abgezweigt vom Commit des Tags `vX.Y.0`.
 Eine Korrektur landet zuerst auf `main` und kommt per PR mit `git cherry-pick -x` auf jeden
 unterstützten Branch, den sie betrifft; nur wo `main` den Code nicht mehr hat, entsteht sie direkt
-auf dem Branch. Patch-Tags liegen auf `release/X.Y`. Rulesets, CI, Renovate (nur Patch-Updates und
-Basis-Images) und der nächtliche CVE-Scan behandeln jeden unterstützten Branch bzw. das jüngste
-Patch-Release jeder unterstützten Linie wie `main`. Ein Branch, dessen
+auf dem Branch. Patch-Tags liegen auf `release/X.Y`. Rulesets, CI, Renovate (nur Patch-Updates,
+Basis-Images und Sicherheitskorrekturen bis zur Minor-Version, diese ohne Auto-Merge) und der
+nächtliche CVE-Scan behandeln jeden unterstützten Branch bzw. das jüngste Patch-Release jeder
+unterstützten Linie wie `main`. Ein Branch, dessen
 Linie ausgelaufen ist, bleibt bestehen und wird nicht mehr gepflegt.
 
 ## Konsequenzen

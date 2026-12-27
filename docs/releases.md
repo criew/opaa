@@ -573,7 +573,10 @@ Issue fest. Ablauf, Beispiel Linie 0.2:
 Ein Sicherheitsupdate nur des Basis-Images braucht keinen Backport: Ein neues Tag auf dem Commit des
 letzten Release der Linie genügt ([Versionsnummern](#versionsnummern)). Patch-Updates der
 Abhängigkeiten schlägt Renovate auf jedem Wartungsbranch einer unterstützten Linie selbst vor
-([renovate.md](renovate.md#wartungsbranches)); sie brauchen keinen Backport.
+([renovate.md](renovate.md#wartungsbranches)), Sicherheitskorrekturen auch als neue Minor-Version,
+dann ohne Auto-Merge ([renovate.md](renovate.md#sicherheits-prs-auf-den-wartungsbranches)); sie
+brauchen keinen Backport. Ob eine solche Minor-Version in der Linie ein Bruch ist, entscheidet der
+Maintainer vor dem Merge ([Versionsnummern](#versionsnummern)).
 
 ## Vorbereitung für Bestandsinstallationen
 
