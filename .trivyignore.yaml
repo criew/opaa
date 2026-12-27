@@ -27,6 +27,24 @@ vulnerabilities:
       Personen ohne Vorlagenrecht eingebracht werden können, sobald libxml2 in einem Image außerhalb
       der Sandbox auftaucht oder die Sandbox ihre Isolation verliert.
     expired_at: 2027-02-10
+  # libxml2 finding of 22.12.2026 (denial of service), same reasoning.
+  - id: CVE-2026-156182
+    purls:
+      - pkg:deb/debian/libxml2
+    statement: >-
+      Debian-Paket libxml2 nur im Sandbox-Image (sandbox/Dockerfile), dort Abhängigkeit von
+      LibreOffice. Erreicht wird es, wenn fill_template eine Vorlage per soffice in PDF wandelt; die
+      Vorlage lädt nur hoch, wer das Recht „Vorlagen anlegen“ hat. Skripte von run_code nutzen das
+      libxml2 der Python-Wheels und erreichen das Debian-Paket nur über soffice oder ctypes; dort
+      läuft ohnehin beliebiger Code. CVE-2026-156182 ist ein Zugriff über einen NULL-Zeiger in
+      xmlRegExecPushString2(), nachdem ein Programm einen präparierten regulären Ausdruck mit
+      xmlRegexpCompile() übersetzt hat, wie ihn etwa ein XML-Schema mitbringt. Folge ist ein Absturz
+      (Denial of Service), begrenzt auf den einen Sandbox-Lauf (kurzlebig, isoliert, uid 1000, ohne
+      Ausgang, mit Laufzeit- und Lebensdauergrenze). Debian trixie hat keinen Fix (Stand 27.12.2026).
+      Neu zu bewerten, sobald Debian einen Fix liefert (dann neu bauen, Eintrag entfällt), sobald
+      Vorlagen von Personen ohne Vorlagenrecht eingebracht werden können, sobald libxml2 in einem
+      Image außerhalb der Sandbox auftaucht oder die Sandbox ihre Isolation verliert.
+    expired_at: 2027-03-27
 
   # Sandbox image, Debian trixie without a fix (triage of 15.11.2026, one statement per package
   # group). Every entry is bound to the Debian packages of the group by purl.
@@ -450,6 +468,30 @@ vulnerabilities:
       oder Geheimnisse erhält oder die Härtung entfällt, oder sobald dort ein Kerberos-Dienst oder
       eine Kerberos-Anmeldung hinzukommt.
     expired_at: 2027-03-15
+  # krb5 finding of 23.12.2026 (KDB, MIT krb5 before 1.22.4), same reasoning.
+  - id: CVE-2026-144715
+    purls:
+      - pkg:deb/debian/libgssapi-krb5-2
+      - pkg:deb/debian/libk5crypto3
+      - pkg:deb/debian/libkrb5-3
+      - pkg:deb/debian/libkrb5support0
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). Die MIT-krb5-Bibliotheken kommen nur als Abhängigkeit von
+      libcurl und LibreOffice mit. Die Lücken liegen in KDC, kadmind und den RPC-Diensten;
+      CVE-2026-144715 in der Kerberos-Datenbank (KDB) von KDC und kadmind. Das Image enthält keinen
+      davon und keine Kerberos-Konfiguration. Ein Netz nach außen gibt es nicht; unter Compose
+      erreichen sich gleichzeitige Sandboxen, aber kein Prozess des Images öffnet von sich aus
+      Kerberos-Verbindungen zu einem KDC. Debian trixie hat keinen Fix (Stand 27.12.2026). Neu zu
+      bewerten, sobald Debian einen Fix liefert (dann neu bauen, Eintrag entfällt), das Paket in einem
+      Image außerhalb der Sandbox auftaucht (der purl gilt in jedem Debian-Image; heute ist das außer
+      der Sandbox nur das Backend auf distroless, das keines dieser Pakete trägt), die Sandbox Ausgang
+      oder Geheimnisse erhält oder die Härtung entfällt, oder sobald dort ein Kerberos-Dienst oder
+      eine Kerberos-Anmeldung hinzukommt.
+    expired_at: 2027-03-27
   - id: CVE-2026-71199
     purls:
       - pkg:deb/debian/libgssapi-krb5-2
@@ -762,6 +804,680 @@ vulnerabilities:
       oder Geheimnisse erhält oder die Härtung entfällt, oder sobald die Sandbox Datenbankdateien von
       außen annimmt.
     expired_at: 2027-02-15
+  # libsqlite3-0 findings of 21.12. and 25.12.2026 (SQLite before 3.55.0), same reasoning;
+  # executing SQL in the sandbox already takes run_code.
+  - id: CVE-2026-156327
+    purls:
+      - pkg:deb/debian/libsqlite3-0
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). SQLite nutzen Pythons sqlite3-Modul, gpg und liblastlog2. Die
+      Lücken (SQLite vor 3.55.0) verlangen, dass ein Angreifer SQL ausführt, eine präparierte
+      Datenbank öffnen lässt (auch kvvfs-Seiten, RBU-Updates oder Changesets der Session-Erweiterung)
+      oder die Kommandozeile sqlite3 mit ihren Befehlen und Erweiterungen bedient, die das Image nicht
+      installiert. gpg und liblastlog2 setzen nur eigene Anweisungen auf eigene Dateien ab. SQL
+      auszuführen entspricht hier ohnehin run_code: Der einzige Prozess, der fremdes SQL ausführen
+      kann, ist dessen Skript, und dort läuft beliebiger Code; ein Skript, das eine dieser Lücken
+      auslöst, gewinnt nichts über run_code hinaus. In die Sandbox gelangt keine Datenbank von außen,
+      nur das Skript des Modells und die Vorlage. Debian trixie hat keinen Fix (Stand 27.12.2026). Neu
+      zu bewerten, sobald Debian einen Fix liefert (dann neu bauen, Eintrag entfällt), das Paket in
+      einem Image außerhalb der Sandbox auftaucht (der purl gilt in jedem Debian-Image; heute ist das
+      außer der Sandbox nur das Backend auf distroless, das keines dieser Pakete trägt), die Sandbox
+      Ausgang oder Geheimnisse erhält oder die Härtung entfällt, oder sobald die Sandbox
+      Datenbankdateien von außen annimmt, die Kommandozeile sqlite3 ins Image gelangt oder ein Prozess
+      des Images fremdes SQL ausführt.
+    expired_at: 2027-03-27
+  - id: CVE-2026-156328
+    purls:
+      - pkg:deb/debian/libsqlite3-0
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). SQLite nutzen Pythons sqlite3-Modul, gpg und liblastlog2. Die
+      Lücken (SQLite vor 3.55.0) verlangen, dass ein Angreifer SQL ausführt, eine präparierte
+      Datenbank öffnen lässt (auch kvvfs-Seiten, RBU-Updates oder Changesets der Session-Erweiterung)
+      oder die Kommandozeile sqlite3 mit ihren Befehlen und Erweiterungen bedient, die das Image nicht
+      installiert. gpg und liblastlog2 setzen nur eigene Anweisungen auf eigene Dateien ab. SQL
+      auszuführen entspricht hier ohnehin run_code: Der einzige Prozess, der fremdes SQL ausführen
+      kann, ist dessen Skript, und dort läuft beliebiger Code; ein Skript, das eine dieser Lücken
+      auslöst, gewinnt nichts über run_code hinaus. In die Sandbox gelangt keine Datenbank von außen,
+      nur das Skript des Modells und die Vorlage. Debian trixie hat keinen Fix (Stand 27.12.2026). Neu
+      zu bewerten, sobald Debian einen Fix liefert (dann neu bauen, Eintrag entfällt), das Paket in
+      einem Image außerhalb der Sandbox auftaucht (der purl gilt in jedem Debian-Image; heute ist das
+      außer der Sandbox nur das Backend auf distroless, das keines dieser Pakete trägt), die Sandbox
+      Ausgang oder Geheimnisse erhält oder die Härtung entfällt, oder sobald die Sandbox
+      Datenbankdateien von außen annimmt, die Kommandozeile sqlite3 ins Image gelangt oder ein Prozess
+      des Images fremdes SQL ausführt.
+    expired_at: 2027-03-27
+  - id: CVE-2026-156329
+    purls:
+      - pkg:deb/debian/libsqlite3-0
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). SQLite nutzen Pythons sqlite3-Modul, gpg und liblastlog2. Die
+      Lücken (SQLite vor 3.55.0) verlangen, dass ein Angreifer SQL ausführt, eine präparierte
+      Datenbank öffnen lässt (auch kvvfs-Seiten, RBU-Updates oder Changesets der Session-Erweiterung)
+      oder die Kommandozeile sqlite3 mit ihren Befehlen und Erweiterungen bedient, die das Image nicht
+      installiert. gpg und liblastlog2 setzen nur eigene Anweisungen auf eigene Dateien ab. SQL
+      auszuführen entspricht hier ohnehin run_code: Der einzige Prozess, der fremdes SQL ausführen
+      kann, ist dessen Skript, und dort läuft beliebiger Code; ein Skript, das eine dieser Lücken
+      auslöst, gewinnt nichts über run_code hinaus. In die Sandbox gelangt keine Datenbank von außen,
+      nur das Skript des Modells und die Vorlage. Debian trixie hat keinen Fix (Stand 27.12.2026). Neu
+      zu bewerten, sobald Debian einen Fix liefert (dann neu bauen, Eintrag entfällt), das Paket in
+      einem Image außerhalb der Sandbox auftaucht (der purl gilt in jedem Debian-Image; heute ist das
+      außer der Sandbox nur das Backend auf distroless, das keines dieser Pakete trägt), die Sandbox
+      Ausgang oder Geheimnisse erhält oder die Härtung entfällt, oder sobald die Sandbox
+      Datenbankdateien von außen annimmt, die Kommandozeile sqlite3 ins Image gelangt oder ein Prozess
+      des Images fremdes SQL ausführt.
+    expired_at: 2027-03-27
+  - id: CVE-2026-156330
+    purls:
+      - pkg:deb/debian/libsqlite3-0
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). SQLite nutzen Pythons sqlite3-Modul, gpg und liblastlog2. Die
+      Lücken (SQLite vor 3.55.0) verlangen, dass ein Angreifer SQL ausführt, eine präparierte
+      Datenbank öffnen lässt (auch kvvfs-Seiten, RBU-Updates oder Changesets der Session-Erweiterung)
+      oder die Kommandozeile sqlite3 mit ihren Befehlen und Erweiterungen bedient, die das Image nicht
+      installiert. gpg und liblastlog2 setzen nur eigene Anweisungen auf eigene Dateien ab. SQL
+      auszuführen entspricht hier ohnehin run_code: Der einzige Prozess, der fremdes SQL ausführen
+      kann, ist dessen Skript, und dort läuft beliebiger Code; ein Skript, das eine dieser Lücken
+      auslöst, gewinnt nichts über run_code hinaus. In die Sandbox gelangt keine Datenbank von außen,
+      nur das Skript des Modells und die Vorlage. Debian trixie hat keinen Fix (Stand 27.12.2026). Neu
+      zu bewerten, sobald Debian einen Fix liefert (dann neu bauen, Eintrag entfällt), das Paket in
+      einem Image außerhalb der Sandbox auftaucht (der purl gilt in jedem Debian-Image; heute ist das
+      außer der Sandbox nur das Backend auf distroless, das keines dieser Pakete trägt), die Sandbox
+      Ausgang oder Geheimnisse erhält oder die Härtung entfällt, oder sobald die Sandbox
+      Datenbankdateien von außen annimmt, die Kommandozeile sqlite3 ins Image gelangt oder ein Prozess
+      des Images fremdes SQL ausführt.
+    expired_at: 2027-03-27
+  - id: CVE-2026-156331
+    purls:
+      - pkg:deb/debian/libsqlite3-0
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). SQLite nutzen Pythons sqlite3-Modul, gpg und liblastlog2. Die
+      Lücken (SQLite vor 3.55.0) verlangen, dass ein Angreifer SQL ausführt, eine präparierte
+      Datenbank öffnen lässt (auch kvvfs-Seiten, RBU-Updates oder Changesets der Session-Erweiterung)
+      oder die Kommandozeile sqlite3 mit ihren Befehlen und Erweiterungen bedient, die das Image nicht
+      installiert. gpg und liblastlog2 setzen nur eigene Anweisungen auf eigene Dateien ab. SQL
+      auszuführen entspricht hier ohnehin run_code: Der einzige Prozess, der fremdes SQL ausführen
+      kann, ist dessen Skript, und dort läuft beliebiger Code; ein Skript, das eine dieser Lücken
+      auslöst, gewinnt nichts über run_code hinaus. In die Sandbox gelangt keine Datenbank von außen,
+      nur das Skript des Modells und die Vorlage. Debian trixie hat keinen Fix (Stand 27.12.2026). Neu
+      zu bewerten, sobald Debian einen Fix liefert (dann neu bauen, Eintrag entfällt), das Paket in
+      einem Image außerhalb der Sandbox auftaucht (der purl gilt in jedem Debian-Image; heute ist das
+      außer der Sandbox nur das Backend auf distroless, das keines dieser Pakete trägt), die Sandbox
+      Ausgang oder Geheimnisse erhält oder die Härtung entfällt, oder sobald die Sandbox
+      Datenbankdateien von außen annimmt, die Kommandozeile sqlite3 ins Image gelangt oder ein Prozess
+      des Images fremdes SQL ausführt.
+    expired_at: 2027-03-27
+  - id: CVE-2026-156332
+    purls:
+      - pkg:deb/debian/libsqlite3-0
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). SQLite nutzen Pythons sqlite3-Modul, gpg und liblastlog2. Die
+      Lücken (SQLite vor 3.55.0) verlangen, dass ein Angreifer SQL ausführt, eine präparierte
+      Datenbank öffnen lässt (auch kvvfs-Seiten, RBU-Updates oder Changesets der Session-Erweiterung)
+      oder die Kommandozeile sqlite3 mit ihren Befehlen und Erweiterungen bedient, die das Image nicht
+      installiert. gpg und liblastlog2 setzen nur eigene Anweisungen auf eigene Dateien ab. SQL
+      auszuführen entspricht hier ohnehin run_code: Der einzige Prozess, der fremdes SQL ausführen
+      kann, ist dessen Skript, und dort läuft beliebiger Code; ein Skript, das eine dieser Lücken
+      auslöst, gewinnt nichts über run_code hinaus. In die Sandbox gelangt keine Datenbank von außen,
+      nur das Skript des Modells und die Vorlage. Debian trixie hat keinen Fix (Stand 27.12.2026). Neu
+      zu bewerten, sobald Debian einen Fix liefert (dann neu bauen, Eintrag entfällt), das Paket in
+      einem Image außerhalb der Sandbox auftaucht (der purl gilt in jedem Debian-Image; heute ist das
+      außer der Sandbox nur das Backend auf distroless, das keines dieser Pakete trägt), die Sandbox
+      Ausgang oder Geheimnisse erhält oder die Härtung entfällt, oder sobald die Sandbox
+      Datenbankdateien von außen annimmt, die Kommandozeile sqlite3 ins Image gelangt oder ein Prozess
+      des Images fremdes SQL ausführt.
+    expired_at: 2027-03-27
+  - id: CVE-2026-156333
+    purls:
+      - pkg:deb/debian/libsqlite3-0
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). SQLite nutzen Pythons sqlite3-Modul, gpg und liblastlog2. Die
+      Lücken (SQLite vor 3.55.0) verlangen, dass ein Angreifer SQL ausführt, eine präparierte
+      Datenbank öffnen lässt (auch kvvfs-Seiten, RBU-Updates oder Changesets der Session-Erweiterung)
+      oder die Kommandozeile sqlite3 mit ihren Befehlen und Erweiterungen bedient, die das Image nicht
+      installiert. gpg und liblastlog2 setzen nur eigene Anweisungen auf eigene Dateien ab. SQL
+      auszuführen entspricht hier ohnehin run_code: Der einzige Prozess, der fremdes SQL ausführen
+      kann, ist dessen Skript, und dort läuft beliebiger Code; ein Skript, das eine dieser Lücken
+      auslöst, gewinnt nichts über run_code hinaus. In die Sandbox gelangt keine Datenbank von außen,
+      nur das Skript des Modells und die Vorlage. Debian trixie hat keinen Fix (Stand 27.12.2026). Neu
+      zu bewerten, sobald Debian einen Fix liefert (dann neu bauen, Eintrag entfällt), das Paket in
+      einem Image außerhalb der Sandbox auftaucht (der purl gilt in jedem Debian-Image; heute ist das
+      außer der Sandbox nur das Backend auf distroless, das keines dieser Pakete trägt), die Sandbox
+      Ausgang oder Geheimnisse erhält oder die Härtung entfällt, oder sobald die Sandbox
+      Datenbankdateien von außen annimmt, die Kommandozeile sqlite3 ins Image gelangt oder ein Prozess
+      des Images fremdes SQL ausführt.
+    expired_at: 2027-03-27
+  - id: CVE-2026-156334
+    purls:
+      - pkg:deb/debian/libsqlite3-0
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). SQLite nutzen Pythons sqlite3-Modul, gpg und liblastlog2. Die
+      Lücken (SQLite vor 3.55.0) verlangen, dass ein Angreifer SQL ausführt, eine präparierte
+      Datenbank öffnen lässt (auch kvvfs-Seiten, RBU-Updates oder Changesets der Session-Erweiterung)
+      oder die Kommandozeile sqlite3 mit ihren Befehlen und Erweiterungen bedient, die das Image nicht
+      installiert. gpg und liblastlog2 setzen nur eigene Anweisungen auf eigene Dateien ab. SQL
+      auszuführen entspricht hier ohnehin run_code: Der einzige Prozess, der fremdes SQL ausführen
+      kann, ist dessen Skript, und dort läuft beliebiger Code; ein Skript, das eine dieser Lücken
+      auslöst, gewinnt nichts über run_code hinaus. In die Sandbox gelangt keine Datenbank von außen,
+      nur das Skript des Modells und die Vorlage. Debian trixie hat keinen Fix (Stand 27.12.2026). Neu
+      zu bewerten, sobald Debian einen Fix liefert (dann neu bauen, Eintrag entfällt), das Paket in
+      einem Image außerhalb der Sandbox auftaucht (der purl gilt in jedem Debian-Image; heute ist das
+      außer der Sandbox nur das Backend auf distroless, das keines dieser Pakete trägt), die Sandbox
+      Ausgang oder Geheimnisse erhält oder die Härtung entfällt, oder sobald die Sandbox
+      Datenbankdateien von außen annimmt, die Kommandozeile sqlite3 ins Image gelangt oder ein Prozess
+      des Images fremdes SQL ausführt.
+    expired_at: 2027-03-27
+  - id: CVE-2026-156335
+    purls:
+      - pkg:deb/debian/libsqlite3-0
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). SQLite nutzen Pythons sqlite3-Modul, gpg und liblastlog2. Die
+      Lücken (SQLite vor 3.55.0) verlangen, dass ein Angreifer SQL ausführt, eine präparierte
+      Datenbank öffnen lässt (auch kvvfs-Seiten, RBU-Updates oder Changesets der Session-Erweiterung)
+      oder die Kommandozeile sqlite3 mit ihren Befehlen und Erweiterungen bedient, die das Image nicht
+      installiert. gpg und liblastlog2 setzen nur eigene Anweisungen auf eigene Dateien ab. SQL
+      auszuführen entspricht hier ohnehin run_code: Der einzige Prozess, der fremdes SQL ausführen
+      kann, ist dessen Skript, und dort läuft beliebiger Code; ein Skript, das eine dieser Lücken
+      auslöst, gewinnt nichts über run_code hinaus. In die Sandbox gelangt keine Datenbank von außen,
+      nur das Skript des Modells und die Vorlage. Debian trixie hat keinen Fix (Stand 27.12.2026). Neu
+      zu bewerten, sobald Debian einen Fix liefert (dann neu bauen, Eintrag entfällt), das Paket in
+      einem Image außerhalb der Sandbox auftaucht (der purl gilt in jedem Debian-Image; heute ist das
+      außer der Sandbox nur das Backend auf distroless, das keines dieser Pakete trägt), die Sandbox
+      Ausgang oder Geheimnisse erhält oder die Härtung entfällt, oder sobald die Sandbox
+      Datenbankdateien von außen annimmt, die Kommandozeile sqlite3 ins Image gelangt oder ein Prozess
+      des Images fremdes SQL ausführt.
+    expired_at: 2027-03-27
+  - id: CVE-2026-159445
+    purls:
+      - pkg:deb/debian/libsqlite3-0
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). SQLite nutzen Pythons sqlite3-Modul, gpg und liblastlog2. Die
+      Lücken (SQLite vor 3.55.0) verlangen, dass ein Angreifer SQL ausführt, eine präparierte
+      Datenbank öffnen lässt (auch kvvfs-Seiten, RBU-Updates oder Changesets der Session-Erweiterung)
+      oder die Kommandozeile sqlite3 mit ihren Befehlen und Erweiterungen bedient, die das Image nicht
+      installiert. gpg und liblastlog2 setzen nur eigene Anweisungen auf eigene Dateien ab. SQL
+      auszuführen entspricht hier ohnehin run_code: Der einzige Prozess, der fremdes SQL ausführen
+      kann, ist dessen Skript, und dort läuft beliebiger Code; ein Skript, das eine dieser Lücken
+      auslöst, gewinnt nichts über run_code hinaus. In die Sandbox gelangt keine Datenbank von außen,
+      nur das Skript des Modells und die Vorlage. Debian trixie hat keinen Fix (Stand 27.12.2026). Neu
+      zu bewerten, sobald Debian einen Fix liefert (dann neu bauen, Eintrag entfällt), das Paket in
+      einem Image außerhalb der Sandbox auftaucht (der purl gilt in jedem Debian-Image; heute ist das
+      außer der Sandbox nur das Backend auf distroless, das keines dieser Pakete trägt), die Sandbox
+      Ausgang oder Geheimnisse erhält oder die Härtung entfällt, oder sobald die Sandbox
+      Datenbankdateien von außen annimmt, die Kommandozeile sqlite3 ins Image gelangt oder ein Prozess
+      des Images fremdes SQL ausführt.
+    expired_at: 2027-03-27
+  - id: CVE-2026-159446
+    purls:
+      - pkg:deb/debian/libsqlite3-0
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). SQLite nutzen Pythons sqlite3-Modul, gpg und liblastlog2. Die
+      Lücken (SQLite vor 3.55.0) verlangen, dass ein Angreifer SQL ausführt, eine präparierte
+      Datenbank öffnen lässt (auch kvvfs-Seiten, RBU-Updates oder Changesets der Session-Erweiterung)
+      oder die Kommandozeile sqlite3 mit ihren Befehlen und Erweiterungen bedient, die das Image nicht
+      installiert. gpg und liblastlog2 setzen nur eigene Anweisungen auf eigene Dateien ab. SQL
+      auszuführen entspricht hier ohnehin run_code: Der einzige Prozess, der fremdes SQL ausführen
+      kann, ist dessen Skript, und dort läuft beliebiger Code; ein Skript, das eine dieser Lücken
+      auslöst, gewinnt nichts über run_code hinaus. In die Sandbox gelangt keine Datenbank von außen,
+      nur das Skript des Modells und die Vorlage. Debian trixie hat keinen Fix (Stand 27.12.2026). Neu
+      zu bewerten, sobald Debian einen Fix liefert (dann neu bauen, Eintrag entfällt), das Paket in
+      einem Image außerhalb der Sandbox auftaucht (der purl gilt in jedem Debian-Image; heute ist das
+      außer der Sandbox nur das Backend auf distroless, das keines dieser Pakete trägt), die Sandbox
+      Ausgang oder Geheimnisse erhält oder die Härtung entfällt, oder sobald die Sandbox
+      Datenbankdateien von außen annimmt, die Kommandozeile sqlite3 ins Image gelangt oder ein Prozess
+      des Images fremdes SQL ausführt.
+    expired_at: 2027-03-27
+  - id: CVE-2026-159447
+    purls:
+      - pkg:deb/debian/libsqlite3-0
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). SQLite nutzen Pythons sqlite3-Modul, gpg und liblastlog2. Die
+      Lücken (SQLite vor 3.55.0) verlangen, dass ein Angreifer SQL ausführt, eine präparierte
+      Datenbank öffnen lässt (auch kvvfs-Seiten, RBU-Updates oder Changesets der Session-Erweiterung)
+      oder die Kommandozeile sqlite3 mit ihren Befehlen und Erweiterungen bedient, die das Image nicht
+      installiert. gpg und liblastlog2 setzen nur eigene Anweisungen auf eigene Dateien ab. SQL
+      auszuführen entspricht hier ohnehin run_code: Der einzige Prozess, der fremdes SQL ausführen
+      kann, ist dessen Skript, und dort läuft beliebiger Code; ein Skript, das eine dieser Lücken
+      auslöst, gewinnt nichts über run_code hinaus. In die Sandbox gelangt keine Datenbank von außen,
+      nur das Skript des Modells und die Vorlage. Debian trixie hat keinen Fix (Stand 27.12.2026). Neu
+      zu bewerten, sobald Debian einen Fix liefert (dann neu bauen, Eintrag entfällt), das Paket in
+      einem Image außerhalb der Sandbox auftaucht (der purl gilt in jedem Debian-Image; heute ist das
+      außer der Sandbox nur das Backend auf distroless, das keines dieser Pakete trägt), die Sandbox
+      Ausgang oder Geheimnisse erhält oder die Härtung entfällt, oder sobald die Sandbox
+      Datenbankdateien von außen annimmt, die Kommandozeile sqlite3 ins Image gelangt oder ein Prozess
+      des Images fremdes SQL ausführt.
+    expired_at: 2027-03-27
+  - id: CVE-2026-159448
+    purls:
+      - pkg:deb/debian/libsqlite3-0
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). SQLite nutzen Pythons sqlite3-Modul, gpg und liblastlog2. Die
+      Lücken (SQLite vor 3.55.0) verlangen, dass ein Angreifer SQL ausführt, eine präparierte
+      Datenbank öffnen lässt (auch kvvfs-Seiten, RBU-Updates oder Changesets der Session-Erweiterung)
+      oder die Kommandozeile sqlite3 mit ihren Befehlen und Erweiterungen bedient, die das Image nicht
+      installiert. gpg und liblastlog2 setzen nur eigene Anweisungen auf eigene Dateien ab. SQL
+      auszuführen entspricht hier ohnehin run_code: Der einzige Prozess, der fremdes SQL ausführen
+      kann, ist dessen Skript, und dort läuft beliebiger Code; ein Skript, das eine dieser Lücken
+      auslöst, gewinnt nichts über run_code hinaus. In die Sandbox gelangt keine Datenbank von außen,
+      nur das Skript des Modells und die Vorlage. Debian trixie hat keinen Fix (Stand 27.12.2026). Neu
+      zu bewerten, sobald Debian einen Fix liefert (dann neu bauen, Eintrag entfällt), das Paket in
+      einem Image außerhalb der Sandbox auftaucht (der purl gilt in jedem Debian-Image; heute ist das
+      außer der Sandbox nur das Backend auf distroless, das keines dieser Pakete trägt), die Sandbox
+      Ausgang oder Geheimnisse erhält oder die Härtung entfällt, oder sobald die Sandbox
+      Datenbankdateien von außen annimmt, die Kommandozeile sqlite3 ins Image gelangt oder ein Prozess
+      des Images fremdes SQL ausführt.
+    expired_at: 2027-03-27
+  - id: CVE-2026-159449
+    purls:
+      - pkg:deb/debian/libsqlite3-0
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). SQLite nutzen Pythons sqlite3-Modul, gpg und liblastlog2. Die
+      Lücken (SQLite vor 3.55.0) verlangen, dass ein Angreifer SQL ausführt, eine präparierte
+      Datenbank öffnen lässt (auch kvvfs-Seiten, RBU-Updates oder Changesets der Session-Erweiterung)
+      oder die Kommandozeile sqlite3 mit ihren Befehlen und Erweiterungen bedient, die das Image nicht
+      installiert. gpg und liblastlog2 setzen nur eigene Anweisungen auf eigene Dateien ab. SQL
+      auszuführen entspricht hier ohnehin run_code: Der einzige Prozess, der fremdes SQL ausführen
+      kann, ist dessen Skript, und dort läuft beliebiger Code; ein Skript, das eine dieser Lücken
+      auslöst, gewinnt nichts über run_code hinaus. In die Sandbox gelangt keine Datenbank von außen,
+      nur das Skript des Modells und die Vorlage. Debian trixie hat keinen Fix (Stand 27.12.2026). Neu
+      zu bewerten, sobald Debian einen Fix liefert (dann neu bauen, Eintrag entfällt), das Paket in
+      einem Image außerhalb der Sandbox auftaucht (der purl gilt in jedem Debian-Image; heute ist das
+      außer der Sandbox nur das Backend auf distroless, das keines dieser Pakete trägt), die Sandbox
+      Ausgang oder Geheimnisse erhält oder die Härtung entfällt, oder sobald die Sandbox
+      Datenbankdateien von außen annimmt, die Kommandozeile sqlite3 ins Image gelangt oder ein Prozess
+      des Images fremdes SQL ausführt.
+    expired_at: 2027-03-27
+  - id: CVE-2026-159450
+    purls:
+      - pkg:deb/debian/libsqlite3-0
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). SQLite nutzen Pythons sqlite3-Modul, gpg und liblastlog2. Die
+      Lücken (SQLite vor 3.55.0) verlangen, dass ein Angreifer SQL ausführt, eine präparierte
+      Datenbank öffnen lässt (auch kvvfs-Seiten, RBU-Updates oder Changesets der Session-Erweiterung)
+      oder die Kommandozeile sqlite3 mit ihren Befehlen und Erweiterungen bedient, die das Image nicht
+      installiert. gpg und liblastlog2 setzen nur eigene Anweisungen auf eigene Dateien ab. SQL
+      auszuführen entspricht hier ohnehin run_code: Der einzige Prozess, der fremdes SQL ausführen
+      kann, ist dessen Skript, und dort läuft beliebiger Code; ein Skript, das eine dieser Lücken
+      auslöst, gewinnt nichts über run_code hinaus. In die Sandbox gelangt keine Datenbank von außen,
+      nur das Skript des Modells und die Vorlage. Debian trixie hat keinen Fix (Stand 27.12.2026). Neu
+      zu bewerten, sobald Debian einen Fix liefert (dann neu bauen, Eintrag entfällt), das Paket in
+      einem Image außerhalb der Sandbox auftaucht (der purl gilt in jedem Debian-Image; heute ist das
+      außer der Sandbox nur das Backend auf distroless, das keines dieser Pakete trägt), die Sandbox
+      Ausgang oder Geheimnisse erhält oder die Härtung entfällt, oder sobald die Sandbox
+      Datenbankdateien von außen annimmt, die Kommandozeile sqlite3 ins Image gelangt oder ein Prozess
+      des Images fremdes SQL ausführt.
+    expired_at: 2027-03-27
+  - id: CVE-2026-159451
+    purls:
+      - pkg:deb/debian/libsqlite3-0
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). SQLite nutzen Pythons sqlite3-Modul, gpg und liblastlog2. Die
+      Lücken (SQLite vor 3.55.0) verlangen, dass ein Angreifer SQL ausführt, eine präparierte
+      Datenbank öffnen lässt (auch kvvfs-Seiten, RBU-Updates oder Changesets der Session-Erweiterung)
+      oder die Kommandozeile sqlite3 mit ihren Befehlen und Erweiterungen bedient, die das Image nicht
+      installiert. gpg und liblastlog2 setzen nur eigene Anweisungen auf eigene Dateien ab. SQL
+      auszuführen entspricht hier ohnehin run_code: Der einzige Prozess, der fremdes SQL ausführen
+      kann, ist dessen Skript, und dort läuft beliebiger Code; ein Skript, das eine dieser Lücken
+      auslöst, gewinnt nichts über run_code hinaus. In die Sandbox gelangt keine Datenbank von außen,
+      nur das Skript des Modells und die Vorlage. Debian trixie hat keinen Fix (Stand 27.12.2026). Neu
+      zu bewerten, sobald Debian einen Fix liefert (dann neu bauen, Eintrag entfällt), das Paket in
+      einem Image außerhalb der Sandbox auftaucht (der purl gilt in jedem Debian-Image; heute ist das
+      außer der Sandbox nur das Backend auf distroless, das keines dieser Pakete trägt), die Sandbox
+      Ausgang oder Geheimnisse erhält oder die Härtung entfällt, oder sobald die Sandbox
+      Datenbankdateien von außen annimmt, die Kommandozeile sqlite3 ins Image gelangt oder ein Prozess
+      des Images fremdes SQL ausführt.
+    expired_at: 2027-03-27
+  - id: CVE-2026-159452
+    purls:
+      - pkg:deb/debian/libsqlite3-0
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). SQLite nutzen Pythons sqlite3-Modul, gpg und liblastlog2. Die
+      Lücken (SQLite vor 3.55.0) verlangen, dass ein Angreifer SQL ausführt, eine präparierte
+      Datenbank öffnen lässt (auch kvvfs-Seiten, RBU-Updates oder Changesets der Session-Erweiterung)
+      oder die Kommandozeile sqlite3 mit ihren Befehlen und Erweiterungen bedient, die das Image nicht
+      installiert. gpg und liblastlog2 setzen nur eigene Anweisungen auf eigene Dateien ab. SQL
+      auszuführen entspricht hier ohnehin run_code: Der einzige Prozess, der fremdes SQL ausführen
+      kann, ist dessen Skript, und dort läuft beliebiger Code; ein Skript, das eine dieser Lücken
+      auslöst, gewinnt nichts über run_code hinaus. In die Sandbox gelangt keine Datenbank von außen,
+      nur das Skript des Modells und die Vorlage. Debian trixie hat keinen Fix (Stand 27.12.2026). Neu
+      zu bewerten, sobald Debian einen Fix liefert (dann neu bauen, Eintrag entfällt), das Paket in
+      einem Image außerhalb der Sandbox auftaucht (der purl gilt in jedem Debian-Image; heute ist das
+      außer der Sandbox nur das Backend auf distroless, das keines dieser Pakete trägt), die Sandbox
+      Ausgang oder Geheimnisse erhält oder die Härtung entfällt, oder sobald die Sandbox
+      Datenbankdateien von außen annimmt, die Kommandozeile sqlite3 ins Image gelangt oder ein Prozess
+      des Images fremdes SQL ausführt.
+    expired_at: 2027-03-27
+  - id: CVE-2026-159453
+    purls:
+      - pkg:deb/debian/libsqlite3-0
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). SQLite nutzen Pythons sqlite3-Modul, gpg und liblastlog2. Die
+      Lücken (SQLite vor 3.55.0) verlangen, dass ein Angreifer SQL ausführt, eine präparierte
+      Datenbank öffnen lässt (auch kvvfs-Seiten, RBU-Updates oder Changesets der Session-Erweiterung)
+      oder die Kommandozeile sqlite3 mit ihren Befehlen und Erweiterungen bedient, die das Image nicht
+      installiert. gpg und liblastlog2 setzen nur eigene Anweisungen auf eigene Dateien ab. SQL
+      auszuführen entspricht hier ohnehin run_code: Der einzige Prozess, der fremdes SQL ausführen
+      kann, ist dessen Skript, und dort läuft beliebiger Code; ein Skript, das eine dieser Lücken
+      auslöst, gewinnt nichts über run_code hinaus. In die Sandbox gelangt keine Datenbank von außen,
+      nur das Skript des Modells und die Vorlage. Debian trixie hat keinen Fix (Stand 27.12.2026). Neu
+      zu bewerten, sobald Debian einen Fix liefert (dann neu bauen, Eintrag entfällt), das Paket in
+      einem Image außerhalb der Sandbox auftaucht (der purl gilt in jedem Debian-Image; heute ist das
+      außer der Sandbox nur das Backend auf distroless, das keines dieser Pakete trägt), die Sandbox
+      Ausgang oder Geheimnisse erhält oder die Härtung entfällt, oder sobald die Sandbox
+      Datenbankdateien von außen annimmt, die Kommandozeile sqlite3 ins Image gelangt oder ein Prozess
+      des Images fremdes SQL ausführt.
+    expired_at: 2027-03-27
+  - id: CVE-2026-159454
+    purls:
+      - pkg:deb/debian/libsqlite3-0
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). SQLite nutzen Pythons sqlite3-Modul, gpg und liblastlog2. Die
+      Lücken (SQLite vor 3.55.0) verlangen, dass ein Angreifer SQL ausführt, eine präparierte
+      Datenbank öffnen lässt (auch kvvfs-Seiten, RBU-Updates oder Changesets der Session-Erweiterung)
+      oder die Kommandozeile sqlite3 mit ihren Befehlen und Erweiterungen bedient, die das Image nicht
+      installiert. gpg und liblastlog2 setzen nur eigene Anweisungen auf eigene Dateien ab. SQL
+      auszuführen entspricht hier ohnehin run_code: Der einzige Prozess, der fremdes SQL ausführen
+      kann, ist dessen Skript, und dort läuft beliebiger Code; ein Skript, das eine dieser Lücken
+      auslöst, gewinnt nichts über run_code hinaus. In die Sandbox gelangt keine Datenbank von außen,
+      nur das Skript des Modells und die Vorlage. Debian trixie hat keinen Fix (Stand 27.12.2026). Neu
+      zu bewerten, sobald Debian einen Fix liefert (dann neu bauen, Eintrag entfällt), das Paket in
+      einem Image außerhalb der Sandbox auftaucht (der purl gilt in jedem Debian-Image; heute ist das
+      außer der Sandbox nur das Backend auf distroless, das keines dieser Pakete trägt), die Sandbox
+      Ausgang oder Geheimnisse erhält oder die Härtung entfällt, oder sobald die Sandbox
+      Datenbankdateien von außen annimmt, die Kommandozeile sqlite3 ins Image gelangt oder ein Prozess
+      des Images fremdes SQL ausführt.
+    expired_at: 2027-03-27
+  - id: CVE-2026-159455
+    purls:
+      - pkg:deb/debian/libsqlite3-0
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). SQLite nutzen Pythons sqlite3-Modul, gpg und liblastlog2. Die
+      Lücken (SQLite vor 3.55.0) verlangen, dass ein Angreifer SQL ausführt, eine präparierte
+      Datenbank öffnen lässt (auch kvvfs-Seiten, RBU-Updates oder Changesets der Session-Erweiterung)
+      oder die Kommandozeile sqlite3 mit ihren Befehlen und Erweiterungen bedient, die das Image nicht
+      installiert. gpg und liblastlog2 setzen nur eigene Anweisungen auf eigene Dateien ab. SQL
+      auszuführen entspricht hier ohnehin run_code: Der einzige Prozess, der fremdes SQL ausführen
+      kann, ist dessen Skript, und dort läuft beliebiger Code; ein Skript, das eine dieser Lücken
+      auslöst, gewinnt nichts über run_code hinaus. In die Sandbox gelangt keine Datenbank von außen,
+      nur das Skript des Modells und die Vorlage. Debian trixie hat keinen Fix (Stand 27.12.2026). Neu
+      zu bewerten, sobald Debian einen Fix liefert (dann neu bauen, Eintrag entfällt), das Paket in
+      einem Image außerhalb der Sandbox auftaucht (der purl gilt in jedem Debian-Image; heute ist das
+      außer der Sandbox nur das Backend auf distroless, das keines dieser Pakete trägt), die Sandbox
+      Ausgang oder Geheimnisse erhält oder die Härtung entfällt, oder sobald die Sandbox
+      Datenbankdateien von außen annimmt, die Kommandozeile sqlite3 ins Image gelangt oder ein Prozess
+      des Images fremdes SQL ausführt.
+    expired_at: 2027-03-27
+  - id: CVE-2026-159456
+    purls:
+      - pkg:deb/debian/libsqlite3-0
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). SQLite nutzen Pythons sqlite3-Modul, gpg und liblastlog2. Die
+      Lücken (SQLite vor 3.55.0) verlangen, dass ein Angreifer SQL ausführt, eine präparierte
+      Datenbank öffnen lässt (auch kvvfs-Seiten, RBU-Updates oder Changesets der Session-Erweiterung)
+      oder die Kommandozeile sqlite3 mit ihren Befehlen und Erweiterungen bedient, die das Image nicht
+      installiert. gpg und liblastlog2 setzen nur eigene Anweisungen auf eigene Dateien ab. SQL
+      auszuführen entspricht hier ohnehin run_code: Der einzige Prozess, der fremdes SQL ausführen
+      kann, ist dessen Skript, und dort läuft beliebiger Code; ein Skript, das eine dieser Lücken
+      auslöst, gewinnt nichts über run_code hinaus. In die Sandbox gelangt keine Datenbank von außen,
+      nur das Skript des Modells und die Vorlage. Debian trixie hat keinen Fix (Stand 27.12.2026). Neu
+      zu bewerten, sobald Debian einen Fix liefert (dann neu bauen, Eintrag entfällt), das Paket in
+      einem Image außerhalb der Sandbox auftaucht (der purl gilt in jedem Debian-Image; heute ist das
+      außer der Sandbox nur das Backend auf distroless, das keines dieser Pakete trägt), die Sandbox
+      Ausgang oder Geheimnisse erhält oder die Härtung entfällt, oder sobald die Sandbox
+      Datenbankdateien von außen annimmt, die Kommandozeile sqlite3 ins Image gelangt oder ein Prozess
+      des Images fremdes SQL ausführt.
+    expired_at: 2027-03-27
+  - id: CVE-2026-159457
+    purls:
+      - pkg:deb/debian/libsqlite3-0
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). SQLite nutzen Pythons sqlite3-Modul, gpg und liblastlog2. Die
+      Lücken (SQLite vor 3.55.0) verlangen, dass ein Angreifer SQL ausführt, eine präparierte
+      Datenbank öffnen lässt (auch kvvfs-Seiten, RBU-Updates oder Changesets der Session-Erweiterung)
+      oder die Kommandozeile sqlite3 mit ihren Befehlen und Erweiterungen bedient, die das Image nicht
+      installiert. gpg und liblastlog2 setzen nur eigene Anweisungen auf eigene Dateien ab. SQL
+      auszuführen entspricht hier ohnehin run_code: Der einzige Prozess, der fremdes SQL ausführen
+      kann, ist dessen Skript, und dort läuft beliebiger Code; ein Skript, das eine dieser Lücken
+      auslöst, gewinnt nichts über run_code hinaus. In die Sandbox gelangt keine Datenbank von außen,
+      nur das Skript des Modells und die Vorlage. Debian trixie hat keinen Fix (Stand 27.12.2026). Neu
+      zu bewerten, sobald Debian einen Fix liefert (dann neu bauen, Eintrag entfällt), das Paket in
+      einem Image außerhalb der Sandbox auftaucht (der purl gilt in jedem Debian-Image; heute ist das
+      außer der Sandbox nur das Backend auf distroless, das keines dieser Pakete trägt), die Sandbox
+      Ausgang oder Geheimnisse erhält oder die Härtung entfällt, oder sobald die Sandbox
+      Datenbankdateien von außen annimmt, die Kommandozeile sqlite3 ins Image gelangt oder ein Prozess
+      des Images fremdes SQL ausführt.
+    expired_at: 2027-03-27
+  - id: CVE-2026-159458
+    purls:
+      - pkg:deb/debian/libsqlite3-0
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). SQLite nutzen Pythons sqlite3-Modul, gpg und liblastlog2. Die
+      Lücken (SQLite vor 3.55.0) verlangen, dass ein Angreifer SQL ausführt, eine präparierte
+      Datenbank öffnen lässt (auch kvvfs-Seiten, RBU-Updates oder Changesets der Session-Erweiterung)
+      oder die Kommandozeile sqlite3 mit ihren Befehlen und Erweiterungen bedient, die das Image nicht
+      installiert. gpg und liblastlog2 setzen nur eigene Anweisungen auf eigene Dateien ab. SQL
+      auszuführen entspricht hier ohnehin run_code: Der einzige Prozess, der fremdes SQL ausführen
+      kann, ist dessen Skript, und dort läuft beliebiger Code; ein Skript, das eine dieser Lücken
+      auslöst, gewinnt nichts über run_code hinaus. In die Sandbox gelangt keine Datenbank von außen,
+      nur das Skript des Modells und die Vorlage. Debian trixie hat keinen Fix (Stand 27.12.2026). Neu
+      zu bewerten, sobald Debian einen Fix liefert (dann neu bauen, Eintrag entfällt), das Paket in
+      einem Image außerhalb der Sandbox auftaucht (der purl gilt in jedem Debian-Image; heute ist das
+      außer der Sandbox nur das Backend auf distroless, das keines dieser Pakete trägt), die Sandbox
+      Ausgang oder Geheimnisse erhält oder die Härtung entfällt, oder sobald die Sandbox
+      Datenbankdateien von außen annimmt, die Kommandozeile sqlite3 ins Image gelangt oder ein Prozess
+      des Images fremdes SQL ausführt.
+    expired_at: 2027-03-27
+  - id: CVE-2026-159459
+    purls:
+      - pkg:deb/debian/libsqlite3-0
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). SQLite nutzen Pythons sqlite3-Modul, gpg und liblastlog2. Die
+      Lücken (SQLite vor 3.55.0) verlangen, dass ein Angreifer SQL ausführt, eine präparierte
+      Datenbank öffnen lässt (auch kvvfs-Seiten, RBU-Updates oder Changesets der Session-Erweiterung)
+      oder die Kommandozeile sqlite3 mit ihren Befehlen und Erweiterungen bedient, die das Image nicht
+      installiert. gpg und liblastlog2 setzen nur eigene Anweisungen auf eigene Dateien ab. SQL
+      auszuführen entspricht hier ohnehin run_code: Der einzige Prozess, der fremdes SQL ausführen
+      kann, ist dessen Skript, und dort läuft beliebiger Code; ein Skript, das eine dieser Lücken
+      auslöst, gewinnt nichts über run_code hinaus. In die Sandbox gelangt keine Datenbank von außen,
+      nur das Skript des Modells und die Vorlage. Debian trixie hat keinen Fix (Stand 27.12.2026). Neu
+      zu bewerten, sobald Debian einen Fix liefert (dann neu bauen, Eintrag entfällt), das Paket in
+      einem Image außerhalb der Sandbox auftaucht (der purl gilt in jedem Debian-Image; heute ist das
+      außer der Sandbox nur das Backend auf distroless, das keines dieser Pakete trägt), die Sandbox
+      Ausgang oder Geheimnisse erhält oder die Härtung entfällt, oder sobald die Sandbox
+      Datenbankdateien von außen annimmt, die Kommandozeile sqlite3 ins Image gelangt oder ein Prozess
+      des Images fremdes SQL ausführt.
+    expired_at: 2027-03-27
+  - id: CVE-2026-159460
+    purls:
+      - pkg:deb/debian/libsqlite3-0
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). SQLite nutzen Pythons sqlite3-Modul, gpg und liblastlog2. Die
+      Lücken (SQLite vor 3.55.0) verlangen, dass ein Angreifer SQL ausführt, eine präparierte
+      Datenbank öffnen lässt (auch kvvfs-Seiten, RBU-Updates oder Changesets der Session-Erweiterung)
+      oder die Kommandozeile sqlite3 mit ihren Befehlen und Erweiterungen bedient, die das Image nicht
+      installiert. gpg und liblastlog2 setzen nur eigene Anweisungen auf eigene Dateien ab. SQL
+      auszuführen entspricht hier ohnehin run_code: Der einzige Prozess, der fremdes SQL ausführen
+      kann, ist dessen Skript, und dort läuft beliebiger Code; ein Skript, das eine dieser Lücken
+      auslöst, gewinnt nichts über run_code hinaus. In die Sandbox gelangt keine Datenbank von außen,
+      nur das Skript des Modells und die Vorlage. Debian trixie hat keinen Fix (Stand 27.12.2026). Neu
+      zu bewerten, sobald Debian einen Fix liefert (dann neu bauen, Eintrag entfällt), das Paket in
+      einem Image außerhalb der Sandbox auftaucht (der purl gilt in jedem Debian-Image; heute ist das
+      außer der Sandbox nur das Backend auf distroless, das keines dieser Pakete trägt), die Sandbox
+      Ausgang oder Geheimnisse erhält oder die Härtung entfällt, oder sobald die Sandbox
+      Datenbankdateien von außen annimmt, die Kommandozeile sqlite3 ins Image gelangt oder ein Prozess
+      des Images fremdes SQL ausführt.
+    expired_at: 2027-03-27
+  - id: CVE-2026-159502
+    purls:
+      - pkg:deb/debian/libsqlite3-0
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). SQLite nutzen Pythons sqlite3-Modul, gpg und liblastlog2. Die
+      Lücken (SQLite vor 3.55.0) verlangen, dass ein Angreifer SQL ausführt, eine präparierte
+      Datenbank öffnen lässt (auch kvvfs-Seiten, RBU-Updates oder Changesets der Session-Erweiterung)
+      oder die Kommandozeile sqlite3 mit ihren Befehlen und Erweiterungen bedient, die das Image nicht
+      installiert. gpg und liblastlog2 setzen nur eigene Anweisungen auf eigene Dateien ab. SQL
+      auszuführen entspricht hier ohnehin run_code: Der einzige Prozess, der fremdes SQL ausführen
+      kann, ist dessen Skript, und dort läuft beliebiger Code; ein Skript, das eine dieser Lücken
+      auslöst, gewinnt nichts über run_code hinaus. In die Sandbox gelangt keine Datenbank von außen,
+      nur das Skript des Modells und die Vorlage. Debian trixie hat keinen Fix (Stand 27.12.2026). Neu
+      zu bewerten, sobald Debian einen Fix liefert (dann neu bauen, Eintrag entfällt), das Paket in
+      einem Image außerhalb der Sandbox auftaucht (der purl gilt in jedem Debian-Image; heute ist das
+      außer der Sandbox nur das Backend auf distroless, das keines dieser Pakete trägt), die Sandbox
+      Ausgang oder Geheimnisse erhält oder die Härtung entfällt, oder sobald die Sandbox
+      Datenbankdateien von außen annimmt, die Kommandozeile sqlite3 ins Image gelangt oder ein Prozess
+      des Images fremdes SQL ausführt.
+    expired_at: 2027-03-27
+  - id: CVE-2026-159503
+    purls:
+      - pkg:deb/debian/libsqlite3-0
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). SQLite nutzen Pythons sqlite3-Modul, gpg und liblastlog2. Die
+      Lücken (SQLite vor 3.55.0) verlangen, dass ein Angreifer SQL ausführt, eine präparierte
+      Datenbank öffnen lässt (auch kvvfs-Seiten, RBU-Updates oder Changesets der Session-Erweiterung)
+      oder die Kommandozeile sqlite3 mit ihren Befehlen und Erweiterungen bedient, die das Image nicht
+      installiert. gpg und liblastlog2 setzen nur eigene Anweisungen auf eigene Dateien ab. SQL
+      auszuführen entspricht hier ohnehin run_code: Der einzige Prozess, der fremdes SQL ausführen
+      kann, ist dessen Skript, und dort läuft beliebiger Code; ein Skript, das eine dieser Lücken
+      auslöst, gewinnt nichts über run_code hinaus. In die Sandbox gelangt keine Datenbank von außen,
+      nur das Skript des Modells und die Vorlage. Debian trixie hat keinen Fix (Stand 27.12.2026). Neu
+      zu bewerten, sobald Debian einen Fix liefert (dann neu bauen, Eintrag entfällt), das Paket in
+      einem Image außerhalb der Sandbox auftaucht (der purl gilt in jedem Debian-Image; heute ist das
+      außer der Sandbox nur das Backend auf distroless, das keines dieser Pakete trägt), die Sandbox
+      Ausgang oder Geheimnisse erhält oder die Härtung entfällt, oder sobald die Sandbox
+      Datenbankdateien von außen annimmt, die Kommandozeile sqlite3 ins Image gelangt oder ein Prozess
+      des Images fremdes SQL ausführt.
+    expired_at: 2027-03-27
+  - id: CVE-2026-159504
+    purls:
+      - pkg:deb/debian/libsqlite3-0
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). SQLite nutzen Pythons sqlite3-Modul, gpg und liblastlog2. Die
+      Lücken (SQLite vor 3.55.0) verlangen, dass ein Angreifer SQL ausführt, eine präparierte
+      Datenbank öffnen lässt (auch kvvfs-Seiten, RBU-Updates oder Changesets der Session-Erweiterung)
+      oder die Kommandozeile sqlite3 mit ihren Befehlen und Erweiterungen bedient, die das Image nicht
+      installiert. gpg und liblastlog2 setzen nur eigene Anweisungen auf eigene Dateien ab. SQL
+      auszuführen entspricht hier ohnehin run_code: Der einzige Prozess, der fremdes SQL ausführen
+      kann, ist dessen Skript, und dort läuft beliebiger Code; ein Skript, das eine dieser Lücken
+      auslöst, gewinnt nichts über run_code hinaus. In die Sandbox gelangt keine Datenbank von außen,
+      nur das Skript des Modells und die Vorlage. Debian trixie hat keinen Fix (Stand 27.12.2026). Neu
+      zu bewerten, sobald Debian einen Fix liefert (dann neu bauen, Eintrag entfällt), das Paket in
+      einem Image außerhalb der Sandbox auftaucht (der purl gilt in jedem Debian-Image; heute ist das
+      außer der Sandbox nur das Backend auf distroless, das keines dieser Pakete trägt), die Sandbox
+      Ausgang oder Geheimnisse erhält oder die Härtung entfällt, oder sobald die Sandbox
+      Datenbankdateien von außen annimmt, die Kommandozeile sqlite3 ins Image gelangt oder ein Prozess
+      des Images fremdes SQL ausführt.
+    expired_at: 2027-03-27
   - id: CVE-2026-12064
     purls:
       - pkg:deb/debian/libcurl3t64-gnutls
@@ -1327,6 +2043,34 @@ vulnerabilities:
       auf distroless, das keines dieser Pakete trägt), die Sandbox Ausgang oder Geheimnisse erhält
       oder die Härtung entfällt, oder sobald in der Sandbox ein TLS-, DTLS- oder QUIC-Dienst läuft.
     expired_at: 2027-02-15
+  # OpenSSL finding of 23.12.2026 (RFC 3779 path validation), same reasoning.
+  - id: CVE-2026-120664
+    purls:
+      - pkg:deb/debian/libssl3t64
+      - pkg:deb/debian/openssl
+      - pkg:deb/debian/openssl-provider-legacy
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). libssl3t64 nutzen Python (Module ssl und hashlib) und
+      libcurl4t64, eine Abhängigkeit von LibreOffice; das Werkzeug openssl und den Legacy-Provider
+      ruft kein Prozess des Images auf. CVE-2026-120664 trifft nur eine Anwendung, die eine fremde
+      Zertifikatskette prüft und deren verify callback alle Prüffehler akzeptiert, eine Einstellung,
+      von der OpenSSL für den Betrieb abrät. Pythons ssl-Modul bietet keinen verify callback an, und
+      libcurl setzt keinen, der Fehler akzeptiert. Ein Netz nach außen gibt es nicht; unter Compose
+      erreichen sich gleichzeitige Sandboxen, aber kein Prozess des Images öffnet von sich aus
+      TLS-Verbindungen, und fremde Zertifikate gelangen nicht in die Sandbox. Folge wäre bis zu etwa
+      eine Minute Rechenzeit im einen Lauf, die Kette wird am Ende abgelehnt; ein Skript, das einen
+      solchen Callback selbst setzt, etwa über ctypes, gewinnt nichts über run_code hinaus. Debian
+      trixie hat keinen Fix (Stand 27.12.2026). Neu zu bewerten, sobald Debian einen Fix liefert (dann
+      neu bauen, Eintrag entfällt), das Paket in einem Image außerhalb der Sandbox auftaucht (der purl
+      gilt in jedem Debian-Image; heute ist das außer der Sandbox nur das Backend auf distroless, das
+      keines dieser Pakete trägt), die Sandbox Ausgang oder Geheimnisse erhält oder die Härtung
+      entfällt, oder sobald in der Sandbox ein Prozess fremde Zertifikatsketten mit einem verify
+      callback prüft, der Prüffehler akzeptiert.
+    expired_at: 2027-03-27
   - id: CVE-2026-100101
     purls:
       - pkg:deb/debian/fonts-opensymbol
@@ -2792,6 +3536,49 @@ vulnerabilities:
       oder die Härtung entfällt, oder sobald poppler-utils ins Image gelangt oder ein Prozess des
       Images PDF-Dateien liest.
     expired_at: 2027-03-15
+  # libpoppler147 findings of 26.12.2026 in pdftohtml, same reasoning.
+  - id: CVE-2026-158800
+    purls:
+      - pkg:deb/debian/libpoppler147
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). libpoppler147 kommt nur als Abhängigkeit von LibreOffice mit,
+      das damit PDF-Dateien importiert; fill_template öffnet mit soffice nur die DOCX-Vorlage und
+      schreibt ein PDF, liest aber keines. Die Werkzeuge aus poppler-utils (pdfdetach, pdftohtml,
+      pdfinfo, pdfsig) sind nicht installiert, und kein Python-Paket des Images bindet poppler ein.
+      CVE-2026-158800 liegt in pdftohtml und schleust HTML in dessen Ausgabe ein. Ein Skript, das die
+      Bibliothek selbst aufruft, etwa über ctypes, gewinnt nichts über run_code hinaus. Debian trixie
+      hat keinen Fix (Stand 27.12.2026). Neu zu bewerten, sobald Debian einen Fix liefert (dann neu
+      bauen, Eintrag entfällt), das Paket in einem Image außerhalb der Sandbox auftaucht (der purl
+      gilt in jedem Debian-Image; heute ist das außer der Sandbox nur das Backend auf distroless, das
+      keines dieser Pakete trägt), die Sandbox Ausgang oder Geheimnisse erhält oder die Härtung
+      entfällt, oder sobald poppler-utils ins Image gelangt oder ein Prozess des Images PDF-Dateien
+      liest.
+    expired_at: 2027-03-27
+  - id: CVE-2026-158801
+    purls:
+      - pkg:deb/debian/libpoppler147
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). libpoppler147 kommt nur als Abhängigkeit von LibreOffice mit,
+      das damit PDF-Dateien importiert; fill_template öffnet mit soffice nur die DOCX-Vorlage und
+      schreibt ein PDF, liest aber keines. Die Werkzeuge aus poppler-utils (pdfdetach, pdftohtml,
+      pdfinfo, pdfsig) sind nicht installiert, und kein Python-Paket des Images bindet poppler ein.
+      CVE-2026-158801 liegt in pdftohtml und schleust HTML in dessen Ausgabe ein. Ein Skript, das die
+      Bibliothek selbst aufruft, etwa über ctypes, gewinnt nichts über run_code hinaus. Debian trixie
+      hat keinen Fix (Stand 27.12.2026). Neu zu bewerten, sobald Debian einen Fix liefert (dann neu
+      bauen, Eintrag entfällt), das Paket in einem Image außerhalb der Sandbox auftaucht (der purl
+      gilt in jedem Debian-Image; heute ist das außer der Sandbox nur das Backend auf distroless, das
+      keines dieser Pakete trägt), die Sandbox Ausgang oder Geheimnisse erhält oder die Härtung
+      entfällt, oder sobald poppler-utils ins Image gelangt oder ein Prozess des Images PDF-Dateien
+      liest.
+    expired_at: 2027-03-27
   - id: CVE-2026-119586
     purls:
       - pkg:deb/debian/libsqlite3-0
@@ -2955,3 +3742,108 @@ vulnerabilities:
       oder sobald perl-modules-5.40 ins Image gelangt oder ein Prozess des Images zur Laufzeit Perl
       startet.
     expired_at: 2027-03-15
+
+  # Sandbox and OCR image without a fix (triage of 27.12.2026, one statement per package group).
+  # Every Debian entry is bound to the packages of the group by purl; pillow is bound to its PyPI
+  # package, covers the sandbox and the OCR image and reasons for both.
+  - id: CVE-2026-149235
+    purls:
+      - pkg:deb/debian/libnss3
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). libnss3 kommt nur als Abhängigkeit von LibreOffice ins Image
+      (libreoffice-core-nogui direkt und über libxmlsec1t64-nss und libpoppler147); Basis-Image, gpg und
+      Fonts bringen es nicht mit, und kein Python-Paket des Images bindet NSS ein. TLS sprechen Python
+      und libcurl über OpenSSL oder GnuTLS, nicht über NSS. Erreicht wird NSS, wenn fill_template eine
+      Vorlage per soffice in PDF wandelt; LibreOffice nutzt es für Prüfsummen, Verschlüsselung und
+      Signaturen von Dokumenten. Die Vorlage lädt nur hoch, wer das Recht „Vorlagen anlegen“ hat.
+      CVE-2026-149235 ist eine Race Condition mit Use-after-free in den NSS-Bibliotheken; dass soffice
+      den betroffenen Pfad beim Wandeln nie durchläuft, ist nicht belegt. Deshalb gilt die schlimmste
+      Folge: Code der Vorlagen-Autorin, der als uid 1000 im Lauf einer anderen Person läuft.
+      fill_template und run_code teilen sich die Sandbox eines Laufs, dieser Code kann also die
+      Ausgaben in /workspace/out verändern, bevor OPAA sie prüft und anhängt. Er hat keinen Ausgang
+      und findet keine Geheimnisse, die Prüfungen der Anhänge gelten unverändert. Vertrauensgrenze ist
+      das Recht „Vorlagen anlegen“. Ein Skript, das NSS selbst aufruft, etwa über ctypes, gewinnt
+      nichts über run_code hinaus. Debian trixie hat keinen Fix (Stand 27.12.2026). Neu zu bewerten,
+      sobald Debian einen Fix liefert (dann neu bauen, Eintrag entfällt), das Paket in einem Image
+      außerhalb der Sandbox auftaucht (der purl gilt in jedem Debian-Image; heute ist das außer der
+      Sandbox nur das Backend auf distroless, das keines dieser Pakete trägt), die Sandbox Ausgang
+      oder Geheimnisse erhält oder die Härtung entfällt, oder sobald Vorlagen von Personen ohne
+      Vorlagenrecht eingebracht werden können oder ein Prozess des Images NSS für Netzverbindungen
+      nutzt.
+    expired_at: 2027-03-27
+  - id: CVE-2026-113626
+    purls:
+      - pkg:deb/debian/libglib2.0-0t64
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). libglib2.0-0t64 kommt als Abhängigkeit von LibreOffice mit.
+      CVE-2026-113626 ist ein TOCTOU-Fenster beim Ersetzen von Dateien: Für einen Moment liegt die
+      temporäre Datei mit zu weiten Rechten da, und ein anderer lokaler Benutzer könnte sie öffnen und
+      mitlesen. Ein solcher Benutzer fehlt: soffice und die Skripte von run_code laufen beide als uid
+      1000, also als derselbe Benutzer, dem die Datei ohnehin gehört, und gleichzeitige Sandboxen
+      teilen kein Dateisystem. Ein Skript, das mitliest, gewinnt nichts über run_code hinaus. Debian
+      trixie hat keinen Fix (Stand 27.12.2026). Neu zu bewerten, sobald Debian einen Fix liefert (dann
+      neu bauen, Eintrag entfällt), das Paket in einem Image außerhalb der Sandbox auftaucht (der purl
+      gilt in jedem Debian-Image; heute ist das außer der Sandbox nur das Backend auf distroless, das
+      keines dieser Pakete trägt), die Sandbox Ausgang oder Geheimnisse erhält oder die Härtung
+      entfällt, oder sobald in der Sandbox Prozesse unter verschiedenen Benutzern laufen, deren Daten
+      voreinander geschützt sein sollen.
+    expired_at: 2027-03-27
+  - id: CVE-2026-137326
+    purls:
+      - pkg:deb/debian/libicu76
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang und
+      ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code führt dort
+      ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). libicu76 kommt als Abhängigkeit von LibreOffice und libxml2
+      mit; kein Python-Paket des Images bindet es ein. CVE-2026-137326 liegt im Konverter
+      x11-compound-text und setzt voraus, dass ein Angreifer den Namen des Zeichensatzes vorgibt, den
+      eine Anwendung mit ucnv_open() öffnet, und dass die Anwendung danach ucnv_setSubstString()
+      aufruft oder den Konverter klont. Einen Zeichensatznamen kann im Image nur die Vorlage vorgeben,
+      etwa in der XML-Deklaration eines Parts, und die lädt nur hoch, wer das Recht „Vorlagen anlegen“
+      hat. Dass soffice beim Wandeln nie einen solchen Konverter öffnet und klont, ist nicht belegt.
+      Deshalb gilt die schlimmste Folge: Code der Vorlagen-Autorin, der als uid 1000 im Lauf einer
+      anderen Person läuft. fill_template und run_code teilen sich die Sandbox eines Laufs, dieser
+      Code kann also die Ausgaben in /workspace/out verändern, bevor OPAA sie prüft und anhängt. Er
+      hat keinen Ausgang und findet keine Geheimnisse, die Prüfungen der Anhänge gelten unverändert.
+      Vertrauensgrenze ist das Recht „Vorlagen anlegen“. Ein Skript, das ICU selbst aufruft, etwa über
+      ctypes, gewinnt nichts über run_code hinaus. Debian trixie hat keinen Fix (Stand 27.12.2026).
+      Neu zu bewerten, sobald Debian einen Fix liefert (dann neu bauen, Eintrag entfällt), das Paket
+      in einem Image außerhalb der Sandbox auftaucht (der purl gilt in jedem Debian-Image; heute ist
+      das außer der Sandbox nur das Backend auf distroless, das keines dieser Pakete trägt), die
+      Sandbox Ausgang oder Geheimnisse erhält oder die Härtung entfällt, oder sobald Vorlagen von
+      Personen ohne Vorlagenrecht eingebracht werden können.
+    expired_at: 2027-03-27
+  - id: CVE-2026-137940
+    purls:
+      - pkg:pypi/pillow
+    statement: >-
+      Pillow 13.0.0 liegt im Sandbox-Image (sandbox/requirements.txt) und im OCR-Image (aus dem
+      Basis-Image docling-serve-cpu, ocr/Dockerfile). Die Lücke liegt in Division und Modulo für
+      Ganzzahlbilder in _imagingmath: Ein Bild im Modus I mit dem Wert INT32_MIN, geteilt durch -1,
+      löst eine Ausnahme des Prozessors aus und beendet den Prozess. Erreichbar ist das nur über das
+      Modul PIL.ImageMath; kein anderes Modul von Pillow lädt _imagingmath. Im OCR-Image decodiert
+      docling-serve fremde Dokumente, auch TIFF, aber keines der Pakete docling, docling-slim,
+      docling-core, docling-parse, docling-ibm-models, docling-jobkit, docling-mcp, docling-serve,
+      transformers, torchvision und rapidocr importiert ImageMath (geprüft an ihren Quellen von PyPI
+      in den Fassungen, die docling-serve 1.38.2 zulässt und die bis zu seinem Erscheinen
+      veröffentlicht waren, sowie in denen aus ocr/requirements-overrides.txt). Ein fremdes Bild erreicht die Operatoren dort also nicht. In der Sandbox
+      importiert kein installiertes Paket ImageMath, auch fill_template nicht; ein Skript von
+      run_code, das ImageMath selbst aufruft, beendet nur seinen eigenen Lauf und gewinnt nichts über
+      run_code hinaus. Folge wäre in beiden Images ein Absturz (Denial of Service). Pillow hat keine
+      behobene Version (Stand 27.12.2026). Neu zu bewerten, sobald Pillow eine behobene Version
+      veröffentlicht (dann sandbox/requirements.txt heben und das OCR-Image neu bauen oder per
+      ocr/requirements-overrides.txt heben, Eintrag entfällt), sobald ein Paket eines der beiden
+      Images ImageMath importiert oder das OCR-Image ein neues Basis-Image bekommt, oder sobald Pillow
+      in einem weiteren Image auftaucht (der purl gilt in jedem gescannten Image mit diesem
+      Python-Paket).
+    expired_at: 2027-03-27
