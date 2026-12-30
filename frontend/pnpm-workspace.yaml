@@ -20,6 +20,7 @@ peerDependencyRules:
 
 # The ESLint toolchain still requires minimatch 10, which is affected by GHSA-g3hv-75wg-m249 and
 # fixed only in 11. ESLint lints the same files with 11; drop the override once eslint,
-# @eslint/config-array and @typescript-eslint/typescript-estree depend on minimatch 11.
+# @eslint/config-array and @typescript-eslint/typescript-estree depend on minimatch 11. The target
+# is 11.0.25 or later, because 11.0.0 to 11.0.24 are affected by CVE-2026-162207.
 overrides:
-  minimatch@10: 11.0.10
+  minimatch@10: 11.0.25
