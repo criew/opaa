@@ -79,3 +79,9 @@ docling-slim==2.143.1 \
 docling-ibm-models==4.0.5 \
     --hash=sha256:76790479dd6439b6240e1e6fae30038f1dd9c975d45413dff9ab8267e8ebbdc3 \
     --hash=sha256:7fbeb513e2a8d59b03e799711d90ab2f7821c8c07b7415bf5a61542d50b31bed
+# pyarrow 26.0.0: CVE-2026-111497 (bundled Brotli decoder). It comes in through docling-jobkit[ray]
+# -> codeflare-sdk -> ray[data]; the patch release keeps every requirement that names it. Hashes of
+# the cp312 manylinux wheels for both image architectures.
+pyarrow==26.0.1 \
+    --hash=sha256:c718bf97a92a6dea97fd1062c3b9f9e2e83cb9cc926e752289fa4ffff41738f9 \
+    --hash=sha256:6c18167774fb599d42444b7ac558a893d49e750fb14232b538955e6f0d1d51ea
