@@ -1478,6 +1478,60 @@ vulnerabilities:
       Datenbankdateien von außen annimmt, die Kommandozeile sqlite3 ins Image gelangt oder ein Prozess
       des Images fremdes SQL ausführt.
     expired_at: 2027-03-27
+  # libsqlite3-0 findings of 30.12.2026 (FTS5, SQLite through 3.55.0), same reasoning;
+  # executing SQL in the sandbox already takes run_code.
+  - id: CVE-2026-161338
+    purls:
+      - pkg:deb/debian/libsqlite3-0
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang
+      und ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code
+      führt dort ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). SQLite nutzen Pythons sqlite3-Modul, gpg und liblastlog2.
+      CVE-2026-161338 und CVE-2026-161339 (SQLite bis einschließlich 3.55.0) liegen in der
+      FTS5-Erweiterung: ein Use-after-free mit Heap-Überlauf bei verschachtelten Savepoints, der DDL
+      und Schreibzugriffe auf FTS5-Tabellen verlangt, und ein Use-after-free bei Abfragen nach rank
+      mit Hilfsfunktionen wie highlight(). Beide verlangen, dass ein Angreifer SQL ausführt; Folge
+      ist ein Absturz, eine Beschädigung oder das Auslesen von Heap-Speicher des eigenen Prozesses.
+      gpg und liblastlog2 setzen nur eigene Anweisungen auf eigene Dateien ab und legen keine
+      FTS5-Tabellen an. SQL auszuführen entspricht hier ohnehin run_code: Der einzige Prozess, der
+      fremdes SQL ausführen kann, ist dessen Skript, und dort läuft beliebiger Code; ein Skript, das
+      eine dieser Lücken auslöst, gewinnt nichts über run_code hinaus. In die Sandbox gelangt keine
+      Datenbank von außen, nur das Skript des Modells und die Vorlage. Debian trixie hat keinen Fix
+      (Stand 30.12.2026). Neu zu bewerten, sobald Debian einen Fix liefert (dann neu bauen, Eintrag
+      entfällt), das Paket in einem Image außerhalb der Sandbox auftaucht (der purl gilt in jedem
+      Debian-Image; heute ist das außer der Sandbox nur das Backend auf distroless, das keines
+      dieser Pakete trägt), die Sandbox Ausgang oder Geheimnisse erhält oder die Härtung entfällt,
+      oder sobald die Sandbox Datenbankdateien von außen annimmt, die Kommandozeile sqlite3 ins
+      Image gelangt oder ein Prozess des Images fremdes SQL ausführt.
+    expired_at: 2027-03-30
+  - id: CVE-2026-161339
+    purls:
+      - pkg:deb/debian/libsqlite3-0
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang
+      und ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code
+      führt dort ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). SQLite nutzen Pythons sqlite3-Modul, gpg und liblastlog2.
+      CVE-2026-161338 und CVE-2026-161339 (SQLite bis einschließlich 3.55.0) liegen in der
+      FTS5-Erweiterung: ein Use-after-free mit Heap-Überlauf bei verschachtelten Savepoints, der DDL
+      und Schreibzugriffe auf FTS5-Tabellen verlangt, und ein Use-after-free bei Abfragen nach rank
+      mit Hilfsfunktionen wie highlight(). Beide verlangen, dass ein Angreifer SQL ausführt; Folge
+      ist ein Absturz, eine Beschädigung oder das Auslesen von Heap-Speicher des eigenen Prozesses.
+      gpg und liblastlog2 setzen nur eigene Anweisungen auf eigene Dateien ab und legen keine
+      FTS5-Tabellen an. SQL auszuführen entspricht hier ohnehin run_code: Der einzige Prozess, der
+      fremdes SQL ausführen kann, ist dessen Skript, und dort läuft beliebiger Code; ein Skript, das
+      eine dieser Lücken auslöst, gewinnt nichts über run_code hinaus. In die Sandbox gelangt keine
+      Datenbank von außen, nur das Skript des Modells und die Vorlage. Debian trixie hat keinen Fix
+      (Stand 30.12.2026). Neu zu bewerten, sobald Debian einen Fix liefert (dann neu bauen, Eintrag
+      entfällt), das Paket in einem Image außerhalb der Sandbox auftaucht (der purl gilt in jedem
+      Debian-Image; heute ist das außer der Sandbox nur das Backend auf distroless, das keines
+      dieser Pakete trägt), die Sandbox Ausgang oder Geheimnisse erhält oder die Härtung entfällt,
+      oder sobald die Sandbox Datenbankdateien von außen annimmt, die Kommandozeile sqlite3 ins
+      Image gelangt oder ein Prozess des Images fremdes SQL ausführt.
+    expired_at: 2027-03-30
   - id: CVE-2026-12064
     purls:
       - pkg:deb/debian/libcurl3t64-gnutls
@@ -1900,6 +1954,49 @@ vulnerabilities:
       keines dieser Pakete trägt), die Sandbox Ausgang oder Geheimnisse erhält oder die Härtung
       entfällt, oder sobald ein Prozess des Images zur Laufzeit Perl startet.
     expired_at: 2027-03-15
+  # perl-base findings of 30.12.2026 (no description published yet), same reasoning.
+  - id: CVE-2026-147836
+    purls:
+      - pkg:deb/debian/perl-base
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang
+      und ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code
+      führt dort ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). perl-base gehört zum Debian-Grundsystem und läuft nur in
+      den Paket-Skripten beim Bau des Images, als root auf festen Pfaden und mit den Paketen von
+      Debian als einziger Eingabe. Zu CVE-2026-147836 und CVE-2026-147837 lag am 30.12.2026 keine
+      Beschreibung vor (Trivy: „Description Not Available“, Schwere unbekannt); die Begründung hängt
+      deshalb nicht an der Art der Lücke, sondern daran, dass zur Laufzeit kein Prozess des Images
+      Perl startet. Ein Skript, das es selbst tut, gewinnt nichts über run_code hinaus. Debian
+      trixie hat keinen Fix (Stand 30.12.2026). Neu zu bewerten, sobald Debian einen Fix liefert
+      (dann neu bauen, Eintrag entfällt), das Paket in einem Image außerhalb der Sandbox auftaucht
+      (der purl gilt in jedem Debian-Image; heute ist das außer der Sandbox nur das Backend auf
+      distroless, das keines dieser Pakete trägt), die Sandbox Ausgang oder Geheimnisse erhält oder
+      die Härtung entfällt, sobald ein Prozess des Images zur Laufzeit Perl startet oder die
+      Beschreibung der Lücken einen Weg zeigt, der ohne einen solchen Prozess auskommt.
+    expired_at: 2027-03-30
+  - id: CVE-2026-147837
+    purls:
+      - pkg:deb/debian/perl-base
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang
+      und ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code
+      führt dort ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). perl-base gehört zum Debian-Grundsystem und läuft nur in
+      den Paket-Skripten beim Bau des Images, als root auf festen Pfaden und mit den Paketen von
+      Debian als einziger Eingabe. Zu CVE-2026-147836 und CVE-2026-147837 lag am 30.12.2026 keine
+      Beschreibung vor (Trivy: „Description Not Available“, Schwere unbekannt); die Begründung hängt
+      deshalb nicht an der Art der Lücke, sondern daran, dass zur Laufzeit kein Prozess des Images
+      Perl startet. Ein Skript, das es selbst tut, gewinnt nichts über run_code hinaus. Debian
+      trixie hat keinen Fix (Stand 30.12.2026). Neu zu bewerten, sobald Debian einen Fix liefert
+      (dann neu bauen, Eintrag entfällt), das Paket in einem Image außerhalb der Sandbox auftaucht
+      (der purl gilt in jedem Debian-Image; heute ist das außer der Sandbox nur das Backend auf
+      distroless, das keines dieser Pakete trägt), die Sandbox Ausgang oder Geheimnisse erhält oder
+      die Härtung entfällt, sobald ein Prozess des Images zur Laufzeit Perl startet oder die
+      Beschreibung der Lücken einen Weg zeigt, der ohne einen solchen Prozess auskommt.
+    expired_at: 2027-03-30
 
   # Sandbox image, Debian trixie without a fix (triage of 22.11.2026, one statement per package
   # group). Every entry is bound to the Debian packages of the group by purl.
@@ -2071,6 +2168,143 @@ vulnerabilities:
       entfällt, oder sobald in der Sandbox ein Prozess fremde Zertifikatsketten mit einem verify
       callback prüft, der Prüffehler akzeptiert.
     expired_at: 2027-03-27
+  # OpenSSL findings of 30.12.2026 (CCM, RSA X9.31, GOST renegotiation), same reasoning.
+  - id: CVE-2026-107495
+    purls:
+      - pkg:deb/debian/libssl3t64
+      - pkg:deb/debian/openssl
+      - pkg:deb/debian/openssl-provider-legacy
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang
+      und ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code
+      führt dort ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). libssl3t64 nutzen Python (Module ssl und hashlib) und
+      libcurl4t64, eine Abhängigkeit von LibreOffice; das Werkzeug openssl und den Legacy-Provider
+      ruft kein Prozess des Images auf. CVE-2026-107495 (nur das letzte Stück einer auf mehrere
+      Aufrufe verteilten AAD wird authentifiziert) und CVE-2026-72896 (Nonce gekürzt, wenn IV-Länge,
+      Tag-Länge oder L erst nach dem Schlüssel gesetzt werden) treffen nur Anwendungen, die
+      CCM-Chiffren selbst über EVP in genau dieser Weise aufrufen; OpenSSLs TLS, QUIC und CMS tun
+      das nicht. Pythons ssl-Modul und libcurl verschlüsseln nur über TLS, hashlib bietet keine
+      Chiffren an, und kein Python-Paket des Images (sandbox/requirements.txt) nutzt libcrypto für
+      CCM. CVE-2026-133887 (Absturz) trifft nur eine Anwendung, die RSA-Signaturen ausdrücklich mit
+      X9.31-Padding prüft, meist mit einem Schlüssel des Angreifers; TLS und CMS wählen es nicht,
+      und kein Prozess des Images prüft so. CVE-2026-136763 (Client-Zertifikat ohne
+      CertificateVerify bei Renegotiation) trifft nur einen TLS-Server bis TLS 1.2 mit
+      GOST-Cipher-Suites über die GOST-Engine und Client-Zertifikaten; das Image enthält die
+      GOST-Engine nicht, und kein Programm des Images betreibt einen TLS-Server. Ein Netz nach außen
+      gibt es nicht; unter Compose erreichen sich gleichzeitige Sandboxen, aber kein Prozess des
+      Images öffnet von sich aus TLS-Verbindungen. Ein Skript, das einen dieser Pfade selbst
+      aufbaut, etwa über ctypes, gewinnt nichts über run_code hinaus. Debian trixie hat keinen Fix
+      (Stand 30.12.2026). Neu zu bewerten, sobald Debian einen Fix liefert (dann neu bauen, Eintrag
+      entfällt), das Paket in einem Image außerhalb der Sandbox auftaucht (der purl gilt in jedem
+      Debian-Image; heute ist das außer der Sandbox nur das Backend auf distroless, das keines
+      dieser Pakete trägt), die Sandbox Ausgang oder Geheimnisse erhält oder die Härtung entfällt,
+      oder sobald in der Sandbox ein TLS-Dienst läuft oder ein Prozess des Images CCM-Chiffren oder
+      X9.31-Signaturen über libcrypto nutzt.
+    expired_at: 2027-03-30
+  - id: CVE-2026-133887
+    purls:
+      - pkg:deb/debian/libssl3t64
+      - pkg:deb/debian/openssl
+      - pkg:deb/debian/openssl-provider-legacy
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang
+      und ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code
+      führt dort ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). libssl3t64 nutzen Python (Module ssl und hashlib) und
+      libcurl4t64, eine Abhängigkeit von LibreOffice; das Werkzeug openssl und den Legacy-Provider
+      ruft kein Prozess des Images auf. CVE-2026-107495 (nur das letzte Stück einer auf mehrere
+      Aufrufe verteilten AAD wird authentifiziert) und CVE-2026-72896 (Nonce gekürzt, wenn IV-Länge,
+      Tag-Länge oder L erst nach dem Schlüssel gesetzt werden) treffen nur Anwendungen, die
+      CCM-Chiffren selbst über EVP in genau dieser Weise aufrufen; OpenSSLs TLS, QUIC und CMS tun
+      das nicht. Pythons ssl-Modul und libcurl verschlüsseln nur über TLS, hashlib bietet keine
+      Chiffren an, und kein Python-Paket des Images (sandbox/requirements.txt) nutzt libcrypto für
+      CCM. CVE-2026-133887 (Absturz) trifft nur eine Anwendung, die RSA-Signaturen ausdrücklich mit
+      X9.31-Padding prüft, meist mit einem Schlüssel des Angreifers; TLS und CMS wählen es nicht,
+      und kein Prozess des Images prüft so. CVE-2026-136763 (Client-Zertifikat ohne
+      CertificateVerify bei Renegotiation) trifft nur einen TLS-Server bis TLS 1.2 mit
+      GOST-Cipher-Suites über die GOST-Engine und Client-Zertifikaten; das Image enthält die
+      GOST-Engine nicht, und kein Programm des Images betreibt einen TLS-Server. Ein Netz nach außen
+      gibt es nicht; unter Compose erreichen sich gleichzeitige Sandboxen, aber kein Prozess des
+      Images öffnet von sich aus TLS-Verbindungen. Ein Skript, das einen dieser Pfade selbst
+      aufbaut, etwa über ctypes, gewinnt nichts über run_code hinaus. Debian trixie hat keinen Fix
+      (Stand 30.12.2026). Neu zu bewerten, sobald Debian einen Fix liefert (dann neu bauen, Eintrag
+      entfällt), das Paket in einem Image außerhalb der Sandbox auftaucht (der purl gilt in jedem
+      Debian-Image; heute ist das außer der Sandbox nur das Backend auf distroless, das keines
+      dieser Pakete trägt), die Sandbox Ausgang oder Geheimnisse erhält oder die Härtung entfällt,
+      oder sobald in der Sandbox ein TLS-Dienst läuft oder ein Prozess des Images CCM-Chiffren oder
+      X9.31-Signaturen über libcrypto nutzt.
+    expired_at: 2027-03-30
+  - id: CVE-2026-136763
+    purls:
+      - pkg:deb/debian/libssl3t64
+      - pkg:deb/debian/openssl
+      - pkg:deb/debian/openssl-provider-legacy
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang
+      und ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code
+      führt dort ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). libssl3t64 nutzen Python (Module ssl und hashlib) und
+      libcurl4t64, eine Abhängigkeit von LibreOffice; das Werkzeug openssl und den Legacy-Provider
+      ruft kein Prozess des Images auf. CVE-2026-107495 (nur das letzte Stück einer auf mehrere
+      Aufrufe verteilten AAD wird authentifiziert) und CVE-2026-72896 (Nonce gekürzt, wenn IV-Länge,
+      Tag-Länge oder L erst nach dem Schlüssel gesetzt werden) treffen nur Anwendungen, die
+      CCM-Chiffren selbst über EVP in genau dieser Weise aufrufen; OpenSSLs TLS, QUIC und CMS tun
+      das nicht. Pythons ssl-Modul und libcurl verschlüsseln nur über TLS, hashlib bietet keine
+      Chiffren an, und kein Python-Paket des Images (sandbox/requirements.txt) nutzt libcrypto für
+      CCM. CVE-2026-133887 (Absturz) trifft nur eine Anwendung, die RSA-Signaturen ausdrücklich mit
+      X9.31-Padding prüft, meist mit einem Schlüssel des Angreifers; TLS und CMS wählen es nicht,
+      und kein Prozess des Images prüft so. CVE-2026-136763 (Client-Zertifikat ohne
+      CertificateVerify bei Renegotiation) trifft nur einen TLS-Server bis TLS 1.2 mit
+      GOST-Cipher-Suites über die GOST-Engine und Client-Zertifikaten; das Image enthält die
+      GOST-Engine nicht, und kein Programm des Images betreibt einen TLS-Server. Ein Netz nach außen
+      gibt es nicht; unter Compose erreichen sich gleichzeitige Sandboxen, aber kein Prozess des
+      Images öffnet von sich aus TLS-Verbindungen. Ein Skript, das einen dieser Pfade selbst
+      aufbaut, etwa über ctypes, gewinnt nichts über run_code hinaus. Debian trixie hat keinen Fix
+      (Stand 30.12.2026). Neu zu bewerten, sobald Debian einen Fix liefert (dann neu bauen, Eintrag
+      entfällt), das Paket in einem Image außerhalb der Sandbox auftaucht (der purl gilt in jedem
+      Debian-Image; heute ist das außer der Sandbox nur das Backend auf distroless, das keines
+      dieser Pakete trägt), die Sandbox Ausgang oder Geheimnisse erhält oder die Härtung entfällt,
+      oder sobald in der Sandbox ein TLS-Dienst läuft oder ein Prozess des Images CCM-Chiffren oder
+      X9.31-Signaturen über libcrypto nutzt.
+    expired_at: 2027-03-30
+  - id: CVE-2026-72896
+    purls:
+      - pkg:deb/debian/libssl3t64
+      - pkg:deb/debian/openssl
+      - pkg:deb/debian/openssl-provider-legacy
+    statement: >-
+      Nur im Sandbox-Image (sandbox/Dockerfile): ein Wegwerf-Container je Agentenlauf ohne Ausgang
+      und ohne Geheimnisse, Skripte als uid 1000, mit Laufzeit- und Lebensdauergrenze; run_code
+      führt dort ohnehin ungeprüften Code aus. Voraussetzung ist die Härtung des Sandbox-Dienstes:
+      no_new_privileges und gedroppte Capabilities wie SYS_ADMIN (sandbox/config.toml, unter
+      Kubernetes das OpenSandbox-Chart). libssl3t64 nutzen Python (Module ssl und hashlib) und
+      libcurl4t64, eine Abhängigkeit von LibreOffice; das Werkzeug openssl und den Legacy-Provider
+      ruft kein Prozess des Images auf. CVE-2026-107495 (nur das letzte Stück einer auf mehrere
+      Aufrufe verteilten AAD wird authentifiziert) und CVE-2026-72896 (Nonce gekürzt, wenn IV-Länge,
+      Tag-Länge oder L erst nach dem Schlüssel gesetzt werden) treffen nur Anwendungen, die
+      CCM-Chiffren selbst über EVP in genau dieser Weise aufrufen; OpenSSLs TLS, QUIC und CMS tun
+      das nicht. Pythons ssl-Modul und libcurl verschlüsseln nur über TLS, hashlib bietet keine
+      Chiffren an, und kein Python-Paket des Images (sandbox/requirements.txt) nutzt libcrypto für
+      CCM. CVE-2026-133887 (Absturz) trifft nur eine Anwendung, die RSA-Signaturen ausdrücklich mit
+      X9.31-Padding prüft, meist mit einem Schlüssel des Angreifers; TLS und CMS wählen es nicht,
+      und kein Prozess des Images prüft so. CVE-2026-136763 (Client-Zertifikat ohne
+      CertificateVerify bei Renegotiation) trifft nur einen TLS-Server bis TLS 1.2 mit
+      GOST-Cipher-Suites über die GOST-Engine und Client-Zertifikaten; das Image enthält die
+      GOST-Engine nicht, und kein Programm des Images betreibt einen TLS-Server. Ein Netz nach außen
+      gibt es nicht; unter Compose erreichen sich gleichzeitige Sandboxen, aber kein Prozess des
+      Images öffnet von sich aus TLS-Verbindungen. Ein Skript, das einen dieser Pfade selbst
+      aufbaut, etwa über ctypes, gewinnt nichts über run_code hinaus. Debian trixie hat keinen Fix
+      (Stand 30.12.2026). Neu zu bewerten, sobald Debian einen Fix liefert (dann neu bauen, Eintrag
+      entfällt), das Paket in einem Image außerhalb der Sandbox auftaucht (der purl gilt in jedem
+      Debian-Image; heute ist das außer der Sandbox nur das Backend auf distroless, das keines
+      dieser Pakete trägt), die Sandbox Ausgang oder Geheimnisse erhält oder die Härtung entfällt,
+      oder sobald in der Sandbox ein TLS-Dienst läuft oder ein Prozess des Images CCM-Chiffren oder
+      X9.31-Signaturen über libcrypto nutzt.
+    expired_at: 2027-03-30
   - id: CVE-2026-100101
     purls:
       - pkg:deb/debian/fonts-opensymbol
